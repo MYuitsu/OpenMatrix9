@@ -1,4 +1,4 @@
-use openmatrix9_rust::{layer_ffi::*, layer_source_payload::*, layer_state::LayerError};
+use lamynus_rust::{layer_ffi::*, layer_source_payload::*, layer_state::LayerError};
 use sha2::{Digest, Sha256};
 fn view(s: &str) -> ByteView {
     ByteView {
@@ -13,20 +13,20 @@ fn payload_abi_owns_binary_without_retaining_borrowed_native_chunks() {
     let chunks = [view(&encoded)];
     let mut handle = 0;
     assert_eq!(
-        unsafe { om9_layer_source_payload_prepare(chunks.as_ptr(), 1, view(&hash), &mut handle) },
+        unsafe { lamynus_layer_source_payload_prepare(chunks.as_ptr(), 1, view(&hash), &mut handle) },
         0
     );
     encoded.clear();
     let mut needed = 999;
     assert_eq!(
-        unsafe { om9_layer_source_payload_bytes(handle, std::ptr::null_mut(), 0, &mut needed) },
+        unsafe { lamynus_layer_source_payload_bytes(handle, std::ptr::null_mut(), 0, &mut needed) },
         LayerError::BufferTooSmall as u32
     );
     assert_eq!(needed, 3);
     let mut output = vec![0; needed];
     assert_eq!(
         unsafe {
-            om9_layer_source_payload_bytes(handle, output.as_mut_ptr(), output.len(), &mut needed)
+            lamynus_layer_source_payload_bytes(handle, output.as_mut_ptr(), output.len(), &mut needed)
         },
         0
     );
@@ -34,19 +34,19 @@ fn payload_abi_owns_binary_without_retaining_borrowed_native_chunks() {
     let mut written = 999;
     let mut one = [0];
     assert_eq!(
-        unsafe { om9_layer_source_payload_range(handle, 1, one.as_mut_ptr(), 1, &mut written) },
+        unsafe { lamynus_layer_source_payload_range(handle, 1, one.as_mut_ptr(), 1, &mut written) },
         0
     );
     assert_eq!(one, [255]);
     assert_eq!(written, 1);
     assert_eq!(
-        unsafe { om9_layer_source_payload_range(handle, 3, one.as_mut_ptr(), 1, &mut written) },
+        unsafe { lamynus_layer_source_payload_range(handle, 3, one.as_mut_ptr(), 1, &mut written) },
         LayerError::InvalidSnapshot as u32
     );
     assert_eq!(written, 0);
     assert_eq!(
         unsafe {
-            om9_layer_source_payload_range(
+            lamynus_layer_source_payload_range(
                 handle,
                 0,
                 std::ptr::null_mut(),
@@ -59,25 +59,25 @@ fn payload_abi_owns_binary_without_retaining_borrowed_native_chunks() {
     assert_eq!(written, 0);
     let manifest=serde_json::json!({"schema_version":1,"archive_sha256":hash,"scale_mm":1.0,"records":[],"components":[],"issues":[]}).to_string();
     assert_eq!(
-        unsafe { om9_layer_source_manifest_verify(handle, view(&manifest), view(&manifest)) },
+        unsafe { lamynus_layer_source_manifest_verify(handle, view(&manifest), view(&manifest)) },
         0
     );
     assert_eq!(
-        unsafe { om9_layer_source_manifest_verify(handle, view("{}"), view(&manifest)) },
+        unsafe { lamynus_layer_source_manifest_verify(handle, view("{}"), view(&manifest)) },
         LayerError::InvalidSnapshot as u32
     );
     assert_eq!(
-        om9_layer_collection_free(handle),
+        lamynus_layer_collection_free(handle),
         LayerError::InvalidHandle as u32
     );
-    assert_eq!(om9_layer_source_payload_free(handle), 0);
+    assert_eq!(lamynus_layer_source_payload_free(handle), 0);
     assert_eq!(
-        om9_layer_source_payload_free(handle),
+        lamynus_layer_source_payload_free(handle),
         LayerError::InvalidHandle as u32
     );
     needed = 999;
     assert_eq!(
-        unsafe { om9_layer_source_payload_bytes(handle, std::ptr::null_mut(), 0, &mut needed) },
+        unsafe { lamynus_layer_source_payload_bytes(handle, std::ptr::null_mut(), 0, &mut needed) },
         LayerError::InvalidHandle as u32
     );
     assert_eq!(needed, 0);
@@ -88,7 +88,7 @@ fn payload_abi_resets_outputs_and_rejects_oversized_views_before_reading() {
     let mut out = 777;
     assert_eq!(
         unsafe {
-            om9_layer_source_payload_prepare(
+            lamynus_layer_source_payload_prepare(
                 std::ptr::null(),
                 MAX_CHUNKS + 1,
                 view(&hash),
@@ -104,7 +104,7 @@ fn payload_abi_resets_outputs_and_rejects_oversized_views_before_reading() {
     };
     out = 777;
     assert_eq!(
-        unsafe { om9_layer_source_payload_prepare(&oversized, 1, view(&hash), &mut out) },
+        unsafe { lamynus_layer_source_payload_prepare(&oversized, 1, view(&hash), &mut out) },
         LayerError::LimitExceeded as u32
     );
     assert_eq!(out, 0);
@@ -114,14 +114,14 @@ fn payload_abi_resets_outputs_and_rejects_oversized_views_before_reading() {
     };
     out = 777;
     assert_eq!(
-        unsafe { om9_layer_source_payload_prepare(&null, 1, view(&hash), &mut out) },
+        unsafe { lamynus_layer_source_payload_prepare(&null, 1, view(&hash), &mut out) },
         LayerError::InvalidSnapshot as u32
     );
     assert_eq!(out, 0);
     let malformed = view("Zh==");
     out = 777;
     assert_eq!(
-        unsafe { om9_layer_source_payload_prepare(&malformed, 1, view(&hash), &mut out) },
+        unsafe { lamynus_layer_source_payload_prepare(&malformed, 1, view(&hash), &mut out) },
         LayerError::InvalidSnapshot as u32
     );
     assert_eq!(out, 0);
@@ -133,7 +133,7 @@ fn source_manifest_witness_abi_checks_owned_digest_handles_and_span_budget() {
     let mut handle = 0;
     let chunk = view("Zg==");
     assert_eq!(
-        unsafe { om9_layer_source_payload_prepare(&chunk, 1, view(&hash), &mut handle) },
+        unsafe { lamynus_layer_source_payload_prepare(&chunk, 1, view(&hash), &mut handle) },
         0
     );
     let manifest = |id: &str| {
@@ -146,7 +146,7 @@ fn source_manifest_witness_abi_checks_owned_digest_handles_and_span_budget() {
     let second = manifest("33333333-3333-4333-8333-333333333333");
     assert_eq!(
         unsafe {
-            om9_layer_source_manifest_verify_witness(
+            lamynus_layer_source_manifest_verify_witness(
                 handle,
                 view(&stored),
                 view(&first),
@@ -157,7 +157,7 @@ fn source_manifest_witness_abi_checks_owned_digest_handles_and_span_budget() {
     );
     assert_eq!(
         unsafe {
-            om9_layer_source_manifest_verify_witness(
+            lamynus_layer_source_manifest_verify_witness(
                 handle,
                 view(&stored),
                 view(&first),
@@ -172,14 +172,14 @@ fn source_manifest_witness_abi_checks_owned_digest_handles_and_span_budget() {
     };
     assert_eq!(
         unsafe {
-            om9_layer_source_manifest_verify_witness(handle, view(&stored), view(&first), bad)
+            lamynus_layer_source_manifest_verify_witness(handle, view(&stored), view(&first), bad)
         },
         LayerError::LimitExceeded as u32
     );
-    assert_eq!(om9_layer_source_payload_free(handle), 0);
+    assert_eq!(lamynus_layer_source_payload_free(handle), 0);
     assert_eq!(
         unsafe {
-            om9_layer_source_manifest_verify_witness(
+            lamynus_layer_source_manifest_verify_witness(
                 handle,
                 view(&stored),
                 view(&first),

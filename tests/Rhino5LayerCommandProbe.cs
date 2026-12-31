@@ -17,24 +17,24 @@ using Rhino.Geometry;
 [assembly: Guid(ProbeIdentity.Plugin)]
 
 static class ProbeIdentity {
-#if OM9_CURRENT_SESSION_PROBE
-    internal const string Plugin="28a7966b-2c55-4fe4-8cb6-0394316dc4ae",Title="OM9 Matrix Current Session Probe",Prefix="OM9LayerDirectApi";
+#if LAMYNUS_CURRENT_SESSION_PROBE
+    internal const string Plugin="28a7966b-2c55-4fe4-8cb6-0394316dc4ae",Title="Lamynus Matrix Current Session Probe",Prefix="LamynusLayerDirectApi";
     internal const string Prepare="84934f3c-8079-4935-ad93-29eb40d9a90d",Apply="23c7d980-04ce-4bde-97d7-5905b7d3dbe1",FailLayer="81e74825-ea49-4c78-8cda-17fb44aad986",FailGeometry="2969b19c-e4f0-46a7-879b-4661c49044bc",Sample="42838e2e-cea6-4738-9722-08ff08aec4dc";
 #else
-    internal const string Plugin="d2f0f5d0-4e65-4b75-b4ef-8d6ca72be839",Title="OM9 Layer API Command Probe",Prefix="OM9LayerApi";
+    internal const string Plugin="d2f0f5d0-4e65-4b75-b4ef-8d6ca72be839",Title="Lamynus Layer API Command Probe",Prefix="LamynusLayerApi";
     internal const string Prepare="569d2757-27f8-4d90-a694-22e46a7ce008",Apply="381fd2c0-28ed-47b5-aa2d-1ee387e3d4bc",FailLayer="e63a8c93-494f-4b79-9da7-8209c5b5987d",FailGeometry="29cfe9f2-b107-4d94-b2b7-d9f15b7d5f94",Sample="b4d9b9f5-b2d7-4b1d-badc-796df5fc2232";
 #endif
 }
 [Guid(ProbeIdentity.Plugin)]
-public sealed class OM9LayerCommandProbePlugin : Rhino.PlugIns.PlugIn { }
+public sealed class LamynusLayerCommandProbePlugin : Rhino.PlugIns.PlugIn { }
 
 // Diagnostic-only registration in the owned empty Matrix-loaded host. The
 // actual loaded Matrix frontend owns these native commands for this process;
 // no PlugInManager interaction, plugin installation or registry mutation.
-public static class OM9LayerProbeRegistration {
+public static class LamynusLayerProbeRegistration {
     public static int Register(Rhino.PlugIns.PlugIn owner) {
         if(owner==null)throw new ArgumentNullException("owner");
-        string root=Environment.GetEnvironmentVariable("OM9_LAYER_API_OUTPUT");
+        string root=Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_OUTPUT");
         if(String.IsNullOrEmpty(root)||!Directory.Exists(root))throw new InvalidOperationException("Requires owned isolated launcher");
         var rows=new List<object>();
         var pointerMethod=typeof(Rhino.PlugIns.PlugIn).GetMethod("NonConstPointer",BindingFlags.NonPublic|BindingFlags.Instance);
@@ -47,7 +47,7 @@ public static class OM9LayerProbeRegistration {
         };
         save();
         if(pointer==IntPtr.Zero)throw new InvalidOperationException("Loaded managed Matrix owner has no native RhinoCommon plugin pointer; see command-registration.json");
-        var commands=new Command[]{new OM9LayerApiPrepareFixture(),new OM9LayerApiApplyProbe(),new OM9LayerApiFailLayerProbe(),new OM9LayerApiFailGeometryProbe(),new OM9LayerApiSample()};
+        var commands=new Command[]{new LamynusLayerApiPrepareFixture(),new LamynusLayerApiApplyProbe(),new LamynusLayerApiFailLayerProbe(),new LamynusLayerApiFailGeometryProbe(),new LamynusLayerApiSample()};
         foreach(Command command in commands) {
             if(Command.IsCommand(command.EnglishName))throw new InvalidOperationException("Diagnostic command collision: "+command.EnglishName);
             bool sdkReturn=Rhino.Runtime.HostUtils.RegisterDynamicCommand(owner,command);
@@ -83,7 +83,7 @@ static class LayerProbe {
             CursorError="Custom cursor event does not belong to fixture";
         } else {
             Guid inverse=Cursor;
-            if(!e.Document.AddCustomUndoEvent("OM9 diagnostic active cursor",OnCursorUndo,inverse))
+            if(!e.Document.AddCustomUndoEvent("Lamynus diagnostic active cursor",OnCursorUndo,inverse))
                 CursorError="Cannot register inverse private cursor event";
             Cursor=(Guid)e.Tag;
         }
@@ -120,16 +120,16 @@ static class LayerProbe {
     internal static readonly JavaScriptSerializer Json=new JavaScriptSerializer();
     internal static void Require(bool value,string message) { if(!value)throw new InvalidOperationException(message); }
     internal static void Owned(RhinoDoc doc) {
-        string root=Environment.GetEnvironmentVariable("OM9_LAYER_API_OUTPUT");
+        string root=Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_OUTPUT");
         Require(!String.IsNullOrEmpty(root)&&Directory.Exists(root),"Requires owned isolated launcher");
         Require(FixtureDoc==null||Object.ReferenceEquals(FixtureDoc,doc),"Fixture document changed");
-        Require(FixtureDoc==null||FixtureRun==Environment.GetEnvironmentVariable("OM9_LAYER_API_RUN_ID"),"Fixture run changed");
+        Require(FixtureDoc==null||FixtureRun==Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_RUN_ID"),"Fixture run changed");
     }
     internal static void Write(string name,object report) {
         var values=Json.Deserialize<Dictionary<string,object>>(Json.Serialize(report));
-        values["run_id"]=Environment.GetEnvironmentVariable("OM9_LAYER_API_RUN_ID");
+        values["run_id"]=Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_RUN_ID");
         values["pid"]=System.Diagnostics.Process.GetCurrentProcess().Id;
-        File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("OM9_LAYER_API_OUTPUT"),name+".json"),Json.Serialize(values));
+        File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_OUTPUT"),name+".json"),Json.Serialize(values));
     }
     internal static ObjectEnumeratorSettings Enumeration() {
         return new ObjectEnumeratorSettings { NormalObjects=true,LockedObjects=true,HiddenObjects=true,ActiveObjects=true,ReferenceObjects=true,IncludeLights=true,IncludeGrips=true };
@@ -158,7 +158,7 @@ static class LayerProbe {
     }
     internal static void ObserveCommand(RhinoDoc doc,Dictionary<string,object> report) {
         report["command_in_progress"]=Command.InCommand();report["undo_recording_active"]=doc.UndoRecordingIsActive;
-        uint record=doc.BeginUndoRecord("OM9 diagnostic record observation");
+        uint record=doc.BeginUndoRecord("Lamynus diagnostic record observation");
         report["begin_undo_record"]=record;
         // A zero record is the host's command-owned record, never an explicit
         // record owned by this call. Never close a record we didn't create.
@@ -168,16 +168,16 @@ static class LayerProbe {
     internal static void Setup(RhinoDoc doc) {
         Owned(doc);foreach(var obj in doc.Objects.GetObjectList(Enumeration()))throw new InvalidOperationException("Fixture host already contains geometry");
         Require(FixtureDoc==null,"Previous fixture has not been cleaned");
-#if OM9_CURRENT_SESSION_PROBE
+#if LAMYNUS_CURRENT_SESSION_PROBE
         Require(!doc.Modified&&String.IsNullOrEmpty(doc.Path),"Requires a fresh blank unsaved Matrix test document");
 #endif
         OriginalState=State(doc);OriginalCurrent=doc.Layers[doc.Layers.CurrentLayerIndex].Id;OriginalModified=doc.Modified;
-        FixtureRun=Environment.GetEnvironmentVariable("OM9_LAYER_API_RUN_ID");FixtureLayers.Clear();FixtureObjects.Clear();
+        FixtureRun=Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_RUN_ID");FixtureLayers.Clear();FixtureObjects.Clear();
         FixtureDoc=doc;
-        Parent=AddLayer(doc,"OM9 API Parent",Guid.Empty,Color.FromArgb(61,62,63),false);
+        Parent=AddLayer(doc,"Lamynus API Parent",Guid.Empty,Color.FromArgb(61,62,63),false);
         Child=AddLayer(doc,"Detail",doc.Layers[Parent].Id,Color.FromArgb(71,72,73),false);
         OwnChild=AddLayer(doc,"Own locked child",doc.Layers[Parent].Id,Color.FromArgb(81,82,83),true);
-        Work=AddLayer(doc,"OM9 API Work",Guid.Empty,Color.FromArgb(91,92,93),false);
+        Work=AddLayer(doc,"Lamynus API Work",Guid.Empty,Color.FromArgb(91,92,93),false);
         Require(doc.Layers.SetCurrentLayerIndex(Parent,true),"Cannot set fixture source active layer");
         Cursor=doc.Layers[Parent].Id;CursorPending=false;CursorEvents=0;CursorError=null;
         RhinoApp.Idle-=OnCursorIdle;RhinoApp.Idle+=OnCursorIdle;
@@ -213,7 +213,7 @@ static class LayerProbe {
             if(fail) {parent=doc.Layers[Parent];parent.Color=Color.FromArgb(211,221,231);Commit(parent);}
             report["after_layer_update"]=State(doc);Require((string)report["after_layer_update"]!=before,"No actual layer update observed");
             if(!fail||addBeforeFailure) {
-                addedLayer=AddLayer(doc,"OM9 Probe Added "+Guid.NewGuid().ToString("N"),Guid.Empty,Color.FromArgb(141,142,143),false);
+                addedLayer=AddLayer(doc,"Lamynus Probe Added "+Guid.NewGuid().ToString("N"),Guid.Empty,Color.FromArgb(141,142,143),false);
                 added=AddFixturePoint(doc,new Point3d(100,200,300),new ObjectAttributes { LayerIndex=addedLayer,ColorSource=ObjectColorSource.ColorFromLayer });
                 Require(added!=Guid.Empty,"Added geometry insertion failed");report["added_object"]=added.ToString();report["after_geometry_add"]=State(doc);
             }
@@ -231,17 +231,17 @@ static class LayerProbe {
                 report["injected_failure"]=addBeforeFailure?"after geometry add":"after existing layer update";
                 report["used_blind_undo"]=false;Write(stage,report);return Result.Failure;
             }
-            Require(doc.AddCustomUndoEvent("OM9 diagnostic active cursor",OnCursorUndo,doc.Layers[oldCurrent].Id),"Private cursor Undo event registration failed");
+            Require(doc.AddCustomUndoEvent("Lamynus diagnostic active cursor",OnCursorUndo,doc.Layers[oldCurrent].Id),"Private cursor Undo event registration failed");
             Cursor=doc.Layers[doc.Layers.CurrentLayerIndex].Id;
             doc.Views.Redraw();report["after"]=State(doc);report["ok"]=true;Write(stage,report);return Result.Success;
         } catch(Exception e) {report["ok"]=false;report["error"]=e.ToString();Write(stage,report);return Result.Failure;}
     }
-#if OM9_CURRENT_SESSION_PROBE
+#if LAMYNUS_CURRENT_SESSION_PROBE
     internal static Result Cleanup(RhinoDoc doc) {
         try {
             Owned(doc);
             if(FixtureDoc==null){Write("command-cleanup",new {ok=true,skipped=true,reason="no fixture created"});return Result.Success;}
-            Require(Environment.GetEnvironmentVariable("OM9_LAYER_API_HOST_MODE")=="current_blank", "Current blank test ownership missing");
+            Require(Environment.GetEnvironmentVariable("LAMYNUS_LAYER_API_HOST_MODE")=="current_blank", "Current blank test ownership missing");
             RhinoApp.Idle-=OnCursorIdle;CursorPending=false;
             int originalIndex=doc.Layers.Find(OriginalCurrent,true);
             Require(originalIndex>=0&&doc.Layers.SetCurrentLayerIndex(originalIndex,true),"Original active layer unavailable");
@@ -272,35 +272,35 @@ static class LayerProbe {
 #endif
 }
 [Guid(ProbeIdentity.Prepare)]
-public sealed class OM9LayerApiPrepareFixture : Command {
+public sealed class LamynusLayerApiPrepareFixture : Command {
     public override string EnglishName {get{return ProbeIdentity.Prefix+"PrepareFixture";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode) {try{LayerProbe.Setup(doc);return Result.Success;}catch(Exception e){LayerProbe.Write("command-prepare",new {ok=false,error=e.ToString()});return Result.Failure;}}
 }
 [Guid(ProbeIdentity.Apply)]
-public sealed class OM9LayerApiApplyProbe : Command {
+public sealed class LamynusLayerApiApplyProbe : Command {
     public override string EnglishName {get{return ProbeIdentity.Prefix+"ApplyProbe";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode) {return LayerProbe.Apply(doc,"command-apply",false,false);}
 }
 [Guid(ProbeIdentity.FailLayer)]
-public sealed class OM9LayerApiFailLayerProbe : Command {
+public sealed class LamynusLayerApiFailLayerProbe : Command {
     public override string EnglishName {get{return ProbeIdentity.Prefix+"FailLayerProbe";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode) {return LayerProbe.Apply(doc,"command-fail-layer",true,false);}
 }
 [Guid(ProbeIdentity.FailGeometry)]
-public sealed class OM9LayerApiFailGeometryProbe : Command {
+public sealed class LamynusLayerApiFailGeometryProbe : Command {
     public override string EnglishName {get{return ProbeIdentity.Prefix+"FailGeometryProbe";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode) {return LayerProbe.Apply(doc,"command-fail-geometry",true,true);}
 }
 [Guid(ProbeIdentity.Sample)]
-public sealed class OM9LayerApiSample : Command {
+public sealed class LamynusLayerApiSample : Command {
     public override string EnglishName {get{return ProbeIdentity.Prefix+"Sample";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode) {try{LayerProbe.Owned(doc);LayerProbe.Write("command-sample",new {ok=true,state=LayerProbe.State(doc)});return Result.Success;}catch(Exception e){LayerProbe.Write("command-sample",new {ok=false,error=e.ToString()});return Result.Failure;}}
 }
-#if OM9_CURRENT_SESSION_PROBE
+#if LAMYNUS_CURRENT_SESSION_PROBE
 [Guid("b241b6e4-e7e7-4669-a04a-1cf4a7143e1a")]
 [CommandStyle(Style.NotUndoable)]
-public sealed class OM9LayerDirectApiCleanup : Command {
-    public override string EnglishName {get{return "OM9LayerDirectApiCleanup";}}
+public sealed class LamynusLayerDirectApiCleanup : Command {
+    public override string EnglishName {get{return "LamynusLayerDirectApiCleanup";}}
     protected override Result RunCommand(RhinoDoc doc,RunMode mode){return LayerProbe.Cleanup(doc);}
 }
 #endif

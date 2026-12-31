@@ -3,8 +3,8 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Mesh,Points
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[],'descriptors':{}}
 def check(name,value):
  report['checks'].append({'name':name,'passed':bool(value)})
@@ -26,8 +26,8 @@ def state(doc):
  'placements':{o.Name:list(o.Placement.toMatrix().A) for o in doc.Objects if 'Placement' in o.PropertiesList}}
 def run():
  try:
-  import OpenMatrix9Gui as native
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+  import LamynusGui as native
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
   doc=App.newDocument('DiscreteSnapshots');doc.UndoMode=1
   outer=doc.addObject('App::Part','Outer');outer.Placement=placement(100,200,300,37)
   definition=doc.addObject('App::Part','Definition');outer.addObject(definition);definition.Placement=placement(11,13,17,23)

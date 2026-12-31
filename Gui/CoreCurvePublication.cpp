@@ -19,18 +19,18 @@
 #include <QJsonArray>
 #include <set>
 #include <algorithm>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 std::array<double,16> matrix(const Base::Matrix4D& m){std::array<double,16> a;for(unsigned r=0;r<4;++r)for(unsigned c=0;c<4;++c)a[r*4+c]=m[r][c];return a;}
 void frame(const std::array<double,16>& expected,const std::array<double,16>& actual,const std::string& command,const std::string& name){
     // Reuse the existing stateless Rust native-publication frame validator.
-    Om9SolidPublicationFrame input{};std::copy(expected.begin(),expected.end(),input.expected);std::copy(actual.begin(),actual.end(),input.actual);
-    const auto status=om9_solid_publication_frame(input);
+    LamynusSolidPublicationFrame input{};std::copy(expected.begin(),expected.end(),input.expected);std::copy(actual.begin(),actual.end(),input.actual);
+    const auto status=lamynus_solid_publication_frame(input);
     if(status)throw std::runtime_error(std::string(status==1?"NonFiniteGeometry: ":status==2?"UnsupportedRepresentation: ":"StaleGeometry: ")+command+" output "+name+": native publication frame changed or invalid");
 }
 }
 CurvePublication::CurvePublication(App::Document& doc,const std::string& command,const std::string& construction,const std::string& units,const CircleLayerSnapshot& layer)
- :identity(&doc),documentName(doc.getName()),documentUid(doc.Uid.getValueStr()),command(command),units(units),generation(om9_curve_generation()),revision(om9_curve_input_revision()),context(om9_circle_input_context_key()),layer(layer){
+ :identity(&doc),documentName(doc.getName()),documentUid(doc.Uid.getValueStr()),command(command),units(units),generation(lamynus_curve_generation()),revision(lamynus_curve_input_revision()),context(lamynus_circle_input_context_key()),layer(layer){
     check();
     const auto recipe=QJsonDocument::fromJson(QByteArray::fromStdString(construction)).object();
     if(recipe.value("generation").toString().toStdString()!=std::to_string(generation)||recipe.value("command").toString().toStdString()!=command)
@@ -52,7 +52,7 @@ void CurvePublication::check()const{
     if(opened&&(doc.getBookedTransactionID()!=transactionId||!transactionLocked||!doc.isTransactionLocked()))
         throw std::runtime_error("StaleGeometry: "+command+" input construction: native publication booking changed or unlocked");
     auto* gui=Gui::Application::Instance->getDocument(&doc);
-    if(generation!=om9_curve_generation()||revision!=om9_curve_input_revision()||context!=om9_circle_input_context_key()
+    if(generation!=lamynus_curve_generation()||revision!=lamynus_curve_input_revision()||context!=lamynus_circle_input_context_key()
         ||App::GetApplication().getActiveDocument()!=&doc||!gui||gui->getInEdit()||!Gui::Control().isAllowedAlterDocument(&doc)||Gui::Application::Instance->isClosing())
         throw std::runtime_error("StaleGeometry: "+command+" input construction: session/document/units changed during publication");
     CircleLayerSnapshot current;
@@ -99,10 +99,10 @@ void CurvePublication::checkOutput(const Output& output)const{
         throw std::runtime_error(stale+"required output layer ownership missing or changed");
     for(auto* owner:native->getInList())if(!CoreLayers::isLayerOwner(owner,*native)||!layer.index||layer.groupName!=owner->getNameInDocument())
         throw std::runtime_error(stale+"output ownership changed during publication");
-    const auto* assigned=dynamic_cast<App::PropertyInteger*>(native->getPropertyByName("OM9OutputLayerIndex"));
+    const auto* assigned=dynamic_cast<App::PropertyInteger*>(native->getPropertyByName("LamynusOutputLayerIndex"));
     if(layer.index?(!assigned||assigned->getValue()!=layer.index):(assigned&&assigned->getValue()!=0))
         throw std::runtime_error(stale+"output layer index missing or changed");
-    if(layer.index)for(const auto* key:{"OM9LayerExplicitVisible","OM9LayerExplicitSelectable"}){
+    if(layer.index)for(const auto* key:{"LamynusLayerExplicitVisible","LamynusLayerExplicitSelectable"}){
         const auto* property=dynamic_cast<App::PropertyBool*>(native->getPropertyByName(key));
         if(!property||!property->getValue())throw std::runtime_error(stale+"explicit output permission changed: "+key);
     }

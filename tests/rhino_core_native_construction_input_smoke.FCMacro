@@ -1,11 +1,11 @@
 """Real GUI input-boundary regression for existing Surface and Rebuild paths."""
 import json, os, traceback
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, Part, OpenMatrix9Gui
+import FreeCAD as App, FreeCADGui as Gui, Part, LamynusGui
 from PySide6 import QtCore, QtGui, QtWidgets
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-report = {'checks': [], 'module': OpenMatrix9Gui.__file__, 'diagnostics': []}
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+report = {'checks': [], 'module': LamynusGui.__file__, 'diagnostics': []}
 
 def check(name, value):
     report['checks'].append({'name': name, 'passed': bool(value)})
@@ -85,10 +85,10 @@ def selected_edge():
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(doc.Name, owner.Name, 'Edge2')
     Gui.Selection.addSelection(other)
-    Gui.runCommand('OM9_SurfaceLoft', 0)
+    Gui.runCommand('LAMYNUS_SurfaceLoft', 0)
     events()
     enter()
-    panel = next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9SurfaceOptions')
+    panel = next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusSurfaceOptions')
                   if w.isVisible()), None)
     check('Loft retains valid selected-edge behavior with an unselected sibling', panel is not None)
     check('Loft valid selected-edge preview remains acceptable', panel is not None and
@@ -100,11 +100,11 @@ def selected_edge():
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
-        rejection('Sweep1', 'OM9_SurfaceSweepSweep1Rail')
-        rejection('Loft', 'OM9_SurfaceLoft')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
+        rejection('Sweep1', 'LAMYNUS_SurfaceSweepSweep1Rail')
+        rejection('Loft', 'LAMYNUS_SurfaceLoft')
         rejection('Rebuild', None)
         selected_edge()
         report['ok'] = all(c['passed'] for c in report['checks'])

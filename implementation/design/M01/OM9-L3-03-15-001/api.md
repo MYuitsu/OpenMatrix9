@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/file_lifecycle.rs, crates/om9-app/src/session/files.rs`
+- Sources: `crates/lamynus-app/src/file_lifecycle.rs, crates/lamynus-app/src/session/files.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: file lifecycle New/Open/Save/Save As + cancel/failure preserves document
 - Negative oracle: cancelled/failed picker does not discard the current scene

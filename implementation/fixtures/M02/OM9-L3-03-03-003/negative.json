@@ -6,8 +6,8 @@
   "oracle": "Esc popup không thay selection, stale ID lọc bỏ trước khi chọn",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app pick_disambiguation: 5 passed",
-    "om9-app matrix_selection_sequence: 2 passed"
+    "lamynus-app pick_disambiguation: 5 passed",
+    "lamynus-app matrix_selection_sequence: 2 passed"
   ],
   "status": "PASS"
 }

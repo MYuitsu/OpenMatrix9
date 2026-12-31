@@ -6,7 +6,7 @@
 #include <fastsignals/signal.h>
 #include <tuple>
 class QDialog;class QLabel;class QDialogButtonBox;class SoSeparator;class SoSwitch;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class EditController final:public QObject {
 public:
     static EditController& instance();static bool handles(std::size_t);static bool matches(std::size_t,const QString&);

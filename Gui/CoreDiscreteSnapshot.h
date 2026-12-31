@@ -6,7 +6,7 @@
 #include <stdexcept>
 namespace App {class DocumentObject;}
 namespace Mesh {class MeshObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Caller holds GUI-thread native ownership and revalidates its source snapshot.
 QJsonObject discreteSnapshot(App::DocumentObject&,bool mesh);
 // Same checked reader for a live exact native MeshObject before publication.

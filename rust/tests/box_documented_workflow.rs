@@ -1,4 +1,4 @@
-use openmatrix9_rust::{
+use lamynus_rust::{
     command_options::{OptionEvent, OptionOutcome},
     solid::{Effect, Kind, Session},
 };

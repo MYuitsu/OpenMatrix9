@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtWidgets, QtTest
 sys.path.insert(0,str(Path(__file__).parent));from gumball_capture import capture_view
 from gumball_fixture import GumballUI
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'feature_ids': ['OM9-INFO-020', 'OM9-INFO-021', 'OM9-INFO-022']}
 
 def check(name, value):
@@ -18,9 +18,9 @@ def events():
 
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module'] = native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('GumballVisual')
         doc.UndoMode = 1
         box = doc.addObject('Part::Feature', 'Box')
@@ -31,7 +31,7 @@ def run():
         view.viewAxonometric()
         view.fitAll()
         Gui.Selection.addSelection(box)
-        Gui.runCommand('OM9_Gumball')
+        Gui.runCommand('LAMYNUS_Gumball')
         events()
         ui=GumballUI(native);viewport=ui.viewport
         def current_handles():
@@ -71,7 +71,7 @@ def run():
             QtTest.QTest.mouseClick(viewport, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier,
                                    QtCore.QPoint(row['x'], row['y']))
             events()
-            field = next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit, 'OM9GumballNumeric')
+            field = next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit, 'LamynusGumballNumeric')
                          if w.isVisible())
             check(name + ' compact editor stays inside viewport',
                   field.width() < 150 and field.height() <= 26 and viewport.rect().contains(field.geometry()))
@@ -117,7 +117,7 @@ def run():
             menu_point = QtCore.QPoint(menu_target['x'], menu_target['y'])
             QtTest.QTest.mousePress(viewport, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier, menu_point)
             events()
-            popup = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'OM9GumballWidgetMenu')
+            popup = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'LamynusGumballWidgetMenu')
             check('menu ball opens a real popup', popup is not None and popup.isVisible())
             if popup:
                 # A real popup owns the release of the press that opened it.
@@ -133,7 +133,7 @@ def run():
             QtTest.QTest.mouseClick(viewport, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier,
                                    QtCore.QPoint(move_target['x'], move_target['y']))
             events()
-            editor = next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit, 'OM9GumballNumeric')
+            editor = next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit, 'LamynusGumballNumeric')
                            if w.isVisible()), None)
             check('popup release does not swallow the next handle click', editor is not None)
             if editor:
@@ -151,13 +151,13 @@ def run():
                 QtTest.QTest.mouseClick(viewport, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier,
                                        QtCore.QPoint(target['x'], target['y']))
                 events()
-                menu = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'OM9GumballWidgetMenu')
+                menu = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'LamynusGumballWidgetMenu')
                 action = next(a for a in menu.actions() if a.text() == label)
                 QtTest.QTest.mouseClick(menu, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier, menu.actionGeometry(action).center())
                 events()
             menu_action('Relocate gumball')
             check('menu relocation enters the existing origin prompt', native.gumballState()['phase'] == 4)
-            console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+            console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
             for text in ('w2,2,3', 'w3,2,3', ''):
                 console.setFocus()
                 QtTest.QTest.keyClicks(console, text)
@@ -175,7 +175,7 @@ def run():
         report.update(ok=False, error=traceback.format_exc())
         if 'native' in locals():report['failure_state']=native.gumballState()
         if 'doc' in locals():report['failure_model']={'undo':doc.UndoCount,'redo':doc.RedoCount,'state':list(box.State),'placement':str(box.Placement),'shape_bounds':[box.Shape.BoundBox.XMin,box.Shape.BoundBox.XLength]}
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         if console:report['failure_transcript']=console.toPlainText()
     finally:
         for name in list(App.listDocuments()):

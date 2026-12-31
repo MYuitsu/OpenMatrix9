@@ -3,9 +3,9 @@
   "title": "Show And Classify Naked Edges",
   "owner": "OM9-L2-03-19",
   "sources": [
-    "OM9_Milestones/OM9_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/l3.json",
-    "crates/om9-core/src/utilities.rs",
-    "crates/om9-app/src/utilities.rs"
+    "Lamynus_Milestones/Lamynus_Milestones/M03 - Geometry 3DM/L2-03-19 - 11-febe-matrix/L3-002 - Show And Classify Naked Edges/l3.json",
+    "crates/lamynus-core/src/utilities.rs",
+    "crates/lamynus-app/src/utilities.rs"
   ],
   "qymcad_source_paths_verified": []
 }

@@ -34,15 +34,15 @@
 #include <set>
 #include <stdexcept>
 #include <type_traits>
-extern "C" bool om9_retained_uuid_normalize(const char*,char*,std::size_t);
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::CageControl,Part::Feature)
-PROPERTY_SOURCE(OpenMatrix9Gui::CageBinding,App::DocumentObject)
+extern "C" bool lamynus_retained_uuid_normalize(const char*,char*,std::size_t);
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::CageControl,Part::Feature)
+PROPERTY_SOURCE(LamynusGui::CageBinding,App::DocumentObject)
 namespace {
 struct Writing {bool& flag;bool old;explicit Writing(bool& f):flag(f),old(f){flag=true;}~Writing(){flag=old;}};
 std::vector<App::DocumentObject*> placementAncestors(App::DocumentObject* source){std::vector<App::DocumentObject*> out;std::set<App::DocumentObject*> seen;for(auto* p=source?App::GeoFeatureGroupExtension::getGroupOfObject(source):nullptr;p;p=App::GeoFeatureGroupExtension::getGroupOfObject(p)){if(!seen.insert(p).second||out.size()>=64)throw std::runtime_error("Invalid cage placement hierarchy");out.push_back(p);}return out;}
 bool includes(const std::vector<App::DocumentObject*>& objects,const App::DocumentObject& object){return std::find(objects.begin(),objects.end(),&object)!=objects.end();}
-using RustCage=std::unique_ptr<Om9CageHandle,decltype(&om9_cage_destroy)>;
+using RustCage=std::unique_ptr<LamynusCageHandle,decltype(&lamynus_cage_destroy)>;
 App::DocumentObject* native(PyObject* p){
     if(!PyObject_TypeCheck(p,&App::DocumentObjectPy::Type))throw std::runtime_error("Expected native document object");
     auto* wrapper=static_cast<App::DocumentObjectPy*>(p);if(!wrapper->Base::PyObjectBase::isValid())throw std::runtime_error("Document object no longer exists");auto* o=wrapper->getDocumentObjectPtr();
@@ -50,7 +50,7 @@ App::DocumentObject* native(PyObject* p){
 }
 void editable(App::Document& d){
     auto* g=Gui::Application::Instance->activeDocument();
-    if(App::GetApplication().getActiveDocument()!=&d||!g||g->getDocument()!=&d||g->getInEdit()||g->isAboutToClose()||!om9AlterDocument(&d))
+    if(App::GetApplication().getActiveDocument()!=&d||!g||g->getDocument()!=&d||g->getInEdit()||g->isAboutToClose()||!lamynusAlterDocument(&d))
         throw std::runtime_error("The active document is not editable");
 }
 Base::Matrix4D frame(App::DocumentObject* o){return App::GeoFeature::getGlobalPlacement(o).toMatrix();}
@@ -77,9 +77,9 @@ void savedShapeAdmission(const TopoDS_Shape& shape,const std::string& identity){
     catch(const std::exception& error){throw std::runtime_error("InvalidBasis: "+context+error.what());}
 }
 std::vector<Base::Vector3d> vectors(const std::vector<double>& v){std::vector<Base::Vector3d> out;for(std::size_t i=0;i<v.size();i+=3)out.emplace_back(v[i],v[i+1],v[i+2]);return out;}
-Om9CageDescriptor cageDescriptor(CageControl& c,const CageBinding* binding,const std::string& operation,const std::string& identity){
+LamynusCageDescriptor cageDescriptor(CageControl& c,const CageBinding* binding,const std::string& operation,const std::string& identity){
     if(!qApp||QThread::currentThread()!=qApp->thread())throw std::runtime_error("KernelFailure: "+operation+" input "+identity+": native cage requires the GUI thread");
-    Om9CageDescriptor desc{};const auto& count=c.Counts.getValues();const auto& degree=c.Degrees.getValues();
+    LamynusCageDescriptor desc{};const auto& count=c.Counts.getValues();const auto& degree=c.Degrees.getValues();
     if(count.size()!=3||degree.size()!=3)cageStatus(-6,operation,identity);
     const std::vector<double>* knots[]={&c.UKnots.getValues(),&c.VKnots.getValues(),&c.WKnots.getValues()};
     for(int a=0;a<3;++a){desc.counts[a]=std::size_t(count[a]);desc.degrees[a]=std::size_t(degree[a]);desc.knots[a]=knots[a]->data();desc.knot_lengths[a]=knots[a]->size();}
@@ -96,15 +96,15 @@ RustCage cageHandle(CageControl& c,const CageBinding* binding=nullptr){
     const std::string operation=binding?"CageEdit":"Cage";
     const std::string identity=binding&&binding->Captive.getValue()?binding->Captive.getValue()->getNameInDocument():c.getNameInDocument();
     auto desc=cageDescriptor(c,binding,operation,identity);const auto pose=array(frame(&c));
-    Om9CageHandle* raw=nullptr;cageStatus(om9_cage_create_placed(&desc,pose.data(),&raw),operation,identity);return RustCage(raw,om9_cage_destroy);
+    LamynusCageHandle* raw=nullptr;cageStatus(lamynus_cage_create_placed(&desc,pose.data(),&raw),operation,identity);return RustCage(raw,lamynus_cage_destroy);
 }
 std::vector<Base::Vector3d> batch(const RustCage& handle,const std::vector<Base::Vector3d>& points,bool inverse,const std::string& identity){
-    cageStatus(om9_cage_binding_admit(borrowedXYZ(points),points.size(),borrowedXYZ(points),points.size(),nullptr,0,sizeof(long),false),"CageEdit",identity);
-    std::vector<double> out(points.size()*3);auto status=inverse?om9_cage_inverse(handle.get(),borrowedXYZ(points),points.size(),out.data(),points.size()):om9_cage_evaluate(handle.get(),borrowedXYZ(points),points.size(),out.data(),points.size());
+    cageStatus(lamynus_cage_binding_admit(borrowedXYZ(points),points.size(),borrowedXYZ(points),points.size(),nullptr,0,sizeof(long),false),"CageEdit",identity);
+    std::vector<double> out(points.size()*3);auto status=inverse?lamynus_cage_inverse(handle.get(),borrowedXYZ(points),points.size(),out.data(),points.size()):lamynus_cage_evaluate(handle.get(),borrowedXYZ(points),points.size(),out.data(),points.size());
     if(status!=0)throw std::runtime_error(inverse?"Cage capture inverse failed, is ambiguous or outside supported bind domain":"Cage evaluation failed");return vectors(out);
 }
 std::optional<std::array<double,16>> affineForBinding(const RustCage& current,CageControl& control){
-    std::array<double,16> m{};if(om9_cage_affine(current.get(),m.data())!=0)return {};
+    std::array<double,16> m{};if(lamynus_cage_affine(current.get(),m.data())!=0)return {};
     // Rust's transform maps reference world coordinates to edited world. Native
     // captures use that reference. Archive rebinds need a different bind inverse;
     // the geometry path below proves it from original and mapped sample poles.
@@ -160,14 +160,14 @@ PyObject* insertBindings(CageControl& c,const std::vector<Prepared>& prepared,co
     Base::BoundBox3d bounds;auto global=frame(&c);for(auto point:c.ControlPoints.getValues()){global.multVec(point,point);bounds.Add(point);}
     auto bindAffine=affineForBinding(handle,c);Base::Matrix4D bindFrame;
     if(bindAffine){Base::Matrix4D map;for(int i=0;i<4;++i)for(int j=0;j<4;++j)map[i][j]=(*bindAffine)[i*4+j];map.inverseGauss();bindFrame=c.ReferenceFrame.getValue()*map;}
-    for(std::size_t i=0;i<prepared.size();++i){const auto& p=prepared[i];auto* b=dynamic_cast<CageBinding*>(d.addObject("OpenMatrix9Gui::CageBinding","CageBinding"));b->Control.setValue(&c);b->Captive.setValue(p.object);b->MeshSource.setValue(p.mesh);b->SourceShape.setValue(Part::TopoShape(p.shape));b->SourceVertices.setValues(p.vertices);b->BoundParameters.setValues(p.parameters);b->SourceTriangles.setValues(p.faces);b->BoundFrame.setValue(bindFrame);b->AffineBind.setValue(bool(bindAffine));b->Region.setValue(region);b->Falloff.setValue(falloff);b->LocalMin.setValue(Base::Vector3d(bounds.MinX,bounds.MinY,bounds.MinZ));b->LocalMax.setValue(Base::Vector3d(bounds.MaxX,bounds.MaxY,bounds.MaxZ));b->Active.setValue(true);PyList_SET_ITEM(out.value,i,b->getPyObject());}
+    for(std::size_t i=0;i<prepared.size();++i){const auto& p=prepared[i];auto* b=dynamic_cast<CageBinding*>(d.addObject("LamynusGui::CageBinding","CageBinding"));b->Control.setValue(&c);b->Captive.setValue(p.object);b->MeshSource.setValue(p.mesh);b->SourceShape.setValue(Part::TopoShape(p.shape));b->SourceVertices.setValues(p.vertices);b->BoundParameters.setValues(p.parameters);b->SourceTriangles.setValues(p.faces);b->BoundFrame.setValue(bindFrame);b->AffineBind.setValue(bool(bindAffine));b->Region.setValue(region);b->Falloff.setValue(falloff);b->LocalMin.setValue(Base::Vector3d(bounds.MinX,bounds.MinY,bounds.MinZ));b->LocalMax.setValue(Base::Vector3d(bounds.MaxX,bounds.MaxY,bounds.MaxZ));b->Active.setValue(true);PyList_SET_ITEM(out.value,i,b->getPyObject());}
     auto* result=out.value;out.value=nullptr;return result;
 }
 PyObject* capture(PyObject*,PyObject* args){
     PyObject *controlObject,*items;const char* region="Global";double falloff=0;
     if(!PyArg_ParseTuple(args,"OO|sd",&controlObject,&items,&region,&falloff))return nullptr;
     try{
-        auto* c=dynamic_cast<CageControl*>(native(controlObject));if(!c)throw std::runtime_error("Expected an OpenMatrix9 native cage");auto& d=*c->getDocument();editable(d);
+        auto* c=dynamic_cast<CageControl*>(native(controlObject));if(!c)throw std::runtime_error("Expected an Lamynus native cage");auto& d=*c->getDocument();editable(d);
         if(std::string(region)!="Global"&&std::string(region)!="Local")throw std::runtime_error(std::string("InvalidBasis: CageEdit input ")+c->getNameInDocument()+": Supported cage regions: Global or Local box");
         auto selected=objects(items);if(selected.empty())throw std::runtime_error("Select captive objects");
         NativeCageRequest request;request.kind=2;request.inputCount=selected.size();request.flags=2|(std::string(region)=="Local"?1:0);request.falloff=falloff;
@@ -176,9 +176,9 @@ PyObject* capture(PyObject*,PyObject* args){
         validateCageGeometryInput(*c,"CageEdit",[&](unsigned representation){validateNativeCageCapability(representation,controlRequest,"CageEdit",c->getNameInDocument());});
         auto handle=cageHandle(*c);std::vector<Prepared> prepared;for(auto* o:selected){auto p=prepare(o,*c,handle,request);if(std::string(region)=="Local"&&!p.mesh&&p.vertices.empty())throw std::runtime_error("Local cage deformation requires a mesh, single edge or rectangular face");prepared.push_back(std::move(p));}
         // Fully decode and invert before any native transaction or source write.
-        om9OpenTransaction(d,"Cage Edit capture");try{CurvePyRef out(insertBindings(*c,prepared,handle,region,falloff));
-            d.recompute();for(Py_ssize_t i=0;i<PyList_Size(out.value);++i){auto* b=native(PyList_GetItem(out.value,i));if(b->isError()){const char* error=d.getErrorDescription(b);throw std::runtime_error(std::string("Cage binding recompute failed: ")+(error?error:"unknown recompute error"));}}om9CommitTransaction(d);auto* result=out.value;out.value=nullptr;return result;
-        }catch(...){om9AbortTransaction(d);throw;}
+        lamynusOpenTransaction(d,"Cage Edit capture");try{CurvePyRef out(insertBindings(*c,prepared,handle,region,falloff));
+            d.recompute();for(Py_ssize_t i=0;i<PyList_Size(out.value);++i){auto* b=native(PyList_GetItem(out.value,i));if(b->isError()){const char* error=d.getErrorDescription(b);throw std::runtime_error(std::string("Cage binding recompute failed: ")+(error?error:"unknown recompute error"));}}lamynusCommitTransaction(d);auto* result=out.value;out.value=nullptr;return result;
+        }catch(...){lamynusAbortTransaction(d);throw;}
     }catch(const Base::Exception& e){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}catch(const std::exception& e){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}catch(...){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,"Native cage operation failed");return nullptr;}
 }
 PyObject* restoreArchive(PyObject*,PyObject* args){PyObject* source;if(!PyArg_ParseTuple(args,"O",&source))return nullptr;
@@ -189,9 +189,9 @@ PyObject* restoreArchive(PyObject*,PyObject* args){PyObject* source;if(!PyArg_Pa
         if(std::abs(decoded.scaleMm-verified.scaleMm)>1e-10*std::max(1.,verified.scaleMm))throw std::runtime_error("Archive cage units mismatch");
         std::vector<App::DocumentObject*> captives;
         for(const auto& id:decoded.captiveSourceUuids){App::DocumentObject* match=nullptr;for(auto* o:d.getObjects()){
-            auto* space=o->getPropertyByName<App::PropertyString>("OM9ImportNamespace");auto* uuid=o->getPropertyByName<App::PropertyString>("OM9SourceUUID");
+            auto* space=o->getPropertyByName<App::PropertyString>("LamynusImportNamespace");auto* uuid=o->getPropertyByName<App::PropertyString>("LamynusSourceUUID");
             char canonical[37]{};
-            if(space&&uuid&&space->getStrValue()==verified.importNamespace&&om9_retained_uuid_normalize(uuid->getValue(),canonical,sizeof canonical)&&std::string(canonical)==id){if(match)throw std::runtime_error("Ambiguous captive UUID in import namespace");match=o;}}
+            if(space&&uuid&&space->getStrValue()==verified.importNamespace&&lamynus_retained_uuid_normalize(uuid->getValue(),canonical,sizeof canonical)&&std::string(canonical)==id){if(match)throw std::runtime_error("Ambiguous captive UUID in import namespace");match=o;}}
             if(!match||match==original)throw std::runtime_error("Cage captive is missing from the original import namespace");captives.push_back(match);
         }
         NativeCageRequest captiveRequest;captiveRequest.kind=2;captiveRequest.flags=2;captiveRequest.inputCount=captives.size();
@@ -201,8 +201,8 @@ PyObject* restoreArchive(PyObject*,PyObject* args){PyObject* source;if(!PyArg_Pa
         Base::Matrix4D reference;
         if(decoded.originalReference){const auto& m=decoded.originalReference->worldMmToParameters;for(int i=0;i<4;++i)for(int j=0;j<4;++j)reference[i][j]=m[i*4+j];auto inverse=parent;inverse.inverseGauss();reference=reference*inverse;
             for(int axis=0;axis<3;++axis){auto start=data.fullKnots[axis][data.degrees[axis]],end=data.fullKnots[axis][data.counts[axis]];for(int j=0;j<4;++j)reference[axis][j]/=(end-start);reference[axis][3]-=start/(end-start);}}
-        om9OpenTransaction(d,"Restore Rhino cage relationships");try{
-            auto* c=dynamic_cast<CageControl*>(d.addObject("OpenMatrix9Gui::CageControl","Cage"));c->Counts.setValues(std::vector<long>(data.counts.begin(),data.counts.end()));c->Degrees.setValues(std::vector<long>(data.degrees.begin(),data.degrees.end()));c->ControlPoints.setValues(points);c->Weights.setValues(weights);c->UKnots.setValues(data.fullKnots[0]);c->VKnots.setValues(data.fullKnots[1]);c->WKnots.setValues(data.fullKnots[2]);c->ReferenceFrame.setValue(reference);
+        lamynusOpenTransaction(d,"Restore Rhino cage relationships");try{
+            auto* c=dynamic_cast<CageControl*>(d.addObject("LamynusGui::CageControl","Cage"));c->Counts.setValues(std::vector<long>(data.counts.begin(),data.counts.end()));c->Degrees.setValues(std::vector<long>(data.degrees.begin(),data.degrees.end()));c->ControlPoints.setValues(points);c->Weights.setValues(weights);c->UKnots.setValues(data.fullKnots[0]);c->VKnots.setValues(data.fullKnots[1]);c->WKnots.setValues(data.fullKnots[2]);c->ReferenceFrame.setValue(reference);
             c->Placement.setValue(Base::Placement(parent));
             QJsonObject metadata{{"source_record_uuid",QString::fromStdString(verified.sourceUuid)},{"import_namespace",QString::fromStdString(verified.importNamespace)},{"source_class",QString::fromStdString(decoded.sourceClass)},{"bind_geometry","current_archive_output"},{"preserve_structure",decoded.preserveStructure},{"quick_preview",decoded.quickPreview},{"scale_mm",decoded.scaleMm}};
             c->SourceMetadata.setValue(QJsonDocument(metadata).toJson(QJsonDocument::Compact).constData());auto handle=cageHandle(*c);NativeCageRequest request;request.kind=2;request.flags=2;request.inputCount=captives.size();std::vector<Prepared> prepared;for(auto* captive:captives)prepared.push_back(prepare(captive,*c,handle,request));CurvePyRef created(insertBindings(*c,prepared,handle,"Global",0));
@@ -221,24 +221,24 @@ PyObject* create(PyObject*,PyObject* args){const char* document;PyObject *minimu
     if(!PyArg_ParseTuple(args,"sOO|OO",&document,&minimum,&maximum,&countObject,&degreeObject))return nullptr;
     try{auto* d=App::GetApplication().getDocument(document);if(!d)throw std::runtime_error("Missing active document");editable(*d);auto lo=xyz(minimum),hi=xyz(maximum);std::array<double,3> counts{2,2,2},degrees{1,1,1};if(countObject)counts=xyz(countObject);if(degreeObject)degrees=xyz(degreeObject);
         std::array<std::size_t,3> nativeCounts{},nativeDegrees{};
-        if(om9_cage_box_parameters(counts.data(),degrees.data(),nativeCounts.data(),nativeDegrees.data())!=0)throw std::runtime_error(std::string("InvalidBasis: Cage input ")+document+": Invalid cage integer counts/degrees or point budget");
+        if(lamynus_cage_box_parameters(counts.data(),degrees.data(),nativeCounts.data(),nativeDegrees.data())!=0)throw std::runtime_error(std::string("InvalidBasis: Cage input ")+document+": Invalid cage integer counts/degrees or point budget");
         NativeCageRequest request;request.kind=1;request.flags=8;request.counts=nativeCounts;request.degrees=nativeDegrees;request.lo=lo;request.hi=hi;
         validateNativeCageCapability(7,request,"Cage",document);
         std::vector<long> n(nativeCounts.begin(),nativeCounts.end()),p(nativeDegrees.begin(),nativeDegrees.end());std::array<std::vector<double>,3> k;
         const auto size=nativeCounts[0]*nativeCounts[1]*nativeCounts[2];std::vector<double> coordinates(size*3);std::array<double,16> matrix{};
         for(int i=0;i<3;++i)k[i].resize(nativeCounts[i]+nativeDegrees[i]+1);
-        if(om9_cage_box_fill(nativeCounts.data(),nativeDegrees.data(),lo.data(),hi.data(),coordinates.data(),size,k[0].data(),k[0].size(),k[1].data(),k[1].size(),k[2].data(),k[2].size(),matrix.data())!=0)throw std::runtime_error("Cage requires a finite positive box");
+        if(lamynus_cage_box_fill(nativeCounts.data(),nativeDegrees.data(),lo.data(),hi.data(),coordinates.data(),size,k[0].data(),k[0].size(),k[1].data(),k[1].size(),k[2].data(),k[2].size(),matrix.data())!=0)throw std::runtime_error("Cage requires a finite positive box");
         auto points=vectors(coordinates);Base::Matrix4D reference;for(int i=0;i<4;++i)for(int j=0;j<4;++j)reference[i][j]=matrix[i*4+j];
-        om9OpenTransaction(*d,"Create Cage");try{auto* c=dynamic_cast<CageControl*>(d->addObject("OpenMatrix9Gui::CageControl","Cage"));c->Counts.setValues(n);c->Degrees.setValues(p);c->UKnots.setValues(k[0]);c->VKnots.setValues(k[1]);c->WKnots.setValues(k[2]);c->ControlPoints.setValues(points);c->Weights.setValues(std::vector<double>(size,1));c->ReferenceFrame.setValue(reference);d->recompute();if(c->isError())throw std::runtime_error("Cannot build cage");om9CommitTransaction(*d);return c->getPyObject();}catch(...){om9AbortTransaction(*d);throw;}
+        lamynusOpenTransaction(*d,"Create Cage");try{auto* c=dynamic_cast<CageControl*>(d->addObject("LamynusGui::CageControl","Cage"));c->Counts.setValues(n);c->Degrees.setValues(p);c->UKnots.setValues(k[0]);c->VKnots.setValues(k[1]);c->WKnots.setValues(k[2]);c->ControlPoints.setValues(points);c->Weights.setValues(std::vector<double>(size,1));c->ReferenceFrame.setValue(reference);d->recompute();if(c->isError())throw std::runtime_error("Cannot build cage");lamynusCommitTransaction(*d);return c->getPyObject();}catch(...){lamynusAbortTransaction(*d);throw;}
     }catch(const Base::Exception& e){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}catch(const std::exception& e){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}catch(...){PyErr_Clear();PyErr_SetString(PyExc_RuntimeError,"Native cage operation failed");return nullptr;}
 }
 }
 void validateNativeCageControl(CageControl& control,const std::string& operation,const std::string& identity){
     auto desc=cageDescriptor(control,nullptr,operation,identity);const auto pose=array(frame(&control));
-    cageStatus(om9_cage_validate_descriptor(&desc,pose.data()),operation,identity);
+    cageStatus(lamynus_cage_validate_descriptor(&desc,pose.data()),operation,identity);
 }
 CageControl::CageControl(){
-    ADD_PROPERTY(ControlPoints,(std::vector<Base::Vector3d>()));ADD_PROPERTY(Counts,(std::vector<long>()));ADD_PROPERTY(Degrees,(std::vector<long>()));ADD_PROPERTY(UKnots,(std::vector<double>()));ADD_PROPERTY(VKnots,(std::vector<double>()));ADD_PROPERTY(WKnots,(std::vector<double>()));ADD_PROPERTY(Weights,(std::vector<double>()));ADD_PROPERTY(ReferenceFrame,(Base::Matrix4D()));ADD_PROPERTY(OM9FeatureId,("OM9-TRANSFORM-041"));ADD_PROPERTY(SourceMetadata,(""));OM9FeatureId.setReadOnly(true);
+    ADD_PROPERTY(ControlPoints,(std::vector<Base::Vector3d>()));ADD_PROPERTY(Counts,(std::vector<long>()));ADD_PROPERTY(Degrees,(std::vector<long>()));ADD_PROPERTY(UKnots,(std::vector<double>()));ADD_PROPERTY(VKnots,(std::vector<double>()));ADD_PROPERTY(WKnots,(std::vector<double>()));ADD_PROPERTY(Weights,(std::vector<double>()));ADD_PROPERTY(ReferenceFrame,(Base::Matrix4D()));ADD_PROPERTY(LamynusFeatureId,("OM9-TRANSFORM-041"));ADD_PROPERTY(SourceMetadata,(""));LamynusFeatureId.setReadOnly(true);
 }
 short CageControl::mustExecute()const{return ControlPoints.isTouched()||Counts.isTouched()||Degrees.isTouched()||Weights.isTouched()||UKnots.isTouched()||VKnots.isTouched()||WKnots.isTouched()?1:Part::Feature::mustExecute();}
 App::DocumentObjectExecReturn* CageControl::execute(){try{auto handle=cageHandle(*this);auto n=Counts.getValues();const auto& points=ControlPoints.getValues();TopoDS_Compound lattice;BRep_Builder builder;builder.MakeCompound(lattice);
@@ -247,10 +247,10 @@ App::DocumentObjectExecReturn* CageControl::execute(){try{auto handle=cageHandle
     auto placement=Placement.getValue();Part::TopoShape value(lattice);value.setTransform(placement.toMatrix());Shape.setValue(value);return Part::Feature::execute();
     }catch(const Base::Exception& e){Shape.setValue(Part::TopoShape());return new App::DocumentObjectExecReturn(e.what(),this);}catch(const std::exception& e){Shape.setValue(Part::TopoShape());return new App::DocumentObjectExecReturn(e.what(),this);}catch(...){Shape.setValue(Part::TopoShape());return new App::DocumentObjectExecReturn("Native cage control rebuild failed",this);}}
 CageBinding::CageBinding(){
-    ADD_PROPERTY_TYPE(ControlPlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native control ancestor frames without container cycles");
-    ADD_PROPERTY_TYPE(CaptivePlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native captive ancestor frames for independent-edit policy");
-    ADD_PROPERTY(Control,(nullptr));ADD_PROPERTY(Captive,(nullptr));ADD_PROPERTY(Active,(false));ADD_PROPERTY(MeshSource,(false));ADD_PROPERTY(SourceShape,(Part::TopoShape()));ADD_PROPERTY(SourceVertices,(std::vector<Base::Vector3d>()));ADD_PROPERTY(BoundParameters,(std::vector<Base::Vector3d>()));ADD_PROPERTY(SourceTriangles,(std::vector<long>()));ADD_PROPERTY(BoundFrame,(Base::Matrix4D()));ADD_PROPERTY(AffineBind,(false));ADD_PROPERTY(Region,("Global"));ADD_PROPERTY(LocalMin,(Base::Vector3d()));ADD_PROPERTY(LocalMax,(Base::Vector3d(1,1,1)));ADD_PROPERTY(Falloff,(0));ADD_PROPERTY(OM9FeatureId,("OM9-TRANSFORM-020"));
-    for(auto* p:std::initializer_list<App::Property*>{&Control,&Captive,&Active,&MeshSource,&SourceShape,&SourceVertices,&BoundParameters,&SourceTriangles,&OM9FeatureId,&BoundFrame,&AffineBind})p->setReadOnly(true);
+    ADD_PROPERTY_TYPE(ControlPlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native control ancestor frames without container cycles");
+    ADD_PROPERTY_TYPE(CaptivePlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native captive ancestor frames for independent-edit policy");
+    ADD_PROPERTY(Control,(nullptr));ADD_PROPERTY(Captive,(nullptr));ADD_PROPERTY(Active,(false));ADD_PROPERTY(MeshSource,(false));ADD_PROPERTY(SourceShape,(Part::TopoShape()));ADD_PROPERTY(SourceVertices,(std::vector<Base::Vector3d>()));ADD_PROPERTY(BoundParameters,(std::vector<Base::Vector3d>()));ADD_PROPERTY(SourceTriangles,(std::vector<long>()));ADD_PROPERTY(BoundFrame,(Base::Matrix4D()));ADD_PROPERTY(AffineBind,(false));ADD_PROPERTY(Region,("Global"));ADD_PROPERTY(LocalMin,(Base::Vector3d()));ADD_PROPERTY(LocalMax,(Base::Vector3d(1,1,1)));ADD_PROPERTY(Falloff,(0));ADD_PROPERTY(LamynusFeatureId,("OM9-TRANSFORM-020"));
+    for(auto* p:std::initializer_list<App::Property*>{&Control,&Captive,&Active,&MeshSource,&SourceShape,&SourceVertices,&BoundParameters,&SourceTriangles,&LamynusFeatureId,&BoundFrame,&AffineBind})p->setReadOnly(true);
 }
 CageBinding::~CageBinding(){changed.disconnect();beforeChanged.disconnect();}
 void CageBinding::refreshPlacements(){auto control=placementAncestors(Control.getValue()),captive=placementAncestors(Captive.getValue());Writing internal(writing);if(control!=ControlPlacementSources.getValues())ControlPlacementSources.setValues(control);if(captive!=CaptivePlacementSources.getValues())CaptivePlacementSources.setValues(captive);}
@@ -286,11 +286,11 @@ App::DocumentObjectExecReturn* CageBinding::execute(){
         NativeCageRequest request;request.kind=2;request.stage=4;request.inputCount=1;request.flags=2|(std::string(Region.getValue())=="Local"?1:0);request.falloff=Falloff.getValue();
         validateNativeCageCapability(MeshSource.getValue()?8:7,request,"CageEdit",target->getNameInDocument());
         const auto& original=SourceVertices.getValues();const auto& parameters=BoundParameters.getValues();const auto& triangles=SourceTriangles.getValues();
-        cageStatus(om9_cage_binding_admit(borrowedXYZ(original),original.size(),borrowedXYZ(parameters),parameters.size(),triangles.data(),triangles.size(),sizeof(long),MeshSource.getValue()),"CageEdit",target->getNameInDocument());
+        cageStatus(lamynus_cage_binding_admit(borrowedXYZ(original),original.size(),borrowedXYZ(parameters),parameters.size(),triangles.data(),triangles.size(),sizeof(long),MeshSource.getValue()),"CageEdit",target->getNameInDocument());
         if(!MeshSource.getValue())savedShapeAdmission(SourceShape.getValue(),target->getNameInDocument());
         auto handle=cageHandle(*control,this);
         std::vector<double> result(original.size()*3);
-        stage="evaluate cage coordinates";cageStatus(om9_cage_apply(handle.get(),borrowedXYZ(original),borrowedXYZ(parameters),original.size(),result.data(),original.size()),"CageEdit",target->getNameInDocument());auto mapped=vectors(result);
+        stage="evaluate cage coordinates";cageStatus(lamynus_cage_apply(handle.get(),borrowedXYZ(original),borrowedXYZ(parameters),original.size(),result.data(),original.size()),"CageEdit",target->getNameInDocument());auto mapped=vectors(result);
         auto affine=affineForBinding(handle,*control);
         if(!AffineBind.getValue())affine.reset();
         else if(affine){Base::Matrix4D edited;for(int i=0;i<4;++i)for(int j=0;j<4;++j)edited[i][j]=(*affine)[i*4+j];auto inverse=control->ReferenceFrame.getValue();inverse.inverseGauss();affine=array(edited*inverse*BoundFrame.getValue());}

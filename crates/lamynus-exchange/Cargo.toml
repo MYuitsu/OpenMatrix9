@@ -1,0 +1,17 @@
+[package]
+name = "lamynus-exchange"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+crc32fast = "1"
+lamynus-core = { path = "../lamynus-core" }
+lamynus-archive = { path = "../lamynus-archive" }
+lamynus-native-owner = { path = "../lamynus-native-owner" }
+lamynus-scene = { path = "../lamynus-scene" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+uuid.workspace = true

@@ -16,7 +16,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 QString label(const QString& key){
     static const QMap<QString,QString> names{{"cvs","Control vertices (homogeneous when rational)"},{"knots","Knots"},
@@ -144,7 +144,7 @@ class Editor final:public QDialog {
     }catch(const std::exception& e){error->setText(e.what());}}
 public:
     Editor(const QJsonObject& input,const QString& initialError):QDialog(Gui::getMainWindow()),current(input){
-        setObjectName("OM9HatchLoopEditor");setWindowTitle(tr("Edit native Hatch boundaries"));resize(850,650);
+        setObjectName("LamynusHatchLoopEditor");setWindowTitle(tr("Edit native Hatch boundaries"));resize(850,650);
         auto layout=new QVBoxLayout(this);auto help=new QLabel(tr("Edit native values in the Value column. Coordinates and radius use millimeters; angles use radians. Source identities and native curve types are preserved."),this);help->setWordWrap(true);layout->addWidget(help);
         tree=new QTreeWidget(this);tree->setObjectName("loopFields");tree->setHeaderLabels({tr("Native field"),tr("Value")});tree->setEditTriggers(QAbstractItemView::DoubleClicked|QAbstractItemView::EditKeyPressed);layout->addWidget(tree);
         auto rows=new QHBoxLayout;

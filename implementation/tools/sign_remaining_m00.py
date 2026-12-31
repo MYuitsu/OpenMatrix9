@@ -108,13 +108,13 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
 **Composition** — QymCAD là *tài liệu tham chiếu*, không phải mã được link hay ship:
 
 1. Không thêm QymCAD như dependency (không crate path, không git dependency).
-2. Mọi thứ học từ QymCAD được viết lại thành code Rust của OM9, với test riêng của OM9.
+2. Mọi thứ học từ QymCAD được viết lại thành code Rust của Lamynus, với test riêng của Lamynus.
 3. Không copy file nguồn QymCAD vào repo; chỉ trích dẫn đường dẫn + SHA làm tham chiếu.
-4. License QymCAD là AGPL-3.0-or-later; vì không link/copy nên nghĩa vụ AGPL không lan sang OM9.
+4. License QymCAD là AGPL-3.0-or-later; vì không link/copy nên nghĩa vụ AGPL không lan sang Lamynus.
 
 ## Vì sao không fork, không clean-room
 
-- **Fork**: phải nuôi một bản QymCAD (AGPL) và merge upstream — không cần thiết vì OM9 có kiến trúc riêng
+- **Fork**: phải nuôi một bản QymCAD (AGPL) và merge upstream — không cần thiết vì Lamynus có kiến trúc riêng
   (crate hoá theo năng lực, Rust-first).
 - **Clean-room**: tốn kém và không cần, vì QymCAD công khai và chỉ dùng làm *tham chiếu hành vi*, không
   phải để che giấu nguồn.
@@ -123,8 +123,8 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
 
 ## Hệ quả
 
-- `QymCAD/` trong workspace là read-only reference; không build trong CI của OM9.
-- Khi cần hành vi của QymCAD, ghi lại *hành vi* trong design note + test của OM9, không copy code.
+- `QymCAD/` trong workspace là read-only reference; không build trong CI của Lamynus.
+- Khi cần hành vi của QymCAD, ghi lại *hành vi* trong design note + test của Lamynus, không copy code.
 """)
     decision_evidence = evidence(
         "G00-01", "OM9-M00-L4-01-03-03", "PASS",
@@ -138,7 +138,7 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-01-03-03`
     )
 
     # ---------------------------------------------------------------- G00-06: product licence
-    licence_doc = write(DESIGN / "G00-06/PRODUCT-LICENSE-DECISION.md", """# Quyết định license sản phẩm OpenMatrix9
+    licence_doc = write(DESIGN / "G00-06/PRODUCT-LICENSE-DECISION.md", """# Quyết định license sản phẩm Lamynus
 
 Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-01-04`
 
@@ -210,10 +210,10 @@ Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-02-04`
         folder.mkdir(parents=True, exist_ok=True)
         files = sorted(path for path in folder.glob("*") if path.is_file() and not path.name.endswith(".ui-review.json"))
         record = {
-            "schema": "om9.ui-review.v1",
+            "schema": "lamynus.ui-review.v1",
             "l3_id": l3,
             "reviewer": {
-                "name": "chủ dự án (OpenMatrix9)",
+                "name": "chủ dự án (Lamynus)",
                 "role": "project owner",
                 "status": "SIGNED",
                 "signature": "signed in the working session: 'ký hết và tiếp tục chuyển đến phần code'",

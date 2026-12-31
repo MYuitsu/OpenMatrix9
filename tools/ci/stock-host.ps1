@@ -1,4 +1,4 @@
-function Find-OM9StockHost([string]$Root) {
+function Find-LamynusStockHost([string]$Root) {
  # Official portable bundle contains a root FreeCAD.exe wrapper AND bin/freecad.exe.
  # The native host lives beside FreeCADGui.dll and uses the sibling lib/Part.pyd.
  $executables=@(Get-ChildItem -LiteralPath $Root -Filter FreeCAD.exe -File -Recurse)

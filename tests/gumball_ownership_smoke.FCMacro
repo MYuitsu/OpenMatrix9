@@ -5,7 +5,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part, Mesh, Points
 from PySide6 import QtCore, QtWidgets, QtTest
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def check(name, value):
     report['checks'].append({'name': name, 'passed': bool(value)})
@@ -69,9 +69,9 @@ def ownership_diagnostic(label, ui, doc, group, child):
 def run():
     ui = None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('GumballOwnership'); doc.UndoMode = 1
         source = doc.addObject('Part::Feature','Definition'); source.Shape = Part.makeBox(2,3,4)
         first = doc.addObject('App::Link','First'); first.setLink(source)
@@ -101,7 +101,7 @@ def run():
         source.Shape=Part.makeBox(2,3,4);doc.recompute();ui.select(first)
         ui.numeric('MoveX','4 mm',QtCore.Qt.AltModifier)
         copies=[o for o in doc.Objects if o.TypeId=='App::Link' and o.Name not in ('First','Second')]
-        check('Link copy retains shared definition and independent occurrence',len(copies)==1 and copies[0].LinkedObject==source and near(copies[0].LinkPlacement.Base.x,14) and near(first.LinkPlacement.Base.x,10) and bool(copies[0].OM9GumballIdentity))
+        check('Link copy retains shared definition and independent occurrence',len(copies)==1 and copies[0].LinkedObject==source and near(copies[0].LinkPlacement.Base.x,14) and near(first.LinkPlacement.Base.x,10) and bool(copies[0].LamynusGumballIdentity))
         doc.undo();ui.settle()
         group=doc.addObject('App::Part','PlacedGroup'); child=doc.addObject('Part::Feature','Member');child.Shape=Part.makeBox(2,3,4);group.addObject(child);group.Placement.Base=App.Vector(30,0,0);doc.recompute()
         report['ownership_selection_events']=[]

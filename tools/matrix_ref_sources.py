@@ -112,7 +112,7 @@ def milestone_reference_sheets():
     behavioural summary material and is not copied anywhere by this tool.
     """
     rows = []
-    for path in sorted(ROOT.joinpath("OM9_Milestones").rglob("*")):
+    for path in sorted(ROOT.joinpath("Lamynus_Milestones").rglob("*")):
         if not path.is_file() or path.suffix != ".md" or path.parent.name != "text":
             continue
         rel = path.relative_to(ROOT).as_posix()

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.fixture.v1",
+  "schema": "lamynus.m01.fixture.v1",
   "l3": "OM9-L3-01-01-004",
   "l4": "OM9-L4-01-01-004-02",
   "case": "docking-layout-default-restore-negative",
@@ -10,7 +10,7 @@
       "id": "N1-schema-one-is-not-supported",
       "bytes": "{\"schema_version\": 1, \"panels\": {\"right-dock\": {\"visible\": true, \"collapsed\": false, \"size\": 0.0}}}",
       "expect": {
-        "diagnostic_contains": "layout version 1 is not supported; restored the Matrix default",
+        "diagnostic_contains": "layout version 1 is not supported; restored the Lamynus default",
         "equals_matrix_default_bytes": true,
         "panics": false
       }
@@ -19,7 +19,7 @@
       "id": "N2-a-future-schema-is-not-supported",
       "bytes": "{\"schema_version\": 99, \"sections\": {\"display\": {\"order\": 0}}}",
       "expect": {
-        "diagnostic_contains": "layout version 99 is not supported; restored the Matrix default",
+        "diagnostic_contains": "layout version 99 is not supported; restored the Lamynus default",
         "equals_matrix_default_bytes": true,
         "panics": false
       }
@@ -28,7 +28,7 @@
       "id": "N3-a-document-without-a-version-is-not-supported",
       "bytes": "{\"panels\": {}}",
       "expect": {
-        "diagnostic_contains": "layout version 0 is not supported; restored the Matrix default",
+        "diagnostic_contains": "layout version 0 is not supported; restored the Lamynus default",
         "equals_matrix_default_bytes": true,
         "panics": false
       }

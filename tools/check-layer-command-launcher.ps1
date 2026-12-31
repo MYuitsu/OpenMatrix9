@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$base='H:/FreeCAD-src/build/om9-layer-edits'
+$base='H:/FreeCAD-src/build/lamynus-layer-edits'
 $proof=Join-Path $base 'docs/validation/layer-session'
 $iron='C:/Program Files/Rhinoceros 5 (64-bit)/Plug-ins/IronPython'
 $tool=[IO.Path]::GetFullPath((Join-Path $proof 'Rhino5CommandLauncherChecks.exe'))

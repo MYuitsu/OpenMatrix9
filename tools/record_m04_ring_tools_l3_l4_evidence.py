@@ -27,8 +27,8 @@ ROLES = {
 }
 
 # (package, test binary, test filter)
-CORE = "om9-core"
-APP = "om9-app"
+CORE = "lamynus-core"
+APP = "lamynus-app"
 RING_TOOLS = (CORE, "ring_tools")
 APP_RING_TOOLS = (APP, "ring_tools")
 SURFACE = (APP, "surface_menu")
@@ -47,23 +47,23 @@ L3S = [
             (*APP_RING_TOOLS, "the_ring_size_command_switches_the_builder_to_the_us_table"),
         ],
         "sources": [
-            ("crates/om9-core/src/ring_size.rs", ["US_TABLE", "US_PROVENANCE", "RingSizeStandard"]),
-            ("crates/om9-core/src/producers.rs", ["RingRailProducer", "standard_from_id"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderKind::RingRail", "sync_standard_diameter"]),
-            ("crates/om9-app/src/session/builder.rs", ["builder_text standard=/size="]),
+            ("crates/lamynus-core/src/ring_size.rs", ["US_TABLE", "US_PROVENANCE", "RingSizeStandard"]),
+            ("crates/lamynus-core/src/producers.rs", ["RingRailProducer", "standard_from_id"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind::RingRail", "sync_standard_diameter"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_text standard=/size="]),
         ],
         "changed": [
-            "crates/om9-core/src/ring_size.rs",
-            "crates/om9-core/src/lib.rs",
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/ring_tools.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/ring_size.rs",
+            "crates/lamynus-core/src/lib.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/ring_tools.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
-            "The table is frozen in om9-core with provenance text; the producer reads the standard choice and the size count instead of a hidden locale lookup.",
+            "The table is frozen in lamynus-core with provenance text; the producer reads the standard choice and the size count instead of a hidden locale lookup.",
             "The panel sends Value::Quantity with the field's Dimension so a count or ratio is not mis-typed as a length.",
         ],
     },
@@ -80,20 +80,20 @@ L3S = [
             (*APP_RING_TOOLS, "the_profile_placer_and_outside_rail_icons_open_the_existing_builder_modes"),
         ],
         "sources": [
-            ("crates/om9-core/src/producers.rs", ["RailProfileProducer", "ratio_parameter", "angle_parameter"]),
-            ("crates/om9-core/src/curve_ops.rs", ["point_at", "tangent_at"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderKind::RailProfile", "profile_center_and_normal"]),
-            ("crates/om9-app/src/session/ring_tools.rs", ["PROFILE_PLACER"]),
+            ("crates/lamynus-core/src/producers.rs", ["RailProfileProducer", "ratio_parameter", "angle_parameter"]),
+            ("crates/lamynus-core/src/curve_ops.rs", ["point_at", "tangent_at"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind::RailProfile", "profile_center_and_normal"]),
+            ("crates/lamynus-app/src/session/ring_tools.rs", ["PROFILE_PLACER"]),
         ],
         "changed": [
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/curve_ops.rs",
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/session/ring_tools.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/ring_tools.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/curve_ops.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/session/ring_tools.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/ring_tools.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "Position is a Ratio in 0..1 and roll is an Angle in degrees; both are optional so older recipes replay at position 0 / roll 0.",
@@ -113,19 +113,19 @@ L3S = [
             (*APP_RING_TOOLS, "the_custom_rail_icon_records_a_validated_closed_rail_and_refuses_an_open_one"),
         ],
         "sources": [
-            ("crates/om9-core/src/curve_ops.rs", ["validate_ring_rail", "segments_cross", "point_on_segment"]),
-            ("crates/om9-core/src/producers.rs", ["RailSweepProducer", "closed_rail"]),
-            ("crates/om9-core/src/surface_kernel.rs", ["path_frames"]),
-            ("crates/om9-app/src/session/ring_tools.rs", ["CUSTOM_RAIL", "CUSTOM_RAIL_ADVANCED", "dispatch_custom_rail"]),
+            ("crates/lamynus-core/src/curve_ops.rs", ["validate_ring_rail", "segments_cross", "point_on_segment"]),
+            ("crates/lamynus-core/src/producers.rs", ["RailSweepProducer", "closed_rail"]),
+            ("crates/lamynus-core/src/surface_kernel.rs", ["path_frames"]),
+            ("crates/lamynus-app/src/session/ring_tools.rs", ["CUSTOM_RAIL", "CUSTOM_RAIL_ADVANCED", "dispatch_custom_rail"]),
         ],
         "changed": [
-            "crates/om9-core/src/curve_ops.rs",
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/surface_kernel.rs",
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/session/ring_tools.rs",
-            "crates/om9-core/tests/ring_tools.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/curve_ops.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/surface_kernel.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/session/ring_tools.rs",
+            "crates/lamynus-core/tests/ring_tools.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "The self-intersection test includes endpoint-touching crossings: a strict orientation-only test misses a bow-tie whose crossing lands exactly on a sample.",
@@ -136,7 +136,7 @@ L3S = [
         "id": "OM9-L3-04-02-005",
         "title": "Four Rail Profile Tool",
         "goal": "tag two cross-sections from four consistent rails and sweep them",
-        "positive": "four rails with consistent start/direction/span tag both profiles with om9.four-rail-profile metadata, and Sweep4 consumes them as one four-boundary surface",
+        "positive": "four rails with consistent start/direction/span tag both profiles with lamynus.four-rail-profile metadata, and Sweep4 consumes them as one four-boundary surface",
         "negative": "a selection that is not four rails plus two profiles is refused; the command does not insert metadata or a partial surface",
         "l4_count": 7,
         "tests": [
@@ -145,16 +145,16 @@ L3S = [
             (*SURFACE, "four_rail_profile_command_tags_profiles_then_sweep4_uses_them"),
         ],
         "sources": [
-            ("crates/om9-app/src/session/surface_edit.rs", ["FOUR_RAIL_PROFILE", "FOUR_RAIL_PROFILE_ICON", "handles_four_rail_profile", "label"]),
-            ("crates/om9-app/src/session/ring_tools.rs", ["FOUR_RAIL_PROFILE", "dispatch_ring_tool"]),
-            ("crates/om9-core/src/rhino_semantics.rs", ["FourRailProfile", "set_four_rail_profile"]),
+            ("crates/lamynus-app/src/session/surface_edit.rs", ["FOUR_RAIL_PROFILE", "FOUR_RAIL_PROFILE_ICON", "handles_four_rail_profile", "label"]),
+            ("crates/lamynus-app/src/session/ring_tools.rs", ["FOUR_RAIL_PROFILE", "dispatch_ring_tool"]),
+            ("crates/lamynus-core/src/rhino_semantics.rs", ["FourRailProfile", "set_four_rail_profile"]),
         ],
         "changed": [
-            "crates/om9-app/src/session/surface_edit.rs",
-            "crates/om9-app/src/session/ring_tools.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-app/src/session/surface_edit.rs",
+            "crates/lamynus-app/src/session/ring_tools.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "OM9-TOOLS-032 is an alias of the existing OM9-TOOLS-004 metadata command; both record the same stable command and label, so a recipe is not split by the icon used.",
@@ -175,18 +175,18 @@ L3S = [
             (*APP_RING_TOOLS, "the_profile_end_cap_refuses_an_open_curve_without_changing_the_document"),
         ],
         "sources": [
-            ("crates/om9-core/src/curve_ops.rs", ["merge_profile_sections", "profile_plane", "signed_area"]),
-            ("crates/om9-core/src/surface_ops.rs", ["planar_surface_from_curves"]),
-            ("crates/om9-core/src/surface_kernel.rs", ["surface", "cap_planar"]),
-            ("crates/om9-app/src/session/ring_tools.rs", ["PROFILE_MERGE", "PROFILE_END_CAP", "dispatch_profile_merge", "dispatch_profile_endcap"]),
+            ("crates/lamynus-core/src/curve_ops.rs", ["merge_profile_sections", "profile_plane", "signed_area"]),
+            ("crates/lamynus-core/src/surface_ops.rs", ["planar_surface_from_curves"]),
+            ("crates/lamynus-core/src/surface_kernel.rs", ["surface", "cap_planar"]),
+            ("crates/lamynus-app/src/session/ring_tools.rs", ["PROFILE_MERGE", "PROFILE_END_CAP", "dispatch_profile_merge", "dispatch_profile_endcap"]),
         ],
         "changed": [
-            "crates/om9-core/src/curve_ops.rs",
-            "crates/om9-app/src/session/ring_tools.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/ring_tools.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/curve_ops.rs",
+            "crates/lamynus-app/src/session/ring_tools.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/ring_tools.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "Winding is measured in the first section's fixed plane frame; a per-section basis would flip twice for a reversed loop and hide the change.",
@@ -205,18 +205,18 @@ L3S = [
             (*RING_TOOLS, "a_builder_ring_sweep_refuses_an_open_rail_and_accepts_a_custom_closed_one"),
         ],
         "sources": [
-            ("crates/om9-app/src/session/builder.rs", ["Controller::set_history_parameter", "Controller::recompute_history", "Controller::recompute_history_inner"]),
-            ("crates/om9-core/src/history_ops.rs", ["plan_recompute", "refresh_inputs"]),
-            ("crates/om9-core/src/producers.rs", ["RailSweepProducer", "recompute_registered"]),
-            ("crates/om9-app/src/session/ring_tools.rs", ["dispatch_ring_tool"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["Controller::set_history_parameter", "Controller::recompute_history", "Controller::recompute_history_inner"]),
+            ("crates/lamynus-core/src/history_ops.rs", ["plan_recompute", "refresh_inputs"]),
+            ("crates/lamynus-core/src/producers.rs", ["RailSweepProducer", "recompute_registered"]),
+            ("crates/lamynus-app/src/session/ring_tools.rs", ["dispatch_ring_tool"]),
         ],
         "changed": [
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/surface_kernel.rs",
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-core/tests/ring_tools.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/surface_kernel.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-core/tests/ring_tools.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "This build uses the OCCT registry, so the committed sweep is a B-Rep; the core reference backend test covers the analytic surface variant.",
@@ -236,16 +236,16 @@ L3S = [
             (*BUILDER_SESSION, "a_rail_profile_builder_reads_the_selected_rail_and_exposes_two_handles"),
         ],
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderHandle", "BuilderKind::RailProfile handles", "scale"]),
-            ("crates/om9-app/src/ui.rs", ["builder handle drag"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["handle read-outs"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderHandle", "BuilderKind::RailProfile handles", "scale"]),
+            ("crates/lamynus-app/src/ui.rs", ["builder handle drag"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["handle read-outs"]),
         ],
         "changed": [
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/ui.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-core/tests/builder_session.rs",
-            "crates/om9-app/tests/ring_tools.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/ui.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-core/tests/builder_session.rs",
+            "crates/lamynus-app/tests/ring_tools.rs",
         ],
         "notes": [
             "Handle drag deltas are projected millimetres times the handle scale; the position handle scales by 0.01 so one projected millimetre is 0.01 of the rail.",
@@ -331,7 +331,7 @@ def main() -> int:
         tests = [test for _, _, test in spec["tests"]]
 
         positive = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "positive",
             "input": spec["goal"],
@@ -340,7 +340,7 @@ def main() -> int:
             "notes": spec["notes"],
         }
         negative = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "negative",
             "expected": spec["negative"],
@@ -357,10 +357,10 @@ def main() -> int:
         ).hexdigest()
 
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": spec["id"],
             "title": spec["title"],
-            "owner": "om9-app Controller ring/profile tools over om9-core producer chain",
+            "owner": "lamynus-app Controller ring/profile tools over lamynus-core producer chain",
             "source_revision": revision,
             "checkout_dirty": dirty,
             "sources": [
@@ -402,7 +402,7 @@ def main() -> int:
                 receipt(package, binary, test) for package, binary, test in spec["tests"]
             ]
             l4 = {
-                "schema": "om9.m04.l4.receipt.v1",
+                "schema": "lamynus.m04.l4.receipt.v1",
                 "l3_id": spec["id"],
                 "title": spec["title"],
                 "generated_at_utc": generated,

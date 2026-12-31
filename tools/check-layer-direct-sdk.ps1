@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$base='H:/FreeCAD-src/build/om9-layer-edits'
+$base='H:/FreeCAD-src/build/lamynus-layer-edits'
 $sdk='C:/Program Files/Rhinoceros 5 (64-bit)/System/RhinoCommon.dll'
 $iron='C:/Program Files/Rhinoceros 5 (64-bit)/Plug-ins/IronPython'
 $proof=Join-Path $base 'docs/validation/layer-session'

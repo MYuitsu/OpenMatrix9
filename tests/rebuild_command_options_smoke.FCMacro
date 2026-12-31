@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import *
 import Part
 
@@ -10,10 +10,10 @@ def run():
     doc=App.newDocument('GenericRebuildOptions');doc.UndoMode=1
     source=doc.addObject('Part::Feature','Source');source.Shape=Part.makeCircle(3);doc.recompute();Gui.Selection.addSelection(source)
     source_name=source.Name;command('Rebuild')
-    d=next(x for x in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9RebuildDialog') if x.isVisible())
-    count=d.findChild(QtWidgets.QSpinBox,'OM9RebuildPointCount');degree=d.findChild(QtWidgets.QSpinBox,'OM9RebuildDegree');remove=d.findChild(QtWidgets.QCheckBox,'OM9RebuildDeleteInput')
+    d=next(x for x in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusRebuildDialog') if x.isVisible())
+    count=d.findChild(QtWidgets.QSpinBox,'LamynusRebuildPointCount');degree=d.findChild(QtWidgets.QSpinBox,'LamynusRebuildDegree');remove=d.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput')
     check('registered schema and current values','PointCount='+str(count.value()) in prompt() and 'DeleteInput=Yes' in prompt())
-    check('generic adapter uses exact Rebuild feature identity',field().property('om9OptionFeatureId')=='OM9-CURVE-009')
+    check('generic adapter uses exact Rebuild feature identity',field().property('lamynusOptionFeatureId')=='OM9-CURVE-009')
     accepted=count.value();editor=raw_edit(count,'NaN')
     check('raw native number reaches Rust without Qt clamp',count.value()==accepted and editor.text()=='NaN' and 'Invalid' in prompt())
     command('DeleteInput');command();check('unrelated toggle cannot commit unresolved native numeric draft',d.isVisible() and len(doc.Objects)==1)

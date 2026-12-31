@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The rest of the Matrix-style **Settings** menu for OM9 (SubD bezel, pull object to rail,
+//! The rest of the Matrix-style **Settings** menu for Lamynus (SubD bezel, pull object to rail,
 //! prong editor, prong on surface, bead on surface, metal from gems) and the **Boolean
 //! Builder** of the Cutters / Tools menus.
 #![allow(clippy::too_many_arguments, clippy::type_complexity)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, ObjectMatrix, Replacement, Reply, Selected, SelectedMesh,
     TransformOp, Vec3, Want, add, cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{load, save, selected_gems};
-use om9_addon_geom::csg::{self, Op};
-use om9_addon_geom::gems::PlacedGem;
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::{Path, Target, frame_matrix};
+use lamynus_addon_geom::cmd::{load, save, selected_gems};
+use lamynus_addon_geom::csg::{self, Op};
+use lamynus_addon_geom::gems::PlacedGem;
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::{Path, Target, frame_matrix};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::PI;
@@ -45,7 +45,7 @@ impl Interactive for SettingTools {
             other => return Err(format!("unknown command {other}")),
         };
         if r.done && matches!(e.command.as_str(), SUBD_BEZEL | METAL_PIECE) {
-            r.records.extend(om9_addon_geom::cmd::remember_style(e));
+            r.records.extend(lamynus_addon_geom::cmd::remember_style(e));
         }
         Ok(r)
     }
@@ -199,7 +199,7 @@ fn clay_bezel_mesh(
         return Err("seat crosses the bezel wall".into());
     }
     let inset = offset(foot.0);
-    om9_core::gem::validate_profile(&inset).map_err(|_| "seat crosses the gem outline")?;
+    lamynus_core::gem::validate_profile(&inset).map_err(|_| "seat crosses the gem outline")?;
     for i in 0..o.len() {
         let j = (i + 1) % o.len();
         let alignment = (inset[j][0] - inset[i][0]) * (o[j][0] - o[i][0])
@@ -658,7 +658,7 @@ fn on_surface(e: &Event) -> Reply {
                 if let Some(source) = &object.mesh {
                     let mut mesh = to_mesh(source);
                     for p in &mut mesh.vertices {
-                        *p = om9_addon_abi::session::apply(&matrix, *p);
+                        *p = lamynus_addon_abi::session::apply(&matrix, *p);
                     }
                     preview.push(mesh.geo("Object preview", None, None));
                 }
@@ -717,7 +717,7 @@ fn finish_on_surface(
 
 /// A path through the stone centers (with the end stones' far girdles for open lines).
 fn gem_path(gems: &[PlacedGem]) -> (Vec<Vec3>, bool, f64) {
-    let (order, closed) = om9_addon_geom::gems::chain(gems);
+    let (order, closed) = lamynus_addon_geom::gems::chain(gems);
     let pts: Vec<Vec3> = order.iter().map(|&i| gems[i].frame.origin).collect();
     let w = gems
         .iter()
@@ -927,7 +927,7 @@ fn boolean_preview_key(objects: &Objects, cutters: &[&Selected], op: Op, toleran
 
 #[cfg(test)]
 fn boolean_mesh(a: &Mesh, b: &Mesh, op: Op, tolerance: f64) -> Result<Mesh, String> {
-    use om9_core::{geometry::Mesh as CoreMesh, mesh_csg::{BooleanOp, CsgOptions, mesh_boolean}};
+    use lamynus_core::{geometry::Mesh as CoreMesh, mesh_csg::{BooleanOp, CsgOptions, mesh_boolean}};
     let options = CsgOptions { tolerance, ..CsgOptions::default() };
     if a.triangles.len().checked_add(b.triangles.len()).is_none_or(|n| n > options.max_triangles) {
         return Err("Boolean mesh input exceeds the triangle budget".into());
@@ -995,7 +995,7 @@ fn boolean_builder(e: &Event) -> Reply {
     let keep = e.flag("bb_keep_cutters", false);
     let sequential=e.flag("bb_one_by_one",false);
     let force=sequential && e.flag("bb_force",false);
-    let tolerance = e.number("_om9_document_tolerance_mm", om9_core::mesh_csg::CsgOptions::default().tolerance);
+    let tolerance = e.number("_lamynus_document_tolerance_mm", lamynus_core::mesh_csg::CsgOptions::default().tolerance);
     if !tolerance.is_finite() || tolerance <= 0.0 {
         return Reply::ask(format!("{label}: invalid document tolerance"), e.state.clone())
             .want(Want::Objects).refuse(format!("{label}: invalid document tolerance"));
@@ -1056,7 +1056,7 @@ fn boolean_builder(e: &Event) -> Reply {
     }
     let mut failed=std::collections::BTreeSet::new();
     let mut compute = |validate_output: bool| -> Result<Vec<(String, Mesh)>, String> {
-        use om9_core::{geometry::Mesh as CoreMesh, mesh_csg::{BooleanOp, CsgOptions, mesh_boolean_batch_cancellable}, transaction::Cancellation};
+        use lamynus_core::{geometry::Mesh as CoreMesh, mesh_csg::{BooleanOp, CsgOptions, mesh_boolean_batch_cancellable}, transaction::Cancellation};
         let options = CsgOptions { tolerance, ..CsgOptions::default() };
         let convert = |mesh: &SelectedMesh| -> Result<CoreMesh, String> {
             if mesh.triangles.len() > options.max_triangles { return Err("Boolean mesh input exceeds the triangle budget".into()); }
@@ -1073,7 +1073,7 @@ fn boolean_builder(e: &Event) -> Reply {
         let operation = match op { Op::Union => BooleanOp::Union, Op::Difference => BooleanOp::Difference, Op::Intersection => BooleanOp::Intersection };
         let cancel=Cancellation::default();
         let results = if sequential {
-            let (result,missed)=om9_core::mesh_csg::mesh_boolean_one_by_one(objects,tools,operation,options,force,&cancel).map_err(|e|e.to_string())?;
+            let (result,missed)=lamynus_core::mesh_csg::mesh_boolean_one_by_one(objects,tools,operation,options,force,&cancel).map_err(|e|e.to_string())?;
             failed.extend(missed.into_iter().map(|i|cutters[i].id.clone()));
             result
         } else {

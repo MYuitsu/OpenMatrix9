@@ -4,7 +4,7 @@
 #include <Geom_BSplineCurve.hxx>
 #include <iostream>
 #include <stdexcept>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void check(bool value,const char* name){if(!value)throw std::runtime_error(name);}
 int main(){try{
     ON::Begin();ON_3dPoint points[6];for(int i=0;i<6;++i)points[i]=ON_3dPoint(5*cos(i*ON_PI/3),5*sin(i*ON_PI/3),i%2);

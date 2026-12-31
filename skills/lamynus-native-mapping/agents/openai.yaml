@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · VB6 và Ghidra"
+  short_description: "Đối chiếu từng hàm native để hiểu hành vi gốc Matrix9"
+  default_prompt: "Dùng $lamynus-native-mapping để giải unknown của exact feature milestone specs qua procedure/VA đã chọn, phục vụ Rust Lamynus độc lập."

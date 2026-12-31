@@ -52,7 +52,7 @@ pub fn grid_line_kind(index: i32) -> u32 {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_grid_line_kind(index: i32) -> u32 {
+pub extern "C" fn lamynus_core_grid_line_kind(index: i32) -> u32 {
     grid_line_kind(index)
 }
 pub fn command(icon: &str) -> Option<&'static str> {
@@ -73,7 +73,7 @@ pub fn command(icon: &str) -> Option<&'static str> {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_view_rotation(slot: usize, axis: usize, plane: bool) -> f64 {
+pub extern "C" fn lamynus_core_view_rotation(slot: usize, axis: usize, plane: bool) -> f64 {
     VIEWS
         .get(slot)
         .and_then(|v| {
@@ -87,6 +87,6 @@ pub extern "C" fn om9_core_view_rotation(slot: usize, axis: usize, plane: bool) 
         .unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_view_perspective(slot: usize) -> bool {
+pub extern "C" fn lamynus_core_view_perspective(slot: usize) -> bool {
     VIEWS.get(slot).is_some_and(|v| v.perspective)
 }

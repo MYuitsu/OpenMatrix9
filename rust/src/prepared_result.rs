@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Owned prepared CAD GeometryResult, native master and inspected facts.
 use crate::builder_history::{Json,parse_document};
-use crate::prepared_cad::{om9_prepared_cad_admit,om9_native_cad_result_admit,om9_prepared_binding_field};
+use crate::prepared_cad::{lamynus_prepared_cad_admit,lamynus_native_cad_result_admit,lamynus_prepared_binding_field};
 use crate::units::Context;
 use std::collections::BTreeMap;
 use std::fmt::{self,Write};
@@ -70,7 +70,7 @@ pub(crate) fn native_attributes(v:&Json)->Result<(),u32>{
 }
 /// Bound persisted template metadata before a native JSON decoder or shape copy.
 pub fn validate_template_attributes(raw:&str,templates:usize)->Result<(),u32>{
- if !crate::native_builder_capability::om9_native_builder_counts(1,templates,1){return Err(2);}
+ if !crate::native_builder_capability::lamynus_native_builder_counts(1,templates,1){return Err(2);}
  if raw.is_empty(){return Ok(());} // Existing FCStd recipes did not capture attributes.
  let Json::Array(rows)=parse_document(raw,MAX_RESULT_BYTES,MAX_RESULT_NODES).map_err(|_|2u32)? else{return Err(1);};
  if rows.len()!=templates{return Err(1);}for row in &rows{crate::source_attributes::SourceAttributes::decode(row).map_err(|_|2u32)?;}Ok(())
@@ -78,7 +78,7 @@ pub fn validate_template_attributes(raw:&str,templates:usize)->Result<(),u32>{
 /// Caller retains one initialized immutable UTF8 allocation for this call.
 /// Header checks cannot prove pointer provenance; Rust retains no pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_builder_attributes_validate(input:*const u8,length:usize,templates:usize)->u32{
+pub unsafe extern "C" fn lamynus_builder_attributes_validate(input:*const u8,length:usize,templates:usize)->u32{
  if length>MAX_RESULT_BYTES||length>isize::MAX as usize||(!input.is_null()&&(input as usize).checked_add(length).is_none())
   ||(length!=0&&input.is_null()){return 2;}
  std::panic::catch_unwind(||{
@@ -90,14 +90,14 @@ fn binding(o:&BTreeMap<String,Json>)->Result<(),u32>{
  for (index,key) in ["name","layer","tolerance","locked","visible","color"].into_iter().enumerate(){
   let v=field(o,key)?;let(kind,value,count)=match v{
    Json::String(_)=>(1,0.,0),Json::Boolean(_)=>(3,0.,0),Json::Number(n)=>(2,*n,0),Json::Array(a)=>(4,0.,a.len()),_=>(5,0.,0)};
-  let status=om9_prepared_binding_field(index as u32,kind,value,count);if status!=0{return Err(status);}
+  let status=lamynus_prepared_binding_field(index as u32,kind,value,count);if status!=0{return Err(status);}
  }
  if let Json::Array(channels)=field(o,"color")? {for channel in channels{
-  let status=om9_prepared_binding_field(6,2,number(channel)?,0);if status!=0{return Err(status);}
+  let status=lamynus_prepared_binding_field(6,2,number(channel)?,0);if status!=0{return Err(status);}
  }}
  for key in ["source_uuid","class_name"] {if let Some(value)=o.get(key){if !matches!(value,Json::Other){text(value)?;}}}
  if let Some(value)=o.get("wire_density"){
-  let n=number(value)?;let status=om9_prepared_binding_field(7,6,n,0);if status!=0{return Err(status);}
+  let n=number(value)?;let status=lamynus_prepared_binding_field(7,6,n,0);if status!=0{return Err(status);}
  }
  Ok(())
 }
@@ -141,7 +141,7 @@ pub(crate) fn validate_native_snapshot(snapshot:&BTreeMap<String,Json>,validatio
  let root=number(field(snapshot,"native_shape_type")?)?;
  if root.fract()!=0. || !(0. ..=7.).contains(&root){return Err(1);}
  let representation=match root as u32{0|1=>"brep",2=>"solid",3=>"shell",4=>"trimmed_face",5=>"polycurve",6=>"curve",7=>"point",_=>return Err(1)};
- let admit=if builder{om9_native_cad_result_admit}else{om9_prepared_cad_admit};
+ let admit=if builder{lamynus_native_cad_result_admit}else{lamynus_prepared_cad_admit};
  let status=admit(root as u32,tri(field(validation,"native_valid")?)?,tri(field(validation,"valid_solid")?)?);
  if status!=0{return Err(status);}
  if text(field(snapshot,"ownership")?)?!="private_native_copy"{return Err(1);}
@@ -268,7 +268,7 @@ pub struct Summary {pub status:u32,pub reserved:u32,pub needed:usize}
 /// Synchronous initialized immutable UTF8 bytes and writable output; neither
 /// pointer retained. Null output/capacity0 queries; alloc/free stay caller-side.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_prepared_result_json(input:*const u8,length:usize,output:*mut u8,capacity:usize)->Summary {
+pub unsafe extern "C" fn lamynus_prepared_result_json(input:*const u8,length:usize,output:*mut u8,capacity:usize)->Summary {
  let rejected=|status|Summary{status,reserved:0,needed:0};
  if length==0||length>MAX_RESULT_BYTES||length>isize::MAX as usize{return rejected(2);}
  if input.is_null()||capacity>MAX_RESULT_BYTES||(!output.is_null()&&capacity>isize::MAX as usize)|| (output.is_null()&&capacity!=0){return rejected(1);}
@@ -284,9 +284,9 @@ pub unsafe extern "C" fn om9_prepared_result_json(input:*const u8,length:usize,o
  }).unwrap_or_else(|_|rejected(7))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_master_limit()->usize{MAX_MASTER_BYTES}
+pub extern "C" fn lamynus_prepared_master_limit()->usize{MAX_MASTER_BYTES}
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_result_limit()->usize{MAX_RESULT_BYTES}
+pub extern "C" fn lamynus_prepared_result_limit()->usize{MAX_RESULT_BYTES}
 
 #[cfg(test)]
 mod output_budget_tests {
@@ -325,7 +325,7 @@ mod output_budget_tests {
  #[test]
  fn output_budget_rejection_does_not_copy_into_the_caller_buffer(){
   let raw=request(&nested(61));let mut output=vec![0xa5;4096];
-  let result=unsafe{om9_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),output.len())};
+  let result=unsafe{lamynus_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),output.len())};
   assert_eq!(result.status,2);assert_eq!(result.needed,0);assert_eq!(output,vec![0xa5;4096]);
  }
 }

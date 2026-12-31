@@ -83,7 +83,7 @@ const ON_ClassId ON_Legacy::m_rtti("ON_Legacy", "ON_ArcCurve", MakeLegacy, "0000
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             runtime = root/'runtime.json'
-            binary = root/'OpenMatrix9Gui.pyd'
+            binary = root/'LamynusGui.pyd'
             binary.write_bytes(b'actual loaded binary')
             rows = [{'class_name': 'ON_Test', 'class_uuid': 'test', 'factory_available': True}]
             runtime.write_text(json.dumps({'classes': rows, 'ok': True}))

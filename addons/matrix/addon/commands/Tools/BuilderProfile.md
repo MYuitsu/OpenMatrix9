@@ -13,6 +13,8 @@ Tạo profile từ đường kín đồng phẳng hoặc chọn mẫu trong thư
 1. Chọn kiểu, rộng, cao.
 2. Bấm vị trí.
 
+Khi đã chọn một đường kín đồng phẳng, bật `Fit=Yes` để đặt chiều rộng và chiều cao theo kích thước đã nhập. `Origin=Yes` đưa tâm cạnh đáy của khung bao về gốc mặt phẳng. Nếu tắt Origin, Fit giữ nguyên vị trí tâm đáy.
+
 ## Tuỳ chọn (lệnh phụ)
 
 

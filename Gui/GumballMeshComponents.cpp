@@ -29,7 +29,7 @@
 #include <cmath>
 #include <limits>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 constexpr std::size_t pointBudget=131072, facetBudget=131072;
 bool finite(const Base::Vector3d& p) {
@@ -120,7 +120,7 @@ std::optional<GumballMeshComponentPick> pickGumballMeshComponent(
     }
     if(best<=threshold){
         result.kind=GumballMeshComponentKind::Vertex;result.first=ids[closest];
-        result.subelement="OM9MeshVertex:"+std::to_string(result.first);
+        result.subelement="LamynusMeshVertex:"+std::to_string(result.first);
         result.worldHighlightPoints[0]=world[closest];result.highlightPointCount=1;return result;
     }
     best=std::numeric_limits<double>::infinity();unsigned first=0,second=1;
@@ -132,7 +132,7 @@ std::optional<GumballMeshComponentPick> pickGumballMeshComponent(
     }
     if(best<=threshold){
         result.kind=GumballMeshComponentKind::Edge;result.first=ids[first];result.second=ids[second];
-        result.subelement="OM9MeshEdge:"+std::to_string(result.first)+":"+std::to_string(result.second);
+        result.subelement="LamynusMeshEdge:"+std::to_string(result.first)+":"+std::to_string(result.second);
         result.worldHighlightPoints={world[first],world[second]};result.highlightPointCount=2;
     }
     return result;
@@ -140,7 +140,7 @@ std::optional<GumballMeshComponentPick> pickGumballMeshComponent(
 
 void updateGumballMeshComponentHighlight(SoSeparator* root,
     const GumballMeshComponentPick* pick,double dpr) {
-    if(!root)return;root->removeAllChildren();root->setName("OM9MeshComponentHighlight");
+    if(!root)return;root->removeAllChildren();root->setName("LamynusMeshComponentHighlight");
     if(!pick||pick->kind==GumballMeshComponentKind::WholeMesh
        ||pick->highlightPointCount!=(pick->kind==GumballMeshComponentKind::Vertex?1u:2u)
        ||!std::isfinite(dpr)||dpr<=0)return;

@@ -4,7 +4,7 @@
 For each of the seven L3 it writes:
 
 * ``implementation/design/M01/<L3>/api.md``                 — typed API of that L3
-* ``implementation/design/M01/<L3>/source_crosswalk.json``   — legacy `rust/` source audit + OM9 owner
+* ``implementation/design/M01/<L3>/source_crosswalk.json``   — legacy `rust/` source audit + Lamynus owner
 * ``implementation/fixtures/M01/<L3>/{positive,negative}.json``
 * ``implementation/evidence/M01/<L3>/<L4-03>.target-test.log`` (focused run)
 * ``implementation/evidence/M01/<L3>/<L4-05>.regression.log``  (crate suite)
@@ -36,7 +36,7 @@ ITEMS = [
         "goal": "canonical internal lengths in millimeters",
         "positive": "Độ dài có kiểu trong milimét; số trần trong lệnh dùng đơn vị tài liệu, hậu tố tường minh thắng; token đơn vị không phân biệt hoa thường và chỉ có một bảng đơn vị.",
         "negative": "NaN/inf bị từ chối; đơn vị lạ là Unsupported; chữ số không parse được là Malformed.",
-        "owner": "crates/om9-core/src/units.rs, crates/om9-core/src/geometry.rs",
+        "owner": "crates/lamynus-core/src/units.rs, crates/lamynus-core/src/geometry.rs",
         "legacy": ["rust/src/units.rs", "tests: rust/tests/units.rs, numeric_units.rs, tolerances.rs"],
         "api": [
             "pub struct LengthMm { mm: f64 }   // #[serde(try_from = \"LengthRepr\")], wire {\"mm\": 2.5}",
@@ -51,8 +51,8 @@ ITEMS = [
             'UnitError::UnsupportedUnit { token }        -> Unsupported("unit")',
             'UnitError::Malformed                        -> Invalid("numeric text")',
         ],
-        "tests": [("cargo test -p om9-core --test units_parameters l3_001", "units_parameters"), ("cargo test -p om9-app --test command_options_and_repeat a_bare_option_number", "command_options_and_repeat"), ("cargo test -p om9-core --test l2_01_08_precision", "l2_01_08_precision")],
-        "regression": ["om9-core"],
+        "tests": [("cargo test -p lamynus-core --test units_parameters l3_001", "units_parameters"), ("cargo test -p lamynus-app --test command_options_and_repeat a_bare_option_number", "command_options_and_repeat"), ("cargo test -p lamynus-core --test l2_01_08_precision", "l2_01_08_precision")],
+        "regression": ["lamynus-core"],
         "legacy_decision": "ADAPT",
         "legacy_note": "Legacy `units.rs` owns the same ideas through a C ABI (Context/Dimension/UnitChangeMode). The portable part — canonical mm, unit tokens, checked conversion — is re-implemented in safe Rust with typed values; the FFI context and the C error codes are not ported.",
     },
@@ -62,7 +62,7 @@ ITEMS = [
         "goal": "angle inputs in degrees with robust radian conversion",
         "positive": "Góc lưu bằng độ; đổi radian chính xác tới 8.9e-16; text radian chuyển tường minh.",
         "negative": "|deg| vượt MAX_ABS_DEGREES bị OutOfRange; radian không đọc lại được thành độ.",
-        "owner": "crates/om9-core/src/units.rs",
+        "owner": "crates/lamynus-core/src/units.rs",
         "legacy": ["rust/src/units.rs (Dimension/AngleRadians)", "rust/src/core_angle.rs"],
         "api": [
             "pub const MAX_ABS_DEGREES: f64 = 1.0e6;",
@@ -77,10 +77,10 @@ ITEMS = [
             'UnitError::OutOfRange { dimension: Angle, .. } -> Invalid("numeric value range")',
             'UnitError::NonFinite { dimension: Angle }      -> Invalid("finite numeric value")',
         ],
-        "tests": [("cargo test -p om9-core --test units_parameters l3_002", "units_parameters"), ("cargo test -p om9-core --test l2_01_08_precision", "l2_01_08_precision")],
-        "regression": ["om9-core"],
+        "tests": [("cargo test -p lamynus-core --test units_parameters l3_002", "units_parameters"), ("cargo test -p lamynus-core --test l2_01_08_precision", "l2_01_08_precision")],
+        "regression": ["lamynus-core"],
         "legacy_decision": "ADAPT",
-        "legacy_note": "Legacy angle handling lives inside the C context (angular_rad) and `core_angle.rs`. OM9 keeps degrees as the stored unit and makes the radian boundary explicit; no native call is needed.",
+        "legacy_note": "Legacy angle handling lives inside the C context (angular_rad) and `core_angle.rs`. Lamynus keeps degrees as the stored unit and makes the radian boundary explicit; no native call is needed.",
     },
     {
         "n": "003",
@@ -88,7 +88,7 @@ ITEMS = [
         "goal": "tolerance policy for small jewelry geometry",
         "positive": "Tài liệu có một policy tuyệt đối/tương đối/góc lưu kèm tài liệu (admitted ở schema 4); tài liệu mới dùng policy template tường minh; mutation là một Undo, không đổi context_revision.",
         "negative": "Giá trị sai bị từ chối theo tên trường; tài liệu không khai báo policy trả Missing, không bịa mặc định.",
-        "owner": "crates/om9-core/src/history.rs, model.rs, transaction.rs",
+        "owner": "crates/lamynus-core/src/history.rs, model.rs, transaction.rs",
         "legacy": ["rust/src/tolerances.rs", "rust/src/units.rs (Context.absolute_mm/relative_ratio)"],
         "api": [
             "impl Tolerance { pub fn try_new(absolute_mm: f64, relative: f64, angular_rad: f64) -> Result<Self>;",
@@ -102,10 +102,10 @@ ITEMS = [
             'Missing("document tolerance") — no default is invented',
             'Stale("document tolerance revision")',
         ],
-        "tests": [("cargo test -p om9-core --test document_tolerance", "document_tolerance"), ("cargo test -p om9-archive --test document_identity_round_trip a_document_tolerance", "document_identity_round_trip"), ("cargo test -p om9-core --test l2_01_08_precision", "l2_01_08_precision")],
-        "regression": ["om9-core", "om9-archive"],
+        "tests": [("cargo test -p lamynus-core --test document_tolerance", "document_tolerance"), ("cargo test -p lamynus-archive --test document_identity_round_trip a_document_tolerance", "document_identity_round_trip"), ("cargo test -p lamynus-core --test l2_01_08_precision", "l2_01_08_precision")],
+        "regression": ["lamynus-core", "lamynus-archive"],
         "legacy_decision": "ADAPT",
-        "legacy_note": "Legacy keeps tolerance inside the unit Context; OM9 makes it a document-level policy with its own mutation so it is auditable and undoable.",
+        "legacy_note": "Legacy keeps tolerance inside the unit Context; Lamynus makes it a document-level policy with its own mutation so it is auditable and undoable.",
     },
     {
         "n": "004",
@@ -113,7 +113,7 @@ ITEMS = [
         "goal": "length, angle, count and ratio typed parameter values",
         "positive": "Value giữ đúng chiều; đọc lại bằng as_length/as_angle/as_count/as_ratio.",
         "negative": "Số trần không phải length/angle; count 2.5 là NotAnInteger; sai chiều là WrongDimension.",
-        "owner": "crates/om9-core/src/request.rs",
+        "owner": "crates/lamynus-core/src/request.rs",
         "legacy": ["rust/src/command_options.rs", "rust/src/units.rs (Dimension)", "rust/src/typed option parsing"],
         "api": [
             "impl Value { pub fn length(LengthMm) -> Self; pub fn angle(AngleDeg) -> Self;",
@@ -128,10 +128,10 @@ ITEMS = [
             'UnitError::WrongDimension { .. }   -> Invalid("numeric dimension")',
             'UnitError::NotAnInteger { .. }     -> Invalid("integer value")',
         ],
-        "tests": [("cargo test -p om9-core --test units_parameters l3_004", "units_parameters")],
-        "regression": ["om9-core"],
+        "tests": [("cargo test -p lamynus-core --test units_parameters l3_004", "units_parameters")],
+        "regression": ["lamynus-core"],
         "legacy_decision": "ADAPT",
-        "legacy_note": "Legacy `command_options.rs` carries dimensioned option values through C; OM9 keeps the typed value in Rust and reads it back typed.",
+        "legacy_note": "Legacy `command_options.rs` carries dimensioned option values through C; Lamynus keeps the typed value in Rust and reads it back typed.",
     },
     {
         "n": "005",
@@ -139,7 +139,7 @@ ITEMS = [
         "goal": "min/max, increment and invalid-number validation",
         "positive": "Domain Number chỉ nhận Quantity cùng chiều, trong [min,max], đúng bước.",
         "negative": "Số trần bị MissingUnit; sai bước là Invalid(\"numeric option step\"); schema sai bị từ chối trước mọi giá trị.",
-        "owner": "crates/om9-core/src/request.rs",
+        "owner": "crates/lamynus-core/src/request.rs",
         "legacy": ["rust/src/command_option_schemas.rs", "rust/src/command_options.rs"],
         "api": [
             "OptionDomain::Number { dimension, min, min_inclusive, max, step: Option<f64> }",
@@ -151,8 +151,8 @@ ITEMS = [
             'Invalid("missing unit") — a bare number never satisfies a Number domain',
             'Invalid("numeric option domain") — outside range / non-integral count',
         ],
-        "tests": [("cargo test -p om9-core --test units_parameters l3_005", "units_parameters")],
-        "regression": ["om9-core"],
+        "tests": [("cargo test -p lamynus-core --test units_parameters l3_005", "units_parameters")],
+        "regression": ["lamynus-core"],
         "legacy_decision": "PORT",
         "legacy_note": "Legacy schemas carry range/step through the C option layer; the rule is ported into the Rust request schema and is now enforced before any value is admitted.",
     },
@@ -162,7 +162,7 @@ ITEMS = [
         "goal": "preserve numeric dimensional semantics in project data",
         "positive": "Wire form có tag đơn vị, round-trip bit-chính-xác cho f64.",
         "negative": "Payload radian không đọc được thành độ; số trần không đọc được thành mm.",
-        "owner": "crates/om9-core/src/units.rs, request.rs",
+        "owner": "crates/lamynus-core/src/units.rs, request.rs",
         "legacy": ["rust/src/units.rs", "rust/src/prepared_result.rs (stored options)"],
         "api": [
             "serde wire: LengthMm {\"mm\":..}, AngleDeg {\"deg\":..}, AngleRad {\"rad\":..}; other keys refused by deny_unknown_fields",
@@ -172,10 +172,10 @@ ITEMS = [
             'a degrees payload cannot deserialize into LengthMm (and vice versa)',
             'a bare number cannot deserialize into a typed unit value',
         ],
-        "tests": [("cargo test -p om9-core --test units_parameters l3_006", "units_parameters")],
-        "regression": ["om9-core"],
+        "tests": [("cargo test -p lamynus-core --test units_parameters l3_006", "units_parameters")],
+        "regression": ["lamynus-core"],
         "legacy_decision": "ADAPT",
-        "legacy_note": "Legacy stored a raw f64 with a separate context; OM9 stores the unit in the value, so a stored number can never be read with the wrong dimension.",
+        "legacy_note": "Legacy stored a raw f64 with a separate context; Lamynus stores the unit in the value, so a stored number can never be read with the wrong dimension.",
     },
     {
         "n": "007",
@@ -183,11 +183,11 @@ ITEMS = [
         "goal": "local and world numeric point representations",
         "positive": "CPlane là frame có kiểu: local (1,2,3) trên plane dịch ([10,20,30]) thành world (13,21,32); to_local là nghịch đảo.",
         "negative": "Local point không có frame là Missing; ngữ pháp x,y[,z] và nhãn lỗi giữ nguyên.",
-        "owner": "crates/om9-core/src/coords.rs, crates/om9-scene/src/camera.rs, crates/om9-app/src/session.rs",
+        "owner": "crates/lamynus-core/src/coords.rs, crates/lamynus-scene/src/camera.rs, crates/lamynus-app/src/session.rs",
         "legacy": ["rust/src/coordinates.rs", "rust/src/coordinate_input.rs", "rust/src/cplanes.rs"],
         "api": [
             "coords::{WorldPoint, LocalPoint, LocalFrame, CoordinateInput, resolve, parse_local}",
-            "impl LocalFrame for om9_scene::camera::CPlane { to_world = CPlane::point; to_local = dot with x, y, normal }",
+            "impl LocalFrame for lamynus_scene::camera::CPlane { to_world = CPlane::point; to_local = dot with x, y, normal }",
             "session.rs parses with coords::parse_local(text, unit) then coords::resolve(Local, Some(&plane))",
         ],
         "errors": [
@@ -195,12 +195,12 @@ ITEMS = [
             'Invalid("x,y[,z] coordinate") / Invalid("coordinate number") / Invalid("length conversion")',
         ],
         "tests": [
-            ("cargo test -p om9-core --test coordinates", "coordinates"),
-            ("cargo test -p om9-scene --test coordinate_frame", "coordinate_frame"),
+            ("cargo test -p lamynus-core --test coordinates", "coordinates"),
+            ("cargo test -p lamynus-scene --test coordinate_frame", "coordinate_frame"),
         ],
-        "regression": ["om9-core", "om9-scene"],
+        "regression": ["lamynus-core", "lamynus-scene"],
         "legacy_decision": "PORT",
-        "legacy_note": "Legacy coordinate input is portable logic; OM9 ports the grammar and the error labels unchanged and makes the frame an explicit typed parameter instead of an implicit context.",
+        "legacy_note": "Legacy coordinate input is portable logic; Lamynus ports the grammar and the error labels unchanged and makes the frame an explicit typed parameter instead of an implicit context.",
     },
 ]
 
@@ -251,7 +251,7 @@ def design_api(row: dict) -> str:
 def crosswalk(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.source_crosswalk.v1",
+        "schema": "lamynus.m01.source_crosswalk.v1",
         "task_id": f"OM9-L4-01-08-{n}-01",
         "l3_id": f"OM9-L3-01-08-{n}",
         "l3_title": row["title"],
@@ -271,7 +271,7 @@ def crosswalk(row: dict) -> dict:
             "code is copied verbatim."
         ),
         "verified_utc": UTC,
-        "om9_owner": row["owner"],
+        "lamynus_owner": row["owner"],
         "runtime_tests": [command for command, _ in row["tests"]],
     }
 
@@ -279,20 +279,20 @@ def crosswalk(row: dict) -> dict:
 def fixture(row: dict) -> tuple[dict, dict]:
     n = row["n"]
     positive = {
-        "schema": "om9.m01.fixture.v1",
+        "schema": "lamynus.m01.fixture.v1",
         "l3": f"OM9-L3-01-08-{n}",
         "l4": f"OM9-L4-01-08-{n}-02",
         "title": row["title"],
-        "case": f"om9-l3-01-08-{n}-positive",
+        "case": f"lamynus-l3-01-08-{n}-positive",
         "positive_oracle": row["positive"],
         "runtime_tests": [command for command, _ in row["tests"]],
     }
     negative = {
-        "schema": "om9.m01.fixture.v1",
+        "schema": "lamynus.m01.fixture.v1",
         "l3": f"OM9-L3-01-08-{n}",
         "l4": f"OM9-L4-01-08-{n}-02",
         "title": row["title"],
-        "case": f"om9-l3-01-08-{n}-negative",
+        "case": f"lamynus-l3-01-08-{n}-negative",
         "negative_oracle": row["negative"],
         "refusals": row["errors"],
         "runtime_tests": [command for command, _ in row["tests"]],
@@ -303,7 +303,7 @@ def fixture(row: dict) -> tuple[dict, dict]:
 def ui_review(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.ui-review.v1",
+        "schema": "lamynus.m01.ui-review.v1",
         "task_id": f"OM9-L4-01-08-{n}-05",
         "l3_id": f"OM9-L3-01-08-{n}",
         "title": row["title"],

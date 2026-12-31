@@ -13,9 +13,9 @@
 #include <QApplication>
 #include <QThread>
 #include <stdexcept>
-extern "C" unsigned om9_native_cage_capability(unsigned,OpenMatrix9Gui::NativeCageRequest);
-extern "C" unsigned om9_cage_session_capability(const void*,unsigned,unsigned,unsigned);
-namespace OpenMatrix9Gui {
+extern "C" unsigned lamynus_native_cage_capability(unsigned,LamynusGui::NativeCageRequest);
+extern "C" unsigned lamynus_cage_session_capability(const void*,unsigned,unsigned,unsigned);
+namespace LamynusGui {
 namespace {
 void decision(unsigned status,const std::string& operation,const std::string& identity){
     if(status==7)return;
@@ -24,9 +24,9 @@ void decision(unsigned status,const std::string& operation,const std::string& id
 }
 }
 void validateNativeCageCapability(unsigned representation,const NativeCageRequest& request,
-    const std::string& operation,const std::string& identity){decision(om9_native_cage_capability(representation,request),operation,identity);}
+    const std::string& operation,const std::string& identity){decision(lamynus_native_cage_capability(representation,request),operation,identity);}
 void validateCageSessionCapability(const void* session,unsigned representation,unsigned stage,unsigned role,
-    const std::string& operation,const std::string& identity){decision(om9_cage_session_capability(session,representation,stage,role),operation,identity);}
+    const std::string& operation,const std::string& identity){decision(lamynus_cage_session_capability(session,representation,stage,role),operation,identity);}
 unsigned validateCageGeometryInput(App::DocumentObject& object,const std::string& operation,const std::function<void(unsigned)>& admission){
     const std::string context=operation+" input "+object.getNameInDocument()+": ";
     if(!qApp||QThread::currentThread()!=qApp->thread())throw std::runtime_error("KernelFailure: "+context+"native input requires the GUI thread");

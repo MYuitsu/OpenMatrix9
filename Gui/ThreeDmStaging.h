@@ -2,7 +2,7 @@
 #include "ThreeDmArchive.h"
 #include <QJsonObject>
 #include <QJsonArray>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 QJsonObject encodeExchangeItem(const ExchangeItem&,const std::filesystem::path&,int);
 // Versioned strict JSON is owned/validated by Rust; Qt carries it unchanged.
 QJsonObject encodeExchangeLayers(const ExchangeModel&,const std::string& document,std::uint64_t generation=0);

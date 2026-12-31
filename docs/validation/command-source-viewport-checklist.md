@@ -1,5 +1,27 @@
 # Danh sách kiểm tra nguồn chính xác và viewport theo lệnh
 
+**Ring Rail và Profile Placer · 31/12/2026.** [Kết quả và cách kiểm](2026-12-31-storage-profile-placer.md) gồm chọn vòng 16 mm, bấm mẫu Flat, so sánh tọa độ sau Undo và mở lại từ Icon History, kiểm hai giá trị Count và 14 mẫu đối xứng.
+
+**Tên mẫu dài, chọn nhiều đối tượng và Reset chấu · 30/12/2026.** [Kết quả và cách kiểm](2026-12-30-long-styles-mixed-selection.md) gồm kiểm tra tọa độ đường và điểm, kích thước bốn chấu, tên mẫu Signet ở các mức phóng và danh sách tùy chọn theo nguồn đã chọn.
+
+**Thư viện Builder và nguồn đã chọn · 30/12/2026.** [Các bước kiểm và kết quả](2026-12-30-builder-styles-and-selection.md) gồm lưu và mở mẫu, chọn rail, Fit và Origin của Profile, Copy và dán tên lệnh sau Undo. Tách kết quả Windows, kiểm hình học và lượt bấm trên egui.
+
+**Chuột và DPI · 30/12/2026.** [DupEdge trên Windows, Gem Loader và vùng bấm](2026-12-30-windows-mouse-dpi.md). [Danh sách lựa chọn ở bước đầu](2026-12-30-first-prompt-options.md) tách riêng khỏi các thao tác ở bước tiếp theo.
+
+**Đo sau khi lặp · 30/12/2026.** [289 trong 289 vị trí](2026-12-30-three-routes.md) với 285 mã riêng đã qua ít nhất một phép đo hình học hoặc trạng thái bằng CMD, menu và Icon History do lần bấm menu tạo ra. Chưa bao phủ mọi nhánh tùy chọn và chuột vật lý.
+
+**Hàng trên · 30/12/2026.** [Đối chiếu 65 mục đang bật](2026-12-30-three-routes.md#hàng-trên) qua CMD, menu và History đặt sẵn. Có kiểm riêng kết quả cùng History thật trên 17 mục Measure và 22 mục Utilities. File và View được kiểm theo hộp thoại, trạng thái hoặc điều kiện đầu vào. System 6 HD 3 View đang bị vô hiệu hóa.
+
+**Menu, CMD và Icon History · 2026-12-30.** [Bảng 289 vị trí](2026-12-30-command-routes.md) và [kết quả theo mức kiểm tra](2026-12-30-command-history.md). Đã kiểm bấm History với mã đặt sẵn trên chín nhóm. Có kiểm riêng 13 lệnh Curve và chín khối Solid sau khi tạo hình. Hai lệnh Curve 2 Views có kiểm tọa độ, Direction, Full, đổi thứ tự chọn và cập nhật khi di chuyển nguồn. Còn các nhánh nhập khác và kiểm chuột vật lý.
+
+**Curve · 2026-12-30.** [Blend và BlendCrv](2026-12-30-menu-mouse.md#blend-và-blendcrv) kiểm điểm đầu, tiếp tuyến, tay nắm, Shift, Alt, chọn cạnh trên khối, cắt và ghép, mở lại tệp và di chuyển nguồn. Còn kiểm mặt cong và chuột vật lý.
+
+**File và Utilities · 2026-12-30.** [Thư viện, mesh, độ sâu, bản vẽ và cạnh](2026-12-30-menu-mouse.md#user-library). Đã kiểm bản sao OM9, một mẫu 3DM, chọn biên để vá, căn đỉnh, Apply Mesh UVN, trích mesh hiển thị và bốn cấu hình GPU của Show Z Buffer. Đã sửa chọn vật sau khi gọi lệnh cho Utilities và biến thể Transform. Có thử Make2D, yêu cầu mở Stuller, kéo vùng in, ảnh GPU và tách gộp biên NURBS. Khi bật Matrix trên Windows còn System 6 HD 3 View chưa có xử lý trong 66 nút thuộc phạm vi. Đã kiểm chọn riêng cạnh để nối và tách, tách mặt lỗi có chẩn đoán, [15 lệnh Curve, ba lệnh Surface và chín khối cơ bản](2026-12-30-menu-mouse.md#curve-surface-solid). Còn nghiệm thu đủ thao tác trên desktop.
+
+**View, Transform và Solid · 2026-12-30.** [Thử menu và CMD](2026-12-30-menu-mouse.md). Zoom giữ lựa chọn, không ghi Undo. Bend, Taper và Set Points kiểm cả tọa độ. Cage Edit kiểm liên kết góc hộp với nguồn, còn kéo bằng chuột. Fillet Edge khôi phục hai cạnh, đo thể tích preview và từ chối nguồn cũ.
+
+**Main Menu · 2026-12-30.** [Bảng theo lệnh và bằng chứng](2026-12-30-menu-mouse.md). Đã so khởi động từ 289 vị trí biểu tượng với CMD và so nhấp phải với Enter ở 273 bước nhập đầu. Đã kiểm riêng hình học và Undo cho các nhánh Transform, Sweep2, Fillet Edge, Utilities, Measure và Cluster ghi trong bảng. Còn kiểm preview sớm, liên kết khi chọn trên GPU và toàn bộ chuỗi thao tác của từng lệnh.
+
 **Builder và TSClay · 2026-12-17.** [Kết quả tích hợp](2026-12-17-pr11-integration.md). Đã chạy đủ 18 lệnh Builder trong gói Matrix. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận thao tác chuột trực tiếp trên màn hình.
 
 **Mirror và Pipe · 2026-12-16.** [Đối xứng và cập nhật chấu](2026-12-16-mirror-pipe-history.md). Một lần Move trên đường gốc sau khi mở lại cập nhật ba bản sao và bốn khối BRep. Đã đối chiếu hình, mã đối tượng, Undo và Redo.
@@ -17,6 +39,10 @@
 **ExtractWireframe · 2026-12-13.** [Kiểm tra tích hợp](2026-12-13-integration-inventory.md). Đối chiếu riêng 12 cạnh hộp và 12 đường đẳng tham số theo vị trí trong không gian, giữ kiểm tra Undo và Redo. Còn lỗi thứ tự tạo sau khi mở lại dữ liệu cũ và các trường hợp mặt cong. Chưa kiểm tra lại trên desktop.
 
 **Signet Ring Builder · 2026-12-13.** [Kiểm thử thư viện](2026-12-13-canonical-brep-library.md). Đã kiểm tra quyền sở hữu dữ liệu nguồn khi xem trước và việc từ chối Apply nếu scene đã đổi. Cần kiểm tra tiếp bộ nhớ lưới, Undo và thao tác trên giao diện desktop.
+
+**Xoay nhẫn pavé · 2026-12-30.** [Kiểm thử Perspective phóng lớn](2026-12-30-pave-orbit.md). Thử 56 đối tượng, gồm 15 đá. So ảnh giữ và thả chuột, kiểm kích thước đích GPU và số mẫu trong lúc xoay. Shaded chỉ ẩn cạnh trong vùng lưới mượt chưa chọn. Không sửa lưới nguồn hay Undo.
+
+**Xoay, vật liệu và False Object · 2026-12-29.** [Kiểm tra GPU](2026-12-29-viewport-motion-materials.md). Đổi chế độ là thao tác hiển thị, không tạo hình hoặc thêm Undo. False Object kiểm tra mặt, mesh và BRep nguồn. Render View dùng bản xem trước GPU và chỉ ghép bóng đúng camera, phiên bản hình học và kích thước. Đã kiểm thử ảnh mặt rời, ống BRep hở hai đầu, mesh hở và cầu BRep kín.
 
 **F7, Show Grid và Ghosted · 2026-12-13.** [Kiểm tra viewport](2026-12-13-grid-ghosted.md). Thao tác hiển thị tức thời, không tạo hình nên không cần preview riêng. Đã đối chiếu ảnh GPU hai khối mesh, trạng thái tài liệu, Undo và điểm đầu Line khi ẩn lưới. Chưa thử bàn phím thật.
 
@@ -66,6 +92,8 @@ tái dùng, **không** thay thế trạng thái nghiệm thu cả lệnh.
 | Lệnh / ID runtime | Đã triển khai, cần tái dùng | Còn phải bổ sung hoặc kiểm chứng | Trạng thái theo hợp đồng mới | Evidence |
 |---|---|---|---|---|
 | Surface · 38 mục, gồm hai mục History | Mở lệnh trước khi chọn. So sánh Enter và nhấp phải ở lời nhắc đầu của 40 mã Matrix. Thử nhập số, Plane từ tâm, kéo Drape và chuyển bước History. | Cần thử tay các bước sau, chọn cạnh trên mặt đã cắt, tay nắm ở các mức DPI và cập nhật History. | MOT_PHAN | [Bảng kiểm Surface theo từng mục](surface-matrix8-9-input-audit.md) |
+| CMD · Enter OM9-L3-03-10-006 | 349 bước nhập đầu tiên, 11 nhóm Matrix. Kiểm tra Enter từ vùng vẽ và CMD, nhập nhanh, giữ phím, Polyline và Undo. | Chưa thử bàn phím thực tế, hình học, chọn nguồn và GPU ở mọi bước của từng lệnh. | MOT_PHAN | [Kiểm thử Enter](2026-12-29-default-enter.md) |
+| Curve · Polyline OM9-L3-03-16-001 | Mở từ biểu tượng, chọn hai đỉnh rồi Enter. Kiểm nhả phím đơn lẻ, CR/LF, nhập tọa độ, xem trước và bắt điểm End, kết quả và Undo trên lệnh tích hợp và Matrix. | Cần thử lại bàn phím và bộ gõ thực tế trên Windows. | MOT_PHAN | [Ca kiểm Enter](2026-12-29-polyline-enter.md) |
 | Curve · 58 ô menu và Mean Curve | So sánh Enter và nhấp phải tại lời nhắc đầu của 59 lệnh Matrix. Đã kiểm tra nhập số, kéo nét, Undo, tay nắm, chỉnh điểm nối và 10 biểu tượng phụ bằng kiểm thử giao diện hoặc thư viện. | Cần thử tay với cả hai cấu hình, chọn cạnh trên khối thật, snap qua đường nối, GPU và DPI. Chưa xác nhận mọi bước của từng lệnh. | MOT_PHAN | [Bảng kiểm Curve theo từng ô](curve-matrix8-9-input-audit.md) |
 | Open / Import 3DM · OM9-L2-01-13 | Hỏi riêng đơn vị mô hình, trang và block. Giữ block chưa đặt, TextDot và giá trị số của đám mây điểm. Cắt phần hiển thị của cùng lần nhập. Open tạo dự án mới, Import hỗ trợ Undo, block thiếu chi tiết giữ liên kết, SubD có lồng điều khiển. Cảnh báo khi bỏ liên kết lịch sử bị thiếu, hiệu chỉnh sai số block hoặc thay BRep lỗi bằng lưới | Tệp lưu trực tiếp từ Rhino 9, ánh xạ theo camera, chọn đối tượng qua mặt phẳng cắt và thao tác hộp thoại trên desktop | Đã kiểm tra tự động trên Windows, còn giới hạn | [Phục hồi 44 đối tượng](2026-12-27-rhino-import-recovery.md) · [93 tệp Rhino 6–9](2026-12-27-rhino-6-9-import-audit.md) · [Đối chiếu nguồn và đường hiển thị trên 619 BRep](2026-12-26-rhino-brep-display-wires.md) · [Rhino 5–9](2026-12-25-rhino-compatibility.md) · [Khôi phục hình học](2026-12-25-rhino5-import-recovery.md) |
 | `BuilderEternity` | Khi thiếu rail, chọn cỡ trong + Ring Rail rồi Start. RingWidth và Width dùng chung một giá trị. Danh sách đá, đổi cỡ, kéo tay nắm, nhập số và Styles. Preview, Apply, Undo qua hai đường gọi. | Bộ chọn đá gọn trong bảng. Chưa tái hiện toàn bộ Gem Loader. Chưa duyệt desktop. | MOT_PHAN | [Đối chiếu B2 342–343](2026-12-12-builder-manual.md) Prong Builder nhận bảy viên của Eternity và tạo 16 chấu. [MCP 13/12](2026-12-13-oval-pave-fixes.md) |

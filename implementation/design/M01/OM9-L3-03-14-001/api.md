@@ -1,8 +1,8 @@
 # OM9-L3-03-14-001 — Matrix Layer Category Palette (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**:
-manual test required). Implementation owner: `crates/om9-core/src/layers/category.rs`
-(model) with `crates/om9-app/src/ui/layers.rs` (palette) and
+manual test required). Implementation owner: `crates/lamynus-core/src/layers/category.rs`
+(model) with `crates/lamynus-app/src/ui/layers.rs` (palette) and
 `src/layer_command.rs` (the CMD path). Behaviour reference: Matrix8 book 1,
 pages 54-57, "The Layers Menu" (shipped with the milestone under `reference/`).
 
@@ -13,7 +13,7 @@ collision.*
 ## 1. Typed API
 
 ```rust
-// om9-core/src/layers/category.rs
+// lamynus-core/src/layers/category.rs
 pub enum PaletteGroup { Metals, Gems, User, Builders }   // the manual's four groups
 pub enum LayerCategory { Metals, Gems, User, Heads, Finger, Cutting, Creation }
 
@@ -34,7 +34,7 @@ impl PresetSlot {
     pub fn category_label(self) -> &'static str;      // "Lights" when uncategorised
 }
 
-// om9-app
+// lamynus-app
 impl MatrixApp {
     pub fn palette_categories(&self) -> [&'static str; 7];
     pub fn palette_slot_label(&self, number: u8) -> Option<&'static str>;

@@ -7,7 +7,7 @@
 //! The result is a closed polygon set re-triangulated and welded; T-junctions can remain
 //! along cut seams (fine for display, rendering and printing).
 use crate::mesh::Mesh;
-use om9_addon_abi::session::{Vec3, add, cross, dot, norm, scale, sub};
+use lamynus_addon_abi::session::{Vec3, add, cross, dot, norm, scale, sub};
 
 const EPS: f64 = 1e-7;
 
@@ -268,13 +268,13 @@ pub enum Op {
 ///
 /// The BSP trees are as deep as the meshes have faces (thousands for a metal piece cut by a
 /// channel), and building, clipping and dropping them recurse that deep. The host calls the
-/// add-on on its UI thread, whose stack is 1 MiB on Windows: OM9 closed without a word when
+/// add-on on its UI thread, whose stack is 1 MiB on Windows: Lamynus closed without a word when
 /// Boolean Builder cut a ring of 18 stones. The work runs on a thread with a large stack.
 pub fn boolean(a: &Mesh, b: &Mesh, op: Op) -> Mesh {
     const STACK: usize = 512 << 20;
     std::thread::scope(|scope| {
         let worker = std::thread::Builder::new()
-            .name("om9-csg".into())
+            .name("lamynus-csg".into())
             .stack_size(STACK)
             .spawn_scoped(scope, || boolean_on_this_thread(a, b, op));
         match worker {

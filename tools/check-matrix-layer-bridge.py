@@ -1,12 +1,12 @@
 """Real managed/native ABI proof; native host commit is a separate user run."""
 import json,subprocess
 from pathlib import Path
-root=Path('H:/FreeCAD-src/build/om9-layer-edits');runtime=root/'bridge/rhino5/runtime';proof=root/'docs/validation/layer-session'
+root=Path('H:/FreeCAD-src/build/lamynus-layer-edits');runtime=root/'bridge/rhino5/runtime';proof=root/'docs/validation/layer-session'
 manifest=json.loads((runtime/'manifest.json').read_text())
 layers=[dict(source_id='layer-'+str(i),parent_id=None,name='Slot '+str(i),path_components=['Slot '+str(i)],rgb=[i,125,251],locked=i==1,visible=i!=1,persistent_locked=None,persistent_visible=None) for i in range(32)]
 layers.append(dict(source_id='child',parent_id='layer-1',name='Own state',path_components=['Slot 1','Own state'],rgb=[31,71,131],locked=False,visible=True,persistent_locked=False,persistent_visible=True))
 source=dict(document_id='Matrix',generation='0',layers=layers,objects=[dict(id='ring',layer_id='child',locked=True,visible=False,color_source='ByObject',rgb=[211,19,81])],active_layer='layer-0')
-destination=dict(document_id='OM9',generation='9007199254740993',layers=[dict(layers[0],source_id='existing',rgb=[1,2,3])],objects=[],active_layer='existing')
+destination=dict(document_id='Lamynus',generation='9007199254740993',layers=[dict(layers[0],source_id='existing',rgb=[1,2,3])],objects=[],active_layer='existing')
 for name,value in [('matrix-abi-source.json',dict(version=1,snapshot=source)),('matrix-abi-destination.json',dict(version=1,snapshot=destination)),('matrix-abi-bindings.json',[dict(physical_id='archive-ring',source_id='ring')])]:
     (proof/name).write_text(json.dumps(value),encoding='utf-8')
 exe=runtime/'MatrixLayerAbiProof.exe'

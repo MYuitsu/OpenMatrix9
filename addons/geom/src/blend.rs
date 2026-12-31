@@ -2,7 +2,7 @@
 //! Curve blends: Bézier blends with Position … G4 continuity at each end (Blend, BlendCrv,
 //! Match), exact biarcs (ArcBlend), and the arc-length derivatives they match.
 use crate::pick::CurveRef;
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 /// Continuity at a blend end, as Rhino names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -423,7 +423,7 @@ pub fn arc_between(c: Vec3, p: Vec3, q: Vec3) -> Option<Geo> {
 mod tests {
     use super::*;
     use crate::eval_geo;
-    use om9_addon_abi::session::Selected;
+    use lamynus_addon_abi::session::Selected;
 
     fn cref(g: Geo) -> CurveRef {
         let pts = crate::nurbs::samples(&g, 64);

@@ -12,7 +12,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "ref/matrix/decompiled-ui/Matrix"
 NOTES = ROOT / "docs/private-algorithm-notes.json"
 

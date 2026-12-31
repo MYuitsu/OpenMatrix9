@@ -1,79 +1,79 @@
-use openmatrix9_rust::core_snaps::{Candidate, State};
-use openmatrix9_rust::core_snaps::{
-    om9_snap_end_pick, om9_snap_load, om9_snap_state, om9_snap_toggle,
+use lamynus_rust::core_snaps::{Candidate, State};
+use lamynus_rust::core_snaps::{
+    lamynus_snap_end_pick, lamynus_snap_load, lamynus_snap_state, lamynus_snap_toggle,
 };
 
 #[test]
-fn om9_snap_002_native_state_and_packed_candidates() {
-    let previous = om9_snap_state();
-    assert!(om9_snap_load(0));
-    assert!(om9_snap_toggle(2));
-    assert_eq!(om9_snap_state(), 2);
-    assert!(om9_snap_toggle(1));
-    assert_eq!(om9_snap_state(), 3);
-    assert!(!om9_snap_toggle(3));
-    assert!(!om9_snap_load(16));
-    assert_eq!(om9_snap_state(), 3);
+fn lamynus_snap_002_native_state_and_packed_candidates() {
+    let previous = lamynus_snap_state();
+    assert!(lamynus_snap_load(0));
+    assert!(lamynus_snap_toggle(2));
+    assert_eq!(lamynus_snap_state(), 2);
+    assert!(lamynus_snap_toggle(1));
+    assert_eq!(lamynus_snap_state(), 3);
+    assert!(!lamynus_snap_toggle(3));
+    assert!(!lamynus_snap_load(16));
+    assert_eq!(lamynus_snap_state(), 3);
     let candidates = [1., 2., 30., 9., 0., 4., 5., 60., 3., 4.];
     assert_eq!(
-        unsafe { om9_snap_end_pick(candidates.as_ptr(), 2, 0., 0., 5.) },
+        unsafe { lamynus_snap_end_pick(candidates.as_ptr(), 2, 0., 0., 5.) },
         1
     );
     assert_eq!(
-        unsafe { om9_snap_end_pick(std::ptr::null(), 2, 0., 0., 5.) },
+        unsafe { lamynus_snap_end_pick(std::ptr::null(), 2, 0., 0., 5.) },
         usize::MAX
     );
     assert_eq!(
-        unsafe { om9_snap_end_pick(candidates.as_ptr(), usize::MAX, 0., 0., 5.) },
+        unsafe { lamynus_snap_end_pick(candidates.as_ptr(), usize::MAX, 0., 0., 5.) },
         usize::MAX
     );
-    assert!(om9_snap_toggle(1));
-    assert_eq!(om9_snap_state(), 2);
+    assert!(lamynus_snap_toggle(1));
+    assert_eq!(lamynus_snap_state(), 2);
     assert_eq!(
-        unsafe { om9_snap_end_pick(candidates.as_ptr(), 2, 0., 0., 5.) },
+        unsafe { lamynus_snap_end_pick(candidates.as_ptr(), 2, 0., 0., 5.) },
         usize::MAX
     );
-    assert!(om9_snap_load(5));
+    assert!(lamynus_snap_load(5));
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 4)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 4)
         },
         1
     );
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 2)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 2)
         },
         usize::MAX
     );
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 3)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 3)
         },
         usize::MAX
     );
-    assert!(om9_snap_toggle(1));
+    assert!(lamynus_snap_toggle(1));
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 4)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 4)
         },
         usize::MAX
     );
-    assert!(om9_snap_load(9));
+    assert!(lamynus_snap_load(9));
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 8)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 8)
         },
         1
     );
-    assert!(om9_snap_toggle(8));
+    assert!(lamynus_snap_toggle(8));
     assert_eq!(
         unsafe {
-            openmatrix9_rust::core_snaps::om9_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 8)
+            lamynus_rust::core_snaps::lamynus_snap_mode_pick(candidates.as_ptr(), 2, 0., 0., 5., 8)
         },
         usize::MAX
     );
-    assert!(om9_snap_load(previous));
+    assert!(lamynus_snap_load(previous));
 }
 fn candidate(x: f64, y: f64) -> Candidate {
     Candidate {
@@ -82,7 +82,7 @@ fn candidate(x: f64, y: f64) -> Candidate {
     }
 }
 #[test]
-fn om9_snap_002_master_preserves_mode_and_state_roundtrips() {
+fn lamynus_snap_002_master_preserves_mode_and_state_roundtrips() {
     let mut state = State::default();
     state.toggle_end();
     assert!(state.end && !state.enabled);
@@ -96,7 +96,7 @@ fn om9_snap_002_master_preserves_mode_and_state_roundtrips() {
     assert!(State::decode(16).is_none());
 }
 #[test]
-fn om9_snap_002_selects_nearest_projected_candidate_within_aperture() {
+fn lamynus_snap_002_selects_nearest_projected_candidate_within_aperture() {
     let state = State {
         enabled: true,
         end: true,
@@ -128,7 +128,7 @@ fn om9_snap_002_selects_nearest_projected_candidate_within_aperture() {
     );
 }
 #[test]
-fn om9_snap_002_rejects_invalid_projection_world_and_aperture() {
+fn lamynus_snap_002_rejects_invalid_projection_world_and_aperture() {
     let state = State {
         enabled: true,
         end: true,
@@ -154,7 +154,7 @@ fn om9_snap_002_rejects_invalid_projection_world_and_aperture() {
 }
 
 #[test]
-fn om9_snap_007_point_mode_preserves_other_choices() {
+fn lamynus_snap_007_point_mode_preserves_other_choices() {
     let mut state = State::decode(7).unwrap();
     state.toggle_point();
     assert_eq!(state.encoded(), 15);
@@ -164,13 +164,13 @@ fn om9_snap_007_point_mode_preserves_other_choices() {
     state.toggle_point();
     assert_eq!(state.encoded(), 6);
     assert_eq!(
-        openmatrix9_rust::core_snaps::command("ToolsObjectSnapPoint"),
+        lamynus_rust::core_snaps::command("ToolsObjectSnapPoint"),
         Some("Osnap P")
     );
 }
 
 #[test]
-fn om9_snap_003_mid_mode_is_independent_and_preserved_by_master() {
+fn lamynus_snap_003_mid_mode_is_independent_and_preserved_by_master() {
     let mut state = State::default();
     state.toggle_mid();
     assert!(state.mid && !state.end && !state.enabled);
@@ -183,7 +183,7 @@ fn om9_snap_003_mid_mode_is_independent_and_preserved_by_master() {
     state.toggle_mid();
     assert_eq!(state.encoded(), 2);
     assert_eq!(
-        openmatrix9_rust::core_snaps::command("ToolsObjectSnapMidpoint"),
+        lamynus_rust::core_snaps::command("ToolsObjectSnapMidpoint"),
         Some("Osnap M")
     );
 }

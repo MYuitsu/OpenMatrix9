@@ -6,12 +6,12 @@
 #include <Mod/Part/App/PartFeature.h>
 #include <fastsignals/signal.h>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct PreparedSurfaceOutput;
 // A native document feature. Its namespace also identifies the module loaded
 // by FreeCAD's type system when restoring an FCStd without an active workbench.
 class SurfaceHistory final : public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::SurfaceHistory);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::SurfaceHistory);
 public:
     SurfaceHistory();
     ~SurfaceHistory() override;
@@ -20,13 +20,13 @@ public:
     // Native document notifications schedule these placement dependencies.
     App::PropertyLinkListHidden PlacementSources;
     App::PropertyString SurfaceOptions;
-    App::PropertyString OM9FeatureId;
-    App::PropertyString OM9Command;
-    App::PropertyString OM9GeometryResult;
+    App::PropertyString LamynusFeatureId;
+    App::PropertyString LamynusCommand;
+    App::PropertyString LamynusGeometryResult;
     App::PropertyBool HistoryEnabled;
     App::PropertyBool UpdateHistory;
     short mustExecute() const override;
-    void initialize(const PreparedSurfaceOutput&, const std::vector<SurfaceInput>&, const OpenMatrix9Gui::SurfaceOptions&);
+    void initialize(const PreparedSurfaceOutput&, const std::vector<SurfaceInput>&, const LamynusGui::SurfaceOptions&);
     void onLostLinkToObject(App::DocumentObject*) override;
 protected:
     App::DocumentObjectExecReturn* execute() override;

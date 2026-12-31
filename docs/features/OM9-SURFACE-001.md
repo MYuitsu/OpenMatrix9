@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-SURFACE-001](../../OpenMatrix9_Codex_Spec_v2/specs/03-surface/om9-surface-001-sweep-1.md) · [OM9-SURFACE-002](../../OpenMatrix9_Codex_Spec_v2/specs/03-surface/om9-surface-002-sweep-1-history.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-SURFACE-001](../../Lamynus_Codex_Spec_v2/specs/03-surface/lamynus-surface-001-sweep-1.md) · [OM9-SURFACE-002](../../Lamynus_Codex_Spec_v2/specs/03-surface/lamynus-surface-002-sweep-1-history.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-SURFACE-001 — Sweep 1
 
@@ -30,15 +30,15 @@ Full results/conversion/maps/ownership mọi family còn mở; **RCORE-01 đang 
 [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-surface-history-admission.md).
 <!-- rhino-core-surface-history-admission-20261011:end -->
 
-Menu ID: `OM9_SurfaceSweepSweep1Rail`. CMD alias: `Sweep1`.
+Menu ID: `LAMYNUS_SurfaceSweepSweep1Rail`. CMD alias: `Sweep1`.
 Verified supported slice: 2026-10-09; full feature remains partially implemented.
 
 ## Reference and implementation contract
 
 Matrix 8 Book 1 PDF pp.180–183 (printed pp.170–173) were read through the
 Sweep 1 continuation. The package now lives under
-`Mod/OpenMatrix9/OpenMatrix9_Codex_Spec_v1`; the requested `ref/matrix9` prefix
-is absent. Algorithm choices and bounds below are OM9 decisions.
+`Mod/Lamynus/Lamynus_Codex_Spec_v1`; the requested `ref/matrix9` prefix
+is absent. Algorithm choices and bounds below are Lamynus decisions.
 
 - Rust owns identity, ordered selection, Chain Edges state and option policy.
   C++/Qt uses native Part/OpenCascade geometry; Python registers the workbench.
@@ -75,7 +75,7 @@ is absent. Algorithm choices and bounds below are OM9 decisions.
 - OK rebuilds a non-null valid uncapped surface/shell before one transaction.
   Errors disable OK and create no partial output. Esc/Cancel, document close/
   switch and workbench deactivation remove preview. Output retains sources,
-  `OM9FeatureId`, `OM9Command`, `SourceCurves` and `SurfaceOptions`.
+  `LamynusFeatureId`, `LamynusCommand`, `SourceCurves` and `SurfaceOptions`.
   Native Undo/Redo and FCStd preserve settings, source links and world placement.
   History OFF creates a snapshot. History ON creates a persistent native
   associative feature; see [advanced options](surface-advanced-options.md).

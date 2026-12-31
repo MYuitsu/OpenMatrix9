@@ -6,7 +6,7 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 QJsonArray checks,cases;
 void check(bool v,const char* name){checks.append(QJsonObject{{"name",name},{"passed",v}});if(!v)throw ExchangeError(name);}

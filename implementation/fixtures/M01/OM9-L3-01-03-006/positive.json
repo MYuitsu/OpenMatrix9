@@ -1,10 +1,10 @@
 {
-  "schema": "om9.m01.fixture.v1",
+  "schema": "lamynus.m01.fixture.v1",
   "l3": "OM9-L3-01-03-006",
   "l4": "OM9-L4-01-03-006-02",
   "title": "Layer Selection Visibility Rules",
-  "case": "om9-l3-01-03-006-positive",
-  "runtime_tests": "om9-core/tests/document_graph.rs::l3_006_a_hidden_layer_hides_and_a_locked_layer_denies_editing|l3_006_a_locked_layer_refuses_the_write_without_mutating_the_document",
+  "case": "lamynus-l3-01-03-006-positive",
+  "runtime_tests": "lamynus-core/tests/document_graph.rs::l3_006_a_hidden_layer_hides_and_a_locked_layer_denies_editing|l3_006_a_locked_layer_refuses_the_write_without_mutating_the_document",
   "positive_oracle": "see cases",
   "cases": [
     {

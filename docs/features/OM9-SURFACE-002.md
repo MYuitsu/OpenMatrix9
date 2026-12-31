@@ -32,7 +32,7 @@ forces associative output. Reference: Matrix 8 Book1 PDF183 / printed173.
 The manual describes automatic rebuilding after rail/profile edits and Closed
 Yes only for a closed rail with at least two profiles.
 
-Native `OpenMatrix9Gui::SurfaceHistory` retains ordered curve subreferences,
+Native `LamynusGui::SurfaceHistory` retains ordered curve subreferences,
 options and parent-frame dependencies. Direct child Shape edits detach its
 parents while descendants remain linked, according to the shared OM9-HISTORY-001
 contract. Undo restores those parents. Invalid/deleted sources clear the result

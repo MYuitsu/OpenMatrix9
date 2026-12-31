@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{geometry_frame::IDENTITY,gumball_owner::owner_scale};
+use lamynus_rust::{geometry_frame::IDENTITY,gumball_owner::owner_scale};
 #[test]
 fn owner_placement_must_be_a_rigid_right_handed_frame() {
     for kind in 1..=4 {

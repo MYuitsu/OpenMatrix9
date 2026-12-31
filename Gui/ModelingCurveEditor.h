@@ -3,7 +3,7 @@
 #include <QJsonObject>
 #include <string>
 namespace App {class Document;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct CurveEditRequest {QJsonObject basis;};
 struct CurveEditResult {bool changed=false;};
 CurveEditResult editModelingCurve(App::Document&,const std::string&,const CurveEditRequest&);

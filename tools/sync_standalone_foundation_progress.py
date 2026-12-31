@@ -32,16 +32,16 @@ def main():
     assert retained_current["status"] == "validated_selected_retained_current_cold_publication" and not retained_current["goal_complete"]
     assert native_tests + import_tests + retained_tests + retained_current_tests == workspace["ignored"]
     total_tests = workspace_tests + native_tests + import_tests + retained_tests + retained_current_tests
-    progress_path = ROOT / "docs/openmatrix9-progress.json"
+    progress_path = ROOT / "docs/lamynus-progress.json"
     progress = json.loads(progress_path.read_text(encoding="utf-8"))
     progress["updated_at"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).isoformat(timespec="seconds")
     item = next(i for i in progress["items"] if i.get("key") == "rcore00-standalone-foundation")
     item["scope"] = "RCORE-00 owned foundation/schema3 resources/source namespace ledger/archive/scene/session, actual Matrix9 UI, source import and selected current-geometry/retained-current export slices"
-    for path in ["crates/om9-scene", "tools/validate_standalone_ui.py",
+    for path in ["crates/lamynus-scene", "tools/validate_standalone_ui.py",
                  "docs/validation/2026-10-13-standalone-ui/ui-receipt.json",
                  "native", "tools/validate_standalone_opennurbs_probe.py",
-                 "docs/validation/2026-10-13-standalone-opennurbs-probe.json", "crates/om9-native-owner",
-                 "crates/om9-exchange", "tools/validate_standalone_exchange.py", "tools/validate_native_exchange_conversion.py",
+                 "docs/validation/2026-10-13-standalone-opennurbs-probe.json", "crates/lamynus-native-owner",
+                 "crates/lamynus-exchange", "tools/validate_standalone_exchange.py", "tools/validate_native_exchange_conversion.py",
                  "docs/validation/2026-10-13-standalone-exchange.json", "docs/validation/2026-10-13-standalone-native-conversion.json",
                  "tools/validate_standalone_resources.py", "docs/validation/2026-10-13-standalone-resources.json",
                  "tools/validate_native_source_inventory.py", "docs/validation/2026-10-13-standalone-native-source-inventory.json",
@@ -56,7 +56,7 @@ def main():
     item["evidence"].append("Matrix9 reference workspace; compact gray 300-point left sidebar, green pinned/unwrapped CMD with one protected document/editor state, authored SVG icons, exact view order/XZ-YZ CPlanes/positive colored axes, truthful disabled controls and numeric-draft focus restoration. Actual pointer/clipboard/Unicode history/IME ordering regressions pass; full UI/DPI/OS IME and performance acceptance stays open.")
     item["evidence"] = [e for e in item["evidence"] if not e.startswith("Matrix9 S6 viewport title menu;")]
     item["evidence"].append("Matrix9 S6 viewport title menu; exact ordered typed registry, visible unsupported preset/submenu gates, bounded scrolling and target radio state. Maximize/restore and Wireframe bind document/view/layout owners and independent action generation; clone rollback/fresh layout aliases refuse, menu keyboard owns focus, dismissal pointer/Escape preserve pending command and draft. 17 focused tests are a workspace subset; actual native window replay has six checks. Full Shaded/render/DPI/task-modal acceptance remains open.")
-    for path in ["crates/om9-app/src/viewport_menu.rs", "crates/om9-app/tests/viewport_title_menu.rs", "docs/validation/2026-10-14-viewport-title-menu/ui-receipt.json", "docs/validation/2026-10-14-viewport-title-menu.md"]:
+    for path in ["crates/lamynus-app/src/viewport_menu.rs", "crates/lamynus-app/tests/viewport_title_menu.rs", "docs/validation/2026-10-14-viewport-title-menu/ui-receipt.json", "docs/validation/2026-10-14-viewport-title-menu.md"]:
         if path not in item["outputs"]: item["outputs"].append(path)
     item["evidence"] = [e for e in item["evidence"] if not e.startswith("Native owner containment;")]
     item["evidence"].append("Native owner containment; suspended job assignment before entry, committed-memory/output/deadline/Cancel/descendant limits, exclusive nonblocking pipe captures and one bounded teardown clock for process/pipes/observed job accounting. No waiting Drop/reader thread; deterministic actual-pipe/failed-stop/accounting cases and 128 concurrent short jobs pass. Sorted session identity authority survives Undo/caller rollback; fresh UUID owner sessions prevent close/reopen and equal-counter cold aliases; legacy nil format data requires explicit runtime restore.")
@@ -69,7 +69,7 @@ def main():
     item["evidence"]=[e for e in item["evidence"] if not e.startswith("Strict native source inventory;")]
     item["evidence"].append("Strict native source inventory; schema2 DTO reads registered tables/keys/relations/original units/userdata descriptors with low-level completeness rejection. Exact geometry projection still requires host attribute/dependency/unit admission; SDK-decoded indices are explicit and original bytes remain authoritative. Independent native phased/custom-domain/mirrored Circle D0-D3 correspondence and exact full-turn/near-full policy verified. Full native family admission, opaque payload remap and merged preservation remain open.")
     item["evidence"] = [e for e in item["evidence"] if not e.startswith("Actual native source import;")]
-    item["evidence"].append("Actual native source import; immutable held source snapshots/hash-bound schema3, explicit model/page/definition resolutions and conjugated nested placement, strict native relation/projection closure. Default Preserve retains uncovered records; explicit Geometry diagnoses bound object/member/layer losses including parent/material color selectors. Fresh namespaces, atomic Undo/caller ownership, original cancellation, coordinator authority, private scene and receipt budgets verified; cold .om9 keeps bytes/definition contexts after source removal. Current-state native merge/full families/clipboard/Rhino5/app import remain open.")
+    item["evidence"].append("Actual native source import; immutable held source snapshots/hash-bound schema3, explicit model/page/definition resolutions and conjugated nested placement, strict native relation/projection closure. Default Preserve retains uncovered records; explicit Geometry diagnoses bound object/member/layer losses including parent/material color selectors. Fresh namespaces, atomic Undo/caller ownership, original cancellation, coordinator authority, private scene and receipt budgets verified; cold .lamx keeps bytes/definition contexts after source removal. Current-state native merge/full families/clipboard/Rhino5/app import remain open.")
     item["evidence"] = [e for e in item["evidence"] if not e.startswith("Original-wire preparation;")]
     item["evidence"].append("Original-wire preparation; version50 schema4 source/record/table/start/end hashes and complete decoded catalog bind immutable Resource bytes to same-held-FILE native owners. Rust keeps serialized/reference/SDK indexes distinct, validates original units and strict Known/Unknown attachment DTOs including copy-count-zero, owns Preserve/Geometry field overlays and dependency-cache invalidation, and retains original Cancel after preparation. Exact allocator regressions cover peer document/Undo/incoming owners and late-escaped JSON value/key growth. Logical output identities/frames still require actual wire allocation, native action/cache serialization and independent cold output proof.")
     item["evidence"] = [e for e in item["evidence"] if not e.startswith("Selected retained-current exchange;")]
@@ -101,7 +101,7 @@ def main():
     item["tests"] = [t for t in item["tests"] if "validate_standalone_resources.py" not in t["command"]]
     item["tests"].append({"command": "rtk proxy python tools/validate_standalone_resources.py", "result": f"{resources['rust_tests_passed']} scoped Rust tests; 6 receipt cases from actual cold processes: embedded payload survives source removal, explicit schema1/schema2 migration preserves durable IDs/payload/unresolved status and empty provenance, overflow preserves original file, persistent option parameter changes fingerprint, schema3 edited/deleted/new ledger and original units survive child reopen; peer/Undo/incoming-owner and JSON parser peak probes are subsets of workspace tests"})
     item["tests"] = [t for t in item["tests"] if not any(s in t["command"] for s in ["validate_standalone_import.py", "validate_native_source_projection.py"])]
-    item["tests"].append({"command": "rtk proxy python tools/validate_standalone_import.py", "result": f"{import_tests} actual native import Rust tests; {imported['fixtures']} authored source files; canonical mixed/explicit units, shared nested instances, original source retention, Preserve/Geometry losses, target/caller/Cancel/budget rejection and fresh-process source-deleted .om9 reopen"})
+    item["tests"].append({"command": "rtk proxy python tools/validate_standalone_import.py", "result": f"{import_tests} actual native import Rust tests; {imported['fixtures']} authored source files; canonical mixed/explicit units, shared nested instances, original source retention, Preserve/Geometry losses, target/caller/Cancel/budget rejection and fresh-process source-deleted .lamx reopen"})
     item["tests"] = [t for t in item["tests"] if t.get("command") != "rtk proxy python tools/validate_standalone_retained_inputs.py"]
     item["tests"].append({"command": "rtk proxy python tools/validate_standalone_retained_inputs.py", "result": f"{retained_tests} original-wire Rust tests; {retained['fixtures']} authored files/{len(retained['source_scenarios'])} source scenarios/{retained['native_runs']} owned jobs; version50 source bytes/units/complete catalog/spans, sparse indexes, copy-count-zero userdata and operation/staging refusal; no merge writer acceptance"})
     item["tests"] = [t for t in item["tests"] if t.get("command") != "rtk proxy python tools/validate_standalone_retained_current.py"]
@@ -110,10 +110,10 @@ def main():
     item["uncertainties"] = ["M01-M12 remain open for complete scope; full Matrix9/context F6/Layers/Builder/docking/DPI/OS IME/modes/snaps pending.",
                              "Initial painter still projects/tessellates on CPU; GPU geometry caching/warm pointer/frame/commit targets and large-scene spatial picking remain unaccepted.",
                              "Full native import/merged preservation/clipboard/archive resource families/further migrations, general native CAD/periodic evaluation/trimmed/contact/topology families, exact payload sharing/concurrent global reservations and Rhino5 actual open/edit remain pending."]
-    item["next_document"] = "OpenMatrix9_Codex_Spec_v2/specs/00-rhino-core/10-persistence-3dm-clipboard.md"
+    item["next_document"] = "Lamynus_Codex_Spec_v2/specs/00-rhino-core/10-persistence-3dm-clipboard.md"
     item["next_action"] = "Expand retained native family/field/remapping matrices, resource families and clipboard; continue full RCORE-00/Matrix9 acceptance. Selected retained-current cold publication is tested; native app commands remain disabled pending capability acceptance."
     write(progress_path, progress)
-    package = ROOT / "OpenMatrix9_Codex_Spec_v2"
+    package = ROOT / "Lamynus_Codex_Spec_v2"
     ledger_path = package / "MIGRATION_LEDGER.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     foundation = ledger["foundation_implementation"]
@@ -145,7 +145,7 @@ def main():
     write(ledger_path, ledger)
     baseline = json.loads((package / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        source = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        source = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         if source.stat().st_size != row["bytes"] or hashlib.sha256(source.read_bytes()).hexdigest() != row["sha256"]:
             raise AssertionError("V1 baseline changed: " + row["path"])
     rows = []

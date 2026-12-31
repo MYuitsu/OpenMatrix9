@@ -1,5 +1,5 @@
 [package]
-name = "openmatrix9_rust"
+name = "lamynus_rust"
 version = "0.1.0"
 edition = "2024"
 license = "LGPL-2.1-or-later"
@@ -12,7 +12,7 @@ serde_json = "=1.0.150"
 sha2 = "=0.10.9"
 
 [lib]
-name = "openmatrix9_rust"
+name = "lamynus_rust"
 crate-type = ["staticlib", "rlib"]
 
 [profile.release]

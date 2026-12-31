@@ -4,7 +4,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import hashlib,json,math,os,tempfile,traceback
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report={'checks':[], 'scope':'authored open two-segment fixture; sampled geometry only',
         'length_unit':'mm', 'length_tolerance':1e-7,
         'serialization_numeric_tolerance':1e-12,
@@ -72,14 +72,14 @@ def verify(name,data,reverse):
 def run():
     documents=[]
     try:
-        import OpenMatrix9Gui as native, ThreeDm
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native, ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench')
         report['native_module']=str(native.__file__)
         report['module']=str(native.__file__)
         report['native_sha256']=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest()
-        cold=os.environ.get('OM9_POLYCURVE_COLD_FILE')
+        cold=os.environ.get('LAMYNUS_POLYCURVE_COLD_FILE')
         if cold:
-            baseline_path=Path(os.environ['OM9_POLYCURVE_COLD_BASELINE'])
+            baseline_path=Path(os.environ['LAMYNUS_POLYCURVE_COLD_BASELINE'])
             baseline=json.loads(baseline_path.read_text())
             report['cold_baseline']=str(baseline_path);report['cold_baseline_sha256']=hashlib.sha256(baseline_path.read_bytes()).hexdigest()
             report['fcstd']=cold;report['fcstd_sha256']=hashlib.sha256(Path(cold).read_bytes()).hexdigest()
@@ -95,7 +95,7 @@ def run():
                 exchanged=App.openDocument(str(persisted));documents.append(exchanged.Name)
                 current=next(o for o in exchanged.Objects if o.isDerivedFrom('Part::Feature'))
                 verify('cold-working-import',ledger(current.Shape),True)
-                check('cold imported typed CAD classification persists',current.OM9GeometryKind==2 and current.OM9Representation=='native-cad')
+                check('cold imported typed CAD classification persists',current.LamynusGeometryKind==2 and current.LamynusRepresentation=='native-cad')
                 check('cold imported basis and ordered ledger match warm proof',same_serialized_ledger(report['ledgers']['cold-working-import'],baseline['ledgers']['working-3dm-committed']))
         else:
             doc=App.newDocument('PolycurvePartition');documents.append(doc.Name);doc.UndoMode=1
@@ -137,14 +137,14 @@ def run():
                 verify('working-3dm-prepared',ledger(shape),True)
             imported=App.newDocument('PolycurveWorkingImport');documents.append(imported.Name);imported.UndoMode=1
             objects=ThreeDm.import_file(str(archive),imported,mode='modeling')
-            check('working import is one native CAD curve',len(objects)==1 and objects[0].isDerivedFrom('Part::Feature') and objects[0].OM9GeometryKind==2 and objects[0].OM9Representation=='native-cad')
+            check('working import is one native CAD curve',len(objects)==1 and objects[0].isDerivedFrom('Part::Feature') and objects[0].LamynusGeometryKind==2 and objects[0].LamynusRepresentation=='native-cad')
             verify('working-3dm-committed',ledger(objects[0].Shape),True)
             imported_name=objects[0].Name
             imported.undo();check('working import Undo removes committed output',imported.getObject(imported_name) is None)
             imported.redo();current=imported.getObject(imported_name);verify('working-import-redo',ledger(current.Shape),True)
             imported_saved=out/'imported-polycurve.FCStd';imported.saveAs(str(imported_saved))
             report['exchange_fcstd']=str(imported_saved);report['exchange_fcstd_sha256']=hashlib.sha256(imported_saved.read_bytes()).hexdigest()
-            negative=Path(os.environ['OM9_POLYCURVE_NEGATIVE_ARCHIVE'])
+            negative=Path(os.environ['LAMYNUS_POLYCURVE_NEGATIVE_ARCHIVE'])
             report['negative_archive']=str(negative);report['negative_archive_sha256']=hashlib.sha256(negative.read_bytes()).hexdigest()
             before=(len(imported.Objects),imported.UndoCount,digest(current.Shape))
             error=None

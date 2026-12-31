@@ -4,7 +4,7 @@
 The problem this solves: M00 status used to be written by hand in four places (`L1.gate_status`, the
 gate registry, each `STATUS-SUMMARY.md` and the dashboard), so they drifted. The rule now is:
 
-    spec      OM9_Milestones/M00/**            never holds execution status (only planning_state)
+    spec      Lamynus_Milestones/M00/**            never holds execution status (only planning_state)
     computed  this script, from the tree + implementation/evidence + review records
     curated   implementation/evidence/M00/gate-notes.json   facts and next actions only a human adds
     derived   G00-INDEX.json, G00-0X/STATUS-SUMMARY.md, L1.gate_status, MILESTONE_DASHBOARD.md
@@ -25,7 +25,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TREE = ROOT / "OM9_Milestones"
+TREE = ROOT / "Lamynus_Milestones"
 M00 = TREE / "M00 - Feasibility, Legal"
 EVIDENCE = ROOT / "implementation/evidence/M00"
 NOTES = EVIDENCE / "gate-notes.json"
@@ -33,12 +33,12 @@ REGISTRY = EVIDENCE / "G00-INDEX.json"
 
 
 def load_dashboard():
-    path = ROOT / "tools/om9_milestone_dashboard.py"
-    spec = importlib.util.spec_from_file_location("om9_dashboard", path)
+    path = ROOT / "tools/lamynus_milestone_dashboard.py"
+    spec = importlib.util.spec_from_file_location("lamynus_dashboard", path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     # dataclasses resolve `cls.__module__` through sys.modules, so register the module first.
-    sys.modules["om9_dashboard"] = module
+    sys.modules["lamynus_dashboard"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -179,7 +179,7 @@ def main() -> int:
         gates.append(entry)
 
     registry = {
-        "schema": "om9.m00.gate_registry.v2",
+        "schema": "lamynus.m00.gate_registry.v2",
         "milestone": "M00",
         "generated_by": "implementation/tools/update_m00_gates.py",
         "as_of_utc": as_of,

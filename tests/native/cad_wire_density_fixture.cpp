@@ -10,7 +10,7 @@ int main(int argc,char** argv){
         auto brep=std::unique_ptr<ON_Brep>(ON_BrepSphere(ON_Sphere(ON_3dPoint::Origin,5)));
         if(!brep||model.AddModelGeometryComponent(brep.get(),&attributes).IsEmpty())return 3;
         auto path=std::filesystem::path(argv[1])/("density-"+std::to_string(density)+".3dm");
-        if(!OpenMatrix9Gui::ThreeDm::writeModelRhino5(model,path))return 4;
+        if(!LamynusGui::ThreeDm::writeModelRhino5(model,path))return 4;
     }
     std::cout<<"Five independent V5 sphere density fixtures written\n";return 0;
 }

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix 9 **Curve** menu commands for OM9, written from the Matrix/Rhino behaviour
+//! Matrix 9 **Curve** menu commands for Lamynus, written from the Matrix/Rhino behaviour
 //! (prompts, command-line options, steps), not copied from it.
 //!
-//! Every command is a step function: OM9 sends the input, the command returns its new state,
+//! Every command is a step function: Lamynus sends the input, the command returns its new state,
 //! its prompt and options, a preview and finally the curve to create. See the tests for the
 //! step-by-step use of each command.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     self as s, Event, Geo, Input, Interactive, OptionToken, Reply, Vec3, dist, dot, fmt, norm,
     parse_number, scale, sub, unit,
 };
-use om9_addon_geom as g;
+use lamynus_addon_geom as g;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
@@ -57,7 +57,7 @@ impl Interactive for Curves {
 }
 
 #[cfg(feature = "export")]
-om9_addon_abi::export_interactive!(Curves);
+lamynus_addon_abi::export_interactive!(Curves);
 
 // ---- helpers -------------------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ pub mod circle;
 pub mod ellipse;
 pub mod interp;
 pub mod line;
-pub use om9_addon_geom::pick;
+pub use lamynus_addon_geom::pick;
 pub mod polygon;
 pub mod polyline;
 pub mod rect;
@@ -77,7 +77,7 @@ pub(crate) fn submenu(name: &str, value: &str) -> OptionToken {
     OptionToken {
         name: name.into(),
         value: Some(value.into()),
-        kind: om9_addon_abi::session::OptionKind::Action,
+        kind: lamynus_addon_abi::session::OptionKind::Action,
     }
 }
 

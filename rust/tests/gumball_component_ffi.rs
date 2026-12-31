@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::gumball_component_ffi::om9_gumball_component_frame;
+use lamynus_rust::gumball_component_ffi::lamynus_gumball_component_frame;
 
 const POINTS: [[f64; 3]; 4] = [[4., 5., 6.], [6., 5., 6.], [4., 6., 6.], [4., 5., 10.]];
 const TRIANGLES: [[u32; 3]; 2] = [[0, 1, 2], [0, 2, 3]];
@@ -15,7 +15,7 @@ fn close(actual: &[f64], expected: &[f64]) {
 fn abi_edge_has_actual_midpoint_and_canonical_direction() {
     let mut frame = [99.; 12];
     let status = unsafe {
-        om9_gumball_component_frame(
+        lamynus_gumball_component_frame(
             POINTS.as_ptr(),
             4,
             TRIANGLES.as_ptr(),
@@ -52,7 +52,7 @@ fn abi_vertex_packs_area_weighted_frame_in_native_axis_order() {
     let mut frame = [99.; 12];
     assert_eq!(
         unsafe {
-            om9_gumball_component_frame(
+            lamynus_gumball_component_frame(
                 POINTS.as_ptr(),
                 4,
                 TRIANGLES.as_ptr(),
@@ -94,7 +94,7 @@ fn null_inputs_reject_and_zero_writable_output() {
         let mut frame = [99.; 12];
         assert_eq!(
             unsafe {
-                om9_gumball_component_frame(points, 4, triangles, 2, 0, 0, 0, frame.as_mut_ptr())
+                lamynus_gumball_component_frame(points, 4, triangles, 2, 0, 0, 0, frame.as_mut_ptr())
             },
             1
         );
@@ -102,7 +102,7 @@ fn null_inputs_reject_and_zero_writable_output() {
     }
     assert_eq!(
         unsafe {
-            om9_gumball_component_frame(
+            lamynus_gumball_component_frame(
                 POINTS.as_ptr(),
                 4,
                 TRIANGLES.as_ptr(),
@@ -123,7 +123,7 @@ fn oversized_lengths_reject_before_reading_inputs() {
         let mut frame = [99.; 12];
         assert_eq!(
             unsafe {
-                om9_gumball_component_frame(
+                lamynus_gumball_component_frame(
                     std::ptr::null(),
                     points,
                     std::ptr::null(),
@@ -146,7 +146,7 @@ fn invalid_kind_and_empty_snapshots_leave_zero_output() {
         let mut frame = [99.; 12];
         assert_eq!(
             unsafe {
-                om9_gumball_component_frame(
+                lamynus_gumball_component_frame(
                     POINTS.as_ptr(),
                     points,
                     TRIANGLES.as_ptr(),
@@ -182,7 +182,7 @@ fn semantic_failures_cannot_publish_a_previous_or_partial_frame() {
         let mut frame = [99.; 12];
         assert_eq!(
             unsafe {
-                om9_gumball_component_frame(
+                lamynus_gumball_component_frame(
                     points.as_ptr(),
                     points.len(),
                     triangles.as_ptr(),
@@ -204,7 +204,7 @@ fn abi_writes_exactly_twelve_doubles_for_success_and_failure() {
     let mut guarded = [77.; 14];
     assert_eq!(
         unsafe {
-            om9_gumball_component_frame(
+            lamynus_gumball_component_frame(
                 POINTS.as_ptr(),
                 4,
                 TRIANGLES.as_ptr(),
@@ -220,7 +220,7 @@ fn abi_writes_exactly_twelve_doubles_for_success_and_failure() {
     assert_eq!((guarded[0], guarded[13]), (77., 77.));
     assert_eq!(
         unsafe {
-            om9_gumball_component_frame(
+            lamynus_gumball_component_frame(
                 POINTS.as_ptr(),
                 4,
                 TRIANGLES.as_ptr(),

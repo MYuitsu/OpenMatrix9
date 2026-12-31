@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import apply_matrix_ref_supplements as mod  # noqa: E402
 import merge_milestone_package as mg  # noqa: E402
@@ -20,8 +20,8 @@ ENRICHMENT = {"implementation_samples", "implementation_sample_guide"}
 # from that package, so the merge proof checks the contribution instead of
 # demanding the shipped "deferred, not planned here" body.
 M08_DEFERRAL = "DEFERRED_TO_M08"
-M08_L3 = ROOT / "OM9_Milestones" / "M08 - Jewelry Modeling"
-M08_MANIFEST = ROOT / "OM9_Milestones" / "M08 - Jewelry Modeling" / \
+M08_L3 = ROOT / "Lamynus_Milestones" / "M08 - Jewelry Modeling"
+M08_MANIFEST = ROOT / "Lamynus_Milestones" / "M08 - Jewelry Modeling" / \
     "reference" / "m08-l4" / "M08_L4_EXECUTION_MANIFEST.json"
 
 
@@ -75,7 +75,7 @@ def m08_module_counts():
 def main():
     spec = mg.PACKAGES[sys.argv[1]]
     cur = mg.find_milestone_dir(spec["milestone_dir"])
-    inc = ROOT / spec["incoming"] / "OpenMatrix9" / spec["milestone_dir"]
+    inc = ROOT / spec["incoming"] / "Lamynus" / spec["milestone_dir"]
     if not inc.is_dir():
         print(json.dumps({"package": sys.argv[1], "incoming": str(inc),
                           "errors": [f"package tree not found: {inc}"]}, indent=1))

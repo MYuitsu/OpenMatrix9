@@ -3,7 +3,7 @@ use crate::{layer_codec::encode_metadata, layer_state::*};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 pub const RHINO5_FORMAT: &str = "Rhino 5.0 3DM Clip global mem";
-pub const LAYER_FORMAT: &str = "OM9.LayerSession.v1";
+pub const LAYER_FORMAT: &str = "Lamynus.LayerSession.v1";
 pub const MAX_GEOMETRY_BYTES: usize = 512 * 1024 * 1024;
 /// Never overwrite a later clipboard owner, including an unknown sequence0.
 pub fn rollback_owned_publication(before: u32, published: u32, current: u32) -> bool {

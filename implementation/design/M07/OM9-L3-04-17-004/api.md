@@ -4,9 +4,9 @@ Feature: `BuilderBrightCutter` · commands: `BuilderBrightCutter`, `gvBrightCutt
 
 ## Owner
 
-- `crates/om9-core/src/cutters/brightcut.rs`
-- `crates/om9-app/src/session/channel_cutters.rs`
-- `crates/om9-app/src/ui/channel_cutters.rs`
+- `crates/lamynus-core/src/cutters/brightcut.rs`
+- `crates/lamynus-app/src/session/channel_cutters.rs`
+- `crates/lamynus-app/src/ui/channel_cutters.rs`
 
 ## Symbols
 
@@ -30,11 +30,11 @@ Feature: `BuilderBrightCutter` · commands: `BuilderBrightCutter`, `gvBrightCutt
 
 ## Input contract
 
-The builder reads the gem owner's `om9.gem` record and the document placement of each selected stone, in selection order; that order is the row. Every selected closed mesh body that is not a gem and not already an `om9.cutter` is an Interactive Boolean target. Nothing else is read and no state is written before Enter.
+The builder reads the gem owner's `lamynus.gem` record and the document placement of each selected stone, in selection order; that order is the row. Every selected closed mesh body that is not a gem and not already an `lamynus.cutter` is an Interactive Boolean target. Nothing else is read and no state is written before Enter.
 
 ## Output contract
 
-One `om9.cutter` record per committed cutter body (`kind` = `channel_cutter` | `micro_prong_cutter` | `bright_cut_channel` | `bright_cutter`) carrying `row` (the stone labels in row order), the volume, the Boolean/Preserve answers and the typed parameters; for a cut, one `om9.cutter.cut` record on each replaced metal body with its removed volume and the same row.
+One `lamynus.cutter` record per committed cutter body (`kind` = `channel_cutter` | `micro_prong_cutter` | `bright_cut_channel` | `bright_cutter`) carrying `row` (the stone labels in row order), the volume, the Boolean/Preserve answers and the typed parameters; for a cut, one `lamynus.cutter.cut` record on each replaced metal body with its removed volume and the same row.
 
 ## Refusals
 
@@ -45,8 +45,8 @@ One `om9.cutter` record per committed cutter body (`kind` = `channel_cutter` | `
 
 ## Tests
 
-- `cargo test -p om9-core --test channel_cutters the_bright_cutter_builds_one_closed_facet_per_count`
-- `cargo test -p om9-core --test channel_cutters the_bright_2d_scale_and_angle_are_typed_controls`
+- `cargo test -p lamynus-core --test channel_cutters the_bright_cutter_builds_one_closed_facet_per_count`
+- `cargo test -p lamynus-core --test channel_cutters the_bright_2d_scale_and_angle_are_typed_controls`
 
 ## Limitations
 

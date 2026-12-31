@@ -2,7 +2,7 @@
 """Bootstrap only; actual Rhino adapter invokes shared Safe Rust policy."""
 import os,json,hashlib,ntpath
 import System,clr,Rhino
-ROOT=r'H:\FreeCAD-src\build\om9-layer-edits\bridge\rhino5\runtime'
+ROOT=r'H:\FreeCAD-src\build\lamynus-layer-edits\bridge\rhino5\runtime'
 assembly=None
 def load():
     global assembly
@@ -22,7 +22,7 @@ def load():
     return manifest
 def call(kind,method,*args):
     if assembly is None:load()
-    try:return assembly.GetType('OM9LayerTransfer.'+kind,True).GetMethod(method).Invoke(None,System.Array[System.Object](list(args)))
+    try:return assembly.GetType('LamynusLayerTransfer.'+kind,True).GetMethod(method).Invoke(None,System.Array[System.Object](list(args)))
     except System.Reflection.TargetInvocationException as error:raise RuntimeError(str(error.InnerException))
 def copy_selected(doc):
     pair=call('RhinoLayerAdapter','Serialize',doc,System.Boolean(False))

@@ -41,11 +41,11 @@ pub struct Summary {
     pub metrics: [f64; 4],
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_polycurve_limit() -> usize {
+pub extern "C" fn lamynus_polycurve_limit() -> usize {
     core::MAX_SEGMENTS
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_polycurve_preflight(input: Input) -> u32 {
+pub extern "C" fn lamynus_polycurve_preflight(input: Input) -> u32 {
     match owned_input(input).and_then(|i| core::preflight(i).map_err(status)) {
         Ok(()) => 0,
         Err(e) => e,
@@ -53,7 +53,7 @@ pub extern "C" fn om9_polycurve_preflight(input: Input) -> u32 {
 }
 /// metrics[0] is the source joint distance; other fields are zero.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_polycurve_source(
+pub extern "C" fn lamynus_polycurve_source(
     input: Input,
     current: Source,
     previous: Source,
@@ -69,7 +69,7 @@ pub extern "C" fn om9_polycurve_source(
 }
 /// metrics are oriented start/end residuals, source joint and native joint.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_polycurve_native(
+pub extern "C" fn lamynus_polycurve_native(
     input: Input,
     current: Source,
     observed: Native,
@@ -91,7 +91,7 @@ pub extern "C" fn om9_polycurve_native(
 /// Count/closure fold boundary only: callers must check every source/native row.
 /// metrics[0..2] are source/native closing distances, or zero for an open wire.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_polycurve_finish(
+pub extern "C" fn lamynus_polycurve_finish(
     input: Input,
     first: Source,
     last: Source,

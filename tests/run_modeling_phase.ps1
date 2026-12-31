@@ -9,7 +9,7 @@ if($Phase -gt 3){throw "Phase $Phase has no completed runtime gate yet"}
 if(-not [IO.Path]::IsPathRooted($FreeCADExe) -or -not [IO.Path]::IsPathRooted($DependencyPrefix)){throw 'Use absolute executable and dependency paths'}
 if($Phase -eq 3){
  if($ResumeSummary){throw 'Phase3 requires a fresh complete application gate'}
- if([IO.Path]::GetFullPath($FreeCADExe) -ne [IO.Path]::GetFullPath('H:/FreeCAD-src/build/om9-phase3-sdk/bin/FreeCAD.exe')){throw 'Phase3 runner requires its manifest-bound executable'}
+ if([IO.Path]::GetFullPath($FreeCADExe) -ne [IO.Path]::GetFullPath('H:/FreeCAD-src/build/lamynus-phase3-sdk/bin/FreeCAD.exe')){throw 'Phase3 runner requires its manifest-bound executable'}
  if([IO.Path]::GetFullPath($DependencyPrefix) -ne [IO.Path]::GetFullPath('H:/FreeCAD-src/.pixi/envs/default/Library')){throw 'Phase3 runner requires its manifest-bound dependency prefix'}
  $phase3Output=Join-Path (Split-Path $PSScriptRoot -Parent) ('build/phase3-gate-'+[guid]::NewGuid().ToString('N'))
  & rtk proxy pwsh -NoProfile -File (Join-Path $PSScriptRoot 'run_rhino5_phase3_verify.ps1') -OutputDirectory $phase3Output
@@ -25,8 +25,8 @@ foreach($entry in $data.source_sha256.PSObject.Properties){
 foreach($entry in $data.runtime_sha256.PSObject.Properties){
  if((Get-FileHash -LiteralPath (Join-Path $runtime $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value){throw "Runtime hash mismatch: $($entry.Name)"}
 }
-$oldManifest=$env:OM9_MODELING_MANIFEST
-$oldPhase2Manifest=$env:OM9_PHASE2_MANIFEST
+$oldManifest=$env:LAMYNUS_MODELING_MANIFEST
+$oldPhase2Manifest=$env:LAMYNUS_PHASE2_MANIFEST
 $resumeBatches=@()
 if($ResumeSummary){
  if($Phase -ne 2){throw 'Only Phase2 has manifest-bound resume reports'}
@@ -38,8 +38,8 @@ if($ResumeSummary){
  }
 }
 try {
- $env:OM9_MODELING_MANIFEST=$manifest
- if($Phase -eq 2){$env:OM9_PHASE2_MANIFEST=$manifest}
+ $env:LAMYNUS_MODELING_MANIFEST=$manifest
+ if($Phase -eq 2){$env:LAMYNUS_PHASE2_MANIFEST=$manifest}
  $macros=if($Phase -eq 2){@('modeling_curve_topology_smoke.FCMacro','modeling_snap_smoke.FCMacro','modeling_snap_cache_smoke.FCMacro','modeling_snap_performance_smoke.FCMacro','modeling_snap_heavy_smoke.FCMacro','modeling_curve_workflow_smoke.FCMacro','modeling_curve_editor_smoke.FCMacro','modeling_curve_editor_ui_smoke.FCMacro','modeling_curve_join_smoke.FCMacro','core_end_snap_smoke.FCMacro','core_point_snap_smoke.FCMacro','curve_smoke.FCMacro','modeling_clipboard_smoke.FCMacro','modeling_clipboard_failure_smoke.FCMacro','modeling_workers_smoke.FCMacro','modeling_exchange_smoke.FCMacro','modeling_primitives_smoke.FCMacro','modeling_ring_roundtrip_smoke.FCMacro','three_dm_import_workers_smoke.FCMacro')}else{@('modeling_baseline_smoke.FCMacro','modeling_exchange_smoke.FCMacro','modeling_workers_smoke.FCMacro','modeling_menu_smoke.FCMacro','three_dm_exchange_menu_smoke.FCMacro','three_dm_import_workers_smoke.FCMacro','modeling_primitives_smoke.FCMacro','modeling_ring_roundtrip_smoke.FCMacro')}
  foreach($macro in $macros){
   if(@($resumeBatches | ForEach-Object {$_.macro}) -contains $macro){continue}
@@ -61,4 +61,4 @@ try {
   }else{& (Join-Path $PSScriptRoot 'run_menu_smoke.ps1') -FreeCADExe $FreeCADExe -DependencyPrefix $DependencyPrefix -Macro $macro -TimeoutSeconds 600}
  }
  if($Phase -eq 2){@{status='passed';manifest=$manifest;batches=$batches} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $attempt 'summary.json');Write-Output "Phase2 host gate summary: $attempt/summary.json"}
-} finally {$env:OM9_MODELING_MANIFEST=$oldManifest;$env:OM9_PHASE2_MANIFEST=$oldPhase2Manifest}
+} finally {$env:LAMYNUS_MODELING_MANIFEST=$oldManifest;$env:LAMYNUS_PHASE2_MANIFEST=$oldPhase2Manifest}

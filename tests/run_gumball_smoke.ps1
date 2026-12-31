@@ -10,7 +10,7 @@ function Get-GumballPluginHash([string]$LiteralPath){
  finally {$stream.Dispose();$algorithm.Dispose()}
 }
 $hostRoot=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$runner=Join-Path (Split-Path $hostRoot -Parent) 'build/run-om9-plugin.ps1'
+$runner=Join-Path (Split-Path $hostRoot -Parent) 'build/run-lamynus-plugin.ps1'
 $cases=@()
 if($Scope -in @('Core','All')){
  $cases+=@(
@@ -49,19 +49,19 @@ if($Scope -in @('Regression','All')){
  }
 }
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$pluginFile=Join-Path $PluginRuntime 'bin/OpenMatrix9Gui.pyd'
+$pluginFile=Join-Path $PluginRuntime 'bin/LamynusGui.pyd'
 $pluginHash=Get-GumballPluginHash $pluginFile
-$summary=@();$oldDpi=$env:QT_SCALE_FACTOR;$oldWarm=$env:OM9_GUMBALL_WARM;$oldLegacy=$env:OM9_GUMBALL_REGRESSION;$oldCancel=$env:OM9_GUMBALL_REENTRY_CANCEL
+$summary=@();$oldDpi=$env:QT_SCALE_FACTOR;$oldWarm=$env:LAMYNUS_GUMBALL_WARM;$oldLegacy=$env:LAMYNUS_GUMBALL_REGRESSION;$oldCancel=$env:LAMYNUS_GUMBALL_REENTRY_CANCEL
 try{
  foreach($case in $cases){
   $caseOutput=Join-Path $OutputDirectory $case.Name
   $env:QT_SCALE_FACTOR=if($case.Dpi){$case.Dpi}else{'1'}
-  $env:OM9_GUMBALL_WARM=Join-Path $OutputDirectory 'warm'
-  $env:OM9_GUMBALL_REGRESSION=$case.Legacy
-  $env:OM9_GUMBALL_REENTRY_CANCEL=$case.Cancel
+  $env:LAMYNUS_GUMBALL_WARM=Join-Path $OutputDirectory 'warm'
+  $env:LAMYNUS_GUMBALL_REGRESSION=$case.Legacy
+  $env:LAMYNUS_GUMBALL_REENTRY_CANCEL=$case.Cancel
   if($case.Name -eq 'three_dm_preservation_smoke'){
    $temporary=Join-Path $caseOutput 'temporary';New-Item -ItemType Directory -Path $temporary -Force | Out-Null
-   foreach($name in @('om9-preservation.3dm','om9-inventory-unitless.3dm')){
+   foreach($name in @('lamynus-preservation.3dm','lamynus-inventory-unitless.3dm')){
     Copy-Item -LiteralPath (Join-Path (Split-Path $hostRoot -Parent) "build/3dm-preserve-native/test-temp/$name") -Destination $temporary
    }
   }
@@ -72,4 +72,4 @@ try{
  if((Get-GumballPluginHash $pluginFile) -ne $pluginHash){throw 'Plugin changed during native suite'}
  @{ok=$true;runs=$summary;checks=($summary | Measure-Object -Property checks -Sum).Sum;plugin_sha256=$pluginHash} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $OutputDirectory 'suite.json') -Encoding utf8
  Write-Output "Gumball $Scope PASS; processes=$($summary.Count); checks=$(($summary | Measure-Object -Property checks -Sum).Sum)"
-}finally{$env:QT_SCALE_FACTOR=$oldDpi;$env:OM9_GUMBALL_WARM=$oldWarm;$env:OM9_GUMBALL_REGRESSION=$oldLegacy;$env:OM9_GUMBALL_REENTRY_CANCEL=$oldCancel}
+}finally{$env:QT_SCALE_FACTOR=$oldDpi;$env:LAMYNUS_GUMBALL_WARM=$oldWarm;$env:LAMYNUS_GUMBALL_REGRESSION=$oldLegacy;$env:LAMYNUS_GUMBALL_REENTRY_CANCEL=$oldCancel}

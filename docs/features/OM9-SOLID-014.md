@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-014](../../OpenMatrix9_Codex_Spec_v2/specs/04-solid/om9-solid-014-sphere.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-014](../../Lamynus_Codex_Spec_v2/specs/04-solid/lamynus-solid-014-sphere.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-SOLID-014 — Sphere
 
@@ -26,7 +26,7 @@ Extended typed point input through existing native geometry; no all-option or al
 
 Native Center/Diameter, 2Point, 3Point/Radius, 4Point/Radius, Vertical, FitPoints, AroundCurve and planar Tangent Sphere; exact curve references, explicit ambiguous branch selection, native mouse/CMD, preview and persistence. General nonplanar tangent solving and associative History remain unsupported.
 
-[Contract, options and limits](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-014-sphere.md).
+[Contract, options and limits](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-014-sphere.md).
 
 [Native validation](../validation/2026-10-09-solid-box-sphere-options.md).
 

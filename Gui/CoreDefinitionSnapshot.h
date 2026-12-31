@@ -3,7 +3,7 @@
 #include <QJsonObject>
 #include <array>
 namespace App {class Document;class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct ObjectSnapshot;
 struct DefinitionReaders {
     QJsonObject (*leaf)(App::Document&,const char*,const char*);

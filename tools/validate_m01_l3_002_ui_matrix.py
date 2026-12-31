@@ -4,7 +4,7 @@ SIMULATED/AUTOMATED evidence. It does NOT replace the human M01-UI sign-off.
 
 Rust-first exception (AGENTS.md): this is the only non-Rust file of the item. It
 exists because the matrix needs a real GPU window, which cannot live inside
-`cargo test`. It holds no business logic: it launches the real `om9.exe
+`cargo test`. It holds no business logic: it launches the real `lamynus.exe
 --ui-audit` with audit-only environment variables, waits, reads the
 `ui-receipt.json` and `workspace.png` the application itself wrote, checks the
 receipt invariants and writes `matrix-summary.json`. Precedent:
@@ -15,24 +15,24 @@ Supported range (user decision 2026-10-16): the window may not be smaller than
 example 1366x768 at 125%/150% DPI) the minimum is capped to the usable area.
 
 Layout modes (user decision 2026-10-16, replaces the removed
-`OM9_UI_AUDIT_RIGHT_DOCK`, which docked LAYERS on the right and is not Matrix9
+`LAMYNUS_UI_AUDIT_RIGHT_DOCK`, which docked LAYERS on the right and is not Matrix9
 behaviour):
 
-* `default` (`OM9_UI_AUDIT_LAYOUT_MODE=default`): nothing is docked right. Every
-  Matrix-parity capture uses this mode. The left column must show ICON HISTORY,
-  MAIN MENU, DISPLAY, SNAPS, INFO & SETTINGS, LAYERS, PROJECTS, BUILDERS, with
+* `default` (`LAMYNUS_UI_AUDIT_LAYOUT_MODE=default`): nothing is docked right. Every
+  Lamynus factory-layout capture uses this mode. The left column must show MAIN MENU,
+  ICON HISTORY, DISPLAY, SNAPS, INFO & SETTINGS, LAYERS, PROJECTS, BUILDERS, with
   LAYERS directly below INFO & SETTINGS and above PROJECTS, and no right dock.
-* `user-docked-right` (`OM9_UI_AUDIT_LAYOUT_MODE=user-docked-right`): the
+* `user-docked-right` (`LAMYNUS_UI_AUDIT_LAYOUT_MODE=user-docked-right`): the
   neutral fixture SNAPS is docked right, as if the user had dragged it there.
-  Labelled "user-initiated OM9-extension layout, NOT a Matrix9 parity capture".
+  Labelled "user-initiated Lamynus-extension layout, NOT a Matrix9 parity capture".
   LAYERS is never docked right in any mode.
 
 `--self-test` feeds doctored receipts to `check_receipt` and exits non-zero if
 a wrong receipt is accepted. It never starts a window.
 
 Honest limits: every window is opened on the primary display only. The
-`dpi150-*` and `lap*` cases use the audit-only `OM9_UI_AUDIT_ZOOM` (egui zoom)
-and `OM9_UI_AUDIT_MONITOR` (a simulated monitor size) while the OS scale stays
+`dpi150-*` and `lap*` cases use the audit-only `LAMYNUS_UI_AUDIT_ZOOM` (egui zoom)
+and `LAMYNUS_UI_AUDIT_MONITOR` (a simulated monitor size) while the OS scale stays
 whatever it is. They are NOT a real per-monitor DPI test, no second monitor is
 involved and the work area is only estimated (monitor minus a fixed reserve).
 """
@@ -55,19 +55,19 @@ ROOT = Path(__file__).resolve().parents[1]
 LABEL = "SIMULATED/AUTOMATED - does not replace the human M01-UI sign-off"
 MODE_LABELS = {
     "default": "Matrix-parity capture",
-    "user-docked-right": "user-initiated OM9-extension layout, NOT a Matrix9 parity capture",
+    "user-docked-right": "user-initiated Lamynus-extension layout, NOT a Matrix9 parity capture",
 }
 MODES = tuple(MODE_LABELS)
 # First width (points) at which the right dock appears when the user has docked
 # a panel right (fixture: Snaps), at height 800, as printed by `cargo test -p
-# om9-app --test workbench_regions_sizes -- --nocapture` (line `OM9_SWEEP
+# lamynus-app --test workbench_regions_sizes -- --nocapture` (line `LAMYNUS_SWEEP
 # first_dock_width=`). It is the chosen right-dock threshold
 # (`NARROW_WINDOW_WIDTH`).
 DEFAULT_FIRST_DOCK_WIDTH = 1200
 RECEIPT_TIMEOUT_SECONDS = 60
 # The documented left column (MATRIX9_UI_CONTRACT / user screenshot 2026-10-16).
 DOCUMENTED_LEFT = [
-    "icon-history", "main-menu", "display", "snaps",
+    "main-menu", "icon-history", "display", "snaps",
     "info-settings", "layers", "projects", "builder-slot",
 ]
 RIGHT_DOCK_FIXTURE = "snaps"
@@ -380,17 +380,17 @@ def run_case(binary: Path, case: dict, output: Path, scratch: Path) -> dict:
     environment = {key: os.environ[key] for key in ("SystemRoot", "TEMP", "TMP") if key in os.environ}
     environment.update(TEMP=str(scratch), TMP=str(scratch))
     width, height = case["window"]
-    # OM9_UI_AUDIT_RIGHT_DOCK was removed (the app refuses to start with it).
+    # LAMYNUS_UI_AUDIT_RIGHT_DOCK was removed (the app refuses to start with it).
     audit_env = {
-        "OM9_UI_AUDIT_WINDOW": f"{width}x{height}",
-        "OM9_UI_AUDIT_LAYOUT_MODE": case["mode"],
+        "LAMYNUS_UI_AUDIT_WINDOW": f"{width}x{height}",
+        "LAMYNUS_UI_AUDIT_LAYOUT_MODE": case["mode"],
     }
     if case["zoom"] is not None:
-        audit_env["OM9_UI_AUDIT_ZOOM"] = str(case["zoom"])
+        audit_env["LAMYNUS_UI_AUDIT_ZOOM"] = str(case["zoom"])
     if case["monitor"] is not None:
-        audit_env["OM9_UI_AUDIT_MONITOR"] = f"{case['monitor'][0]}x{case['monitor'][1]}"
+        audit_env["LAMYNUS_UI_AUDIT_MONITOR"] = f"{case['monitor'][0]}x{case['monitor'][1]}"
     if case["rail"] is not None:
-        audit_env["OM9_UI_AUDIT_RAIL_WIDTH"] = str(case["rail"])
+        audit_env["LAMYNUS_UI_AUDIT_RAIL_WIDTH"] = str(case["rail"])
     result = {
         "case": case["case"],
         "mode": case["mode"],
@@ -403,12 +403,12 @@ def run_case(binary: Path, case: dict, output: Path, scratch: Path) -> dict:
         "expect_min_window": case["expect_min"],
         "simulated_dpi": case["simulated_dpi"],
     }
-    with tempfile.TemporaryDirectory(prefix="om9-matrix-", dir=scratch) as temporary:
+    with tempfile.TemporaryDirectory(prefix="lamynus-matrix-", dir=scratch) as temporary:
         profile = Path(temporary)
         assert profile.resolve().is_relative_to(scratch.resolve())
         environment.update(audit_env)
         # Own layout store: the run never reads or writes the user's layout.
-        environment["OM9_UI_LAYOUT"] = str(profile / "layout.json")
+        environment["LAMYNUS_UI_LAYOUT"] = str(profile / "layout.json")
         audit = profile / "audit"
         started = time.monotonic()
         try:
@@ -473,25 +473,25 @@ def run_unsupported_case(binary: Path, output: Path, scratch: Path) -> dict:
     environment = {key: os.environ[key] for key in ("SystemRoot", "TEMP", "TMP") if key in os.environ}
     environment.update(TEMP=str(scratch), TMP=str(scratch))
     audit_env = {
-        "OM9_UI_AUDIT_WINDOW": "1000x600",
-        "OM9_UI_AUDIT_LAYOUT_MODE": "default",
+        "LAMYNUS_UI_AUDIT_WINDOW": "1000x600",
+        "LAMYNUS_UI_AUDIT_LAYOUT_MODE": "default",
         # Without this a native error dialog would block the run.
-        "OM9_STARTUP_DIALOG": "0",
+        "LAMYNUS_STARTUP_DIALOG": "0",
     }
     result = {
         "case": name,
         "mode": "default",
         "mode_label": MODE_LABELS["default"],
-        "label": "unsupported size, error path (real om9.exe, window below 1280x720)",
+        "label": "unsupported size, error path (real lamynus.exe, window below 1280x720)",
         "env": dict(audit_env),
         "requested_window": [1000, 600],
         "expect": "startup refused: non-zero exit and no ui-receipt.json / workspace.png",
     }
-    with tempfile.TemporaryDirectory(prefix="om9-matrix-", dir=scratch) as temporary:
+    with tempfile.TemporaryDirectory(prefix="lamynus-matrix-", dir=scratch) as temporary:
         profile = Path(temporary)
         assert profile.resolve().is_relative_to(scratch.resolve())
         environment.update(audit_env)
-        environment["OM9_UI_LAYOUT"] = str(profile / "layout.json")
+        environment["LAMYNUS_UI_LAYOUT"] = str(profile / "layout.json")
         audit = profile / "audit"
         try:
             completed = subprocess.run(
@@ -681,7 +681,7 @@ def self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", type=Path, default=ROOT / "target/debug/om9.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "target/debug/lamynus.exe")
     parser.add_argument(
         "--output",
         type=Path,
@@ -713,7 +713,7 @@ def main() -> int:
     if run_unsupported:
         results.append(run_unsupported_case(binary, output, scratch))
     summary = {
-        "schema": "om9.m01.l3-002.ui-matrix.v2",
+        "schema": "lamynus.m01.l3-002.ui-matrix.v2",
         "label": LABEL,
         "binary": {"path": binary.relative_to(ROOT).as_posix() if binary.is_relative_to(ROOT) else binary.as_posix(), "sha256": sha256(binary)},
         "runner": {"path": Path(__file__).resolve().relative_to(ROOT).as_posix(), "sha256": sha256(Path(__file__).resolve())},
@@ -723,10 +723,10 @@ def main() -> int:
         "first_dock_width_points": args.first_dock_width,
         "honest_limits": [
             "Primary display only (it reported 1440x900 at 100% in this run); no second monitor was involved. Windows larger than that are clamped by the host and are covered by frame tests (1600x1000, 1920x1080) and the computed layout table, not by real windows.",
-            "dpi150-* and lap125/lap150 cases use OM9_UI_AUDIT_ZOOM (egui zoom), not real OS per-monitor DPI.",
-            "lap100/lap125/lap150 cases use OM9_UI_AUDIT_MONITOR=1366x768, a SIMULATED monitor size; the real monitor of the test machine is larger.",
+            "dpi150-* and lap125/lap150 cases use LAMYNUS_UI_AUDIT_ZOOM (egui zoom), not real OS per-monitor DPI.",
+            "lap100/lap125/lap150 cases use LAMYNUS_UI_AUDIT_MONITOR=1366x768, a SIMULATED monitor size; the real monitor of the test machine is larger.",
             "The usable area is estimated as monitor size minus a fixed reserve of 16 x 80 points (frame, title bar, taskbar); the real work area needs a native call and is not read.",
-            "rail240/rail460 set the left-rail width through the audit-only OM9_UI_AUDIT_RAIL_WIDTH; dragging the rail edge with a mouse is not exercised by this launcher.",
+            "rail240/rail460 set the left-rail width through the audit-only LAMYNUS_UI_AUDIT_RAIL_WIDTH; dragging the rail edge with a mouse is not exercised by this launcher.",
             "user-docked-right cases dock the neutral fixture (Snaps) through the audit hook; dragging a panel to the right edge with a mouse is covered only by the chrome.rs frame test.",
             "A maximized start on a real 1366x768 device at 125%/150% DPI is not covered here.",
             "No human looked at the window while it ran; this is not the M01-UI sign-off.",

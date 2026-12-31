@@ -5,9 +5,9 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* text){if(!value)throw ExchangeError(text);}
-int main(){try{ON::Begin();QDir directory(QStringLiteral(OM9_REFERENCE_TARGET_DIR));require(QDir().mkpath(directory.path()),"Reference target fixture folder");QJsonArray reports;
+int main(){try{ON::Begin();QDir directory(QStringLiteral(LAMYNUS_REFERENCE_TARGET_DIR));require(QDir().mkpath(directory.path()),"Reference target fixture folder");QJsonArray reports;
     for(int kind=0;kind<4;++kind){
         ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
         ON_Curve* uv=nullptr;ON_Curve* approximation=nullptr;ON_Surface* surface=nullptr;

@@ -2,7 +2,7 @@
 //! NURBS surfaces (evaluation, normals, isocurves, closest parameters on a sample grid) and
 //! curve helpers (samples, end tangents, blends, biarcs) for the Curve and Surface menus.
 use crate::{basis, eval, eval_geo, find_span};
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 /// A NURBS surface borrowed from a [`Geo::Surface`].
 #[derive(Debug, Clone, Copy)]

@@ -1,8 +1,8 @@
-use openmatrix9_rust::modeling_exchange::{GeometryKind, capabilities, preflight};
+use lamynus_rust::modeling_exchange::{GeometryKind, capabilities, preflight};
 
 #[test]
 fn sixty_percent_uses_available_threads_without_four_thread_cap() {
-    use openmatrix9_rust::modeling_exchange::{bounded_workers, worker_target};
+    use lamynus_rust::modeling_exchange::{bounded_workers, worker_target};
     for (n, expected) in [
         (0, 1),
         (1, 1),

@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$runtime='H:/FreeCAD-src/build/om9-phase3-sdk'
+$runtime='H:/FreeCAD-src/build/lamynus-phase3-sdk'
 $python='H:/FreeCAD-src/.pixi/envs/default/python.exe'
 $manifest=Join-Path $runtime 'phase3-build.json'
 $binder=Join-Path $root 'tools/phase3_evidence.py'
@@ -27,16 +27,16 @@ function RunHost([string]$macro){
     return @{path=$path;data=$data}
 }
 $old=@{}
-foreach($name in @('OM9_PHASE3_MANIFEST','OM9_PHASE2_MANIFEST','OM9_PHASE3_RING_REPORT','OM9_PHASE3_RHINO_OUTPUT','OM9_PHASE3_CASES','OM9_PHASE3_RHINO_REPORT','TEMP','TMP','__COMPAT_LAYER')){$old[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+foreach($name in @('LAMYNUS_PHASE3_MANIFEST','LAMYNUS_PHASE2_MANIFEST','LAMYNUS_PHASE3_RING_REPORT','LAMYNUS_PHASE3_RHINO_OUTPUT','LAMYNUS_PHASE3_CASES','LAMYNUS_PHASE3_RHINO_REPORT','TEMP','TMP','__COMPAT_LAYER')){$old[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 try{
     Stage 'Verify Phase3 source/runtime'
     Verify
     $summary.manifest_sha256=Digest $manifest
-    $summary.module_sha256=Digest (Join-Path $runtime 'bin/OpenMatrix9Gui.pyd')
+    $summary.module_sha256=Digest (Join-Path $runtime 'bin/LamynusGui.pyd')
     $scripts=@{}
     foreach($folder in @($PSScriptRoot,(Join-Path $root 'tools'))){foreach($file in Get-ChildItem -LiteralPath $folder -File){if($file.Extension -in @('.py','.ps1','.FCMacro')){$scripts[$file.FullName]=Digest $file.FullName}}}
-    $oracle='H:/FreeCAD-src/build/om9-phase3-native/ThreeDmModelingBrepTests.exe';$scripts[$oracle]=Digest $oracle
-    $env:OM9_PHASE3_MANIFEST=$manifest;$env:OM9_PHASE2_MANIFEST=$null
+    $oracle='H:/FreeCAD-src/build/lamynus-phase3-native/ThreeDmModelingBrepTests.exe';$scripts[$oracle]=Digest $oracle
+    $env:LAMYNUS_PHASE3_MANIFEST=$manifest;$env:LAMYNUS_PHASE2_MANIFEST=$null
     $env:TEMP=Join-Path $OutputDirectory 'temp';$env:TMP=$env:TEMP;New-Item -ItemType Directory -Path $env:TEMP -Force|Out-Null
     $brep=RunHost 'modeling_brep_smoke.FCMacro'
     $surface=RunHost 'modeling_surface_edit_smoke.FCMacro'
@@ -44,7 +44,7 @@ try{
     $null=RunHost 'modeling_phase3_review_smoke.FCMacro'
     $supplement=RunHost 'modeling_phase3_singular_smoke.FCMacro'
     $ring=RunHost 'modeling_ring_workflow_smoke.FCMacro'
-    $env:OM9_PHASE3_RING_REPORT=$ring.path
+    $env:LAMYNUS_PHASE3_RING_REPORT=$ring.path
     $fresh=RunHost 'modeling_phase3_saved_reopen.FCMacro'
     $cases=@()
     foreach($entry in $brep.data.fixtures){$expected=@{object_name=$entry.object_name;area=$entry.area;volume=$entry.volume;solids=[int]$entry.closed;faces=$entry.faces;bounds=$entry.bounds};$cases+=@{name=$entry.name;input=$entry.output;sha256=$entry.output_sha256;expected=@($expected)}}
@@ -57,9 +57,9 @@ try{
     $caseFile=Join-Path $OutputDirectory 'rhino-cases.json';@{cases=$cases}|ConvertTo-Json -Depth 40|Set-Content -LiteralPath $caseFile -Encoding utf8
     Stage 'Rhino5 Open / SaveAs / Export Selected'
     $rhinoOut=Join-Path $OutputDirectory 'rhino';New-Item -ItemType Directory -Path $rhinoOut -Force|Out-Null
-    $env:OM9_PHASE3_RHINO_OUTPUT=$rhinoOut;$env:OM9_PHASE3_CASES=$caseFile;$env:__COMPAT_LAYER='RunAsInvoker DPIUNAWARE'
+    $env:LAMYNUS_PHASE3_RHINO_OUTPUT=$rhinoOut;$env:LAMYNUS_PHASE3_CASES=$caseFile;$env:__COMPAT_LAYER='RunAsInvoker DPIUNAWARE'
     $exe='C:/Program Files (x86)/Rhinoceros 5/System/Rhino4.exe';$script=Join-Path $PSScriptRoot 'rhino5_phase3_roundtrip.py'
-    $arguments='/nosplash /notemplate /scheme=OM9Phase3_'+[guid]::NewGuid().ToString('N')+' /runscript="_-RunPythonScript '+$script+'"'
+    $arguments='/nosplash /notemplate /scheme=LamynusPhase3_'+[guid]::NewGuid().ToString('N')+' /runscript="_-RunPythonScript '+$script+'"'
     $process=Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
     $finished=$process.WaitForExit(600000)
     @{pid=$process.Id;executable=$exe;sha256=(Digest $exe);finished=$finished;exit_code=if($finished){$process.ExitCode}else{$null}}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $rhinoOut 'launch.json') -Encoding utf8
@@ -68,7 +68,7 @@ try{
     $path=Join-Path $rhinoOut 'rhino5-results.json';$rhino=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
     if(-not $rhino.ok -or $rhino.pid -ne $process.Id -or -not $rhino.rhino_version.StartsWith('5.') -or $rhino.cases.Count -ne 15){throw "Rhino gate failed: $path $($rhino.error)"}
     $summary.rhino_report=$path;$summary.rhino_report_sha256=Digest $path;$summary.rhino_checks=$rhino.checks.Count;$summary.fixtures=15
-    $env:OM9_PHASE3_RHINO_REPORT=$path
+    $env:LAMYNUS_PHASE3_RHINO_REPORT=$path
     $reread=RunHost 'modeling_phase3_rhino_reimport.FCMacro'
     foreach($macro in @('modeling_curve_join_smoke.FCMacro','modeling_curve_editor_ui_smoke.FCMacro','modeling_snap_cache_smoke.FCMacro','modeling_clipboard_user_smoke.FCMacro','modeling_clipboard_failure_smoke.FCMacro','modeling_workers_smoke.FCMacro')){$null=RunHost $macro}
     foreach($name in $scripts.Keys){if((Digest $name) -ne $scripts[$name]){throw "Script/oracle changed during run: $name"}}

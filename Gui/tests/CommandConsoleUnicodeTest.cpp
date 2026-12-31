@@ -3,7 +3,7 @@
 #include <QApplication>
 #include <QImage>
 #include <iostream>
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 int main(int argc,char** argv){
     QApplication app(argc,argv);
     CommandOptionsBridge bridge;
@@ -22,10 +22,10 @@ int main(int argc,char** argv){
             std::cout<<"link="<<mark.cursor.selectedText().toStdString()<<'\n';
         }
     }
-    QTextCursor styled(console.document());styled.setPosition(int(console.property("om9InputStart").toInt())-bridge.snapshot().text.size());styled.movePosition(QTextCursor::NextCharacter,QTextCursor::KeepAnchor);
+    QTextCursor styled(console.document());styled.setPosition(int(console.property("lamynusInputStart").toInt())-bridge.snapshot().text.size());styled.movePosition(QTextCursor::NextCharacter,QTextCursor::KeepAnchor);
     const bool boldDocument=styled.charFormat().fontWeight()==QFont::Bold;
     console.logInvocation("Command: _Box");console.resize(700,70);console.show();app.processEvents();
-    auto* history=console.findChild<QPlainTextEdit*>("OM9CommandHistoryPane");const auto pixels=history->viewport()->grab().toImage();int dark=0;
+    auto* history=console.findChild<QPlainTextEdit*>("LamynusCommandHistoryPane");const auto pixels=history->viewport()->grab().toImage();int dark=0;
     for(int y=0;y<pixels.height();++y)for(int x=0;x<std::min(300,pixels.width());++x){const auto c=pixels.pixelColor(x,y);if(c.red()<100&&c.green()<100&&c.blue()<100)++dark;}
     std::cout<<"question_exact="<<question<<" link_exact="<<link<<" draft="<<console.inputText().toStdString()<<" bold_document="<<boldDocument<<" history_text_pixels="<<dark<<'\n';
     const bool first=question&&link&&console.inputText()=="draft"&&boldDocument&&dark>8;

@@ -24,16 +24,16 @@
 #include <algorithm>
 #include <set>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Native API exception: supplying the persisted FreeCAD type/view-provider name
 // requires a DocumentObject subclass. It owns no layer decisions or geometry.
 class LayerDocumentObject final:public App::DocumentObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::LayerDocumentObject);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::LayerDocumentObject);
 public:
     LayerDocumentObject()=default;
     const char* getViewProviderName() const override { return "Gui::ViewProviderDocumentObject"; }
 };
-PROPERTY_SOURCE(OpenMatrix9Gui::LayerDocumentObject,App::DocumentObject)
+PROPERTY_SOURCE(LamynusGui::LayerDocumentObject,App::DocumentObject)
 namespace { void initializeNativeLayerObserver(); }
 void registerLayerDocumentTypes() { LayerDocumentObject::init();initializeNativeLayerObserver(); }
 
@@ -41,31 +41,31 @@ void registerLayerDocumentTypes() { LayerDocumentObject::init();initializeNative
 // marker on geometry or an augmented helper never establishes metadata identity.
 bool isLegacyLayerHelper(const App::DocumentObject* object) {
     if(!object || !object->getDocument() || !object->getInList().empty())return false;
-    auto* groupTag=dynamic_cast<App::PropertyString*>(object->getPropertyByName("OM9LayerSchema"));
-    auto* settingsTag=dynamic_cast<App::PropertyString*>(object->getPropertyByName("OM9LayerStateSchema"));
+    auto* groupTag=dynamic_cast<App::PropertyString*>(object->getPropertyByName("LamynusLayerSchema"));
+    auto* settingsTag=dynamic_cast<App::PropertyString*>(object->getPropertyByName("LamynusLayerStateSchema"));
     const bool group=groupTag && std::string(groupTag->getValue())=="1";
     const bool settings=settingsTag && std::string(settingsTag->getValue())=="1";
     if(group==settings)return false;
-    const std::set<std::string> bindings{"OM9LayerObjectId","OM9LayerHostName","OM9LayerId","OM9Locked"};
+    const std::set<std::string> bindings{"LamynusLayerObjectId","LamynusLayerHostName","LamynusLayerId","LamynusLocked"};
     const std::set<std::string> fields=group
-        ?std::set<std::string>{"OM9LayerSchema","OM9LayerIndex","OM9LayerLocked","OM9LayerColor"}
-        :std::set<std::string>{"OM9LayerStateSchema","OM9ActiveLayer"};
+        ?std::set<std::string>{"LamynusLayerSchema","LamynusLayerIndex","LamynusLayerLocked","LamynusLayerColor"}
+        :std::set<std::string>{"LamynusLayerStateSchema","LamynusActiveLayer"};
     for(const auto& name:object->getDynamicPropertyNames())if(!fields.count(name)&&!bindings.count(name))return false;
-    for(const auto* name:{"OM9LayerObjectId","OM9LayerHostName","OM9LayerId"})
+    for(const auto* name:{"LamynusLayerObjectId","LamynusLayerHostName","LamynusLayerId"})
         if(auto* raw=object->getPropertyByName(name);raw&&!dynamic_cast<App::PropertyString*>(raw))return false;
-    if(auto* raw=object->getPropertyByName("OM9Locked");raw&&!dynamic_cast<App::PropertyBool*>(raw))return false;
+    if(auto* raw=object->getPropertyByName("LamynusLocked");raw&&!dynamic_cast<App::PropertyBool*>(raw))return false;
     if(group) {
-        auto* index=dynamic_cast<App::PropertyInteger*>(object->getPropertyByName("OM9LayerIndex"));
+        auto* index=dynamic_cast<App::PropertyInteger*>(object->getPropertyByName("LamynusLayerIndex"));
         auto* native=dynamic_cast<const App::DocumentObjectGroup*>(object);
         if(!native || object->getTypeId()!=App::DocumentObjectGroup::getClassTypeId() || !index || index->getValue()<1 || index->getValue()>32
-           || std::string(object->getNameInDocument())!="OM9Layer"+std::to_string(index->getValue())
-           || !dynamic_cast<App::PropertyBool*>(object->getPropertyByName("OM9LayerLocked"))
-           || !dynamic_cast<App::PropertyColor*>(object->getPropertyByName("OM9LayerColor")))return false;
+           || std::string(object->getNameInDocument())!="LamynusLayer"+std::to_string(index->getValue())
+           || !dynamic_cast<App::PropertyBool*>(object->getPropertyByName("LamynusLayerLocked"))
+           || !dynamic_cast<App::PropertyColor*>(object->getPropertyByName("LamynusLayerColor")))return false;
         for(auto* member:native->getObjects())if(!member || member->getDocument()!=object->getDocument())return false;
         return true;
     }
-    auto* current=dynamic_cast<App::PropertyInteger*>(object->getPropertyByName("OM9ActiveLayer"));
-    return object->getTypeId()==App::DocumentObject::getClassTypeId() && std::string(object->getNameInDocument())=="OM9LayerSettings"
+    auto* current=dynamic_cast<App::PropertyInteger*>(object->getPropertyByName("LamynusActiveLayer"));
+    return object->getTypeId()==App::DocumentObject::getClassTypeId() && std::string(object->getNameInDocument())=="LamynusLayerSettings"
         && current && current->getValue()>=0 && current->getValue()<=32;
 }
 // History's registered factory owns four static policy Bools and deliberately
@@ -75,7 +75,7 @@ bool isNativeHistorySettingsHelper(const App::DocumentObject* object) {
     auto* settings=dynamic_cast<const HistorySettings*>(object);
     if(!settings || !object->getDocument() || object->getTypeId()!=HistorySettings::getClassTypeId()
        || !object->getInList().empty() || !object->getDynamicPropertyNames().empty())return false;
-    for(const auto* name:{"Shape","Mesh","Group","Placement","OM9PointCloudSchema"})
+    for(const auto* name:{"Shape","Mesh","Group","Placement","LamynusPointCloudSchema"})
         if(object->getPropertyByName(name))return false;
     return object->getPropertyByName("Record")==&settings->Record
         && object->getPropertyByName("Update")==&settings->Update
@@ -84,15 +84,15 @@ bool isNativeHistorySettingsHelper(const App::DocumentObject* object) {
 }
 namespace {
 using namespace ThreeDm;
-constexpr const char* markerName="OM9LayerDocumentVersion";
-constexpr const char* snapshotName="OM9LayerSnapshot";
-constexpr const char* selectableName="OM9LayerExplicitSelectable";
+constexpr const char* markerName="LamynusLayerDocumentVersion";
+constexpr const char* snapshotName="LamynusLayerSnapshot";
+constexpr const char* selectableName="LamynusLayerExplicitSelectable";
 std::map<std::string,std::size_t> receivingScopes;
 std::string documentKey(const App::Document& doc){return std::string(doc.getName())+":"+doc.Uid.getValueStr();}
 void requireStatus(std::uint32_t code) {
     if(code) throw std::runtime_error("Layer controller rejected: Rust code "+std::to_string(code));
 }
-Om9LayerByteView bytes(const std::string& text) {
+LamynusLayerByteView bytes(const std::string& text) {
     return {reinterpret_cast<const unsigned char*>(text.data()),text.size()};
 }
 void requireGuiThread() {
@@ -102,9 +102,9 @@ void requireGuiThread() {
 void requireEditable(App::Document& doc) {
     requireGuiThread();
     auto* gui=Gui::Application::Instance->getDocument(&doc);
-    if(App::GetApplication().getActiveDocument()!=&doc || om9ReadOnlyFile(doc) || !gui || gui->getInEdit() || !om9AlterDocument(&doc))
+    if(App::GetApplication().getActiveDocument()!=&doc || lamynusReadOnlyFile(doc) || !gui || gui->getInEdit() || !lamynusAlterDocument(&doc))
         throw std::runtime_error("Layer document is not editable");
-    if(doc.hasPendingTransaction() || om9BookedTransaction(doc)!=0 || om9GlobalTransaction()!=0 || doc.isPerformingTransaction())
+    if(doc.hasPendingTransaction() || lamynusBookedTransaction(doc)!=0 || lamynusGlobalTransaction()!=0 || doc.isPerformingTransaction())
         throw std::runtime_error("Layer controller refuses an unrelated transaction");
 }
 template<class T> T* property(App::PropertyContainer& container,const char* name) {
@@ -116,18 +116,18 @@ template<class T> T* property(App::PropertyContainer& container,const char* name
 }
 template<class T> T& ensureProperty(App::PropertyContainer& container,const char* name,const char* type) {
     if(auto* existing=property<T>(container,name)) return *existing;
-    auto* created=dynamic_cast<T*>(container.addDynamicProperty(type,name,"OpenMatrix9 Layers",nullptr,
+    auto* created=dynamic_cast<T*>(container.addDynamicProperty(type,name,"Lamynus Layers",nullptr,
         App::Prop_NoRecompute|App::Prop_ReadOnly|App::Prop_Hidden,true,true));
     if(!created) throw std::runtime_error(std::string("Cannot create layer property: ")+name);
     return *created;
 }
 const App::DocumentObjectGroup* legacyOutputOwner(const App::DocumentObject& object) {
-    auto* index=dynamic_cast<App::PropertyInteger*>(object.getPropertyByName("OM9OutputLayerIndex"));
+    auto* index=dynamic_cast<App::PropertyInteger*>(object.getPropertyByName("LamynusOutputLayerIndex"));
     if(!index)return nullptr;
     const App::DocumentObjectGroup* result=nullptr;
     for(auto* parent:object.getInList())if(isLegacyLayerHelper(parent)) {
         auto* owner=dynamic_cast<const App::DocumentObjectGroup*>(parent);
-        auto* slot=dynamic_cast<App::PropertyInteger*>(parent->getPropertyByName("OM9LayerIndex"));
+        auto* slot=dynamic_cast<App::PropertyInteger*>(parent->getPropertyByName("LamynusLayerIndex"));
         if(!owner || !slot || slot->getValue()!=index->getValue() || !owner->hasObject(&object))continue;
         if(result)throw std::runtime_error("Ambiguous legacy layer output ownership");
         result=owner;
@@ -166,8 +166,8 @@ NativeLayerSnapshot readState(App::Document& doc) {
 }
 struct Binding { App::DocumentObject* object; Gui::ViewProviderDocumentObject* view; NativeObjectLayerRow row; };
 std::string nativeLayerObjectId(App::DocumentObject& object) {
-    auto* logical=property<App::PropertyString>(object,"OM9LayerObjectId");
-    auto* anchor=property<App::PropertyString>(object,"OM9LayerHostName");
+    auto* logical=property<App::PropertyString>(object,"LamynusLayerObjectId");
+    auto* anchor=property<App::PropertyString>(object,"LamynusLayerHostName");
     // FreeCAD's internal name is immutable. A copied dynamic property still
     // names the old native object and is not proof of this object's binding.
     const std::string name=object.getNameInDocument();
@@ -195,8 +195,8 @@ std::vector<Binding> bindObjects(App::Document& doc,std::uint64_t snapshot) {
         auto* view=dynamic_cast<Gui::ViewProviderDocumentObject*>(gui->getViewProvider(object));
         if(!view) throw std::runtime_error("Missing native layer view provider");
         // Check property types before any mutation/transaction.
-        property<App::PropertyString>(*object,"OM9LayerId");
-        property<App::PropertyBool>(*object,"OM9Locked");
+        property<App::PropertyString>(*object,"LamynusLayerId");
+        property<App::PropertyBool>(*object,"LamynusLocked");
         property<App::PropertyBool>(*object,selectableName);
         result.push_back({object,view,row});
     }
@@ -206,29 +206,29 @@ class OwnedTransaction final {
     App::Document& doc_;int id_=0;bool done_=false;
 public:
     explicit OwnedTransaction(App::Document& doc):doc_(doc) {
-        id_=om9OpenTransaction(doc_,std::string("OM9 Layer state"));
-        if(id_==0 || om9BookedTransaction(doc_)!=id_) throw std::runtime_error("Cannot own layer transaction");
+        id_=lamynusOpenTransaction(doc_,std::string("Lamynus Layer state"));
+        if(id_==0 || lamynusBookedTransaction(doc_)!=id_) throw std::runtime_error("Cannot own layer transaction");
     }
     bool owns() const {
-        return om9BookedTransaction(doc_)==id_ && (!doc_.hasPendingTransaction() || doc_.getTransactionID(true)==id_);
+        return lamynusBookedTransaction(doc_)==id_ && (!doc_.hasPendingTransaction() || doc_.getTransactionID(true)==id_);
     }
     ~OwnedTransaction() {
-        if(!done_ && owns()) { try { om9AbortTransaction(doc_); } catch(...) {} }
+        if(!done_ && owns()) { try { lamynusAbortTransaction(doc_); } catch(...) {} }
     }
     void commit() {
         if(!owns()) throw std::runtime_error("Layer transaction ownership changed");
-        om9CommitTransaction(doc_);done_=true;
+        lamynusCommitTransaction(doc_);done_=true;
     }
 };
 void project(const std::vector<Binding>& bindings,std::uint64_t snapshot) {
     for(const auto& binding:bindings) {
-        Om9LayerEffective state{};
-        requireStatus(om9_layer_snapshot_effective(snapshot,bytes(binding.row.id),&state));
+        LamynusLayerEffective state{};
+        requireStatus(lamynus_layer_snapshot_effective(snapshot,bytes(binding.row.id),&state));
         auto* geometry=dynamic_cast<Gui::ViewProviderGeometryObject*>(binding.view);
         bool explicitSelectable=true;
         if(geometry) {
             auto* captured=property<App::PropertyBool>(*binding.object,selectableName);
-            auto* previousLock=property<App::PropertyBool>(*binding.object,"OM9Locked");
+            auto* previousLock=property<App::PropertyBool>(*binding.object,"LamynusLocked");
             explicitSelectable=captured?captured->getValue():geometry->Selectable.getValue();
             // An unmasked native change is the user's new explicit permission.
             // A false value while locked is only the projection mask.
@@ -236,13 +236,13 @@ void project(const std::vector<Binding>& bindings,std::uint64_t snapshot) {
             auto& intent=ensureProperty<App::PropertyBool>(*binding.object,selectableName,"App::PropertyBool");
             if(intent.getValue()!=explicitSelectable)intent.setValue(explicitSelectable);
         }
-        auto& logical=ensureProperty<App::PropertyString>(*binding.object,"OM9LayerObjectId","App::PropertyString");
+        auto& logical=ensureProperty<App::PropertyString>(*binding.object,"LamynusLayerObjectId","App::PropertyString");
         if(std::string(logical.getValue())!=binding.row.id) logical.setValue(binding.row.id.c_str());
-        auto& anchor=ensureProperty<App::PropertyString>(*binding.object,"OM9LayerHostName","App::PropertyString");
+        auto& anchor=ensureProperty<App::PropertyString>(*binding.object,"LamynusLayerHostName","App::PropertyString");
         if(std::string(anchor.getValue())!=binding.object->getNameInDocument())anchor.setValue(binding.object->getNameInDocument());
-        auto& layer=ensureProperty<App::PropertyString>(*binding.object,"OM9LayerId","App::PropertyString");
+        auto& layer=ensureProperty<App::PropertyString>(*binding.object,"LamynusLayerId","App::PropertyString");
         if(std::string(layer.getValue())!=binding.row.layerId) layer.setValue(binding.row.layerId.c_str());
-        auto& locked=ensureProperty<App::PropertyBool>(*binding.object,"OM9Locked","App::PropertyBool");
+        auto& locked=ensureProperty<App::PropertyBool>(*binding.object,"LamynusLocked","App::PropertyBool");
         if(locked.getValue()!=static_cast<bool>(state.locked)) locked.setValue(state.locked!=0);
         // The caller already committed the legacy owner's group/style/Off and
         // native pick permission. Canonical metadata does not own that projection.
@@ -259,7 +259,7 @@ void project(const std::vector<Binding>& bindings,std::uint64_t snapshot) {
 }
 struct OwnedPlan {
     std::uint64_t handle=0;
-    ~OwnedPlan(){if(handle)om9_layer_plan_free(handle);}
+    ~OwnedPlan(){if(handle)lamynus_layer_plan_free(handle);}
 };
 NativeLayerSnapshot stateOrDefault(App::Document& doc,const std::set<std::string>& excludedNames={}) {
     auto* metadata=storage(doc);
@@ -274,8 +274,8 @@ NativeLayerSnapshot stateOrDefault(App::Document& doc,const std::set<std::string
         if(excludedNames.count(object->getNameInDocument()))continue;
         auto* view=dynamic_cast<Gui::ViewProviderDocumentObject*>(gui->getViewProvider(object));
         if(!view)throw std::runtime_error("Missing legacy object view provider");
-        auto* path=property<App::PropertyString>(*object,"OM9LayerPath");
-        auto* locked=property<App::PropertyBool>(*object,"OM9Locked");
+        auto* path=property<App::PropertyString>(*object,"LamynusLayerPath");
+        auto* locked=property<App::PropertyBool>(*object,"LamynusLocked");
         property<App::PropertyBool>(*object,selectableName);
         const auto* legacyOwner=legacyOutputOwner(*object);
         Base::Color color(180/255.F,180/255.F,180/255.F);
@@ -300,18 +300,18 @@ NativeLayerSnapshot stateOrDefault(App::Document& doc,const std::set<std::string
             if(!std::isfinite(channel) || channel<0 || channel>1)throw std::runtime_error("Invalid legacy object color");
             rgb[i]=static_cast<unsigned char>(std::lround(channel*255));
         }
-        const auto* legacyLock=legacyOwner?dynamic_cast<App::PropertyBool*>(legacyOwner->getPropertyByName("OM9LayerLocked")):nullptr;
+        const auto* legacyLock=legacyOwner?dynamic_cast<App::PropertyBool*>(legacyOwner->getPropertyByName("LamynusLayerLocked")):nullptr;
         auto* legacyView=legacyOwner?dynamic_cast<Gui::ViewProviderDocumentObject*>(gui->getViewProvider(legacyOwner)):nullptr;
         if(legacyOwner && !legacyView)throw std::runtime_error("Missing legacy owner view provider");
-        // OM9Locked may be our previous canonical projection. A verified
+        // LamynusLocked may be our previous canonical projection. A verified
         // legacy output's owner remains the authority for its own lock mask.
         facts.push_back({nativeLayerObjectId(*object),legacyOwner?legacyOwner->Label.getValue():path?path->getValue():"",legacyOwner||path,
             legacyOwner?legacyLock->getValue():(locked && locked->getValue()),
             view->Visibility.getValue() && (!legacyView || legacyView->Visibility.getValue()),rgb,legacyOwner!=nullptr});
     }
-    std::vector<Om9LayerLegacyObjectView> views;views.reserve(facts.size());
+    std::vector<LamynusLayerLegacyObjectView> views;views.reserve(facts.size());
     for(const auto& fact:facts) {
-        Om9LayerLegacyObjectView view{};view.id=bytes(fact.id);view.path=bytes(fact.path);
+        LamynusLayerLegacyObjectView view{};view.id=bytes(fact.id);view.path=bytes(fact.path);
         std::copy(fact.rgb.begin(),fact.rgb.end(),view.rgb);view.locked=fact.locked;view.visible=fact.visible;view.path_present=fact.hasPath;
         views.push_back(view);
     }
@@ -319,35 +319,35 @@ NativeLayerSnapshot stateOrDefault(App::Document& doc,const std::set<std::string
     if(metadata) {
         auto current=readState(doc);OwnedPlan plan;
         if(!verifiedHelpers.empty()) {
-            std::vector<Om9LayerByteView> ids;ids.reserve(verifiedHelpers.size());
+            std::vector<LamynusLayerByteView> ids;ids.reserve(verifiedHelpers.size());
             for(const auto& id:verifiedHelpers)ids.push_back(bytes(id));
             std::uint64_t filtered=0;
-            requireStatus(om9_layer_snapshot_filter_metadata(current.get(),ids.data(),ids.size(),&filtered));
+            requireStatus(lamynus_layer_snapshot_filter_metadata(current.get(),ids.data(),ids.size(),&filtered));
             current=NativeLayerSnapshot(filtered);
         }
-        requireStatus(om9_layer_document_reconcile(current.get(),views.data(),views.size(),&plan.handle));
-        requireStatus(om9_layer_plan_after_snapshot(plan.handle,&handle));
+        requireStatus(lamynus_layer_document_reconcile(current.get(),views.data(),views.size(),&plan.handle));
+        requireStatus(lamynus_layer_plan_after_snapshot(plan.handle,&handle));
         NativeLayerSnapshot reconciled(handle);
-        std::vector<Om9LayerByteView> verifiedIds;
-        std::vector<Om9LayerLegacyObjectView> ownViews;
+        std::vector<LamynusLayerByteView> verifiedIds;
+        std::vector<LamynusLayerLegacyObjectView> ownViews;
         for(std::size_t i=0;i<facts.size();++i)if(facts[i].legacyOwned) {
             verifiedIds.push_back(bytes(facts[i].id));
             auto own=views[i];own.path={};own.path_present=0;ownViews.push_back(own);
         }
         if(verifiedIds.empty())return reconciled;
         OwnedPlan refresh;
-        requireStatus(om9_layer_document_refresh_verified_legacy(reconciled.get(),verifiedIds.data(),verifiedIds.size(),ownViews.data(),ownViews.size(),&refresh.handle));
-        handle=0;requireStatus(om9_layer_plan_after_snapshot(refresh.handle,&handle));
+        requireStatus(lamynus_layer_document_refresh_verified_legacy(reconciled.get(),verifiedIds.data(),verifiedIds.size(),ownViews.data(),ownViews.size(),&refresh.handle));
+        handle=0;requireStatus(lamynus_layer_plan_after_snapshot(refresh.handle,&handle));
         return NativeLayerSnapshot(handle);
     }
     const std::string id=doc.Uid.getValueStr();
-    requireStatus(om9_layer_document_legacy(bytes(id),views.data(),views.size(),&handle));
+    requireStatus(lamynus_layer_document_legacy(bytes(id),views.data(),views.size(),&handle));
     return NativeLayerSnapshot(handle);
 }
 App::PropertyString& writeState(App::Document& doc,const std::string& canonical) {
     auto* owner=storage(doc);
     if(!owner) {
-        owner=doc.addObject("OpenMatrix9Gui::LayerDocumentObject","OM9LayerState");
+        owner=doc.addObject("LamynusGui::LayerDocumentObject","LamynusLayerState");
         if(!owner) throw std::runtime_error("Cannot create layer storage object");
         ensureProperty<App::PropertyString>(*owner,markerName,"App::PropertyString").setValue("1");
         auto* gui=Gui::Application::Instance->getDocument(&doc);
@@ -361,13 +361,13 @@ App::PropertyString& writeState(App::Document& doc,const std::string& canonical)
 }
 std::string applyDocumentPlan(App::Document& doc,std::uint64_t before,std::uint64_t plan) {
     std::uint64_t handle=0;
-    requireStatus(om9_layer_plan_after_snapshot(plan,&handle));
+    requireStatus(lamynus_layer_plan_after_snapshot(plan,&handle));
     NativeLayerSnapshot after(handle);
     const auto canonical=nativeLayerSnapshotJson(after.get());
     auto bindings=bindObjects(doc,after.get());
     if(canonical==nativeLayerSnapshotJson(before)) return canonical;
     auto current=stateOrDefault(doc);
-    requireStatus(om9_layer_plan_validate(plan,current.get()));
+    requireStatus(lamynus_layer_plan_validate(plan,current.get()));
     OwnedTransaction transaction(doc);
     writeState(doc,canonical);
     project(bindings,after.get());
@@ -394,17 +394,17 @@ void supplementNativeCreation(App::Document& doc,int transactionId,const std::se
             else unboundNames.insert(name);
         }
     }
-    // Explicit OM9 transactions already completed their layer plan. Never
+    // Explicit Lamynus transactions already completed their layer plan. Never
     // replace received own flags or ByObject state with a creation default.
     if(unboundNames.empty()&&!legacyCreated)return;
     auto before=stateOrDefault(doc,unboundNames);
     std::vector<std::string> live;
     for(auto* object:doc.getObjects())if(object!=metadata && !CoreNotes::isStorageObject(object) && !isLegacyLayerHelper(object) && !isNativeHistorySettingsHelper(object))live.push_back(nativeLayerObjectId(*object));
-    std::vector<Om9LayerByteView> ids;ids.reserve(live.size());for(const auto& id:live)ids.push_back(bytes(id));
-    OwnedPlan plan;requireStatus(om9_layer_document_observed(before.get(),ids.data(),ids.size(),&plan.handle));
-    std::uint64_t handle=0;requireStatus(om9_layer_plan_after_snapshot(plan.handle,&handle));
+    std::vector<LamynusLayerByteView> ids;ids.reserve(live.size());for(const auto& id:live)ids.push_back(bytes(id));
+    OwnedPlan plan;requireStatus(lamynus_layer_document_observed(before.get(),ids.data(),ids.size(),&plan.handle));
+    std::uint64_t handle=0;requireStatus(lamynus_layer_plan_after_snapshot(plan.handle,&handle));
     NativeLayerSnapshot after(handle);const auto canonical=nativeLayerSnapshotJson(after.get());auto bindings=bindObjects(doc,after.get());
-    requireStatus(om9_layer_plan_validate(plan.handle,before.get()));
+    requireStatus(lamynus_layer_plan_validate(plan.handle,before.get()));
     if(metadata) {auto current=readState(doc);if(nativeLayerSnapshotJson(current.get())!=rawBefore)throw std::runtime_error("Native creation layer metadata became stale");}
     else if(storage(doc))throw std::runtime_error("Native creation layer metadata changed");
     if(!doc.hasPendingTransaction() || doc.getTransactionID(true)!=transactionId || doc.isPerformingTransaction())throw std::runtime_error("Native creation transaction ownership changed");
@@ -413,7 +413,7 @@ void supplementNativeCreation(App::Document& doc,int transactionId,const std::se
     writeState(doc,canonical);project(bindings,after.get());
 }
 void hookError(const char* message) noexcept {
-    try {Base::Console().error("OM9 native layer lifecycle: %s\n",message);}catch(...){}
+    try {Base::Console().error("Lamynus native layer lifecycle: %s\n",message);}catch(...){}
 }
 class NativeLayerObserver final {
     using Frames=std::map<int,std::set<std::string>>;
@@ -444,7 +444,7 @@ class NativeLayerObserver final {
             if(supplementing || abort)return;
             auto documents=App::GetApplication().getDocuments();
             std::set<int> closing;
-            for(auto* doc:documents)if(doc->hasPendingTransaction() && om9ClosingTransaction(*doc) && !doc->isPerformingTransaction())closing.insert(doc->getTransactionID(true));
+            for(auto* doc:documents)if(doc->hasPendingTransaction() && lamynusClosingTransaction(*doc) && !doc->isPerformingTransaction())closing.insert(doc->getTransactionID(true));
             Guard guard(supplementing);
             for(auto* doc:documents) {
                 if(!doc->hasPendingTransaction() || doc->isPerformingTransaction())continue;
@@ -493,31 +493,31 @@ std::string layerDocumentCommand(App::Document& doc,const std::string& json) {
     requireEditable(doc);
     auto before=stateOrDefault(doc);
     OwnedPlan plan;
-    requireStatus(om9_layer_document_plan(before.get(),bytes(json),&plan.handle));
+    requireStatus(lamynus_layer_document_plan(before.get(),bytes(json),&plan.handle));
     return applyDocumentPlan(doc,before.get(),plan.handle);
 }
 std::string layerDocumentText(App::Document& doc,const std::string& text,const std::vector<std::string>& selected) {
     requireEditable(doc);
     auto before=stateOrDefault(doc);
-    std::vector<Om9LayerByteView> ids;ids.reserve(selected.size());
+    std::vector<LamynusLayerByteView> ids;ids.reserve(selected.size());
     for(const auto& id:selected) ids.push_back(bytes(id));
     OwnedPlan plan;
-    requireStatus(om9_layer_document_text(before.get(),bytes(text),ids.data(),ids.size(),&plan.handle));
+    requireStatus(lamynus_layer_document_text(before.get(),bytes(text),ids.data(),ids.size(),&plan.handle));
     return applyDocumentPlan(doc,before.get(),plan.handle);
 }
 std::string layerDocumentPanel(App::Document& doc) {
     requireGuiThread();auto state=stateOrDefault(doc);bindObjects(doc,state.get());
     std::size_t size=0;
-    auto status=om9_layer_document_panel(state.get(),nullptr,0,&size);
+    auto status=lamynus_layer_document_panel(state.get(),nullptr,0,&size);
     if(status!=15) requireStatus(status);
     std::string json(size,'\0');
-    requireStatus(om9_layer_document_panel(state.get(),reinterpret_cast<unsigned char*>(json.data()),json.size(),&size));
+    requireStatus(lamynus_layer_document_panel(state.get(),reinterpret_cast<unsigned char*>(json.data()),json.size(),&size));
     return json;
 }
 LayerExportSelection layerDocumentExportSelection(App::Document& doc,const std::vector<std::string>& names) {
     requireGuiThread();
     auto* gui=Gui::Application::Instance->getDocument(&doc);
-    if(App::GetApplication().getActiveDocument()!=&doc || !gui || gui->isAboutToClose() || gui->getInEdit() || !om9AlterDocument(&doc))
+    if(App::GetApplication().getActiveDocument()!=&doc || !gui || gui->isAboutToClose() || gui->getInEdit() || !lamynusAlterDocument(&doc))
         throw std::runtime_error("Layer export document is not available");
     auto state=stateOrDefault(doc);bindObjects(doc,state.get());
     LayerExportSelection result;result.objectIds.reserve(names.size());
@@ -526,11 +526,11 @@ LayerExportSelection layerDocumentExportSelection(App::Document& doc,const std::
         if(!object || isLayerStorageObject(object) || CoreNotes::isStorageObject(object) || isLegacyLayerHelper(object) || isNativeHistorySettingsHelper(object))throw std::runtime_error("Select native model objects for layer export");
         result.objectIds.push_back(nativeLayerObjectId(*object));
     }
-    std::vector<Om9LayerByteView> ids;ids.reserve(result.objectIds.size());for(const auto& id:result.objectIds)ids.push_back(bytes(id));
+    std::vector<LamynusLayerByteView> ids;ids.reserve(result.objectIds.size());for(const auto& id:result.objectIds)ids.push_back(bytes(id));
     // Export includes locked/hidden objects. A zero-object Rust subset is a
     // palette-only transfer; edit/delete eligibility is not reused for export.
-    if(!ids.empty())requireStatus(om9_layer_snapshot_can_mutate(state.get(),ids.data(),ids.size(),5,{}));
-    std::uint64_t handle=0;requireStatus(om9_layer_snapshot_subset(state.get(),ids.data(),ids.size(),&handle));
+    if(!ids.empty())requireStatus(lamynus_layer_snapshot_can_mutate(state.get(),ids.data(),ids.size(),5,{}));
+    std::uint64_t handle=0;requireStatus(lamynus_layer_snapshot_subset(state.get(),ids.data(),ids.size(),&handle));
     NativeLayerSnapshot subset(handle);result.snapshotJson=nativeLayerSnapshotJson(subset.get());return result;
 }
 void validateLayerDocumentExportSelection(App::Document& doc,const std::vector<std::string>& names,const std::string& expectedJson) {
@@ -564,36 +564,36 @@ std::uint64_t layerMutationGeneration(App::Document& doc,const std::vector<std::
         }
         owned.emplace_back(nativeLayerObjectId(*object));
     }
-    std::vector<Om9LayerByteView> ids;ids.reserve(owned.size());for(const auto& id:owned)ids.push_back(bytes(id));
-    requireStatus(om9_layer_snapshot_can_mutate(state.get(),ids.data(),ids.size(),operation,{}));
-    Om9LayerCounts counts{};requireStatus(om9_layer_snapshot_counts(state.get(),&counts));
+    std::vector<LamynusLayerByteView> ids;ids.reserve(owned.size());for(const auto& id:owned)ids.push_back(bytes(id));
+    requireStatus(lamynus_layer_snapshot_can_mutate(state.get(),ids.data(),ids.size(),operation,{}));
+    LamynusLayerCounts counts{};requireStatus(lamynus_layer_snapshot_counts(state.get(),&counts));
     return counts.generation;
 }
 bool ownsLayerGeometryTransaction(App::Document& doc,int id) {
-    return id!=0 && om9BookedTransaction(doc)==id && (!doc.hasPendingTransaction() || doc.getTransactionID(true)==id);
+    return id!=0 && lamynusBookedTransaction(doc)==id && (!doc.hasPendingTransaction() || doc.getTransactionID(true)==id);
 }
 LayerDocumentReceivePlan::LayerDocumentReceivePlan(App::Document& document,const std::string& json,const std::vector<std::string>& sourceIds):doc(document),identity(document.Uid.getValueStr()) {
     requireEditable(doc);
     auto incoming=nativeLayerSnapshotFromJson(json);
-    Om9LayerCounts counts{};requireStatus(om9_layer_snapshot_counts(incoming.get(),&counts));
+    LamynusLayerCounts counts{};requireStatus(lamynus_layer_snapshot_counts(incoming.get(),&counts));
     if(counts.object_count!=sourceIds.size())throw std::runtime_error("Prepared geometry does not cover source layer bindings");
     auto current=stateOrDefault(doc);bindObjects(doc,current.get());
     hadState=storage(doc)!=nullptr;
     if(hadState)canonicalBefore=property<App::PropertyString>(*storage(doc),snapshotName)->getValue();
-    std::vector<Om9LayerByteView> ids;ids.reserve(sourceIds.size());for(const auto& id:sourceIds)ids.push_back(bytes(id));
-    OwnedPlan planned;requireStatus(om9_layer_plan_receive(incoming.get(),current.get(),1,ids.data(),ids.size(),&planned.handle));
+    std::vector<LamynusLayerByteView> ids;ids.reserve(sourceIds.size());for(const auto& id:sourceIds)ids.push_back(bytes(id));
+    OwnedPlan planned;requireStatus(lamynus_layer_plan_receive(incoming.get(),current.get(),1,ids.data(),ids.size(),&planned.handle));
     std::vector<std::string> mappings;mappings.reserve(sourceIds.size());
     for(const auto& id:sourceIds) {
-        std::size_t length=0;const auto status=om9_layer_plan_map(planned.handle,2,bytes(id),nullptr,0,&length);
+        std::size_t length=0;const auto status=lamynus_layer_plan_map(planned.handle,2,bytes(id),nullptr,0,&length);
         if(status!=15)requireStatus(status);
-        std::string mapped(length,'\0');requireStatus(om9_layer_plan_map(planned.handle,2,bytes(id),reinterpret_cast<unsigned char*>(mapped.data()),mapped.size(),&length));
+        std::string mapped(length,'\0');requireStatus(lamynus_layer_plan_map(planned.handle,2,bytes(id),reinterpret_cast<unsigned char*>(mapped.data()),mapped.size(),&length));
         mappings.push_back(std::move(mapped));
     }
-    std::uint64_t afterHandle=0;requireStatus(om9_layer_plan_after_snapshot(planned.handle,&afterHandle));
+    std::uint64_t afterHandle=0;requireStatus(lamynus_layer_plan_after_snapshot(planned.handle,&afterHandle));
     NativeLayerSnapshot result(afterHandle);
     mappedIds=std::move(mappings);before=current.release();after=result.release();plan=planned.handle;planned.handle=0;
 }
-LayerDocumentReceivePlan::~LayerDocumentReceivePlan(){if(before)om9_layer_snapshot_free(before);if(after)om9_layer_snapshot_free(after);if(plan)om9_layer_plan_free(plan);}
+LayerDocumentReceivePlan::~LayerDocumentReceivePlan(){if(before)lamynus_layer_snapshot_free(before);if(after)lamynus_layer_snapshot_free(after);if(plan)lamynus_layer_plan_free(plan);}
 void LayerDocumentReceivePlan::finish(int transactionId,const std::vector<std::string>& names) {
     requireGuiThread();
     if(finished || identity!=doc.Uid.getValueStr() || !ownsLayerGeometryTransaction(doc,transactionId) || names.size()!=mappedIds.size())
@@ -607,19 +607,19 @@ void LayerDocumentReceivePlan::finish(int transactionId,const std::vector<std::s
     }else if(metadata)throw std::runtime_error("Layer metadata appeared during receive");
     // Reconcile only the old inventory. Unexpected additions/removals or a
     // foreign layer change cannot be hidden by the incoming source IDs.
-    auto current=stateOrDefault(doc,added);requireStatus(om9_layer_plan_validate(plan,current.get()));
+    auto current=stateOrDefault(doc,added);requireStatus(lamynus_layer_plan_validate(plan,current.get()));
     std::set<std::string> oldNames;
     for(auto* object:doc.getObjects())if(object!=metadata && !CoreNotes::isStorageObject(object) && !isLegacyLayerHelper(object) && !isNativeHistorySettingsHelper(object) && !added.count(object->getNameInDocument()))oldNames.insert(object->getNameInDocument());
     std::vector<App::DocumentObject*> objects;objects.reserve(names.size());
     for(const auto& name:names) {
         auto* object=doc.getObject(name.c_str());
         if(!object || object==metadata || CoreNotes::isStorageObject(object) || isLegacyLayerHelper(object) || isNativeHistorySettingsHelper(object) || oldNames.count(name))throw std::runtime_error("Missing received geometry object");
-        property<App::PropertyString>(*object,"OM9LayerObjectId");property<App::PropertyString>(*object,"OM9LayerHostName");
+        property<App::PropertyString>(*object,"LamynusLayerObjectId");property<App::PropertyString>(*object,"LamynusLayerHostName");
         objects.push_back(object);
     }
     for(std::size_t i=0;i<objects.size();++i) {
-        ensureProperty<App::PropertyString>(*objects[i],"OM9LayerObjectId","App::PropertyString").setValue(mappedIds[i].c_str());
-        ensureProperty<App::PropertyString>(*objects[i],"OM9LayerHostName","App::PropertyString").setValue(names[i].c_str());
+        ensureProperty<App::PropertyString>(*objects[i],"LamynusLayerObjectId","App::PropertyString").setValue(mappedIds[i].c_str());
+        ensureProperty<App::PropertyString>(*objects[i],"LamynusLayerHostName","App::PropertyString").setValue(names[i].c_str());
     }
     auto bindings=bindObjects(doc,after);const auto canonical=nativeLayerSnapshotJson(after);
     writeState(doc,canonical);project(bindings,after);
@@ -638,7 +638,7 @@ LayerGeometryTransaction::LayerGeometryTransaction(App::Document& document,int i
     auto state=stateOrDefault(doc);bindObjects(doc,state.get());
     before=state.release();
 }
-LayerGeometryTransaction::~LayerGeometryTransaction(){if(before)om9_layer_snapshot_free(before);}
+LayerGeometryTransaction::~LayerGeometryTransaction(){if(before)lamynus_layer_snapshot_free(before);}
 void LayerGeometryTransaction::finish() {
     requireGuiThread();
     if(finished || doc.Uid.getValueStr()!=identity || !ownsLayerGeometryTransaction(doc,transactionId))
@@ -655,22 +655,22 @@ void LayerGeometryTransaction::finish() {
             else canonicalNew.insert(object->getNameInDocument());
         }
     }
-    std::vector<Om9LayerByteView> ids;ids.reserve(owned.size());for(const auto& id:owned)ids.push_back(bytes(id));
+    std::vector<LamynusLayerByteView> ids;ids.reserve(owned.size());for(const auto& id:owned)ids.push_back(bytes(id));
     NativeLayerSnapshot observedBefore;
     if(legacyCreated)observedBefore=stateOrDefault(doc,canonicalNew);
     const auto base=observedBefore.get()?observedBefore.get():before;
-    OwnedPlan plan;requireStatus(om9_layer_document_observed(base,ids.data(),ids.size(),&plan.handle));
+    OwnedPlan plan;requireStatus(lamynus_layer_document_observed(base,ids.data(),ids.size(),&plan.handle));
     if(hadState) {
         if(!metadata)throw std::runtime_error("Layer metadata removed during geometry creation");
         auto* payload=property<App::PropertyString>(*metadata,snapshotName);
         if(!payload || std::string(payload->getValue())!=canonicalBefore)throw std::runtime_error("Layer metadata changed during geometry creation");
-        requireStatus(om9_layer_plan_validate(plan.handle,base));
+        requireStatus(lamynus_layer_plan_validate(plan.handle,base));
     }
     else if(metadata)throw std::runtime_error("Layer metadata changed during geometry creation");
-    std::uint64_t handle=0;requireStatus(om9_layer_plan_after_snapshot(plan.handle,&handle));
+    std::uint64_t handle=0;requireStatus(lamynus_layer_plan_after_snapshot(plan.handle,&handle));
     NativeLayerSnapshot after(handle);const auto canonical=nativeLayerSnapshotJson(after.get());auto bindings=bindObjects(doc,after.get());
     writeState(doc,canonical);project(bindings,after.get());
     if(!ownsLayerGeometryTransaction(doc,transactionId))throw std::runtime_error("Layer geometry transaction ownership changed");
     finished=true;
 }
-} // namespace OpenMatrix9Gui
+} // namespace LamynusGui

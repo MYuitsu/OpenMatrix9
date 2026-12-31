@@ -7,7 +7,7 @@
 //! (A5.1 knot insertion; Bézier decomposition and elevation for degree raising).
 #![allow(clippy::needless_range_loop, clippy::type_complexity, clippy::collapsible_if)]
 use crate::{basis, find_span};
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, scale, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, scale, unit};
 use std::f64::consts::{FRAC_PI_2, TAU};
 
 pub type H = [f64; 4];
@@ -340,8 +340,8 @@ impl Nc {
         let h = 1e-6;
         let f = |u: f64| {
             let (a, b) = ((u - h).max(0.0), (u + h).min(1.0));
-            let d = scale(om9_addon_abi::session::sub(self.eval(b), self.eval(a)), 1.0 / (b - a));
-            let r = om9_addon_abi::session::sub(self.eval(u), p);
+            let d = scale(lamynus_addon_abi::session::sub(self.eval(b), self.eval(a)), 1.0 / (b - a));
+            let r = lamynus_addon_abi::session::sub(self.eval(u), p);
             r[0] * d[0] + r[1] * d[1] + r[2] * d[2]
         };
         for _ in 0..8 {

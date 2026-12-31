@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Stones made with OM9's own gem owner (`om9_core::gem`), exactly as the Gem Loader makes
+//! Stones made with Lamynus's own gem owner (`lamynus_core::gem`), exactly as the Gem Loader makes
 //! them: the same library sizes, facets, girdle and proportions, the same procedural mesh and
-//! the same `om9.gem` record. The host reads the record (`om9_gem`) and the frame (`center`,
-//! `axis`, `x`) to insert a real OM9 gem placed in that frame, so the gem cutters, F6 Gem
+//! the same `lamynus.gem` record. The host reads the record (`lamynus_gem`) and the frame (`center`,
+//! `axis`, `x`) to insert a real Lamynus gem placed in that frame, so the gem cutters, F6 Gem
 //! Properties and Gem Reporter treat Builder stones like any other gem. The add-on keys of the
 //! record (`cut`, `diameter_mm` …) stay for add-ons that read stones the older way.
-use om9_addon_abi::session::{Geo, Vec3, cross, unit};
-use om9_addon_geom::gems::Cut;
-use om9_addon_geom::mesh::Frame;
-use om9_core::gem::{GemCut, GemLibrary, GemRecord, GemShape, GemSpec, build_mesh};
+use lamynus_addon_abi::session::{Geo, Vec3, cross, unit};
+use lamynus_addon_geom::gems::Cut;
+use lamynus_addon_geom::mesh::Frame;
+use lamynus_core::gem::{GemCut, GemLibrary, GemRecord, GemShape, GemSpec, build_mesh};
 use serde_json::json;
 use std::sync::OnceLock;
 
@@ -17,7 +17,7 @@ fn library() -> &'static GemLibrary {
     L.get_or_init(GemLibrary::canonical)
 }
 
-/// OM9's shape and cut for a Builder cut.
+/// Lamynus's shape and cut for a Builder cut.
 pub fn shape_cut(cut: Cut) -> (GemShape, GemCut) {
     match cut {
         Cut::Round | Cut::Custom => (GemShape::Round, GemCut::Diamond),
@@ -37,7 +37,7 @@ pub fn shape_cut(cut: Cut) -> (GemShape, GemCut) {
     }
 }
 
-/// OM9's shape for a stone of this girdle: a square cushion or radiant is the library's
+/// Lamynus's shape for a stone of this girdle: a square cushion or radiant is the library's
 /// square shape (its own size ladder), not the elongated one.
 fn shape_for(cut: Cut, length: f64, width: f64) -> (GemShape, GemCut) {
     let (shape, gcut) = shape_cut(cut);
@@ -60,14 +60,14 @@ pub fn spec(cut: Cut, length: f64, width: f64) -> Result<GemSpec, String> {
     let asset = library()
         .asset(shape, gcut)
         .or_else(|| library().asset(shape, GemCut::Gem))
-        .ok_or_else(|| format!("OM9 has no {} gem", shape.label()))?;
+        .ok_or_else(|| format!("Lamynus has no {} gem", shape.label()))?;
     let span = length.min(width);
     let aspect = length.max(width) / span.max(1e-9);
     let near = asset
         .sizes
         .iter()
         .min_by(|a, b| {
-            let score = |g: &om9_core::gem::GemSize| {
+            let score = |g: &lamynus_core::gem::GemSize| {
                 let s = g.span_mm();
                 let asp = g.length_mm.max(g.width_mm) / s.max(1e-9);
                 (s - span).abs() / span.max(1e-9) + (asp - aspect).abs()
@@ -81,10 +81,10 @@ pub fn spec(cut: Cut, length: f64, width: f64) -> Result<GemSpec, String> {
         near
     } else {
         let ratio = near.depth_mm / near.span_mm().max(1e-9);
-        om9_core::gem::GemSize::new(length, width, ratio * span).map_err(|e| e.to_string())?
+        lamynus_core::gem::GemSize::new(length, width, ratio * span).map_err(|e| e.to_string())?
     };
     let s = asset.spec_for(&size).map_err(|_| {
-        format!("OM9's Gem Loader cannot make a {} of {} × {} mm", shape.label(), fmt_mm(length), fmt_mm(width))
+        format!("Lamynus's Gem Loader cannot make a {} of {} × {} mm", shape.label(), fmt_mm(length), fmt_mm(width))
     })?;
     s.validate().map_err(|e| e.to_string())?;
     Ok(s)
@@ -113,7 +113,7 @@ pub fn local_mesh(s: &GemSpec) -> Result<(Vec<Vec3>, Vec<[u32; 3]>), String> {
     Ok((m.mesh.vertices.clone(), tris))
 }
 
-/// Colour OM9 gives a material (the Gem Loader's table).
+/// Colour Lamynus gives a material (the Gem Loader's table).
 fn material_color(material: &str) -> [u8; 4] {
     match material.trim().to_ascii_lowercase().as_str() {
         "ruby" => [190, 30, 45, 255],
@@ -125,15 +125,15 @@ fn material_color(material: &str) -> [u8; 4] {
     }
 }
 
-/// An OM9 gem placed in `f` (origin = girdle centre, z = table axis), with its record.
+/// An Lamynus gem placed in `f` (origin = girdle centre, z = table axis), with its record.
 pub fn gem_geo(cut: Cut, s: &GemSpec, f: &Frame, material: &str, source: &str) -> Result<Geo, String> {
     let (local, triangles) = local_mesh(s)?;
     let vertices = local.iter().map(|p| f.point(*p)).collect();
     let record = GemRecord::new(s.clone()).with_material(&s.asset_key(), material, material_color(material));
     let (top, bottom) = top_bottom(s);
     let meta = json!({
-        "om9_gem": serde_json::to_value(&record).map_err(|e| e.to_string())?,
-        // The Gem Loader's display fields at the top level: OM9 main draws a gem with its
+        "lamynus_gem": serde_json::to_value(&record).map_err(|e| e.to_string())?,
+        // The Gem Loader's display fields at the top level: Lamynus main draws a gem with its
         // material colour from these (without them a stone shows as a grey placeholder).
         "asset": record.asset,
         "color": record.color,
@@ -170,13 +170,13 @@ pub fn frame(c: Vec3, z: Vec3, x: Vec3) -> Frame {
 mod tests {
     use super::*;
     #[test]
-    fn every_builder_cut_gets_an_om9_spec() {
+    fn every_builder_cut_gets_an_lamynus_spec() {
         let mut bad = Vec::new();
         for cut in Cut::ALL {
             if cut == Cut::Custom { continue; }
             for d in [0.8, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0] {
                 let r = spec(cut, d, d * cut.default_ratio()).and_then(|s| local_mesh(&s).map(|_| s));
-                // OM9's Gem Loader has no baguette as narrow as 0.32 mm (Eternity refuses it too).
+                // Lamynus's Gem Loader has no baguette as narrow as 0.32 mm (Eternity refuses it too).
                 if let Err(e) = r && !(cut == Cut::Baguette && d < 1.0) { bad.push(format!("{} {d}: {e}", cut.key())); }
             }
         }

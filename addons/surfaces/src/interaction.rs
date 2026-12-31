@@ -191,7 +191,7 @@ impl Split {
             for mut piece in pieces {
                 let mut last = 0.;
                 for &cut in &cuts {
-                    let (x, y) = om9_addon_geom::surfedit::split_at(
+                    let (x, y) = lamynus_addon_geom::surfedit::split_at(
                         &piece,
                         axis,
                         (cut - last) / (1. - last),
@@ -320,7 +320,7 @@ pub(super) fn tween_input(e: &Event) -> Reply {
         if n.fract() != 0. || !(1. ..=50.).contains(&n) {
             return Err("Choose 1 to 50 surfaces".into());
         }
-        let mut out = om9_addon_geom::surfedit::tween(
+        let mut out = lamynus_addon_geom::surfedit::tween(
             ss[0].0.exact.as_ref().unwrap(),
             ss[1].0.exact.as_ref().unwrap(),
             n as usize,

@@ -5,7 +5,7 @@
 #include <functional>
 #include <string>
 namespace App {class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Value-only Rust envelope. Neither query retains host storage or geometry.
 struct NativeCageRequest {
     unsigned kind=0,stage=3,phase=4,role=0,flags=0,reserved=0;
@@ -16,7 +16,7 @@ struct NativeCageRequest {
 static_assert(sizeof(NativeCageRequest)==136&&alignof(NativeCageRequest)==8);
 static_assert(offsetof(NativeCageRequest,inputCount)==24&&offsetof(NativeCageRequest,counts)==32
     &&offsetof(NativeCageRequest,lo)==80&&offsetof(NativeCageRequest,falloff)==128);
-extern "C" bool om9_native_cage_declared(unsigned);
+extern "C" bool lamynus_native_cage_declared(unsigned);
 void validateNativeCageCapability(unsigned,const NativeCageRequest&,const std::string&,const std::string&);
 void validateCageSessionCapability(const void*,unsigned,unsigned,unsigned,const std::string&,const std::string&);
 // GUI-thread/GIL borrowed builtin owners only. Runs the supplied Rust request

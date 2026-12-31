@@ -1,0 +1,348 @@
+{
+  "level": "L3",
+  "id": "OM9-L3-01-07-001",
+  "milestone": "M02",
+  "parent_l2_id": "OM9-L2-01-07",
+  "title": "Screen Ray And Hit Test Query",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "specification": {
+    "l3_id": "OM9-L3-01-07-001",
+    "capability_id": "cap.01-07.screen-ray-and-hit-test-query",
+    "stable_owner_key": "OM9-L2-01-07/screen-ray-and-hit-test-query",
+    "title": "Screen Ray And Hit Test Query",
+    "slug": "screen-ray-and-hit-test-query",
+    "module_id": "OM9-L2-01-07",
+    "tag": "febe",
+    "implementation_role": "interactive_feature",
+    "milestone_id": "M02",
+    "target_milestone": "M02",
+    "delivery": "mainline",
+    "origin_source_taxonomy": "01-cad-base",
+    "goal": "translate pointer to object/face/edge/vertex pick",
+    "owner_rule": "This L3 exclusively owns the described capability within its parent L2; any other menu/panel calls it through the parent service contract.",
+    "parent_scope": "Picking object/face/edge/vertex, selection set, gizmo hooks và hover hit-tests.",
+    "parent_exclusions": "Không tự tạo F6/Matrix Gumball UI hoặc Clayoo sub-object modes.",
+    "depends_on_module_ids": [
+      "OM9-L2-01-03",
+      "OM9-L2-01-06"
+    ],
+    "reuses_or_dispatches_to_module_ids": [],
+    "downstream_consumers": [
+      "picking-and-selection-engine"
+    ],
+    "origin_manual_refs": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          12,
+          16
+        ],
+        "pdf_pages_1based": [
+          22,
+          26
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          25,
+          30
+        ],
+        "pdf_pages_1based": [
+          33,
+          38
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_command": null,
+    "api_contract": {
+      "state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+      "input": "Typed command/document/geometry data and any selection or builder parameters required by this feature.",
+      "output": "Validated operation result and observable document changes; never silently claim success.",
+      "edge_cases": "Invalid/empty geometry, cancellation and tolerance/pathological input must be handled explicitly.",
+      "integration": "Register one capability owner; adapters dispatch to owning kernel/domain service."
+    },
+    "acceptance_tests_auto": [
+      "Automated: valid input exercises “Screen Ray And Hit Test Query” without panic, leaked handle or stale scene reference.",
+      "Automated: invalid, empty, or degenerate input yields an explicit error and leaves document state consistent.",
+      "Automated: each operation changes only its documented state and supports undo/cancel where applicable."
+    ],
+    "acceptance_tests_manual": [
+      "Manual gate M02: run Lamynus UI; perform “Screen Ray And Hit Test Query”; observe preview/feedback and commit/cancel behavior.",
+      "A visible failure/warning must be shown for unsupported input; the command must never silently do nothing."
+    ],
+    "requires_manual_test": true,
+    "manual_test_gate": "M02-UI",
+    "invariants": [
+      "No `90-after` dependency for any M01–M09 deliverable.",
+      "No implementation may be assumed from QymCAD until source paths are checked.",
+      "Existing document IDs/layer flags/units/history remain consistent after operation.",
+      "No separate OCCT operation should be coded inside a Matrix toolbar/menu adapter."
+    ],
+    "qymcad_source_paths_verified": [],
+    "reuse_decision": "UNDETERMINED_PENDING_SOURCE_AUDIT",
+    "execution_stage": "E03",
+    "planning_risk": "NORMAL",
+    "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
+  },
+  "execution_design": {
+    "l3_id": "OM9-L3-01-07-001",
+    "title": "Screen Ray And Hit Test Query",
+    "owner_module_id": "OM9-L2-01-07",
+    "tag": "febe",
+    "risk": "CRITICAL",
+    "mini_gate_id": "G02-A",
+    "execution_stage": "E03",
+    "positive_case": "Box tại tâm tia, điểm click ở viewport P trúng BodyId của box",
+    "negative_case": "Ray không giao đối tượng trả danh sách rỗng, không chọn",
+    "algorithm_hint": "Từ pixel+camera+rect tạo ray 3D; lọc hit BRep/mesh theo depth và ID ổn định; không lấy triangle index làm face ID",
+    "manual_refs_inherited_not_precise": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          12,
+          16
+        ],
+        "pdf_pages_1based": [
+          22,
+          26
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          25,
+          30
+        ],
+        "pdf_pages_1based": [
+          33,
+          38
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_anchors": [
+      {
+        "path": "crates/qymcad-pick/src/lib.rs",
+        "purpose": "Pure picking entry points",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/lib.rs",
+        "blob_sha": "45d0e13b3d0764d3042f2261189aac5e3b7fc688",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-pick/src/body_hits.rs",
+        "purpose": "body bbox/edge hit",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/body_hits.rs",
+        "blob_sha": "1e1c79df869909d157021396578a551c0d955a89",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-ui-state/src/selection.rs",
+        "purpose": "selection state",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-ui-state/src/selection.rs",
+        "blob_sha": "b34e6b62be915e4174f144fcbebf736a230a2330",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-core/src/refs.rs",
+        "purpose": "persistent geometry refs",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-core/src/refs.rs",
+        "blob_sha": "1de4b60ad153267ac98b46330b8880da1ce90485",
+        "review_state": "CONTENT_READ"
+      }
+    ],
+    "depends_on_l3_ids": [],
+    "deferred_integration": null,
+    "l4_task_ids": [
+      "OM9-L4-01-07-001-01",
+      "OM9-L4-01-07-001-02",
+      "OM9-L4-01-07-001-03",
+      "OM9-L4-01-07-001-04",
+      "OM9-L4-01-07-001-05",
+      "OM9-L4-01-07-001-06"
+    ],
+    "l4_count": 6,
+    "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-pick/src/body_hits.rs: body_bbox_hit, edge_at; qymcad-ui-state/src/selection.rs: Sel, SketchSelection"
+  },
+  "task_ids": [
+    "OM9-L4-01-07-001-01",
+    "OM9-L4-01-07-001-02",
+    "OM9-L4-01-07-001-03",
+    "OM9-L4-01-07-001-04",
+    "OM9-L4-01-07-001-05",
+    "OM9-L4-01-07-001-06"
+  ],
+  "children_l4": [
+    {
+      "id": "OM9-L4-01-07-001-01",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-01 - Source Audit/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-07-001-02",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-02 - API Contract and Test Design/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-07-001-03",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-03 - Implementation/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-07-001-04",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-04 - Integration/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-07-001-05",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-05 - Regression and Stress Test/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-07-001-06",
+      "file": "M02 - Viewport, Gumball/L2-01-07 - Febe Picking Selection Generic Handles/L3-001 - Screen Ray And Hit Test Query/L4-06 - Acceptance Test/l4.json"
+    }
+  ],
+  "proposed_fixture": {
+    "fixture_id": "G02-A-01-07-001",
+    "l3_id": "OM9-L3-01-07-001",
+    "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
+    "positive": {
+      "setup": "Box tại tâm tia, điểm click ở viewport P trúng BodyId của box",
+      "expected_kind": "geometry_or_state_contract",
+      "comparison": "exact_or_near_after_M01_tolerance_is_resolved"
+    },
+    "negative": {
+      "setup": "Ray không giao đối tượng trả danh sách rỗng, không chọn",
+      "expected_kind": "typed_error_or_unchanged_state"
+    },
+    "algorithm_and_coverage": "Từ pixel+camera+rect tạo ray 3D; lọc hit BRep/mesh theo depth và ID ổn định; không lấy triangle index làm face ID",
+    "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
+  },
+  "runtime_implementation": {
+    "hover_source_copy_worker_2026_11_14": "Large-scene hover source validation and copying runs on one admitted cancelable worker; its captured document is released before picking. Headless New/cancel/pressure and retry/permit fixtures pass. Evidence: docs/validation/2026-11-14-detached-hover-source.md#source-copy-preparation-on-the-worker",
+    "detached_hover_source_2026_11_14": "Background hover uses an admitted document-independent picking snapshot with exact curve copies and display pins, and rejects a changed scene publication. Headless parity, source lifetime, pressure and stale-result fixtures pass. Evidence: docs/validation/2026-11-14-detached-hover-source.md",
+    "grip_hover_regressions_2026_11_13": {
+      "status": "SCOPED_EGUI_CHECKS_PASSED",
+      "scope": "Grip drag and Gumball overlap, small-motion input, and parallel-ray hover fixture have targeted egui coverage.",
+      "limitations": "Physical desktop and general snap combinations remain unverified; source/display separation and cold restore remain open.",
+      "evidence": "docs/validation/2026-11-13-viewport-grip-regressions.md"
+    },
+    "scene_occurrence_overlay_2026_11_13": "Headless egui selection overlays use the published occurrence display after source-stamp validation; tested temporary OCCT/NativeBrep box edges and a translated B-rep instance. Ordinary display remains document-backed and desktop unverified. Evidence: docs/validation/2026-11-13-scene-occurrence-selection-overlay.md",
+    "curved_overlap_admission_2026_11_13": "One reopened affine cylinder and front point produced a depth-ordered egui chooser with either row selectable; unsupported curved sources are skipped before large admission/OCCT, verified under simulated pressure. Physical desktop and broad geometry remain open. Evidence: docs/validation/2026-11-13-fallback-source-selection.md#overlap-chooser-and-unsupported-source-admission",
+    "curved_trim_fallback_gap_2026_11_13": "Reopened exact-constructor cylinders now select valid rear material in tested scale/shear and reflection/shear placements, with numeric guards and refusal checks. General affine and curved geometry and physical desktop remain unverified. Evidence: docs/validation/2026-11-13-fallback-source-selection.md#affine-cylinder-source-pick-follow-up",
+    "trim_fallback_window_and_occlusion_2026_11_12": {
+      "status": "EGUI_WINDOW_PASSED_FALLBACK_OCCLUSION_GAP",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#unsupported-trim-fallback-can-select-outside-the-source-boundary",
+      "scope": "The application egui input path selects an unsupported trim through an enclosing window without document changes. Scene-level occlusion still treats a point outside that trim as blocked by its fallback display.",
+      "remaining": "Source-aware occlusion and actual desktop interaction remain open."
+    },
+    "trim_fallback_selection_guard_2026_11_12": {
+      "status": "SCOPED_TRIM_FALLBACK_SELECTION_GUARDED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#unsupported-trim-fallback-can-select-outside-the-source-boundary",
+      "scope": "Point and crossing selection skip unverified fallback surface; nested-loop fixture selects the object behind and permits enclosing-window selection of the fallback. Scene suite and source audit passed.",
+      "remaining": "Accurate point/crossing selection, rendering of unverified trim, physical desktop and general topology remain open."
+    },
+    "many_edge_trim_scene_2026_11_12": {
+      "status": "SCOPED_MANY_EDGE_TRIM_PASSED_FALLBACK_PICK_OPEN",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#unsupported-trim-fallback-can-select-outside-the-source-boundary",
+      "scope": "A 129-edge planar trim now displays, picks material and exposes the object behind the exterior; full and incremental scene preflight fixture passed.",
+      "remaining": "Unsupported trim fallback can still pick outside its outer boundary. Desktop and near-limit responsiveness remain unverified."
+    },
+    "unsupported_trim_fallback_2026_11_12": {
+      "status": "KNOWN_OBJECT_PICK_DEFECT",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#unsupported-trim-fallback-can-select-outside-the-source-boundary",
+      "scope": "Scene fallback for a valid 129-edge planar trim picks a point outside the trim; desired acceptance test fails and is ignored. Regular selection batch 13 passed and one ignored; source audit passed.",
+      "remaining": "Source-aware selection, bounded admission and product/desktop behavior remain open."
+    },
+    "date": "2026-10-22",
+    "target": "standalone Rust Lamynus",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "scope": "Point/curve/mesh screen rays, clipping and deterministic hit IDs; source-bound native BRep topology UUID mapping validated",
+    "evidence": [
+      "implementation/evidence/M02/2026-10-19-selection-video-review.md",
+      "implementation/evidence/M02/2026-10-19-native-selection.json",
+      "implementation/evidence/M02/2026-10-19-selection-checks.json",
+      "implementation/evidence/M02/2026-10-19-brep-selection.md",
+      "implementation/evidence/M02/2026-10-19-brep-checks.json",
+      "implementation/evidence/M02/2026-10-19-brep-native.json",
+      "implementation/design/M02/OM9-L3-01-07-001/api.md",
+      "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-03-implementation.json",
+      "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-04-integration.json",
+      "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-05-regression.json",
+      "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-06-acceptance.md"
+    ],
+    "human_approval": null,
+    "remaining": [
+      "Manual M02-UI review pending."
+    ],
+    "reference_foundation": "Lamynus_Milestones/M01 - CAD Shell, Viewport",
+    "native_brep_selection": "VALIDATED_SOURCE_BOUND_UUID_TOPOLOGY",
+    "standalone_verification_2026_10_22": {
+      "date": "2026-10-22",
+      "status": "AUTOMATED_TARGET_VALIDATED",
+      "manual_gate": "M02-UI",
+      "tests": [
+        "lamynus-scene acceptance_l2_01_07: 9 passed",
+        "lamynus-scene world_picking: 7 passed",
+        "lamynus-scene navigation_snapshot: 2 passed",
+        "lamynus-app brep_selection (gpu-sphere): 5 passed"
+      ],
+      "design": "implementation/design/M02/OM9-L3-01-07-001/api.md",
+      "fixtures": [
+        "implementation/fixtures/M02/OM9-L3-01-07-001/positive.json",
+        "implementation/fixtures/M02/OM9-L3-01-07-001/negative.json"
+      ],
+      "evidence": [
+        "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-03-implementation.json",
+        "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-04-integration.json",
+        "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-05-regression.json",
+        "implementation/evidence/M02/OM9-L3-01-07-001/OM9-L4-01-07-001-06-acceptance.md"
+      ],
+      "remaining": [
+        "Manual M02-UI review pending; no human sign-off is claimed."
+      ]
+    },
+    "fallback_source_selection_2026_11_13": {
+      "date": "2026-11-13",
+      "status": "SCOPED_CONVEX_PLANAR_FALLBACK_SOURCE_SELECTION_PASSED",
+      "scope": "Ordinary point selection on an untrimmed fallback now uses source ray/UV validation and a bounded strict-convexity certificate for affine planar trims with one outer loop and at most 1024 vertices. A reopened 708-edge fixture, inside/outside/boundary, affine placement, nested occurrence, permissions, overlap chooser, simulated pressure and missing-tolerance refusal passed. Full support display remains warned. UI tests matrix selection 4, rubber band 7, shell docking 11 and two controller tests passed; no-default check passed.",
+      "remaining": "Nonconvex or holed fallbacks, curved sources, subobject selection, Surface Snap, physical desktop, actual OOM, native peak and synchronous click latency on complex drawings remain unverified. Plan A open; B1-B3 deferred.",
+      "evidence": "docs/validation/2026-11-13-fallback-source-selection.md",
+      "next_document": "implementation/design/M01/viewport-export-separation-20261102/PLAN_CORE_CURVE_SOLID.md",
+      "next_action": "Broaden only with reliable topology, numerical and latency evidence; update debug adapter after active windows are saved and closed."
+    },
+    "fallback_source_pick_timing_2026_11_13": {
+      "date": "2026-11-13",
+      "status": "SCOPED_DEBUG_FALLBACK_PICK_TIMING_IMPROVED",
+      "scope": "On Ryzen 9 5900X, five warm sequential debug helper samples for 708 vertices were 132715,132728,132897,132605,133327 us before and 11477,11453,11457,11468,11462 us after; for 1024 vertices they were 276949,276496,276288,277176,276373 us before and 22788,22816,22806,22796,22782 us after. A global magnitude upper bound remains at least as conservative as the original per-pair bound. Focused certificate tests, sampled differential reference, matrix selection 4 and rubber band 7 passed.",
+      "remaining": "Uncontrolled sequential debug helper timing only; full frame, release, desktop, arbitrary input and general latency remain unverified. The screen can refuse more borderline cases. Plan A open; B1-B3 deferred.",
+      "evidence": "docs/validation/2026-11-13-fallback-source-selection.md#synchronous-source-pick-timing",
+      "next_document": "implementation/design/M01/viewport-export-separation-20261102/PLAN_CORE_CURVE_SOLID.md",
+      "next_action": "Continue source-based selection for unsupported trims with topology/numerical evidence; verify desktop once active windows are saved and closed."
+    },
+    "fallback_convex_holes_2026_11_13": {
+      "date": "2026-11-13",
+      "status": "SCOPED_CONVEX_HOLE_FALLBACK_SELECTION_PASS",
+      "scope": "Source fallback selection now verifies convex holes lie inside the convex outer loop and are mutually separated using polygon-edge half-planes, with a combined 1024-vertex cap. A reopened planar fixture with 708 outer edges and one hole selected material but not the hole in egui while preserving document/Redo. Unit checks cover intersecting, nested, near, concave and outside holes, reversed winding and separated diagonal holes whose axis bounds overlap; managed pressure refusal/retry passed. Matrix selection 4, rubber band 8, focused fallback 6/1 ignored and no-default check passed. Five warm debug helper samples for the one-hole fixture were 11650,11648,11657,11644,11661 us on Ryzen 9 5900X.",
+      "remaining": "General nonconvex loops, curved surfaces, ambiguous topology, actual desktop, physical OOM and native peak remain unverified; source selection still has a bounded synchronous proof and full-surface fallback display. Plan A remains open; B1-B3 deferred.",
+      "evidence": "docs/validation/2026-11-13-fallback-source-selection.md#convex-holes-follow-up",
+      "next_document": "implementation/design/M01/viewport-export-separation-20261102/PLAN_CORE_CURVE_SOLID.md",
+      "next_action": "Continue source-accurate handling for nonconvex or curved fallback and verify desktop after active windows are saved and closed."
+    }
+  },
+  "sdk_export_plan": {
+    "decided": "2026-10-21",
+    "status": "planned",
+    "rule": "Chỉ bề mặt plugin cần (dữ liệu/sự kiện/hành động) mới vào SDK v1; kernel hình học, UI và adapter host nội bộ không vào SDK.",
+    "note": "Ray hit test là nền cho pick qua plugin.",
+    "api": [],
+    "candidate_api": [
+      "pick_point(x_mm, y_mm)",
+      "pick_at_ray(origin, direction)"
+    ],
+    "host_only": "Hit test/ray là host; SDK chỉ trả object/subobject id + khoảng cách."
+  }
+}

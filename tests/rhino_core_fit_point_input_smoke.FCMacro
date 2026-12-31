@@ -1,10 +1,10 @@
 """Real FitPoints admission, identity and source/Undo/Redo preservation."""
 import json, math, os, traceback
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, Part, Points, Mesh, OpenMatrix9Gui
+import FreeCAD as App, FreeCADGui as Gui, Part, Points, Mesh, LamynusGui
 from PySide6 import QtCore, QtGui, QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
-report={'checks':[],'module':OpenMatrix9Gui.__file__,'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+report={'checks':[],'module':LamynusGui.__file__,'diagnostics':[]}
 def check(name,value): report['checks'].append({'name':name,'passed':bool(value)})
 def events(): QtWidgets.QApplication.processEvents()
 def enter(text=''):
@@ -126,8 +126,8 @@ def typed_overflow(command):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench')
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         if console is None: raise RuntimeError('Command transcript unavailable')
         for command in ('Circle','Sphere'):
             for family in ('Poles','Cloud','Mesh','LargePoles'): rejection(command,family)

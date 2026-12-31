@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_DIR = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M06 - Settings and Prongs"
     / "L2-04-15 - 02-febe-prong-channel-metal-and-bead"
 )
@@ -34,20 +34,20 @@ DESIGN = ROOT / "implementation" / "design" / "M06"
 FIXTURES = ROOT / "implementation" / "fixtures" / "M06"
 
 OCCT_BIN = ROOT / "build" / "standalone-deps" / "occt-8.0.1-sdk" / "bin"
-RUNTIME = ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "runtime" / "OpenMatrix9"
+RUNTIME = ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "runtime" / "Lamynus"
 
 SOURCES = [
-    "crates/om9-core/src/settings/mod.rs",
-    "crates/om9-core/src/settings/gems.rs",
-    "crates/om9-core/src/settings/prong.rs",
-    "crates/om9-core/src/settings/metal_piece.rs",
-    "crates/om9-core/src/settings/channel_border.rs",
-    "crates/om9-core/src/settings/bead.rs",
-    "crates/om9-core/src/settings/rail.rs",
-    "crates/om9-core/src/settings/associative.rs",
-    "crates/om9-app/src/session/settings_commands.rs",
-    "crates/om9-core/tests/settings_family.rs",
-    "crates/om9-app/tests/settings_commands.rs",
+    "crates/lamynus-core/src/settings/mod.rs",
+    "crates/lamynus-core/src/settings/gems.rs",
+    "crates/lamynus-core/src/settings/prong.rs",
+    "crates/lamynus-core/src/settings/metal_piece.rs",
+    "crates/lamynus-core/src/settings/channel_border.rs",
+    "crates/lamynus-core/src/settings/bead.rs",
+    "crates/lamynus-core/src/settings/rail.rs",
+    "crates/lamynus-core/src/settings/associative.rs",
+    "crates/lamynus-app/src/session/settings_commands.rs",
+    "crates/lamynus-core/tests/settings_family.rs",
+    "crates/lamynus-app/tests/settings_commands.rs",
 ]
 
 TASKS = {
@@ -67,22 +67,22 @@ TASKS = {
             {
                 "input": "4 stones, 2.0 mm, 0.1 mm gap, default Gem Flow",
                 "expect": "at least one prong per stone plus the shared junctions; every body closed; volume equals the sum of the bodies",
-                "oracle": "om9-core tests/settings_family.rs::one_row_drives_every_setting_part",
+                "oracle": "lamynus-core tests/settings_family.rs::one_row_drives_every_setting_part",
             },
             {
                 "input": "2 stones, 2.0 mm, 3.0 mm gap, Mode=4 Prongs Close",
                 "expect": "four prongs per stone; the two prongs of one side are closer together than 4 Prongs 0 Degrees and stay distinct prongs",
-                "oracle": "om9-core tests/settings_family.rs::the_close_cluster_keeps_two_prongs_per_side_closer_than_4_prongs_0",
+                "oracle": "lamynus-core tests/settings_family.rs::the_close_cluster_keeps_two_prongs_per_side_closer_than_4_prongs_0",
             },
             {
                 "input": "2 stones, 0.1 mm gap, Mode=6 Prongs 0 Degrees",
                 "expect": "six prongs per stone; a facing pair that lands on one point merges into one shared prong instead of failing",
-                "oracle": "om9-core tests/settings_family.rs::six_prongs_0_builds_on_a_tight_row_and_merges_only_a_shared_point",
+                "oracle": "lamynus-core tests/settings_family.rs::six_prongs_0_builds_on_a_tight_row_and_merges_only_a_shared_point",
             },
             {
                 "input": "2 stones, 2.0 mm, 3.0 mm gap, Mode=4 Prongs 0 Degrees",
-                "expect": "count grows against the default style and every committed body carries om9.settings.prong",
-                "oracle": "om9-app tests/settings_commands.rs::an_option_changes_the_preview_before_the_commit",
+                "expect": "count grows against the default style and every committed body carries lamynus.settings.prong",
+                "oracle": "lamynus-app tests/settings_commands.rs::an_option_changes_the_preview_before_the_commit",
             },
         ],
         "negative": [
@@ -115,17 +115,17 @@ TASKS = {
         "api": [
             ("settings::prong::ProngEdit", "typed edit: diameter, height, angle, nudge, fillet"),
             ("settings::prong::edit_prong", "rebuilds one site/body, leaves its neighbours untouched"),
-            ("settings_commands::ProngPayload", "om9.settings.prong payload: feature, prong id, site, params"),
+            ("settings_commands::ProngPayload", "lamynus.settings.prong payload: feature, prong id, site, params"),
         ],
         "positive": [
             {
                 "input": "one committed prong body selected, Diameter=1.6",
                 "expect": "same object id, new geometry, payload diameter 1.6, prong count unchanged",
-                "oracle": "om9-app tests/settings_commands.rs::the_editor_edits_a_committed_prong_in_place",
+                "oracle": "lamynus-app tests/settings_commands.rs::the_editor_edits_a_committed_prong_in_place",
             }
         ],
         "negative": [
-            {"input": "selection without an om9.settings.prong payload", "error": "prong editor needs prong bodies"},
+            {"input": "selection without an lamynus.settings.prong payload", "error": "prong editor needs prong bodies"},
             {"input": "Enter without an edit", "error": "missing prong edit"},
         ],
         "app_tests": [
@@ -150,7 +150,7 @@ TASKS = {
             {
                 "input": "plane at z=0, UV=0.4,0.6, Diameter=1.2",
                 "expect": "one closed prong on the plane (origin z = 0) that carries the prong payload",
-                "oracle": "om9-app tests/settings_commands.rs::prong_on_surface_stages_from_a_surface_and_commits_one_prong",
+                "oracle": "lamynus-app tests/settings_commands.rs::prong_on_surface_stages_from_a_surface_and_commits_one_prong",
             }
         ],
         "negative": [
@@ -180,12 +180,12 @@ TASKS = {
             {
                 "input": "2 stones, Mode=Top",
                 "expect": "preview reports a cutter and Enter commits the metal bodies with a recorded volume",
-                "oracle": "om9-app tests/settings_commands.rs::metal_piece_top_mode_stages_a_cutter_and_commits_bodies",
+                "oracle": "lamynus-app tests/settings_commands.rs::metal_piece_top_mode_stages_a_cutter_and_commits_bodies",
             },
             {
                 "input": "8 stones, ClosedOutside",
                 "expect": "closed ring, watertight metal bodies",
-                "oracle": "om9-core tests/settings_family.rs::the_closed_row_builds_a_closed_metal_ring_and_keeps_the_prong_order",
+                "oracle": "lamynus-core tests/settings_family.rs::the_closed_row_builds_a_closed_metal_ring_and_keeps_the_prong_order",
             },
         ],
         "negative": [
@@ -220,7 +220,7 @@ TASKS = {
             {
                 "input": "3 stones, Offset=0.3",
                 "expect": "one left and one right guide curve committed as Curve entities, longer than the stone chain",
-                "oracle": "om9-app tests/settings_commands.rs::the_channel_border_commits_two_guide_curves",
+                "oracle": "lamynus-app tests/settings_commands.rs::the_channel_border_commits_two_guide_curves",
             }
         ],
         "negative": [
@@ -248,7 +248,7 @@ TASKS = {
             {
                 "input": "10 mm line, Spacing=1",
                 "expect": "11 beads (two ends plus every mm) committed as closed bodies",
-                "oracle": "om9-app tests/settings_commands.rs::bead_on_curve_commits_the_run_along_the_selected_curve",
+                "oracle": "lamynus-app tests/settings_commands.rs::bead_on_curve_commits_the_run_along_the_selected_curve",
             }
         ],
         "negative": [
@@ -280,7 +280,7 @@ TASKS = {
             {
                 "input": "plane, Scale=2",
                 "expect": "one bead with diameter 2.0 and the surface normal as its axis",
-                "oracle": "om9-app tests/settings_commands.rs::bead_on_surface_places_one_bead_on_the_picked_uv",
+                "oracle": "lamynus-app tests/settings_commands.rs::bead_on_surface_places_one_bead_on_the_picked_uv",
             }
         ],
         "negative": [
@@ -307,7 +307,7 @@ TASKS = {
             {
                 "input": "r=10 circle rail and a sphere whose placement is 14 mm from the axis",
                 "expect": "commit moves the object onto the rail (radial 10 within 1e-6) and keeps its identity",
-                "oracle": "om9-app tests/settings_commands.rs::pull_to_rail_moves_a_selected_mesh_onto_the_rail",
+                "oracle": "lamynus-app tests/settings_commands.rs::pull_to_rail_moves_a_selected_mesh_onto_the_rail",
             }
         ],
         "negative": [
@@ -338,12 +338,12 @@ TASKS = {
             {
                 "input": "Ends=None vs Ends=Two on the same row",
                 "expect": "the end mode changes the placement only; the style and stone prongs stay the same",
-                "oracle": "om9-core tests/settings_family.rs::row_end_modes_and_prong_spacing_change_the_placement_only",
+                "oracle": "lamynus-core tests/settings_family.rs::row_end_modes_and_prong_spacing_change_the_placement_only",
             },
             {
                 "input": "prong builder staged",
                 "expect": "the option row exposes Ends= and Spacing= next to the prong values",
-                "oracle": "om9-app tests/settings_commands.rs::the_prong_builder_stages_the_documented_option_row",
+                "oracle": "lamynus-app tests/settings_commands.rs::the_prong_builder_stages_the_documented_option_row",
             },
         ],
         "negative": [
@@ -371,12 +371,12 @@ TASKS = {
             {
                 "input": "two settings features committed, SettingsMass",
                 "expect": "grams and dwt from the shared metal owner, one entry per feature",
-                "oracle": "om9-app tests/settings_commands.rs::settings_mass_reports_grams_from_the_committed_features",
+                "oracle": "lamynus-app tests/settings_commands.rs::settings_mass_reports_grams_from_the_committed_features",
             },
             {
                 "input": "prong set volume",
                 "expect": "settings_mass equals MetalEstimate for the same volume and material",
-                "oracle": "om9-core tests/settings_family.rs::settings_mass_matches_the_metal_owner_for_the_prong_volume",
+                "oracle": "lamynus-core tests/settings_family.rs::settings_mass_matches_the_metal_owner_for_the_prong_volume",
             },
         ],
         "negative": [
@@ -397,12 +397,12 @@ TASKS = {
 }
 
 COMMANDS = [
-    ("check-core", ["cargo", "check", "-p", "om9-core", "-j", "2"]),
-    ("check-app", ["cargo", "check", "-p", "om9-app", "-j", "2"]),
-    ("core-settings", ["cargo", "test", "-p", "om9-core", "--lib", "-j", "2", "settings::"]),
-    ("core-family", ["cargo", "test", "-p", "om9-core", "--test", "settings_family", "-j", "2"]),
-    ("app-settings", ["cargo", "test", "-p", "om9-app", "--test", "settings_commands", "-j", "2"]),
-    ("core-all", ["cargo", "test", "-p", "om9-core", "-j", "2"]),
+    ("check-core", ["cargo", "check", "-p", "lamynus-core", "-j", "2"]),
+    ("check-app", ["cargo", "check", "-p", "lamynus-app", "-j", "2"]),
+    ("core-settings", ["cargo", "test", "-p", "lamynus-core", "--lib", "-j", "2", "settings::"]),
+    ("core-family", ["cargo", "test", "-p", "lamynus-core", "--test", "settings_family", "-j", "2"]),
+    ("app-settings", ["cargo", "test", "-p", "lamynus-app", "--test", "settings_commands", "-j", "2"]),
+    ("core-all", ["cargo", "test", "-p", "lamynus-core", "-j", "2"]),
 ]
 
 
@@ -501,7 +501,7 @@ def api_markdown(task_id: str, entry: dict, receipts: list[dict]) -> str:
     lines += [f"- `{receipt['command']}` exit {receipt['exit_code']} ({receipt['seconds']} s, {receipt['tests_passed']} tests) → `{receipt['log']}`" for receipt in receipts]
     lines += [
         "",
-        "Every committed prong body carries the `om9.settings.prong` payload (feature id, prong id,",
+        "Every committed prong body carries the `lamynus.settings.prong` payload (feature id, prong id,",
         "site and parameters); the editor and the settings mass read-out use it instead of guessing,",
         "and a selection without it is refused. SettingsMass has no toolbar icon; it is a text",
         "command, and the row end modes are options on the prong commands (`Ends=`, `Spacing=`).",
@@ -567,7 +567,7 @@ def main() -> int:
         write_json(
             design / "source_crosswalk.json",
             {
-                "schema": "om9.source_crosswalk.v1",
+                "schema": "lamynus.source_crosswalk.v1",
                 "task_id": task_id,
                 "title": entry["title"],
                 "l3_json": (record_dir / "l3.json").relative_to(ROOT).as_posix(),
@@ -586,7 +586,7 @@ def main() -> int:
                     }
                     for relative in SOURCES
                 ],
-                "shared_input": "settings::gems::GemRow built from the gem owner's om9.gem records",
+                "shared_input": "settings::gems::GemRow built from the gem owner's lamynus.gem records",
                 "shared_output": "settings prong/bead/metal bodies and the shared metal density owner",
                 "l4_tasks": l4_ids,
             },
@@ -596,7 +596,7 @@ def main() -> int:
         write_json(
             fixtures / "positive.json",
             {
-                "schema": "om9.positive_fixtures.v1",
+                "schema": "lamynus.positive_fixtures.v1",
                 "task_id": task_id,
                 "cases": entry["positive"],
                 "automated_tests": entry["app_tests"] + entry["core_tests"],
@@ -605,7 +605,7 @@ def main() -> int:
         write_json(
             fixtures / "negative.json",
             {
-                "schema": "om9.negative_fixtures.v1",
+                "schema": "lamynus.negative_fixtures.v1",
                 "task_id": task_id,
                 "cases": entry["negative"],
                 "rule": "a refused value keeps the staged command and its last valid preview; the document never changes",
@@ -617,7 +617,7 @@ def main() -> int:
         write_json(
             evidence / f"{frontend_task}.json",
             {
-                "schema": "om9.frontend_integration.v1",
+                "schema": "lamynus.frontend_integration.v1",
                 "task_id": frontend_task,
                 "l3_id": task_id,
                 "title": entry["title"],
@@ -639,7 +639,7 @@ def main() -> int:
         write_json(
             evidence / f"{regression_task}.json",
             {
-                "schema": "om9.regression_acceptance.v1",
+                "schema": "lamynus.regression_acceptance.v1",
                 "task_id": regression_task,
                 "l3_id": task_id,
                 "title": entry["title"],
@@ -649,7 +649,7 @@ def main() -> int:
                 "runs": receipts,
                 "reviewer": {
                     "status": "AUTOMATED_EVIDENCE_ONLY",
-                    "manual_test_gate": f"{task_id}: UI preview/commit/cancel on the OpenMatrix9 window is still human work",
+                    "manual_test_gate": f"{task_id}: UI preview/commit/cancel on the Lamynus window is still human work",
                     "note": "automated Rust tests only; the M06-UI gate is not signed here",
                 },
                 "git_head": head,
@@ -659,7 +659,7 @@ def main() -> int:
     write_json(
         EVIDENCE / "OM9-L3-04-15-001" / "summary.json",
         {
-            "schema": "om9.recording_summary.v1",
+            "schema": "lamynus.recording_summary.v1",
             "module": "OM9-L2-04-15",
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "host": {"system": platform.system(), "release": platform.release(), "machine": platform.machine()},

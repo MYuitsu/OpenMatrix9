@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MILESTONES = ROOT / "OM9_Milestones"
+MILESTONES = ROOT / "Lamynus_Milestones"
 TARGETS = ("M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07")
 OUT = ROOT / "build" / "matrix-ref-inventory.json"
 

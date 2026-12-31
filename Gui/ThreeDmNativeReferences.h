@@ -4,7 +4,7 @@
 #include <QJsonArray>
 #include <map>
 #include <memory>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 // Graph ownership is part of the API: proxy targets must outlive linked curves.
 // Source records remain immutable; these objects are derived native geometry.
 struct NativeReferenceGraph {

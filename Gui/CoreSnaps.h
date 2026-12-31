@@ -4,7 +4,7 @@
 #include <QString>
 #include <cstddef>
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreSnaps {
 public:
     static void activate();

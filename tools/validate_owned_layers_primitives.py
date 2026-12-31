@@ -21,10 +21,10 @@ def source_paths():
 def main():
     before={p:digest(p) for p in source_paths()}
     commands=[
-        ["-p","om9-core","--test","layer_transactions"],
-        ["-p","om9-scene","--test","layer_colors"],
-        ["-p","om9-core","--test","retained_imports","layers_assignment"],
-        ["-p","om9-app","--test","cold_layers"],
+        ["-p","lamynus-core","--test","layer_transactions"],
+        ["-p","lamynus-scene","--test","layer_colors"],
+        ["-p","lamynus-core","--test","retained_imports","layers_assignment"],
+        ["-p","lamynus-app","--test","cold_layers"],
         ["--workspace"],
     ]
     runs=[]
@@ -42,7 +42,7 @@ def main():
         assert counts and all(int(f)==0 for _,f,_ in counts),output
         runs.append({"command":command,"passed":sum(int(p) for p,_,_ in counts),"ignored":sum(int(i) for _,_,i in counts),"suites":len(counts),"log":{"path":log.relative_to(ROOT).as_posix(),"sha256":digest(log)}})
         for line in output.splitlines():
-            if "OM9_LAYER_RECEIPT " in line: cold=json.loads(line.split("OM9_LAYER_RECEIPT ",1)[1])
+            if "LAMYNUS_LAYER_RECEIPT " in line: cold=json.loads(line.split("LAMYNUS_LAYER_RECEIPT ",1)[1])
     assert [r["passed"] for r in runs[:4]] == [12,1,1,1],runs
     assert cold and cold["exited"] and cold["active_processes"]==0 and not cold["full_layers_acceptance"]
     binary=Path(cold["binary"]).resolve(strict=True)

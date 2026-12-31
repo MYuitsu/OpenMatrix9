@@ -1,0 +1,3 @@
+interface:
+  display_name: "Lamynus Chuyển plugin Rhino"
+  short_description: "Đối chiếu API và chuyển plugin Rhino sang SDK Lamynus"

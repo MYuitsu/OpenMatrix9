@@ -1,12 +1,12 @@
 import sys
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import *
 
 def probe(name,value):report['checks'].append({'name':name,'passed':bool(value)})
-def start():Gui.runCommand('OM9_SolidBoxCornertoCornerHeight');settle()
+def start():Gui.runCommand('LAMYNUS_SolidBoxCornertoCornerHeight');settle()
 def run():
     doc=App.newDocument('BoxCommandHistory');doc.UndoMode=1
-    prefs=App.ParamGet('User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Keyboard')
+    prefs=App.ParamGet('User parameter:BaseApp/Preferences/Mod/Lamynus/Keyboard')
     start();command('Ortho');changed=prefs.GetBool('Ortho',False)
     probe('handled Ortho consumes its draft',draft()=='')
     key(QtCore.Qt.Key_Return);probe('empty Enter does not repeat accepted Ortho',prefs.GetBool('Ortho',False)==changed)

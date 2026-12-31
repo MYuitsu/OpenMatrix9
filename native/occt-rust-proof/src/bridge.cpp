@@ -78,12 +78,12 @@ int fail_with(const Standard_Failure& failure, char* message, int capacity) {
 extern "C" {
 
 /// Version actually linked, e.g. `8.0.1`.
-const char* om9_occt_version() {
+const char* lamynus_occt_version() {
   return OCC_VERSION_COMPLETE;
 }
 
 /// Volume of a box `width x height x depth` starting at the origin, in model units cubed.
-int om9_occt_box_volume(double width, double height, double depth, double* volume, char* message, int capacity) {
+int lamynus_occt_box_volume(double width, double height, double depth, double* volume, char* message, int capacity) {
   if (volume == nullptr) {
     write_message(message, capacity, "null volume pointer");
     return kInvalidInput;
@@ -112,7 +112,7 @@ int om9_occt_box_volume(double width, double height, double depth, double* volum
 }
 
 /// Volume of the box after drilling a `radius` cylinder through its whole depth along Z.
-int om9_occt_drilled_volume(double width, double height, double depth, double radius, double* volume,
+int lamynus_occt_drilled_volume(double width, double height, double depth, double radius, double* volume,
                             char* message, int capacity) {
   if (volume == nullptr) {
     write_message(message, capacity, "null volume pointer");
@@ -146,7 +146,7 @@ int om9_occt_drilled_volume(double width, double height, double depth, double ra
 
 /// Deliberately invalid kernel input: proves that an OCCT failure becomes a status code instead of
 /// terminating the process.
-int om9_occt_invalid_cylinder(double radius, char* message, int capacity) {
+int lamynus_occt_invalid_cylinder(double radius, char* message, int capacity) {
   try {
     const gp_Ax2 axis(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1));
     const TopoDS_Shape shape = BRepPrimAPI_MakeCylinder(axis, radius, 1.0).Shape();
@@ -165,7 +165,7 @@ int om9_occt_invalid_cylinder(double radius, char* message, int capacity) {
 
 
 /// Working set of this process in bytes, so a create/destroy loop can be checked for growth.
-int om9_occt_working_set(double* bytes) {
+int lamynus_occt_working_set(double* bytes) {
   if (bytes == nullptr) {
     return kInvalidInput;
   }
@@ -179,7 +179,7 @@ int om9_occt_working_set(double* bytes) {
 
 /// Reference counting on a kernel handle: a copy raises the count and `Nullify()` restores it, which is
 /// the RAII path every kernel pointer the bridge touches must follow.
-int om9_occt_handle_refcount(int* before, int* copied, int* after, char* message, int capacity) {
+int lamynus_occt_handle_refcount(int* before, int* copied, int* after, char* message, int capacity) {
   if (before == nullptr || copied == nullptr || after == nullptr) {
     write_message(message, capacity, "null refcount pointer");
     return kInvalidInput;
@@ -202,7 +202,7 @@ int om9_occt_handle_refcount(int* before, int* copied, int* after, char* message
 
 /// Create and destroy `count` boxes, returning the elapsed seconds. Every shape is released at the end of
 /// its iteration, so a leak shows up as working-set growth in the caller's before/after comparison.
-int om9_occt_create_destroy(long long count, double* elapsed_seconds, char* message, int capacity) {
+int lamynus_occt_create_destroy(long long count, double* elapsed_seconds, char* message, int capacity) {
   if (elapsed_seconds == nullptr || count < 0) {
     write_message(message, capacity, "invalid create/destroy argument");
     return kInvalidInput;
@@ -248,7 +248,7 @@ int measure(const TopoDS_Shape& shape, double* volume, double* area) {
   return kOk;
 }
 
-int om9_occt_box_measures(double width, double height, double depth, double* volume, double* area,
+int lamynus_occt_box_measures(double width, double height, double depth, double* volume, double* area,
                           char* message, int capacity) {
   try {
     if (!(width > 0.0) || !(height > 0.0) || !(depth > 0.0)) {
@@ -269,7 +269,7 @@ int om9_occt_box_measures(double width, double height, double depth, double* vol
   }
 }
 
-int om9_occt_sphere_measures(double radius, double* volume, double* area, char* message, int capacity) {
+int lamynus_occt_sphere_measures(double radius, double* volume, double* area, char* message, int capacity) {
   try {
     if (!(radius > 0.0)) {
       write_message(message, capacity, "sphere radius must be positive");
@@ -289,7 +289,7 @@ int om9_occt_sphere_measures(double radius, double* volume, double* area, char* 
   }
 }
 
-int om9_occt_cylinder_measures(double radius, double height, double* volume, double* area,
+int lamynus_occt_cylinder_measures(double radius, double height, double* volume, double* area,
                                char* message, int capacity) {
   try {
     if (!(radius > 0.0) || !(height > 0.0)) {
@@ -312,7 +312,7 @@ int om9_occt_cylinder_measures(double radius, double height, double* volume, dou
 }
 
 /// Fillet the vertical edge at (width, 0) of a box; returns the volume and whether the result is valid.
-int om9_occt_fillet_volume(double width, double height, double depth, double radius, double* volume,
+int lamynus_occt_fillet_volume(double width, double height, double depth, double radius, double* volume,
                            int* valid, char* message, int capacity) {
   try {
     const TopoDS_Shape box = BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), width, height, depth).Shape();
@@ -357,7 +357,7 @@ int om9_occt_fillet_volume(double width, double height, double depth, double rad
 }
 
 /// Offset a box inward by `distance` (negative) and return the resulting volume.
-int om9_occt_offset_volume(double width, double height, double depth, double distance, double* volume,
+int lamynus_occt_offset_volume(double width, double height, double depth, double distance, double* volume,
                            int* valid, char* message, int capacity) {
   try {
     const TopoDS_Shape box = BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), width, height, depth).Shape();
@@ -381,7 +381,7 @@ int om9_occt_offset_volume(double width, double height, double depth, double dis
 
 /// Tessellate a sphere and report the largest distance from a mesh node to the exact sphere, the triangle
 /// count, and whether every edge is shared by exactly two triangles.
-int om9_occt_sphere_mesh(double radius, double tolerance, double* max_deviation, long long* triangles,
+int lamynus_occt_sphere_mesh(double radius, double tolerance, double* max_deviation, long long* triangles,
                          long long* boundary_edges, long long* non_manifold_edges, char* message,
                          int capacity) {
   long long histogram[3] = {0, 0, 0};
@@ -477,7 +477,7 @@ int om9_occt_sphere_mesh(double radius, double tolerance, double* max_deviation,
 
 /// Degenerate cases: `kind` 0 = cut a box with a touching box, 1 = offset inward past the wall,
 /// 2 = a box whose size is at the kernel's resolution.
-int om9_occt_degenerate(int kind, int* valid, double* volume, char* message, int capacity) {
+int lamynus_occt_degenerate(int kind, int* valid, double* volume, char* message, int capacity) {
   try {
     *valid = 0;
     *volume = 0.0;
@@ -518,7 +518,7 @@ int om9_occt_degenerate(int kind, int* valid, double* volume, char* message, int
 
 /// Tessellate a sphere and write the triangles as text (`v x y z` then `f a b c`, 1-based), so the GPU
 /// probe can upload exactly what the kernel produced without linking OCCT into the renderer.
-int om9_occt_sphere_mesh_dump(double radius, double tolerance, const char* path, long long* vertices,
+int lamynus_occt_sphere_mesh_dump(double radius, double tolerance, const char* path, long long* vertices,
                               long long* triangles, char* message, int capacity) {
   if (path == nullptr || vertices == nullptr || triangles == nullptr) {
     write_message(message, capacity, "null dump argument");
@@ -557,7 +557,7 @@ int om9_occt_sphere_mesh_dump(double radius, double tolerance, const char* path,
         faces.push_back({base + a, base + b, base + c});
       }
     }
-    out << "# om9 mesh from OCCT " << OCC_VERSION_COMPLETE << "\n";
+    out << "# lamynus mesh from OCCT " << OCC_VERSION_COMPLETE << "\n";
     for (const auto& position : positions) {
       out << "v " << position[0] << ' ' << position[1] << ' ' << position[2] << '\n';
     }

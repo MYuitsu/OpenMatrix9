@@ -5,7 +5,7 @@
 #include <QProcess>
 #include <fstream>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 extern ON_XMLNode& ON_GetRdkDocNode(const ON_3dmRenderSettings&);
 static void require(bool value,const char* msg){if(!value)throw std::runtime_error(msg);}
 static const ONX_Model_UserData& table(const ONX_Model& model){
@@ -14,18 +14,18 @@ static const ONX_Model_UserData& table(const ONX_Model& model){
 }
 static int version(const ONX_Model& model){auto& data=table(model);ON_Read3dmBufferArchive archive(data.m_goo.m_value,data.m_goo.m_goo,false,data.m_usertable_3dm_version,data.m_usertable_opennurbs_version);int v=0;require(archive.ReadInt(&v),"RDK version read");return v;}
 static QJsonObject legacy(const std::filesystem::path& path,bool expected){
-    QProcess child;child.start(QString::fromUtf8(OM9_RDK_LEGACY_READER),{QString::fromStdWString(path.wstring())});
+    QProcess child;child.start(QString::fromUtf8(LAMYNUS_RDK_LEGACY_READER),{QString::fromStdWString(path.wstring())});
     require(child.waitForFinished(60000),"Legacy reader timeout");
     auto doc=QJsonDocument::fromJson(child.readAllStandardOutput());require(doc.isObject(),"Legacy reader report");
     require(child.exitStatus()==QProcess::NormalExit&&((child.exitCode()==0)==expected),"Independent Rhino5 RDK decoding mismatch");return doc.object();
 }
 int main(){try{
-    ON::Begin();std::filesystem::path dir=OM9_RDK_EVIDENCE_DIR;std::filesystem::create_directories(dir);
+    ON::Begin();std::filesystem::path dir=LAMYNUS_RDK_EVIDENCE_DIR;std::filesystem::create_directories(dir);
     for(int format:{5,50,80}){
         ONX_Model model;ON_Layer layer;layer.SetName(L"RDK α");model.AddModelComponent(layer);
         ON_Point point(1,2,3);ON_3dmObjectAttributes attributes;model.AddModelGeometryComponent(&point,&attributes);
         auto& xmlRoot=ON_GetRdkDocNode(model.m_settings.m_RenderSettings);
-        xmlRoot.CreateNodeAtPath(L"settings/om9-test")->SetProperty(ON_XMLProperty(L"unicode",ON_XMLVariant(L"é α 한 💍")));
+        xmlRoot.CreateNodeAtPath(L"settings/lamynus-test")->SetProperty(ON_XMLProperty(L"unicode",ON_XMLVariant(L"é α 한 💍")));
         auto path=dir/(std::to_string(format)+"-no-resources.3dm");require(model.Write(path.c_str(),format,nullptr),"Write RDK fixture");
         ONX_Model loaded;require(loaded.Read(path.c_str()),"Modern reread");
         ON_wString xml;require(ONX_Model::GetRDKDocumentInformation(table(loaded),xml),"Modern XML read");

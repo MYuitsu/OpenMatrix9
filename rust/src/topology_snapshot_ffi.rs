@@ -26,12 +26,12 @@ pub struct Summary {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_topology_counts(faces:usize,loops:usize,uses:usize)->u32 {
+pub extern "C" fn lamynus_topology_counts(faces:usize,loops:usize,uses:usize)->u32 {
     u32::from(!counts_allowed(faces,loops,uses))
 }
 /// Scalar preflight before native pcurve endpoint evaluation.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_topology_domain(a:f64,b:f64)->u32 {
+pub extern "C" fn lamynus_topology_domain(a:f64,b:f64)->u32 {
     u32::from(!domain_valid(a,b))
 }
 fn valid<T>(pointer:*const T,count:usize)->bool {
@@ -48,7 +48,7 @@ unsafe fn rows<'a,T>(pointer:*const T,count:usize)->&'a[T] {
 /// Rejects atomically: output storage is untouched unless the whole snapshot
 /// passes. Requires the live-buffer contract documented at the module boundary.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_topology_inspect(
+pub unsafe extern "C" fn lamynus_topology_inspect(
     faces:*const Face,face_count:usize,loops:*const Loop,loop_count:usize,
     uses:*const Use,use_count:usize,components:*mut u32,capacity:usize,
 )->Summary {

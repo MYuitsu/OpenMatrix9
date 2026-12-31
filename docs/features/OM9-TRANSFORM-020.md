@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-020](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-020-cage-edit.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-020](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-020-cage-edit.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-TRANSFORM-020 — Cage Edit
 
@@ -21,7 +21,7 @@ binding allocation, results/maps, các consumer khác và yêu cầu gốc còn 
 **RCORE-01 đang triển khai**. [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-native-cage-policy.md).
 <!-- rhino-core-native-cage-policy:end -->
 
-Source: Spec v1 `specs/05-transform/om9-transform-020-cage-edit.md`.
+Source: Spec v1 `specs/05-transform/lamynus-transform-020-cage-edit.md`.
 
 Implemented slice: select whole captives, then one existing native 3D cage;
 Global/Local and finite nonnegative falloff create persistent native bindings.

@@ -14,7 +14,7 @@ không phải giả định. Bằng chứng: [`implementation/evidence/M01/OM9-L
 | Vị trí checkout | `build/standalone-deps/opennurbs` (build/ đã gitignore, không vào repo) |
 | Toolchain | CMake `4.x` (`C:\Program Files\CMake`), MSVC `14.44.35207`, VS 2022 x64 |
 | Configure | `cmake -S build/native-brep -B build/native-brep/out -G "Visual Studio 17 2022" -A x64` → exit 0 |
-| Build | `cmake --build ... --config Release --parallel 2` → exit 0, `om9-brep-probe.exe` |
+| Build | `cmake --build ... --config Release --parallel 2` → exit 0, `lamynus-brep-probe.exe` |
 | Chạy probe | exit 0, JSON ở dưới |
 
 ```json

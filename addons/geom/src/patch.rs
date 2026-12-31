@@ -8,7 +8,7 @@
 //! stiffness term. *Automatic trim* trims it to the closed outer curve, drawn on the surface.
 #![allow(clippy::needless_range_loop)]
 use crate::exact::{self, H, Nc};
-use om9_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 #[derive(Debug, Clone)]
 pub struct Options {
@@ -302,7 +302,7 @@ pub fn outer_loop(curves: &[Nc], tol: f64) -> Option<Vec<Nc>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::Geo;
+    use lamynus_addon_abi::session::Geo;
 
     #[test]
     fn a_patch_follows_curves_on_a_smooth_surface() {

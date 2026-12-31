@@ -65,7 +65,7 @@ ROLE_ALIASES = {
 SAMPLES_KEY = "implementation_samples"
 GUIDE_KEY = "implementation_sample_guide"
 RUNBOOK_HEADING = "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)"
-SCHEMA = "om9.l4.implementation_samples.v1"
+SCHEMA = "lamynus.l4.implementation_samples.v1"
 NOTES_DOC = ROOT / "docs" / "private-algorithm-notes.json"
 
 # ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-M00-L3-02-03": {
         "note": "algo.gem.block.data-model",
         "steps": [5, 6],
-        "why": "Hai phát hiện số học phải vào ràng buộc nền: dung sai duy nhất thuộc document, và bảng tỉ trọng KHÔNG có trong mã nên OM9 phải tự chọn nguồn.",
+        "why": "Hai phát hiện số học phải vào ràng buộc nền: dung sai duy nhất thuộc document, và bảng tỉ trọng KHÔNG có trong mã nên Lamynus phải tự chọn nguồn.",
     },
     "OM9-M00-L3-03-01": {
         "note": "algo.builder.contract",
@@ -387,7 +387,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-L3-01-04-003": {
         "note": "algo.sort.gems.and.graph",
         "steps": [4, 5],
-        "why": "Lan truyền dirty và thứ tự đánh giá: tiền lệ cho thấy LỊCH ĐÁNH GIÁ KHÔNG nằm trong cây mã, nên OM9 phải tự định nghĩa thứ tự tô-pô của mình.",
+        "why": "Lan truyền dirty và thứ tự đánh giá: tiền lệ cho thấy LỊCH ĐÁNH GIÁ KHÔNG nằm trong cây mã, nên Lamynus phải tự định nghĩa thứ tự tô-pô của mình.",
     },
     "OM9-L3-01-04-004": {
         "note": "algo.csblock.channel-model",
@@ -442,7 +442,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-L3-04-02-001": {
         "note": "algo.rail.profile.body",
         "steps": [11],
-        "why": "Cỡ vành từ đường kính rail theo công thức hệ US, bị lặp ở bốn chỗ trong tiền lệ - OM9 phải tập trung nó vào một chỗ và ghi rõ nguồn chuẩn.",
+        "why": "Cỡ vành từ đường kính rail theo công thức hệ US, bị lặp ở bốn chỗ trong tiền lệ - Lamynus phải tập trung nó vào một chỗ và ghi rõ nguồn chuẩn.",
     },
     "OM9-L3-04-02-005": {
         "note": "algo.rail.profile.body",
@@ -467,7 +467,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-L3-04-19-002": {
         "note": "algo.gem.block.data-model",
         "steps": [5, 6],
-        "why": "Sổ đăng ký tỉ trọng vật liệu: tiền lệ KHÔNG có bảng trong mã, tỉ trọng là dữ liệu người dùng sửa được parse từ file vật liệu - OM9 phải tự chọn nguồn.",
+        "why": "Sổ đăng ký tỉ trọng vật liệu: tiền lệ KHÔNG có bảng trong mã, tỉ trọng là dữ liệu người dùng sửa được parse từ file vật liệu - Lamynus phải tự chọn nguồn.",
     },
     "OM9-L3-04-19-003": {
         "note": "algo.gem.block.data-model",
@@ -712,7 +712,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-L3-04-16-003": {
         "note": "algo.gem.block.data-model",
         "steps": [1, 2],
-        "why": "Thư viện profile cutter là DỮ LIỆU, không phải mã: định dạng và trường của cutter do OM9 tự định nghĩa, không chép được từ tiền lệ.",
+        "why": "Thư viện profile cutter là DỮ LIỆU, không phải mã: định dạng và trường của cutter do Lamynus tự định nghĩa, không chép được từ tiền lệ.",
     },
     "OM9-L3-04-16-005": {
         "note": "algo.gem.block.data-model",
@@ -747,7 +747,7 @@ DOMAIN_NOTE_MAP = {
     "OM9-L3-04-17-004": {
         "note": "algo.cutter.is-library-data",
         "steps": [1, 3, 4],
-        "why": "Bright cutter một viên: dữ liệu thư viện cộng boolean; phần duy nhất thuộc OM9 là kiểm sạch sau khi trừ.",
+        "why": "Bright cutter một viên: dữ liệu thư viện cộng boolean; phần duy nhất thuộc Lamynus là kiểm sạch sau khi trừ.",
     },
     "OM9-L3-04-17-005": {
         "note": "algo.cluster.halo.bezel",
@@ -829,7 +829,7 @@ def domain_reference(l3_id: str) -> dict | None:
         "note_id": note["id"],
         "stage": note["stage"],
         "why_for_this_task": mapping["why"],
-        "om9_backend": note["om9_backend"],
+        "lamynus_backend": note["lamynus_backend"],
         "steps_cited": cited,
         "algorithm_steps": [steps[i - 1] for i in cited],
         "source_file": note["source"]["file"],
@@ -895,8 +895,8 @@ def resolve_role(task, milestone, title):
 def fn_name(task_id):
     """Stable snake_case entry point name derived from the task id."""
     slug = re.sub(r"[^a-z0-9]+", "_", (task_id or "").lower()).strip("_")
-    slug = re.sub(r"^om9_", "", slug)          # avoid om9_om9_... prefixes
-    return "om9_" + slug
+    slug = re.sub(r"^lamynus_", "", slug)          # avoid lamynus_lamynus_... prefixes
+    return "lamynus_" + slug
 
 
 def error_type(api):
@@ -1079,7 +1079,7 @@ def build_block(record, task, milestone):
     sketch = template(ctx)
     block = {
         "schema": SCHEMA,
-        "policy_id": "om9.implementation_sample.skeleton.v1",
+        "policy_id": "lamynus.implementation_sample.skeleton.v1",
         "status": "author_skeleton_untrusted",
         "language": "rust",
         "role": role,
@@ -1210,7 +1210,7 @@ def main():
     for milestone, dirname in MILESTONES.items():
         if args.milestone and milestone not in args.milestone:
             continue
-        base = ROOT / "OM9_Milestones" / dirname
+        base = ROOT / "Lamynus_Milestones" / dirname
         for path in sorted(base.rglob("l4.json")):
             result, role = process(path, milestone, args.apply, args.refresh)
             counts[result] = counts.get(result, 0) + 1

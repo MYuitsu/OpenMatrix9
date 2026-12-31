@@ -1,5 +1,5 @@
 //! Native getters expose desired state, not the presence of an explicit setting.
-//! A bounded witness preserves presence on unchanged OM9 exports. Native edits
+//! A bounded witness preserves presence on unchanged Lamynus exports. Native edits
 //! win over stale witnesses; malformed supplied witnesses fail closed.
 use crate::layer_state::LayerError;
 use serde::{Deserialize, Serialize};

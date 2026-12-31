@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 #include <cstdlib>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 inline std::string cameraState(Gui::View3DInventorViewer* viewer) {
     auto* camera=viewer->getSoRenderManager()->getCamera();
     if(!camera)return {};

@@ -5,9 +5,9 @@
 #include <windows.h>
 #include <dbghelp.h>
 #endif
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 inline void traceCameraChange(int slot,float angle) {
-    const auto path=qgetenv("OM9_TRACE_CAMERA");if(path.isEmpty())return;
+    const auto path=qgetenv("LAMYNUS_TRACE_CAMERA");if(path.isEmpty())return;
     QFile file(QString::fromLocal8Bit(path));if(!file.open(QIODevice::WriteOnly|QIODevice::Append))return;QTextStream output(&file);output<<"slot "<<slot<<" angle "<<angle<<'\n';
 #ifdef _WIN32
     static auto library=LoadLibraryExW(L"dbghelp.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);

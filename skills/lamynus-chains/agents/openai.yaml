@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Dây chuyền và chuỗi"
+  short_description: "Chia bước mắt xích, dây xoắn, chuỗi hạt và kiềng cổ"
+  default_prompt: "Dùng $lamynus-chains để tính số mắt theo chiều dài đã trừ khóa và kiểm mẫu hai mắt đan nhau."

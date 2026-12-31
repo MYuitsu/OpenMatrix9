@@ -1,7 +1,7 @@
 # Runs inside the installed Rhino5 IronPython host; never touches active geometry.
 import os,json,hashlib,traceback,struct,codecs
 import Rhino,System
-out=os.environ['OM9_RHINO5_OUTPUT']
+out=os.environ['LAMYNUS_RHINO5_OUTPUT']
 result=dict(ok=False,checks=[],process_id=System.Diagnostics.Process.GetCurrentProcess().Id)
 def digest(path):
     with open(path,'rb') as stream:return hashlib.sha256(stream.read()).hexdigest()

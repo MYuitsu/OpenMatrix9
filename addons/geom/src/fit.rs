@@ -4,7 +4,7 @@
 //! tensor-product patch), plus sampling helpers for surfaces.
 use crate::nurbs::Srf;
 use crate::{basis, find_span};
-use om9_addon_abi::session::{Geo, Vec3, dist};
+use lamynus_addon_abi::session::{Geo, Vec3, dist};
 
 /// Chord-length parameters in [0, 1] of a polyline.
 pub fn chord_params(points: &[Vec3]) -> Vec<f64> {
@@ -258,7 +258,7 @@ pub fn grid_mesh(rows: &[Vec<Vec3>]) -> crate::mesh::Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::norm;
+    use lamynus_addon_abi::session::norm;
 
     #[test]
     fn surfaces_pass_through_their_grid() {

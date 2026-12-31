@@ -2,7 +2,7 @@
 #pragma once
 #include <QJsonObject>
 namespace App {class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct ObjectSnapshot;
 // GUI-thread only. Rust validates/owns bounded native identity and appearance.
 QJsonObject sourceAttributes(App::DocumentObject&,const ObjectSnapshot&);

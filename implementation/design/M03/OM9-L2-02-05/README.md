@@ -4,28 +4,28 @@
 - **Owner:** `OM9-L2-02-05` — ten L3 owners, 55 L4 records
 - **Delivery date:** 2026-10-22
 - **Status:** core services `AUTOMATED_TARGET_VALIDATED`; all ten acceptance records `READY_FOR_REVIEW` (M03-UI)
-- **Crates:** `om9-core` portable surface services, `om9-kernel` exact OCCT B-Rep
+- **Crates:** `lamynus-core` portable surface services, `lamynus-kernel` exact OCCT B-Rep
 
 ## What was delivered
 
 | L3 | Capability | Rust entry point |
 |---|---|---|
-| `OM9-L3-02-05-001` | Sweep1 Sweep2 And Profile Sweep Workflows | om9_core::surface_kernel::{sweep1, sweep2, path_frames, arc_length_stations, Sweep2Options} |
-| `OM9-L3-02-05-002` | Loft And Curve Network Workflows | om9_core::surface_kernel::loft and om9_kernel::creation::loft |
-| `OM9-L3-02-05-003` | Revolve Railrevolve And Extrude Workflows | om9_kernel::creation::{revolve, extrude, extrude_wire} |
-| `OM9-L3-02-05-004` | Edge Planar And Patch Surface Workflows | om9_core::surface_kernel::plane |
-| `OM9-L3-02-05-005` | Trim Split Untrim And Shrink Surface | om9_core::surface_ops::{trim_surface, untrim_surface, split_surface, shrink_surface} |
-| `OM9-L3-02-05-006` | Surface Rebuild Refit And Softedit | om9_core::surface_kernel::refit |
-| `OM9-L3-02-05-007` | Surface Match Blend And Join Continuity | om9_core::surface_ops::{match_surface, blend_surface, SurfaceContinuity, SurfaceEdge, MatchReport, BlendTangents} |
-| `OM9-L3-02-05-008` | Surface Offset Fillet Chamfer | om9_core::surface_ops::{offset_surface, normal_extrude} |
-| `OM9-L3-02-05-009` | Surface UV Direction And Isocurve Handling | om9_core::surface_kernel::{isocurve, SurfaceIso} |
-| `OM9-L3-02-05-010` | Surface Normal Extrude And Unroll | om9_core::surface_ops::{normal_extrude, unroll} |
+| `OM9-L3-02-05-001` | Sweep1 Sweep2 And Profile Sweep Workflows | lamynus_core::surface_kernel::{sweep1, sweep2, path_frames, arc_length_stations, Sweep2Options} |
+| `OM9-L3-02-05-002` | Loft And Curve Network Workflows | lamynus_core::surface_kernel::loft and lamynus_kernel::creation::loft |
+| `OM9-L3-02-05-003` | Revolve Railrevolve And Extrude Workflows | lamynus_kernel::creation::{revolve, extrude, extrude_wire} |
+| `OM9-L3-02-05-004` | Edge Planar And Patch Surface Workflows | lamynus_core::surface_kernel::plane |
+| `OM9-L3-02-05-005` | Trim Split Untrim And Shrink Surface | lamynus_core::surface_ops::{trim_surface, untrim_surface, split_surface, shrink_surface} |
+| `OM9-L3-02-05-006` | Surface Rebuild Refit And Softedit | lamynus_core::surface_kernel::refit |
+| `OM9-L3-02-05-007` | Surface Match Blend And Join Continuity | lamynus_core::surface_ops::{match_surface, blend_surface, SurfaceContinuity, SurfaceEdge, MatchReport, BlendTangents} |
+| `OM9-L3-02-05-008` | Surface Offset Fillet Chamfer | lamynus_core::surface_ops::{offset_surface, normal_extrude} |
+| `OM9-L3-02-05-009` | Surface UV Direction And Isocurve Handling | lamynus_core::surface_kernel::{isocurve, SurfaceIso} |
+| `OM9-L3-02-05-010` | Surface Normal Extrude And Unroll | lamynus_core::surface_ops::{normal_extrude, unroll} |
 
 ## Measured acceptance (this checkout)
 
 ```
-cargo test -p om9-core --test surface_ops
-cargo test -p om9-kernel --features 3dm-brep --test l2_02_05
+cargo test -p lamynus-core --test surface_ops
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_02_05
 ```
 
 16 core tests and 6 kernel tests pass. Key measured values: Coons centre 0.5, rail-revolve helix
@@ -36,13 +36,13 @@ patch area 8 mm2 and thickened volume 4 mm3.
 ## Verification commands
 
 ```
-cargo test -p om9-core --test surface_ops
-cargo test -p om9-kernel --features 3dm-brep --test l2_02_05
-cargo test -p om9-core --lib -j 2
-cargo test -p om9-kernel --features 3dm-brep -j 2
-cargo clippy -p om9-core --test surface_ops -j 2 -- -D warnings
-cargo clippy -p om9-kernel --features 3dm-brep --test l2_02_05 -j 2 -- -D warnings
-rustfmt --edition 2024 --check crates/om9-core/src/surface_ops.rs crates/om9-core/src/lib.rs crates/om9-core/tests/surface_ops.rs crates/om9-kernel/tests/l2_02_05.rs
+cargo test -p lamynus-core --test surface_ops
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_02_05
+cargo test -p lamynus-core --lib -j 2
+cargo test -p lamynus-kernel --features 3dm-brep -j 2
+cargo clippy -p lamynus-core --test surface_ops -j 2 -- -D warnings
+cargo clippy -p lamynus-kernel --features 3dm-brep --test l2_02_05 -j 2 -- -D warnings
+rustfmt --edition 2024 --check crates/lamynus-core/src/surface_ops.rs crates/lamynus-core/src/lib.rs crates/lamynus-core/tests/surface_ops.rs crates/lamynus-kernel/tests/l2_02_05.rs
 python tools/public_source_audit.py
 ```
 

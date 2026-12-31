@@ -2,9 +2,9 @@
 """Real Curve callbacks must not publish changed outputs or erase prior Redo."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
  console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -29,7 +29,7 @@ def case(console,command,prefix,final,foci=False):
  label=command+('/foci'if foci else '/main');doc=App.newDocument('CurveHiddenLayer'+command+str(foci))
  try:
   doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01);enter(console,'Layer=1');settle()
-  layer=next(o for o in doc.Objects if getattr(o,'OM9LayerIndex',0)==1 and getattr(o,'OM9LayerSchema',0))
+  layer=next(o for o in doc.Objects if getattr(o,'LamynusLayerIndex',0)==1 and getattr(o,'LamynusLayerSchema',0))
   layer.ViewObject.Visibility=False;doc.recompute();before=doc.UndoCount
   console.clear();enter(console,command)
   if foci:enter(console,'FromFoci');enter(console,'MarkFoci=Yes');prefix=['-4,0,0','4,0,0'];final='0,3,0'
@@ -38,9 +38,9 @@ def case(console,command,prefix,final,foci=False):
   outputs=[o for o in doc.Objects if o.Name.startswith(command)]
   check(label+' correct independent main geometry',physical(obj,command))
   check(label+' one complete command Undo',doc.UndoCount==before+1)
-  check(label+' all outputs in selected off layer',len(outputs)==(3 if foci else 1)and all(o in layer.Group and getattr(o,'OM9OutputLayerIndex',0)==1 for o in outputs))
-  check(label+' invisible output preserves Selectable permission',bool(outputs)and all(not o.ViewObject.Visibility and o.ViewObject.Selectable and o.OM9LayerExplicitSelectable for o in outputs))
-  check(label+' main paired construction result units',bool(obj)and bool(obj.OM9GeometryResult)and bool(obj.OM9CurveConstruction)and bool(obj.OM9UnitContext))
+  check(label+' all outputs in selected off layer',len(outputs)==(3 if foci else 1)and all(o in layer.Group and getattr(o,'LamynusOutputLayerIndex',0)==1 for o in outputs))
+  check(label+' invisible output preserves Selectable permission',bool(outputs)and all(not o.ViewObject.Visibility and o.ViewObject.Selectable and o.LamynusLayerExplicitSelectable for o in outputs))
+  check(label+' main paired construction result units',bool(obj)and bool(obj.LamynusGeometryResult)and bool(obj.LamynusCurveConstruction)and bool(obj.LamynusUnitContext))
   if foci:
    a=doc.getObject('EllipseFocus1');b=doc.getObject('EllipseFocus2')
    check(label+' independent focus coordinates',bool(a and b)and abs(a.Shape.Vertexes[0].Point.Length-4.)<1e-7 and abs(b.Shape.Vertexes[0].Point.Length-4.)<1e-7 and (a.Shape.Vertexes[0].Point+b.Shape.Vertexes[0].Point).Length<1e-7)
@@ -51,7 +51,7 @@ def case(console,command,prefix,final,foci=False):
   enter(console,'Cancel');App.closeDocument(doc.Name)
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   for command,prefix,final in CASES:case(console,command,prefix,final)
   case(console,*CASES[4],True)
   report['ok']=all(c['passed']for c in report['checks'])

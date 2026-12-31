@@ -3,8 +3,8 @@ import hashlib,json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'schema_version':1,'checks':[],'owners':[],'snapshots':{}}
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'schema_version':1,'checks':[],'owners':[],'snapshots':{}}
 
 def check(name,ok):
     report['checks'].append({'name':name,'passed':bool(ok)})
@@ -43,7 +43,7 @@ def reject(native,name,guard):
 def run():
     doc=None;replacement=None
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as native
         report['native_module']=native.__file__;report['native_sha256']=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest()
         doc=App.newDocument('SubobjectOwner');doc.UndoMode=1
         definition=doc.addObject('App::Part','Definition')

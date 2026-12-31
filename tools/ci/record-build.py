@@ -26,13 +26,13 @@ def record_build(root, source, environ):
     release = json.loads(release_path.read_text(encoding='utf-8'))
     if release['freecad'] != '1.1.4':
         raise RuntimeError('Unsupported stock host')
-    binaries = {'plugin_sha256': plugin / 'bin/OpenMatrix9Gui.pyd',
-                'worker_sha256': plugin / 'bin/OM9ThreeDmImportWorker.exe'}
+    binaries = {'plugin_sha256': plugin / 'bin/LamynusGui.pyd',
+                'worker_sha256': plugin / 'bin/LamynusThreeDmImportWorker.exe'}
     for binary in binaries.values():
         if binary.is_symlink() or not binary.is_file() or binary.stat().st_size == 0:
             raise RuntimeError('Missing or linked compiled binary')
     record = dict(ok=True, validation_kind='build_only', tests_executed=False,
-                  build=dict(ok=True, target='OpenMatrix9Gui'), version=release['version'],
+                  build=dict(ok=True, target='LamynusGui'), version=release['version'],
                   release_metadata_sha256=sha(release_path),
                   host='Official FreeCAD 1.1.4 Windows x64', source_commit=commit,
                   build_url=f'https://github.com/{repository}/actions/runs/{run_id}',

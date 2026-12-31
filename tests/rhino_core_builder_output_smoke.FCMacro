@@ -7,10 +7,10 @@ source BReps, durable records and slot ownership on the native host.
 """
 import json, os, traceback
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, Part, OpenMatrix9Gui as OM
+import FreeCAD as App, FreeCADGui as Gui, Part, LamynusGui as OM
 from PySide6 import QtCore
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'module': OM.__file__, 'checks': [], 'diagnostics': []}
 
 
@@ -19,15 +19,15 @@ def check(name, value):
 
 
 def recipe(scale=1):
-    return json.dumps(dict(schema=1, evaluator='om9.affine-template', version=1,
+    return json.dumps(dict(schema=1, evaluator='lamynus.affine-template', version=1,
                            settings={}, scale=[scale, 1, 1]))
 
 
 def gem(d, name, width=1):
     obj = d.addObject('Part::Feature', name)
     obj.Shape = Part.makeBox(width, 2, 4)
-    obj.addProperty('App::PropertyString', 'OM9GemShape')
-    obj.OM9GemShape = 'round'
+    obj.addProperty('App::PropertyString', 'LamynusGemShape')
+    obj.LamynusGemShape = 'round'
     return obj
 
 
@@ -138,7 +138,7 @@ def match_case():
           and d.UndoCount == before_undo + 1
           and abs(children[0].Shape.Edges[0].Curve.getPoles()[-1].x / 1e149 - 2) < 1e-13
           and abs(children[1].Shape.Edges[0].Curve.getPoles()[-1].x / 1e149 - 3) < 1e-13)
-    evidence=json.loads(children[1].OM9GeometryResult)
+    evidence=json.loads(children[1].LamynusGeometryResult)
     parameters=evidence['conversion_reports'][0]['parameter_map']
     check('Large native query failures are explicit without certifying a parameter map',
           parameters['recorded_queries_complete'] is False
@@ -187,7 +187,7 @@ def occupied_case():
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         create_case()
         restore_case()
         match_case()

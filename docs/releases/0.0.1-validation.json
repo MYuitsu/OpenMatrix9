@@ -42,7 +42,7 @@
   "native_plugin_sha256": "5a073035f258b856274bd5342104ed1f5c424a098f70674be3a4979f3723534f",
   "host_sha256": "98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8",
   "source_snapshot": "Accepted layer-session candidate; isolated release branch; primary checkout unchanged.",
-  "runtime_test": "Actual extracted ZIPs, stripped development PATH/PYTHONPATH, relocated Python/runtime, actual Windows clipboard and OM9 Undo/Redo.",
+  "runtime_test": "Actual extracted ZIPs, stripped development PATH/PYTHONPATH, relocated Python/runtime, actual Windows clipboard and Lamynus Undo/Redo.",
   "matrix_palette_adapter_packaged": false,
   "full_opennurbs": false,
   "packaging_adjustments": [

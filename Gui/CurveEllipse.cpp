@@ -15,7 +15,7 @@
 #include <cmath>
 #include <limits>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 std::optional<SolidCurveReference> path;
 struct Pick {QString name;SolidPoint point;};
@@ -59,7 +59,7 @@ void preflight(PyObject* shape,bool wire){
     }
 }
 void stringProperty(PyObject* object,const char* key,const char* value){
-    Ref property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString",key,"OpenMatrix9"));
+    Ref property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString",key,"Lamynus"));
     Ref text(PyUnicode_FromString(value));
     if(PyObject_SetAttrString(object,key,text.value)<0)throw std::runtime_error("Cannot persist Ellipse metadata");
 }
@@ -70,7 +70,7 @@ void applyLayer(App::Document& doc,PyObject* object,const CircleLayerSnapshot& l
     CoreLayers::applyCircle(doc,*native,layer);
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void clearEllipseReferences(){Base::PyGILStateLocker lock;path.reset();}
 void verifyEllipseReferences(App::Document& doc){verifySolidReferences(doc,{},path);if(path&&path->curveEvidence)verifyCurveNativeSource(doc,*path->curveEvidence,"Ellipse");}
 std::optional<unsigned> ellipseNativeInput(App::Document& doc,const QString& input){
@@ -79,22 +79,22 @@ std::optional<unsigned> ellipseNativeInput(App::Document& doc,const QString& inp
     // clears it in ellipseNativeResult. Permit recovery from stale references.
     if(text.compare("Undo",Qt::CaseInsensitive)==0||text.compare("u",Qt::CaseInsensitive)==0||text.compare("Cancel",Qt::CaseInsensitive)==0||text.compare("Esc",Qt::CaseInsensitive)==0)return {};
     verifyEllipseReferences(doc);
-    const auto mode=om9_ellipse_reference_mode();
+    const auto mode=lamynus_ellipse_reference_mode();
     if(text.startsWith("Curve=",Qt::CaseInsensitive)&&mode==1)return selectReference(doc,text.mid(6).trimmed(),input);
     if(text.startsWith("OnCurve=",Qt::CaseInsensitive)&&mode==2){
         bool ok=false;const double fraction=text.mid(8).toDouble(&ok);
         if(!ok)throw std::runtime_error("OnCurve requires a fraction within 0..1");
         return acceptCenter(doc,{0,0,0},fraction,input);
     }
-    for(const auto* option:{"Center","Diameter","Corner","Vertical","FromFoci"})if(text.compare(option,Qt::CaseInsensitive)==0&&om9_curve_preview_count()==0){
-        const auto effect=om9_curve_input(input.toUtf8().constData());
-        if(effect==1&&om9_ellipse_reference_mode()==0)clearEllipseReferences();
+    for(const auto* option:{"Center","Diameter","Corner","Vertical","FromFoci"})if(text.compare(option,Qt::CaseInsensitive)==0&&lamynus_curve_preview_count()==0){
+        const auto effect=lamynus_curve_input(input.toUtf8().constData());
+        if(effect==1&&lamynus_ellipse_reference_mode()==0)clearEllipseReferences();
         return effect;
     }
     return {};
 }
 std::optional<unsigned> ellipseNativePick(App::Document& doc,Gui::View3DInventor* view,const QPoint& position){
-    const auto mode=om9_ellipse_reference_mode();if(mode!=1&&mode!=2)return {};
+    const auto mode=lamynus_ellipse_reference_mode();if(mode!=1&&mode!=2)return {};
     Base::PyGILStateLocker lock;verifyEllipseReferences(doc);Ref nativeView(view->getPyObject());
     const auto pixel=view->getViewer()->fromQPoint(position);
     Ref infos(PyObject_CallMethod(nativeView.value,"getObjectsInfo","((ii))",int(pixel[0]),int(pixel[1])));
@@ -107,7 +107,7 @@ std::optional<unsigned> ellipseNativePick(App::Document& doc,Gui::View3DInventor
     throw std::runtime_error(mode==1?"Pick a native curve edge, or enter Curve=Object.EdgeN":"Pick a center on the selected curve, or enter OnCurve=fraction");
 }
 std::optional<std::array<double,3>> ellipseNativeHover(App::Document& doc,Gui::View3DInventor* view,const QPoint& position){
-    if(om9_ellipse_reference_mode()!=2||!path)return {};
+    if(lamynus_ellipse_reference_mode()!=2||!path)return {};
     Base::PyGILStateLocker lock;verifyEllipseReferences(doc);Ref nativeView(view->getPyObject());
     const auto pixel=view->getViewer()->fromQPoint(position);
     Ref infos(PyObject_CallMethod(nativeView.value,"getObjectsInfo","((ii))",int(pixel[0]),int(pixel[1])));
@@ -117,16 +117,16 @@ std::optional<std::array<double,3>> ellipseNativeHover(App::Document& doc,Gui::V
     }
     return {};
 }
-void ellipseNativeResult(unsigned effect){if(effect==3||om9_ellipse_reference_mode()==1)clearEllipseReferences();}
+void ellipseNativeResult(unsigned effect){if(effect==3||lamynus_ellipse_reference_mode()==1)clearEllipseReferences();}
 void commitEllipse(App::Document& doc){
     Base::PyGILStateLocker lock;verifyEllipseReferences(doc);
     const auto construction=curveConstructionEvidence();
-    double plan[11];if(!om9_curve_ellipse_plan(plan))throw std::runtime_error("No committed Ellipse plan");
+    double plan[11];if(!lamynus_curve_ellipse_plan(plan))throw std::runtime_error("No committed Ellipse plan");
     Ref app(PyImport_ImportModule("FreeCAD")),part(PyImport_ImportModule("Part")),vectorType(PyObject_GetAttrString(app.value,"Vector"));
     Ref center(vector(vectorType.value,plan)),major(vector(vectorType.value,plan+3)),normal(vector(vectorType.value,plan+6));
     Ref edge([&]()->PyObject*{
-        if(om9_ellipse_deformable()){
-            if(!om9_curve_spline_publish())throw std::runtime_error("No committed deformable Ellipse");
+        if(lamynus_ellipse_deformable()){
+            if(!lamynus_curve_spline_publish())throw std::runtime_error("No committed deformable Ellipse");
             auto spline=publishedSplineShape();return Py_NewRef(spline.value);
         }
         if(std::abs(plan[9]-plan[10])<=4*std::numeric_limits<double>::epsilon()*plan[9])return PyObject_CallMethod(part.value,"makeCircle","dOO",plan[9],center.value,normal.value);
@@ -139,7 +139,7 @@ void commitEllipse(App::Document& doc){
     Ref shape(PyObject_CallMethod(part.value,"Wire","O",edges.value));preflight(shape.value,true);
     // MarkFoci is enabled by Rust only for FromFoci. Prebuild both vertices before the transaction.
     std::vector<Ref> foci;
-    if(om9_ellipse_mark_foci()){
+    if(lamynus_ellipse_mark_foci()){
         const double distance=std::sqrt(std::max(0.,(plan[9]-plan[10])*(plan[9]+plan[10])));
         for(const double sign:{-1.,1.}){
             const double point[3]={plan[0]+sign*distance*plan[3],plan[1]+sign*distance*plan[4],plan[2]+sign*distance*plan[5]};
@@ -152,42 +152,42 @@ void commitEllipse(App::Document& doc){
     const auto layer=CoreLayers::captureCircle(doc);verifyEllipseReferences(doc);
     const auto units=unitContextSnapshot(doc);const auto outputName=doc.getUniqueObjectName("Ellipse");
     const auto result=curveGeometryResult(doc,shape.value,construction,units,outputName);verifyEllipseReferences(doc);
-    const bool deformable=om9_ellipse_deformable();const double deviationValue=om9_ellipse_deviation();
-    QJsonObject metadata{{"OM9FeatureId","OM9-CURVE-006"},{"OM9Role","Ellipse"},{"EllipseDeformable",deformable},{"EllipseApproxDeviation",deviationValue},
-        {"OM9CurveConstruction",QString::fromStdString(construction)},{"OM9GeometryResult",QString::fromStdString(result)}};
-    if(!units.empty())metadata["OM9UnitContext"]=QString::fromStdString(units);
+    const bool deformable=lamynus_ellipse_deformable();const double deviationValue=lamynus_ellipse_deviation();
+    QJsonObject metadata{{"LamynusFeatureId","OM9-CURVE-006"},{"LamynusRole","Ellipse"},{"EllipseDeformable",deformable},{"EllipseApproxDeviation",deviationValue},
+        {"LamynusCurveConstruction",QString::fromStdString(construction)},{"LamynusGeometryResult",QString::fromStdString(result)}};
+    if(!units.empty())metadata["LamynusUnitContext"]=QString::fromStdString(units);
     CurvePublication publication(doc,"Ellipse",construction,units,layer);publication.prepare(shape.value,outputName,metadata);
     std::vector<std::string> focusNames;
     std::vector<std::string> focusResults;
     for(std::size_t i=0;i<foci.size();++i){
         const auto name=doc.getUniqueObjectName(i==0?"EllipseFocus1":"EllipseFocus2");focusNames.push_back(name);
         focusResults.push_back(curveGeometryResult(doc,foci[i].value,construction,units,name,i==0?"ellipse_focus1":"ellipse_focus2"));
-        QJsonObject properties{{"OM9FeatureId","OM9-CURVE-006"},{"OM9Role",i==0?"Focus1":"Focus2"},
-            {"OM9CurveConstruction",QString::fromStdString(construction)},{"OM9GeometryResult",QString::fromStdString(focusResults.back())}};
-        if(!units.empty())properties["OM9UnitContext"]=QString::fromStdString(units);
+        QJsonObject properties{{"LamynusFeatureId","OM9-CURVE-006"},{"LamynusRole",i==0?"Focus1":"Focus2"},
+            {"LamynusCurveConstruction",QString::fromStdString(construction)},{"LamynusGeometryResult",QString::fromStdString(focusResults.back())}};
+        if(!units.empty())properties["LamynusUnitContext"]=QString::fromStdString(units);
         publication.prepare(foci[i].value,name,properties);
     }
     publication.open();
     try {
         auto object=createCurveFeature(doc,shape.value,outputName.c_str());
         publication.check();
-        stringProperty(object.value,"OM9FeatureId","OM9-CURVE-006");stringProperty(object.value,"OM9Role","Ellipse");
-        Ref kind(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyBool","EllipseDeformable","OpenMatrix9"));
+        stringProperty(object.value,"LamynusFeatureId","OM9-CURVE-006");stringProperty(object.value,"LamynusRole","Ellipse");
+        Ref kind(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyBool","EllipseDeformable","Lamynus"));
         if(PyObject_SetAttrString(object.value,"EllipseDeformable",deformable?Py_True:Py_False)<0)throw std::runtime_error("Cannot persist Ellipse output kind");
-        Ref deviationProperty(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyLength","EllipseApproxDeviation","OpenMatrix9")),deviation(PyFloat_FromDouble(deviationValue));
+        Ref deviationProperty(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyLength","EllipseApproxDeviation","Lamynus")),deviation(PyFloat_FromDouble(deviationValue));
         if(PyObject_SetAttrString(object.value,"EllipseApproxDeviation",deviation.value)<0)throw std::runtime_error("Cannot persist Ellipse approximation deviation");
         applyLayer(doc,object.value,layer);
-        if(!units.empty())stringProperty(object.value,"OM9UnitContext",units.c_str());
+        if(!units.empty())stringProperty(object.value,"LamynusUnitContext",units.c_str());
         persistCurveConstruction(object.value,construction);
         persistCurveGeometryResult(object.value,result);
         publication.watch(object.value,outputName);
         for(std::size_t i=0;i<foci.size();++i){
             publication.check();auto focusObject=createCurveFeature(doc,foci[i].value,focusNames[i].c_str());publication.check();
-            stringProperty(focusObject.value,"OM9FeatureId","OM9-CURVE-006");stringProperty(focusObject.value,"OM9Role",i==0?"Focus1":"Focus2");
+            stringProperty(focusObject.value,"LamynusFeatureId","OM9-CURVE-006");stringProperty(focusObject.value,"LamynusRole",i==0?"Focus1":"Focus2");
             Ref view(PyObject_GetAttrString(focusObject.value,"ViewObject")),color(Py_BuildValue("(ddd)",layer.color[0],layer.color[1],layer.color[2])),size(PyFloat_FromDouble(5.));
             if(PyObject_SetAttrString(view.value,"PointColor",color.value)<0||PyObject_SetAttrString(view.value,"PointSize",size.value)<0)throw std::runtime_error("Cannot style Ellipse focus");
             applyLayer(doc,focusObject.value,layer);
-            if(!units.empty())stringProperty(focusObject.value,"OM9UnitContext",units.c_str());
+            if(!units.empty())stringProperty(focusObject.value,"LamynusUnitContext",units.c_str());
             persistCurveConstruction(focusObject.value,construction);
             persistCurveGeometryResult(focusObject.value,focusResults[i]);
             publication.watch(focusObject.value,focusNames[i]);

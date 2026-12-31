@@ -1,6 +1,6 @@
 """Authored Matrix manual-sheet anchors (generated).
 
-Each entry points at one reference sheet shipped in OM9_Milestones/**/reference/text.
+Each entry points at one reference sheet shipped in Lamynus_Milestones/**/reference/text.
 Regenerate with tools/gen_manual_sheets.py; the crosswalk validator fails closed if an
 anchor here no longer resolves to a sheet.
 """

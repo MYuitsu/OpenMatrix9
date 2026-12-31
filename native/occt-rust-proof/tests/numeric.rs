@@ -4,7 +4,7 @@
 //! separates the two properties a mesh can have: closed (no boundary edge) and manifold (no edge used by
 //! more than two triangles). OCCT's sphere mesh is closed but leaves one non-manifold edge at each pole.
 
-use om9_occt_rust_proof::{
+use lamynus_occt_rust_proof::{
     box_measures, cylinder_measures, degenerate, fillet_volume, offset_volume, sphere_measures,
     sphere_mesh,
 };

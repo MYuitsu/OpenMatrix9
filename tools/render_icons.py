@@ -167,7 +167,7 @@ def svg(key):
     label, meaning, spec, geometry = RENDER_ICONS[key]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}. '
-            f'OpenMatrix9 {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
+            f'Lamynus {STYLE}; authored vector geometry.</desc>\n{geometry}\n</svg>\n')
 
 
 def write_asset(output_root, key, tooltip=None):
@@ -178,7 +178,7 @@ def write_asset(output_root, key, tooltip=None):
     target.write_bytes(raw)
     label, meaning, spec, _ = RENDER_ICONS[key]
     metadata = {'image': relative, 'tooltip': tooltip or key,
-                'source': 'OpenMatrix9-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
+                'source': 'Lamynus-authored-svg', 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': label, 'meaning': meaning, 'style': STYLE,
               'mapping': metadata['mapping'], 'sha256': hashlib.sha256(raw).hexdigest(),
               'palette': [c for c in (TEAL, DARK, LIGHT, BRIGHT, MOVIE, CAPTURE, SAVE, WEB, ENGINE, WHITE) if c in raw.decode()],
@@ -204,7 +204,7 @@ def contact_sheet(keys):
     height = 64 + ((len(keys)+columns-1)//columns)*cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}">',
              '<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">OpenMatrix9 — Render / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Render / minimal SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">23 icons · teal render family · white lights · distinct view and output cues · 64px and 24px samples</text>']
     for i,key in enumerate(keys):
         x,y = (i%columns)*cell_w,64+(i//columns)*cell_h
@@ -227,7 +227,7 @@ def contact_sheet(keys):
 
 def describe_style(report, count):
     report['render_icon_style'] = {'name': STYLE, 'count': count,
-        'source': 'OpenMatrix9-authored-svg', 'generator': 'tools/render_icons.py',
+        'source': 'Lamynus-authored-svg', 'generator': 'tools/render_icons.py',
         'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
         'palette_reference': 'selected RGB+5: teal #59C5C5, dark #1C4B4B, light #CEFFFF, analysis #42EBEB, movie #1EBEC3, capture #71E6E1, save #60D0D0, web #05E3D7, engine #2BFFFF; white #FFFFFF lights/actions',
         'priority': 'authored Render symbols precede legacy image sources'}

@@ -2,7 +2,7 @@
 
 Mục tiêu: giữ 60 FPS (16,6 ms/khung) với **1000–2000 object**, 4 viewport, trên GPU rời tầm trung
 (RTX 3060 đo được ở gate). Tài liệu này liệt kê toàn bộ phương án, chi phí/lợi ích, rồi chốt kiến trúc.
-Số đo thật nằm ở `crates/om9-render/tests/scene_bench.rs` và `implementation/evidence/M01/VIEWPORT-BENCH.md`.
+Số đo thật nằm ở `crates/lamynus-render/tests/scene_bench.rs` và `implementation/evidence/M01/VIEWPORT-BENCH.md`.
 
 ## 1. Nút thắt, theo thứ tự thực tế
 

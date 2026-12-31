@@ -9,12 +9,12 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-import OpenMatrix9Gui as OM
+import LamynusGui as OM
 from PySide6 import QtCore, QtGui, QtWidgets
 
-sys.path.insert(0, os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, probe=Fault.__file__, checks=[], observations=[])
 
 def check(name, value):
@@ -38,7 +38,7 @@ def snapshot(doc):
     return tuple((obj.Name, obj.Label,
         tuple(obj.Placement.toMatrix().A) if 'Placement' in obj.PropertiesList else None,
         obj.Shape.exportBrepToString() if 'Shape' in obj.PropertiesList else None,
-        getattr(obj, 'OM9GeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
+        getattr(obj, 'LamynusGeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
 
 cases = [(kind, history, stage) for kind in [1, 2, 3]
          for history in [False, True] for stage in ['before', 'close']]
@@ -87,13 +87,13 @@ def next_case():
         for obj in sources:
             Gui.Selection.addSelection(obj)
         console.clear()
-        Gui.runCommand(['OM9_SurfaceSweepSweep1Rail', 'OM9_SurfaceSweepSweep2Rails',
-                        'OM9_SurfaceLoft'][kind - 1])
+        Gui.runCommand(['LAMYNUS_SurfaceSweepSweep1Rail', 'LAMYNUS_SurfaceSweepSweep2Rails',
+                        'LAMYNUS_SurfaceLoft'][kind - 1])
         events()
         enter(console)
         dialog = next(widget for widget in Gui.getMainWindow().findChildren(
-            QtWidgets.QDialog, 'OM9SurfaceOptions') if widget.isVisible())
-        dialog.findChild(QtWidgets.QCheckBox, 'OM9SurfaceHistory').setChecked(history)
+            QtWidgets.QDialog, 'LamynusSurfaceOptions') if widget.isVisible())
+        dialog.findChild(QtWidgets.QCheckBox, 'LamynusSurfaceHistory').setChecked(history)
         current['button'] = dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
         Fault.arm(stage, doc.Name, sources[-1].Name)
         # Install verification BEFORE the native click. A Base::Exception may
@@ -143,9 +143,9 @@ def verify_case():
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         next_case()
     except Exception:
         report['error'] = traceback.format_exc()

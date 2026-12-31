@@ -10,7 +10,7 @@ Source revision audited: `746a17f127897e921a57118b6caad08968602bf5` (see `source
 Legal reuse of QymCAD: **HUMAN_APPROVED_2026-10-16 (user: "M00 duyệt")**, recorded in
 `.agents/tasks/m01-l3-003-panels/user-decisions.md`. Scope of that approval beyond QymCAD reuse is still being asked, so
 only QymCAD reuse is treated as approved. Nothing is copied anyway (ideas only). If code is ever copied, the file must
-carry the `QymCAD/LICENSE` and `QymCAD/THIRD-PARTY-NOTICES.md` notices, and OM9 still has no build-time QymCAD dependency.
+carry the `QymCAD/LICENSE` and `QymCAD/THIRD-PARTY-NOTICES.md` notices, and Lamynus still has no build-time QymCAD dependency.
 Manual gate M01-UI: **OPEN**. `OM9-L2-01-02` / `OM9-L2-01-03`: **BLOCKED_DEPENDENCY** (unimplemented modules; this task
 uses the existing seams only).
 
@@ -82,7 +82,7 @@ When it runs:
    `WorkArea::clamp`. It covers floating sections and the F6 `CommandSearch` window. Its diagnostics keep the existing
    text `"{title} was moved back inside the window"` and go through `note_dock_diagnostics`.
 4. **egui 0.36.2 interplay.** By default an egui `Area`/`Window` is constrained to `ctx.content_rect()`, the whole window
-   including the menu and status bars (`area.rs:140,439,563`). OM9 sets `.constrain_to(work_rect)` on every floating
+   including the menu and status bars (`area.rs:140,439,563`). Lamynus sets `.constrain_to(work_rect)` on every floating
    menu window and on the F6 window. egui then keeps user moves and resizes inside the same rectangle the model uses,
    and caps the size to it (`window.rs:691-694`). The egui memory position is overridden **only** on the frame after the
    model itself changed a rect (outcome `Floated`, any `Recovered` note, or a `clamp_floats` diagnostic). That frame uses
@@ -101,11 +101,11 @@ When it runs:
 | Headless testability | Works with the L3-002 single-`Context` harness (`Context::run_ui` + synthetic pointer events); the real path is the tested path | A headless context has no viewport backend; child viewports fall back to embedded windows, so tests would not exercise the shipped path |
 | Per-monitor DPI | Inherits the main window's `pixels_per_point`; a monitor with another scale is not handled | Each viewport gets its own native scale (better) |
 | wgpu backend | One surface (unchanged) | One surface per OS window; deferred viewports need `Send + Sync + 'static` callbacks, i.e. `MatrixApp` section UI behind shared ownership (large refactor) |
-| Lifecycle / focus | Stable egui id `("om9-float-menu", key)`; CMD focus logic (`focus_cmd`) unaffected | Keyboard focus moves to the child OS window, so typing no longer reaches the CMD frame; close-request handling and screenshots are per viewport |
+| Lifecycle / focus | Stable egui id `("lamynus-float-menu", key)`; CMD focus logic (`focus_cmd`) unaffected | Keyboard focus moves to the child OS window, so typing no longer reaches the CMD frame; close-request handling and screenshots are per viewport |
 | Off-screen recovery | One coordinate space; pure, testable clamp (D1) | Needs monitor **work areas** to recover across monitors. egui exposes only `monitor_size` (see `.agents/tasks/m01-l3-002-docking/min-window-plan.md`); the real work area needs Win32 FFI/unsafe, which Rust-first rejects |
 
 **Choice: A.** It keeps one tested implementation, safe Rust and the CMD-focus contract. **Known deviation (recorded, not
-a silent limit):** the manual (book 1 p.13) says menus can be dragged onto other monitors. OM9 does not support that.
+a silent limit):** the manual (book 1 p.13) says menus can be dragged onto other monitors. Lamynus does not support that.
 Releasing a title-bar drag outside the main window (`DropTarget::FloatOutside`) floats the menu, recovers it into the
 work area and always adds `PanelNote::OutsideMainWindow`. Status (warning) and CMD history then read
 `"{title} cannot float outside the main window; placed inside it"`. A floating window dragged by its own title bar
@@ -162,8 +162,8 @@ User: *"layer cũng phải nằm bên trái chứ phía dưới info & setting, 
 instruction authorises this behaviour change in code. The skill text still waits for consent.
 
 What was found (read, not assumed): the factory order already has Layers at left index 5, directly after Info &
-Settings (`SectionId::ALL`). The workspace reference picture `om9-window.png` shows the same. Layers left the column in
-real-window evidence because of the audit-only hook `OM9_UI_AUDIT_RIGHT_DOCK=1`, which runs
+Settings (`SectionId::ALL`). The workspace reference picture `lamynus-window.png` shows the same. Layers left the column in
+real-window evidence because of the audit-only hook `LAMYNUS_UI_AUDIT_RIGHT_DOCK=1`, which runs
 `dock_menu_section(SectionId::Layers, DockSide::Right)` (`ui.rs` ~1854). `tools/validate_m01_l3_002_ui_matrix.py` sets
 that hook for **every** L3-002 matrix case, so every L3-002 screenshot shows Layers in the right column. A second risk
 was `dock_section`'s "append at the end" rule: Layers docked back went below Projects/Builders, at the bottom of the
@@ -187,8 +187,8 @@ Rules (owned by `dock_layout.rs`; asserted by tests and receipts):
   inserts it directly below Info & Settings (D3 documented position). With a home it returns to that home.
 - **L4 User moves stay allowed.** Layers is a permitted panel (D4). Roll-up keeps the closed-bar current-layer label.
   Float and dock follow L3-003. These are explicit user session changes, written to disk only by Set as Default.
-  OM9 never moves Layers on its own. A user's own saved store is not rewritten. Reset Menus restores L1.
-- **L5 Audit hook.** `OM9_UI_AUDIT_RIGHT_DOCK=1` now docks **Projects** (last documented menu above the Builders area)
+  Lamynus never moves Layers on its own. A user's own saved store is not rewritten. Reset Menus restores L1.
+- **L5 Audit hook.** `LAMYNUS_UI_AUDIT_RIGHT_DOCK=1` now docks **Projects** (last documented menu above the Builders area)
   instead of Layers. The right column still appears, so the L3-002 matrix expectation `expect_right_dock` is unchanged,
   and Layers stays left in every real-window screenshot. L4-03 updates only the stale comment in
   `tools/validate_m01_l3_002_ui_matrix.py` ("with Layers docked right") and makes no logic change there. In-process
@@ -198,13 +198,13 @@ Rules (owned by `dock_layout.rs`; asserted by tests and receipts):
 - Evidence and limits. `docs/analysis/matrix9-main-window-layout.md` (the user's Matrix 9.0 screenshot, about 1024x608)
   gives the left order ICON HISTORY … INFO & SETTINGS, LAYERS, PROJECTS, builders. The column is taller than the window,
   so it is clipped or scrolled, not shrunk to fit. This matches L2: scroll, never reorder. That screenshot shows **no**
-  right dock. The right mirror column used by L3-003 is the existing OM9 feature from the manual text (book 1 p.13,
+  right dock. The right mirror column used by L3-003 is the existing Lamynus feature from the manual text (book 1 p.13,
   "dock … far right … 300-pixel column"). It starts hidden and only appears when the user docks a menu there. L3-003
   does not make it a default and does not put Layers in it. D6 fixes order, adjacency and visibility only. Column width
   and panel-height proportions at other resolutions or DPI are not evidenced by a second capture, so no proportional
   rule is invented here.
 
-## 3. Typed API (`om9_app::panel_ops`, new file `standalone/crates/om9-app/src/panel_ops.rs`)
+## 3. Typed API (`lamynus_app::panel_ops`, new file `standalone/crates/lamynus-app/src/panel_ops.rs`)
 
 Pure, egui-free and IO-free, with `#![forbid(unsafe_code)]` inherited from `lib.rs`. `lib.rs` gets `pub mod panel_ops;`.
 Rectangles reuse `workbench_regions::RegionRect`, and floats reuse `dock_layout::FloatRect`.
@@ -382,7 +382,7 @@ UI wiring (`ui/chrome.rs`, `ui.rs`):
   `pointer.latest_pos()` (else `interact_pos()`), build `DropZones` from `sidebar_rect`, `right_dock_rect`,
   `view_rects`, the recorded bars and `ui.max_rect()`, and resolve.
   - Pointer still down: `self.drop_preview = Some(DropPreview { section, target, indicator })`. Paint on
-    `LayerId::new(Order::Foreground, Id::new("om9-section-drop-preview"))`. Cursor `Grabbing`, or `NoDrop` for `Cancel`.
+    `LayerId::new(Order::Foreground, Id::new("lamynus-section-drop-preview"))`. Cursor `Grabbing`, or `NoDrop` for `Cancel`.
   - Pointer released: `section_drag = None`, `drop_preview = None`, then `drop_op(section, target, self.work_area)`
     → `apply_panel_op`. `Cancel` maps to `Err(DragCancelled)`. What is applied is exactly the `target` that was
     previewed on the last pressed frame (same resolver, same zones source).
@@ -457,9 +457,9 @@ Input validation (external inputs):
 | `index` | required for `Place` | any `usize`; above `len` means the end | same position → `AlreadyThere` |
 | `DockSide` from the bool wrapper | required | `Left` / `Right` | `InvalidTarget` |
 | section key (audit env) | required in that path | known `SectionId::from_key`, `<= MAX_SECTION_BYTES` (truncate for display) | `UnknownSection` |
-| `OM9_UI_AUDIT_PANELS` | optional | one of the scenario names in §7 | launch error `OM9_UI_AUDIT_PANELS must be one of …`, non-zero exit (same pattern as `OM9_UI_AUDIT_ZOOM`) |
+| `LAMYNUS_UI_AUDIT_PANELS` | optional | one of the scenario names in §7 | launch error `LAMYNUS_UI_AUDIT_PANELS must be one of …`, non-zero exit (same pattern as `LAMYNUS_UI_AUDIT_ZOOM`) |
 
-Floating window builder (`float_menu_windows`): `egui::Window::new(title).id(("om9-float-menu", key))
+Floating window builder (`float_menu_windows`): `egui::Window::new(title).id(("lamynus-float-menu", key))
 .constrain_to(work_rect).collapsible(false).default_pos(stored.min).default_size(stored.size)`, plus the D1 resync
 override. The "◀ Dock left" button → `Dock { Left }`, "Dock right ▶" → `Dock { Right }`, close (X) → `DockHome`.
 Readback → `SetFloatRect` (skipped during a region error). The F6 window gets `.constrain_to(work_rect)`; its readback
@@ -490,18 +490,18 @@ the Info & Settings bar and the Layers bar. `layers_bar_visible` is true when th
 `sidebar_px`. `sidebar_ui` records the Info & Settings block bottom as `ui.min_rect().bottom()` after that section's
 body.
 
-**Layers size matrix (D6 L2).** The launcher runs the **default layout** with no `OM9_UI_AUDIT_RIGHT_DOCK` and a fresh
-`OM9_UI_LAYOUT` temp path, so no user store leaks in. Cases: the real-window cases of
+**Layers size matrix (D6 L2).** The launcher runs the **default layout** with no `LAMYNUS_UI_AUDIT_RIGHT_DOCK` and a fresh
+`LAMYNUS_UI_LAYOUT` temp path, so no user store leaks in. Cases: the real-window cases of
 `tools/validate_m01_l3_002_ui_matrix.py` as they stand when L4-05 runs (re-read the file; the list is being edited by the
 concurrent L3-002 close-out), plus `normal-1920x1080`, `qhd-2560x1440`, and SIMULATED `dpi150-1920x1080`
-(`OM9_UI_AUDIT_ZOOM=1.5`) next to the existing SIMULATED 150% cases. If the host display is smaller than the request
+(`LAMYNUS_UI_AUDIT_ZOOM=1.5`) next to the existing SIMULATED 150% cases. If the host display is smaller than the request
 (the reference screenshot host is 2576x1408), the OS clamps the window. The receipt's actual window is recorded and
 checked, and the clamp is reported, not hidden. Per case: exit 0, `layers_placement.side == "left"`,
 `directly_below == true` and `layers_bar_visible == true` at `sidebar_scroll == 0`. The screenshot is opened and the
 observation written down, and never claimed unless it was inspected. The frame-level sweep covers what a real window
 cannot (see §10).
 
-`OM9_UI_AUDIT_PANELS=<scenario>` (audit-only, opt-in, `--ui-audit` required) replays **real pointer events** through
+`LAMYNUS_UI_AUDIT_PANELS=<scenario>` (audit-only, opt-in, `--ui-audit` required) replays **real pointer events** through
 `raw_input_hook` (new `ui/panel_audit.rs`, same pattern as `ui/viewport_audit.rs`), using live rects. Then it takes a
 screenshot and writes the receipt. Scenarios: `rollup` (click the Projects bar), `reorder` (drag Projects onto the upper
 half of the Display bar), `dock-right` (drag Snaps into the right strip, or into the right column if it is shown),
@@ -510,7 +510,7 @@ right edge of the window), `shrink` (float Display at the bottom-right, then
 `ViewportCommand::InnerSize(SUPPORTED_MIN_WINDOW)` and wait for the size change), `refuse-builders` (click the Builders
 bar), `escape-cancel` (start a drag, press Escape, release over a view). Each scenario pushes its check strings into
 `audit.checks`. The optional launcher `tools/validate_m01_l3_003_panels.py` is a recorded Rust-first exception, like
-`tools/validate_m01_l3_002_ui_matrix.py`: it only launches `om9.exe --ui-audit` with these variables and reads
+`tools/validate_m01_l3_002_ui_matrix.py`: it only launches `lamynus.exe --ui-audit` with these variables and reads
 receipts. It holds no business logic. Output goes to
 `build/standalone-validation/ui-artifacts/<date>-m01-l3-003-panels/<case>/`.
 
@@ -522,7 +522,7 @@ receipts. It holds no business logic. Output goes to
 | Status/CMD history mapping, `dock_dirty`, drag lifecycle, Escape precedence, egui window building, preview painting, receipt | `ui.rs`, `ui/chrome.rs`, `ui/panel_audit.rs` |
 | Region plan and the region-error flag (read only) | `workbench_regions.rs` (L3-002, unchanged) |
 | Reset/Reload Menus, persistence | L3-004 / L3-005 (unchanged; only the drag-cancel hook is added) |
-| Document, transactions, Undo/Redo, scene, render cache | **not owned**: `om9-core` / `om9-scene` |
+| Document, transactions, Undo/Redo, scene, render cache | **not owned**: `lamynus-core` / `lamynus-scene` |
 
 Single name: `DockLayout::apply_panel_op` is the one model entry, and `MatrixApp::apply_panel_op` is the one UI
 boundary. The three existing `*_menu_section` functions are delegations, not second implementations. A source-scan test
@@ -535,9 +535,9 @@ boundary. The three existing `*_menu_section` functions are delegations, not sec
 
 | Piece | Decision | Local path / evidence |
 | --- | --- | --- |
-| Section model, primitives, constants, clamp entry, load/normalize | REUSE_IN_PLACE + EXTEND | `standalone/crates/om9-app/src/dock_layout.rs` |
-| Title bars, right column, float windows, settle | EXTEND | `standalone/crates/om9-app/src/ui/chrome.rs` |
-| Wrappers, Escape chain, frame loop, receipt | EXTEND | `standalone/crates/om9-app/src/ui.rs` |
+| Section model, primitives, constants, clamp entry, load/normalize | REUSE_IN_PLACE + EXTEND | `standalone/crates/lamynus-app/src/dock_layout.rs` |
+| Title bars, right column, float windows, settle | EXTEND | `standalone/crates/lamynus-app/src/ui/chrome.rs` |
+| Wrappers, Escape chain, frame loop, receipt | EXTEND | `standalone/crates/lamynus-app/src/ui.rs` |
 | Home overlay, one door, typed drop request, source-scan test | ADAPT (ideas only, nothing copied) | upstream `qymcad-shell/src/lib.rs:104-152,198-213`; `qymcad/src/gui.rs:407,1855-1867` @ `746a17f` |
 | Typed ops/errors, work area, drop resolver, preview, cancel, real-window replay | ADD | `panel_ops.rs`, `ui/panel_audit.rs` |
 
@@ -557,7 +557,7 @@ Unit tests (`panel_ops.rs`, `dock_layout.rs`), all pure:
   deltas (`i32::MIN/MAX`) and windows. Asserts no panic and the §4 invariants after each step.
 - Schema: a schema-2 JSON without `home` loads with no diagnostic; a layout with `home` round-trips equal.
 
-Frame tests (new `standalone/crates/om9-app/tests/panels_reorder_collapse_float.rs`, real `MatrixApp::show`, synthetic
+Frame tests (new `standalone/crates/lamynus-app/tests/panels_reorder_collapse_float.rs`, real `MatrixApp::show`, synthetic
 pointer events: press, move +10 px past the drag threshold, move to target, release; 1600x1000):
 - AC-3: drag Projects onto the upper half of the Display bar. Only Projects' order changes, and all other
   `SectionState`s are equal.
@@ -581,14 +581,14 @@ pointer events: press, move +10 px past the drag threshold, move to target, rele
   region plan accepts) at zoom 1.0, plus SIMULATED zoom 1.5 for `1280x800`, `1600x1000`, `1920x1080`. Each frame asserts
   L2 from `section_rects` and `sidebar_rect`. A drag of Layers into a view followed by a close (`DockHome`) returns it
   directly below Info & Settings (L3, no home: dock right from the API on a fresh layout, then dock left). The audit hook
-  test asserts `OM9_UI_AUDIT_RIGHT_DOCK` docks Projects and leaves Layers left (L5): the hook body is a small
+  test asserts `LAMYNUS_UI_AUDIT_RIGHT_DOCK` docks Projects and leaves Layers left (L5): the hook body is a small
   `pub(crate) fn apply_audit_right_dock(&mut self)` that the test calls directly.
 
 RED plan (L4-02, before the implementing diff): add `panel_ops.rs` with all types. `WorkArea` is complete, and
 `apply_panel_op` delegates to the **current** primitives (old semantics: no home, no work-area clamp on the float path,
 Builders allowed). `resolve_drop` returns `Cancel { NoTarget }`, `drop_indicator` returns `None`, there is no Escape
 branch, and `drop_preview` stays `None`. Use no `todo!`/`unimplemented!`, so tests fail on assertions, not panics. Run
-`cargo test -p om9-app --lib panel_ops` and `--test panels_reorder_collapse_float`. Capture exit ≠ 0 with assertion
+`cargo test -p lamynus-app --lib panel_ops` and `--test panels_reorder_collapse_float`. Capture exit ≠ 0 with assertion
 failures and no compile error into `implementation/evidence/M01/OM9-L3-01-01-003/OM9-L4-01-01-003-02.red.log`.
 
 Existing tests: the assertions are expected to stay valid. `shell_docking::menus_dock_to_the_right_mirror_column_and_back`
@@ -612,7 +612,7 @@ is unchanged. Any assertion L4-03 still has to change is listed with its reason 
   the new rect on the next frame.
 - **Readback outer rect.** `FloatRect` stores the outer window rect (as today). After one frame the stored size is within
   24 px of a requested content size. The fixtures state this tolerance.
-- **High DPI / zoom.** All values are logical points. `OM9_UI_AUDIT_ZOOM` cases are SIMULATED, not real per-monitor DPI.
+- **High DPI / zoom.** All values are logical points. `LAMYNUS_UI_AUDIT_ZOOM` cases are SIMULATED, not real per-monitor DPI.
 - **Concurrent working-tree edits.** `ui.rs`, `ui/chrome.rs`, `dock_layout.rs` and `workbench_regions.rs` carry
   uncommitted L3-002 close-out changes (minimum window 1280x720, `PLAN_FLOOR_WINDOW` 800x400). L4-03 re-reads them and
   must not revert them (NFR-4).
@@ -621,8 +621,8 @@ is unchanged. Any assertion L4-03 still has to change is listed with its reason 
 
 - `tools/validate_m01_spec.py`, `validate_m00_execution.py`, `next_m01_task.py`, `m01_capture.py`,
   `m01_init_evidence.py`, `validate_m01_execution.py` do not exist: **not run**.
-- `om9.m01.oracle.v1.5` has no local definition and is carried as a field only.
-- `OpenMatrix9_Codex_Spec_v2/` (including MATRIX9_UI_CONTRACT) is absent locally. The behaviour follows the L2 reference
+- `lamynus.m01.oracle.v1.5` has no local definition and is carried as a field only.
+- `Lamynus_Codex_Spec_v2/` (including MATRIX9_UI_CONTRACT) is absent locally. The behaviour follows the L2 reference
   "Changing the Menu Layout" (book 1 p.11-13), `dock_layout.rs` and the workspace-contract skill.
 - egui behaviour cited from the 0.36.2 registry source, not observed in a real window yet: `constrain_to`,
   `fixed_size`/`current_pos` resync, and pointer events delivered outside the OS window during a drag (winit capture).

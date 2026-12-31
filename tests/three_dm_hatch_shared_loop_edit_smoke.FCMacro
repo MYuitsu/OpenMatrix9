@@ -2,21 +2,21 @@ import FreeCAD as App,FreeCADGui as Gui
 import copy,json,os,tempfile,traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import ThreeDm,OpenMatrix9Gui as native,ThreeDmHatch as adapter
+        Gui.activateWorkbench('LamynusWorkbench');import ThreeDm,LamynusGui as native,ThreeDmHatch as adapter
         for unit in ('mm','cm'):
             # The scalar shared fixture contains two definition-member proxies.
-            source=Path(tempfile.gettempdir())/('om9-hatch-shared-'+unit+'.3dm');immutable=source.read_bytes();external=out/(unit+'-source.3dm');external.write_bytes(immutable)
+            source=Path(tempfile.gettempdir())/('lamynus-hatch-shared-'+unit+'.3dm');immutable=source.read_bytes();external=out/(unit+'-source.3dm');external.write_bytes(immutable)
             doc=App.newDocument('SharedLoopEdit'+unit);doc.UndoMode=1;ThreeDm.import_file(str(external),doc,mode='preserve')
-            canonical=next(o for o in doc.Objects if getattr(o,'OM9SourceClass','')=='ON_Hatch');proxy,sibling=[o for o in doc.Objects if getattr(o,'OM9DefinitionMemberProxy',False) and o.LinkedObject==canonical]
+            canonical=next(o for o in doc.Objects if getattr(o,'LamynusSourceClass','')=='ON_Hatch');proxy,sibling=[o for o in doc.Objects if getattr(o,'LamynusDefinitionMemberProxy',False) and o.LinkedObject==canonical]
             edit=copy.deepcopy(adapter.loops(canonical));origin=adapter.fields(canonical)['plane'][:3]
             for cv in edit['loops'][0]['curve']['cvs']:cv[0]*=1.5;cv[1]*=.75
-            adapter.update_loops(canonical,edit);canonical.OM9BlockMemberPlacement.Base=App.Vector(1,2,3);proxy.Placement.Base=App.Vector(7,8,9);doc.recompute();target=out/(unit+'.3dm')
+            adapter.update_loops(canonical,edit);canonical.LamynusBlockMemberPlacement.Base=App.Vector(1,2,3);proxy.Placement.Base=App.Vector(7,8,9);doc.recompute();target=out/(unit+'.3dm')
             def export(values):
                 ThreeDm.export_file(str(target),values);return next(r for r in json.loads(native.inspect3dm(str(target)))['records'] if r['class_name']=='ON_Hatch')
             row=export([proxy]);check(unit+' selected shared proxy exports canonical loop edits once',row['hatch_loop_current']==edit and row['hatch_current']['plane'][:3]==[v+d for v,d in zip(origin,[8,10,12])])

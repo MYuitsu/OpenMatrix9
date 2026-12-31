@@ -1,4 +1,4 @@
-use openmatrix9_rust::phase2_snap::*;
+use lamynus_rust::phase2_snap::*;
 fn key() -> ViewKey {
     ViewKey {
         document: 1,

@@ -2,9 +2,9 @@
 """Premature native transaction close must not strand output or erase prior Redo."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def progress(stage):
  report['current_stage']=stage;(out/'progress.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
@@ -31,7 +31,7 @@ class Observer:
  def __init__(self,doc,console,command,action):self.doc=doc.Name;self.console=console;self.command=command;self.action=action;self.calls=0;self.armed=True
  def matches(self,obj):return self.armed and obj.Document.Name==self.doc and obj.Name.startswith(self.command)
  def slotChangedObject(self,obj,prop):
-  if not self.matches(obj)or prop!='OM9GeometryResult'or not getattr(obj,prop,''):return
+  if not self.matches(obj)or prop!='LamynusGeometryResult'or not getattr(obj,prop,''):return
   self.armed=False;self.calls+=1;doc=App.getDocument(self.doc);name=obj.Name;self.events=[];progress('callback before native close')
   try:
    if self.action.startswith('commit'):doc.commitTransaction()
@@ -69,7 +69,7 @@ def case(console,command,prefix,final,action):
   if action=='restart-same':
    for text in prefix:enter(console,text)
    enter(console,final);settle();obj=doc.getObject(command)
-   check(label+' callback replacement session completes independently',rejected and before==after and physical(obj,command)and bool(getattr(obj,'OM9GeometryResult',''))and doc.UndoCount==before['undo']+1)
+   check(label+' callback replacement session completes independently',rejected and before==after and physical(obj,command)and bool(getattr(obj,'LamynusGeometryResult',''))and doc.UndoCount==before['undo']+1)
   else:
    executed=False
    if doc.RedoCount:doc.redo();executed=witness.Label=='Prior Redo executes'
@@ -80,10 +80,10 @@ def case(console,command,prefix,final,action):
   progress('before cleanup');enter(console,'Cancel');App.closeDocument(doc.Name);progress('cleanup complete')
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   for command,prefix,final in CASES:
-   if command not in os.environ.get('OM9_CURVE_BOOKING_COMMANDS','Line,Polyline,Rectangle,Circle,Ellipse,InterpCrv').split(','):continue
-   for action in os.environ.get('OM9_CURVE_BOOKING_ACTIONS','commit,abort,commit-reopen,abort-reopen').split(','):case(console,command,prefix,final,action)
+   if command not in os.environ.get('LAMYNUS_CURVE_BOOKING_COMMANDS','Line,Polyline,Rectangle,Circle,Ellipse,InterpCrv').split(','):continue
+   for action in os.environ.get('LAMYNUS_CURVE_BOOKING_ACTIONS','commit,abort,commit-reopen,abort-reopen').split(','):case(console,command,prefix,final,action)
   report['ok']=all(c['passed']for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()
  finally:

@@ -9,8 +9,8 @@
 //!   smoothly; `PersistentClose` keeps the curve closed while picking.
 //! - `EndTangent`: `End of curve`, then `End direction`; the curve is created.
 use crate::{AUTO_CLOSE, load, number_of, save, yes};
-use om9_addon_abi::session::{Event, Geo, Input, OptionToken, Reply, Vec3, dist, norm, sub};
-use om9_addon_geom::interp::{Closing, Knots, interpolate};
+use lamynus_addon_abi::session::{Event, Geo, Input, OptionToken, Reply, Vec3, dist, norm, sub};
+use lamynus_addon_geom::interp::{Closing, Knots, interpolate};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]

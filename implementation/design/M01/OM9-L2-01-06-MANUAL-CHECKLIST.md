@@ -14,7 +14,7 @@ Mỗi mục tương ứng một L3 khai `requires_manual_test = true`. Chỉ c�
 | 008 Invalidation | để yên cửa sổ | không redraw liên tục (CPU ~0) |
 | 009 Device loss | (tuỳ chọn) reset driver | app không đóng, khung hình tự vẽ lại |
 
-Ghi chú: phần tự động của cả 9 L3 đã xanh (`cargo test -p om9-render`, 11 test).
+Ghi chú: phần tự động của cả 9 L3 đã xanh (`cargo test -p lamynus-render`, 11 test).
 
 ## Điều khiển chuột (đã nối)
 

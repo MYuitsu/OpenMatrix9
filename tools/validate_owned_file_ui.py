@@ -32,15 +32,15 @@ def main():
         ("format", ["cargo", "fmt", "--all", "--", "--check"]),
         ("clippy", ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "-j", "2", "--", "-D", "warnings"]),
     ]
-    focused = [("om9-app", "layer_dialogs", 11), ("om9-app", "layer_widgets", 19),
-               ("om9-app", "layer_controller", 9), ("om9-core", "lazy_layer_assignment", 1),
-               ("om9-scene", "metadata_cache", 2), ("om9-scene", "instance_admission", 1),
-               ("om9-app", "scene_allocation_peak", 1), ("om9-app", "viewport_title_menu", 17), ("om9-app", "file_lifecycle", 17), ("om9-app", "file_widgets", 16),
-               ("om9-core", "coordinator_held_startup", 1), ("om9-app", "file_lifecycle_cold", 1)]
+    focused = [("lamynus-app", "layer_dialogs", 11), ("lamynus-app", "layer_widgets", 19),
+               ("lamynus-app", "layer_controller", 9), ("lamynus-core", "lazy_layer_assignment", 1),
+               ("lamynus-scene", "metadata_cache", 2), ("lamynus-scene", "instance_admission", 1),
+               ("lamynus-app", "scene_allocation_peak", 1), ("lamynus-app", "viewport_title_menu", 17), ("lamynus-app", "file_lifecycle", 17), ("lamynus-app", "file_widgets", 16),
+               ("lamynus-core", "coordinator_held_startup", 1), ("lamynus-app", "file_lifecycle_cold", 1)]
     commands += [(name, ["cargo", "test", "--locked", "-j", "2", "-p", package, "--test", name, "--", "--nocapture"])
                  for package, name, _ in focused]
     commands += [("workspace", ["cargo", "test", "--workspace", "--locked", "-j", "2", "--", "--nocapture"]),
-                 ("release", ["cargo", "build", "--release", "--locked", "-j", "2", "-p", "om9-app", "--bin", "om9"])]
+                 ("release", ["cargo", "build", "--release", "--locked", "-j", "2", "-p", "lamynus-app", "--bin", "lamynus"])]
     ui_modes = [("--files", "owned-file-ui-native", 8), ("--layer-dialogs", "owned-file-ui-layer-dialogs-regression", 10),
                 ("--layers", "owned-file-ui-layers-regression", 13),
                 ("--viewport-menu", "owned-file-ui-viewport-regression", 6)]
@@ -58,17 +58,17 @@ def main():
                      "passed": sum(int(p) for p, _, _ in counts), "ignored": sum(int(i) for _, _, i in counts),
                      "suites": len(counts), "log": {"path": log.relative_to(ROOT).as_posix(), "sha256": digest(log)}})
         if name == "workspace":
-            cold = [json.loads(line.split("OM9_LAYER_RECEIPT ", 1)[1]) for line in output.splitlines()
-                    if "OM9_LAYER_RECEIPT " in line]
-            cold += [json.loads(line.split("OM9_FILE_RECEIPT ", 1)[1]) for line in output.splitlines()
-                     if "OM9_FILE_RECEIPT " in line]
-        for match in re.finditer(r"OM9_SCENE_PEAK nested_leaves=(\d+) nested_peak=(\d+) nested_limit=(\d+) cloud_points=(\d+) cloud_peak=(\d+) cloud_limit=(\d+)", output):
+            cold = [json.loads(line.split("LAMYNUS_LAYER_RECEIPT ", 1)[1]) for line in output.splitlines()
+                    if "LAMYNUS_LAYER_RECEIPT " in line]
+            cold += [json.loads(line.split("LAMYNUS_FILE_RECEIPT ", 1)[1]) for line in output.splitlines()
+                     if "LAMYNUS_FILE_RECEIPT " in line]
+        for match in re.finditer(r"LAMYNUS_SCENE_PEAK nested_leaves=(\d+) nested_peak=(\d+) nested_limit=(\d+) cloud_points=(\d+) cloud_peak=(\d+) cloud_limit=(\d+)", output):
             leaves, nested, nested_limit, points, cloud, cloud_limit = map(int, match.groups())
             assert leaves == 4096 and points == 65537 and nested <= nested_limit and cloud <= cloud_limit
             scene_peaks.append({"run": name, "nested_leaves": leaves, "nested_peak": nested,
                                 "nested_limit": nested_limit, "cloud_points": points, "cloud_peak": cloud,
                                 "cloud_limit": cloud_limit, "allocator": "test_only_forced_moving_System_realloc"})
-        for match in re.finditer(r"OM9_MODAL_PEAK publication_peak=(\d+) publication_limit=(\d+) hidden_roots=(\d+) label_bytes=(\d+) snapshot_peak=(\d+) snapshot_limit=(\d+) refused=true epoch_unchanged=true", output):
+        for match in re.finditer(r"LAMYNUS_MODAL_PEAK publication_peak=(\d+) publication_limit=(\d+) hidden_roots=(\d+) label_bytes=(\d+) snapshot_peak=(\d+) snapshot_limit=(\d+) refused=true epoch_unchanged=true", output):
             publication, limit, roots, label_bytes, snapshot, snapshot_limit = map(int, match.groups())
             assert publication <= limit and snapshot <= snapshot_limit and roots == 1000 and label_bytes == 8192
             modal_peaks.append({"run": name, "publication_peak": publication, "publication_limit": limit,
@@ -81,7 +81,7 @@ def main():
     assert len(cold) == 7 and all(row["exited"] and row["active_processes"] == 0 for row in cold)
     assert {row["run"] for row in scene_peaks} == {"scene_allocation_peak", "workspace"} and len(scene_peaks) == 2
     assert {row["run"] for row in modal_peaks} == {"scene_allocation_peak", "workspace"} and len(modal_peaks) == 2
-    binary = ROOT / "target/release/om9.exe"
+    binary = ROOT / "target/release/lamynus.exe"
     binary_sha = digest(binary)
     native_ui = []
     for mode, name, expected in ui_modes:
@@ -114,16 +114,16 @@ def main():
                "workspace_passed": by_name["workspace"]["passed"], "workspace_ignored": by_name["workspace"]["ignored"],
                "focused_tests": sum(count for _, _, count in focused), "focused_checks_are_workspace_subset": True,
                "runs": runs, "scene_allocation_peaks": scene_peaks, "modal_allocation_peaks": modal_peaks,
-               "cold_fixtures": cold, "cold_om9_processes": len(cold), "native_ui": native_ui,
+               "cold_fixtures": cold, "cold_lamynus_processes": len(cold), "native_ui": native_ui,
                "source_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in sorted(before.items())},
-               "limitations": ["Common native OM9 menu/CMD/F6/toolbar and owned prompts connected; native path selection/overwrite success is not measured.",
+               "limitations": ["Common native Lamynus menu/CMD/F6/toolbar and owned prompts connected; native path selection/overwrite success is not measured.",
                                "Actual widgets and three real Windows picker cancellations are distinct from scripted path delivery. Real OS selection/save/reopen, duplicate overwrite prompt UX, native backend error diagnostics, complete view/material persistence and .3dm remain pending.",
                                "No fresh SDK jobs; previous SDK evidence retains historical source checkpoints.",
                                "Global egui/GPU caches, async capture cancellation, broad OS IME/DPI, latency and full Layers/M9IMG/RCORE gates remain open."]}
     RECEIPT.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": receipt["status"], "workspace": receipt["workspace_passed"],
                       "focused_subset": receipt["focused_tests"], "native_checks": [8, 10, 13, 6],
-                      "cold_om9_processes": len(cold), "goal_complete": False}))
+                      "cold_lamynus_processes": len(cold), "goal_complete": False}))
 
 
 if __name__ == "__main__":

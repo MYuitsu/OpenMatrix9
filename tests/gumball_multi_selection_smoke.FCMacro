@@ -5,9 +5,9 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore, QtWidgets, QtTest, QtGui
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
-import OpenMatrix9Gui as native
+import LamynusGui as native
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'observations': [], 'module': native.__file__,
           'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def check(name, value):
@@ -15,7 +15,7 @@ def check(name, value):
 def run():
     doc = None
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('GumballMultiSelectionProbe')
         doc.UndoMode = 1
         boxes = []
@@ -29,8 +29,8 @@ def run():
         ui = GumballUI(native)
         ui.settle()
         area = Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-        views = {int(s.widget().property('om9ViewSlot')): s for s in area.subWindowList()
-                 if s.widget().property('om9DocumentName') == doc.Name}
+        views = {int(s.widget().property('lamynusViewSlot')): s for s in area.subWindowList()
+                 if s.widget().property('lamynusDocumentName') == doc.Name}
         ui.command('Gumball On')
         for slot in range(4):
             area.setActiveSubWindow(views[slot]); ui.settle()

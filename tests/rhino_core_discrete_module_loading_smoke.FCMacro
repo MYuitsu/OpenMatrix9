@@ -3,7 +3,7 @@ import ctypes,json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[]}
 ctypes.windll.kernel32.GetModuleHandleW.argtypes=[ctypes.c_wchar_p]
 ctypes.windll.kernel32.GetModuleHandleW.restype=ctypes.c_void_p
@@ -14,9 +14,9 @@ def loaded(name):return bool(ctypes.windll.kernel32.GetModuleHandleW(name+'.pyd'
 def run():
  try:
   check('cold host has no discrete module loaded',not loaded('Mesh') and not loaded('Points') and 'Mesh' not in sys.modules and 'Points' not in sys.modules)
-  import OpenMatrix9Gui as native
+  import LamynusGui as native
   report['module']=native.__file__
-  check('OM9 import defers discrete module dependencies',not loaded('Mesh') and not loaded('Points'))
+  check('Lamynus import defers discrete module dependencies',not loaded('Mesh') and not loaded('Points'))
   import Part
   doc=App.newDocument('DiscreteModuleLoading');shape=doc.addObject('Part::Feature','CAD');shape.Shape=Part.makeBox(1,2,3);doc.recompute()
   check('CAD descriptor works before discrete module load',json.loads(native.geometryDescriptor(doc.Name,shape.Name))['representation']=='solid' and not loaded('Mesh') and not loaded('Points'))

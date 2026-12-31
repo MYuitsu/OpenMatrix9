@@ -3,11 +3,11 @@ import json, os, traceback
 from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
-import Part, OpenMatrix9Gui
+import Part, LamynusGui
 from PySide6 import QtCore
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-report = {'checks': [], 'module': OpenMatrix9Gui.__file__}
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+report = {'checks': [], 'module': LamynusGui.__file__}
 def check(name, passed):
     report['checks'].append({'name': name, 'passed': bool(passed)})
 
@@ -21,7 +21,7 @@ def run():
         # rejected solve; an untouched newly-created feature is still dirty.
         doc.recompute()
         before = source.Shape.exportBrepToString()
-        h = doc.addObject('OpenMatrix9Gui::SurfaceHistory', 'History')
+        h = doc.addObject('LamynusGui::SurfaceHistory', 'History')
         h.SourceCurves = [(source, ['Edge1'])]
         h.SurfaceOptions = json.dumps(dict(
             version=1, kind=3, style=0, frenet=False, closed=False,

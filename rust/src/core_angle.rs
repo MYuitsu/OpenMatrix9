@@ -32,7 +32,7 @@ pub fn angle(points: [[f64; 3]; 4]) -> Option<f64> {
 /// # Safety
 /// A non-null pointer must refer to 12 readable f64 values for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_measure_angle(points: *const f64) -> f64 {
+pub unsafe extern "C" fn lamynus_measure_angle(points: *const f64) -> f64 {
     if points.is_null() {
         return f64::NAN;
     }

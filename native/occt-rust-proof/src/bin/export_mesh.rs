@@ -1,5 +1,5 @@
 //! M00-L4-03-02-01 — export the OCCT tessellation so the GPU probe can upload exactly that mesh.
-use om9_occt_rust_proof::sphere_mesh_dump;
+use lamynus_occt_rust_proof::sphere_mesh_dump;
 
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| "mesh.txt".to_string());

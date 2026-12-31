@@ -2,10 +2,10 @@
 //! `BuilderCustomRail`, `BuilderCustomRailAdvanced`, and `BuilderFourProfile`.
 use crate::profiles::profile_shape;
 use crate::{CUSTOM_RAIL_ADVANCED, curves, smooth};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dist, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::path::Path;
+use lamynus_addon_geom::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -569,7 +569,7 @@ pub fn four_profile(e: &Event) -> Reply {
             "Four Rail Profile: Set Plane, start of the profile line"
         };
         let mut r = Reply::ask(prompt,data).want(Want::Point);
-        r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        r.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
         r.rubber_from = s.line_start;
         r
     };
@@ -663,7 +663,7 @@ pub fn four_profile(e: &Event) -> Reply {
             let mut data = json!(st);
             data["can_accept"] = json!(false);
             let mut r = Reply::ask("Four Rail Profile: adjust the active plane or Undo", data).want(Want::Point);
-            r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+            r.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
             r.refuse("choose a distinct plane crossing all four rails")
         };
         let Some((_, _, center, normal)) = station_profile_at(&rails, &paths, pos_pct / 100., rotate_z, rotate_y, &shape)
@@ -790,7 +790,7 @@ pub fn four_profile(e: &Event) -> Reply {
         state["can_accept"] = json!(false);
         let mut r = Reply::ask("Four Rail Profile: check rail intersections", state).want(Want::Point);
         if !st.sections.is_empty() {
-            r.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+            r.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
         }
         r.refuse("cannot construct every section on all four rails")
     };
@@ -809,7 +809,7 @@ pub fn four_profile(e: &Event) -> Reply {
             row.push(row[0]);
             rings.push(row);
         }
-        let Some(surface) = om9_addon_geom::fit::surface_through(&rings,[3,3])
+        let Some(surface) = lamynus_addon_geom::fit::surface_through(&rings,[3,3])
             else {return fail();};
         Some(surface)
     } else { None };
@@ -880,14 +880,14 @@ pub fn four_profile(e: &Event) -> Reply {
     .want(Want::Point)
     .preview(preview_geos);
     if !st.sections.is_empty() {
-        reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        reply.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
     }
     if st.adding && matches!(e.input, Input::Enter) {
         return reply.refuse("move the new profile before finishing");
     }
     if !st.adding && st.sections.len() < 32 {
-        reply.options.push(om9_addon_abi::session::OptionToken::action("AddProfile"));
+        reply.options.push(lamynus_addon_abi::session::OptionToken::action("AddProfile"));
     }
-    reply.options.push(om9_addon_abi::session::OptionToken::action("SetPlane"));
+    reply.options.push(lamynus_addon_abi::session::OptionToken::action("SetPlane"));
     reply
 }

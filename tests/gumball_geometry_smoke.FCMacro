@@ -3,15 +3,15 @@ import json, os, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part, Mesh, Points
 from PySide6 import QtCore, QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']); report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021']}
 def check(name,passed):
     report['checks'].append({'name':name,'passed':bool(passed)})
     if not passed: raise AssertionError(name)
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballGeometry'); doc.UndoMode=1
         circle=doc.addObject('Part::Feature','Circle');circle.Shape=Part.makeCircle(5)
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(2,3,4)

@@ -1,6 +1,6 @@
-use openmatrix9_rust::{circle::{Circle,Mode as CircleMode},ellipse::{Ellipse,Mode as EllipseMode},
+use lamynus_rust::{circle::{Circle,Mode as CircleMode},ellipse::{Ellipse,Mode as EllipseMode},
     rectangle::Rectangle,spline::Knots,native_curve_capability::{Options,Request,Stage}};
-use openmatrix9_rust::geometry_contract::*;
+use lamynus_rust::geometry_contract::*;
 fn request(options:Options)->Request{
     let output_count=match options{Options::Line{..}=>2,Options::Polyline{..}|Options::InterpCrv{..}=>3,
         Options::Rectangle(_)=>5,_=>65};
@@ -15,12 +15,12 @@ fn families()->Vec<Options>{vec![Options::Line{both_sides:true,length:None},
 #[test]
 fn evidence_ids_match_original_feature_specs(){
     let specs=[
-        ("OM9-CURVE-002",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-002-line.md")),
-        ("OM9-CURVE-001",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-001-polyline.md")),
-        ("OM9-CURVE-003",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-003-interp-curve.md")),
-        ("OM9-CURVE-004",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-004-rectangle.md")),
-        ("OM9-CURVE-005",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-005-circle.md")),
-        ("OM9-CURVE-006",include_str!("../../OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-006-ellipse.md")),
+        ("OM9-CURVE-002",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-002-line.md")),
+        ("OM9-CURVE-001",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-001-polyline.md")),
+        ("OM9-CURVE-003",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-003-interp-curve.md")),
+        ("OM9-CURVE-004",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-004-rectangle.md")),
+        ("OM9-CURVE-005",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-005-circle.md")),
+        ("OM9-CURVE-006",include_str!("../../Lamynus_Codex_Spec_v1/specs/02-curve/om9-curve-006-ellipse.md")),
     ];
     for (options,(id,spec)) in families().into_iter().zip(specs){
         assert!(spec.lines().any(|line|line==format!("id: {id}")));
@@ -87,7 +87,7 @@ fn counts_and_other_operations_do_not_gain_permission(){
 }
 #[test]
 fn actual_sessions_capture_current_options_and_cancellation_state(){
-    use openmatrix9_rust::curve::CurveSession;
+    use lamynus_rust::curve::CurveSession;
     for name in ["Line","Polyline","InterpCrv","Rectangle","Circle","Ellipse"]{
         let mut session=CurveSession::default();session.start(name).unwrap();
         let r=session.capability_request(Stage::Declare).unwrap();
@@ -105,7 +105,7 @@ fn actual_sessions_capture_current_options_and_cancellation_state(){
 }
 #[test]
 fn current_completed_geometry_and_latent_ellipse_foci_use_effective_options(){
-    use openmatrix9_rust::curve::{CurveSession,Effect};
+    use lamynus_rust::curve::{CurveSession,Effect};
     let mut s=CurveSession::default();s.start("Line").unwrap();s.point([0.;3]).unwrap();
     assert_eq!(s.point([2.,0.,0.]).unwrap(),Effect::Commit);
     let r=s.capability_request(Stage::Construct).unwrap();assert_eq!(r.output_count,2);assert!(r.has_plan);

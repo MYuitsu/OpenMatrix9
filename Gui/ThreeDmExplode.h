@@ -8,7 +8,7 @@
 #include <variant>
 #include <span>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 // Detached dimension label. The affine matrix maps text-local file units to
 // world millimeters; heightMm = source text height * scaleMm. A host drawing a
 // font at heightMm must divide only the matrix's 3x3 linear part by scaleMm

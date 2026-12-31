@@ -1,9 +1,9 @@
 """Independent persisted Circle requests use common options/type admission."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,Points,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,Points,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'module':OM.__file__,'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'module':OM.__file__,'diagnostics':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def config():return [2,0,0,2,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,3,8,0,-1,0]
 def enter(text=''):
@@ -13,7 +13,7 @@ def enter(text=''):
 def setup(name):
     d=App.newDocument(name);d.UndoMode=1;d.openTransaction('Sources')
     source=d.addObject('Part::Feature','CenterSource');source.Shape=Part.Vertex(App.Vector(0,0,0))
-    child=d.addObject('OpenMatrix9Gui::CircleHistory','RecordedCircle');child.Recipe=config();child.Points=[App.Vector(0,0,0)];child.Sources=[(source,['Vertex1'])];child.SourceRoles=[0,0,1];child.SourceParameters=[0]
+    child=d.addObject('LamynusGui::CircleHistory','RecordedCircle');child.Recipe=config();child.Points=[App.Vector(0,0,0)];child.Sources=[(source,['Vertex1'])];child.SourceRoles=[0,0,1];child.SourceParameters=[0]
     witness=d.addObject('App::FeaturePython','Witness');d.commitTransaction();d.recompute();return d,source,child,witness
 def invalid(kind):
     d,source,child,witness=setup('HistoryPolicy'+kind)
@@ -46,7 +46,7 @@ def independence():
     App.closeDocument(d.Name)
 def legacy_independence():
     d=App.newDocument('HistoryPolicyLegacy');source=d.addObject('Part::Feature','PathSource');source.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(10,0,0))
-    child=d.addObject('OpenMatrix9Gui::CircleHistory','LegacyCircle');child.SourceCurve=(source,['Edge1']);child.PathFraction=.5;child.Radius=2;child.Recorded=True;d.recompute()
+    child=d.addObject('LamynusGui::CircleHistory','LegacyCircle');child.SourceCurve=(source,['Edge1']);child.PathFraction=.5;child.Radius=2;child.Recorded=True;d.recompute()
     check('Legacy AroundCurve keeps its original storage',not child.Recipe and not child.Shape.isNull() and abs(child.Shape.Edges[0].Curve.Radius-2)<1e-9)
     enter('Line');enter('1,2,3');before=console.toPlainText();source.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(20,0,0));d.recompute()
     check('Legacy AroundCurve replays independent scalar options',not child.Shape.isNull() and (child.Shape.Edges[0].Curve.Center-App.Vector(10,0,0)).Length<1e-9 and not child.Recipe)
@@ -57,7 +57,7 @@ def discrete_fit(kind):
     def assign(values):
         if kind=='Mesh':source.Mesh=Mesh.Mesh([values])
         else:source.Points=Points.Points(values)
-    assign(vertices);child=d.addObject('OpenMatrix9Gui::CircleHistory','FitCircle');recipe=config();recipe[1]=5;recipe[3]=0;child.Recipe=recipe;child.Points=vertices;child.Sources=[(source,[''])];child.SourceRoles=[1,0,3];child.SourceParameters=[0];child.Recorded=True;d.recompute()
+    assign(vertices);child=d.addObject('LamynusGui::CircleHistory','FitCircle');recipe=config();recipe[1]=5;recipe[3]=0;child.Recipe=recipe;child.Points=vertices;child.Sources=[(source,[''])];child.SourceRoles=[1,0,3];child.SourceParameters=[0];child.Recorded=True;d.recompute()
     check(kind+' FitPoints recorded source uses concrete type',not child.Shape.isNull() and abs(child.Shape.Edges[0].Curve.Radius-1)<1e-7)
     enter('Line');enter('1,2,3');before=console.toPlainText();assign([p*2 for p in vertices]);source_data=repr(source.Mesh.Topology) if kind=='Mesh' else repr(source.Points.Points);d.recompute()
     check(kind+' FitPoints replay stays independent of Line',not child.Shape.isNull() and abs(child.Shape.Edges[0].Curve.Radius-2)<1e-7 and console.toPlainText()==before)
@@ -66,14 +66,14 @@ def discrete_fit(kind):
     enter('Cancel');App.closeDocument(d.Name)
 def wrong_type():
     d=App.newDocument('HistoryPolicyWrongType');source=d.addObject('Points::Feature','CloudSource');source.Points=Points.Points([App.Vector(0,0,0)])
-    child=d.addObject('OpenMatrix9Gui::CircleHistory','CenterCircle');child.Recipe=config();child.Points=[App.Vector(0,0,0)];child.Sources=[(source,[''])];child.SourceRoles=[0,0,1];child.SourceParameters=[0];child.Recorded=True;d.recompute();message=child.getStatusString()
+    child=d.addObject('LamynusGui::CircleHistory','CenterCircle');child.Recipe=config();child.Points=[App.Vector(0,0,0)];child.Sources=[(source,[''])];child.SourceRoles=[0,0,1];child.SourceParameters=[0];child.Recorded=True;d.recompute();message=child.getStatusString()
     report['diagnostics'].append(dict(kind='WrongType',text=message))
     check('Center rejects a whole cloud with concrete source identity',child.Shape.isNull() and all(s in message for s in ('UnsupportedRepresentation','Circle',child.Name,source.Name)))
     check('Wrong type keeps source and recipe',child.Recorded and len(source.Points.Points)==1 and len(d.Objects)==2);App.closeDocument(d.Name)
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         for kind in ('Cardinality','Nonfinite','FromFirst','Solution','PointBudget','SourceRole'):invalid(kind)
         independence();legacy_independence();discrete_fit('Mesh');discrete_fit('Cloud');wrong_type();report['ok']=all(c['passed'] for c in report['checks'])
     except Exception:report['ok']=False;report['error']=traceback.format_exc()

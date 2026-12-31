@@ -73,7 +73,7 @@ pub fn refit(samples: &[[f64; 3]], tolerance: f64, closed: bool) -> Result<Refit
 /// # Safety
 /// `xyz` points to `count*3` readable doubles for the duration of this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_refit(
+pub unsafe extern "C" fn lamynus_surface_refit(
     xyz: *const f64,
     count: usize,
     tolerance: f64,
@@ -102,6 +102,6 @@ pub unsafe extern "C" fn om9_surface_refit(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_refit_deviation() -> f64 {
+pub extern "C" fn lamynus_surface_refit_deviation() -> f64 {
     f64::from_bits(DEVIATION.load(Ordering::Relaxed))
 }

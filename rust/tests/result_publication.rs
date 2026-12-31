@@ -1,4 +1,4 @@
-use openmatrix9_rust::result_publication::Gate;
+use lamynus_rust::result_publication::Gate;
 
 #[test]
 fn current_result_claims_once_and_retires_once() {
@@ -76,19 +76,19 @@ fn bogus_identifiers_do_not_consume_or_release_current() {
 }
 #[test]
 fn abi_layout_and_null_fail_closed() {
-    use openmatrix9_rust::result_publication::*;
+    use lamynus_rust::result_publication::*;
     assert_eq!(std::mem::size_of::<Gate>(), 144);
     assert_eq!(std::mem::align_of::<Gate>(), 8);
     unsafe {
-        assert_eq!(om9_result_issue(std::ptr::null_mut()), 0);
-        assert!(!om9_result_claim(std::ptr::null_mut(), 1, true));
-        assert!(!om9_result_retire(std::ptr::null_mut(), 1));
-        om9_result_invalidate(std::ptr::null_mut());
+        assert_eq!(lamynus_result_issue(std::ptr::null_mut()), 0);
+        assert!(!lamynus_result_claim(std::ptr::null_mut(), 1, true));
+        assert!(!lamynus_result_retire(std::ptr::null_mut(), 1));
+        lamynus_result_invalidate(std::ptr::null_mut());
     }
     let mut gate = Gate::default();
     unsafe {
-        let a = om9_result_issue(&mut gate);
-        assert!(om9_result_claim(&mut gate, a, true));
-        assert!(om9_result_retire(&mut gate, a));
+        let a = lamynus_result_issue(&mut gate);
+        assert!(lamynus_result_claim(&mut gate, a, true));
+        assert!(lamynus_result_retire(&mut gate, a));
     }
 }

@@ -1,0 +1,242 @@
+{
+  "schema_version": 3,
+  "active_spec_package": "Lamynus_Milestones/M01 - CAD Shell, Viewport",
+  "feature_package": "Lamynus_Milestones",
+  "target": "LamynusStandalone",
+  "ui_contract": "Matrix9 milestone references and user-approved workspace/layers contracts",
+  "stages": {
+    "command-selection": {
+      "skill": "lamynus-command-selection",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Nêu lệnh, đầu vào, kiểu kết quả và cách kiểm theo yêu cầu."
+    },
+    "ring-from-image": {
+      "skill": "lamynus-ring-from-image",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-ring-from-image/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Đối chiếu ảnh, số đo và bảng đá, nêu phần ước lượng."
+    },
+    "rings": {
+      "skill": "lamynus-rings",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-rings/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]},
+        {"when": "Ảnh hoặc phiếu đá", "paths": ["skills/lamynus-ring-from-image/SKILL.md"]}
+      ],
+      "exit_criteria": "Kiểm ni, vai, ổ và khả năng đổi cỡ theo yêu cầu."
+    },
+    "earrings": {
+      "skill": "lamynus-earrings",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-earrings/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm hướng chốt, lắp khoen và số lượng từng bên."
+    },
+    "bracelets": {
+      "skill": "lamynus-bracelets",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-bracelets/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm lòng, khe mở hoặc chiều dài gồm khóa theo loại vòng."
+    },
+    "pendants": {
+      "skill": "lamynus-pendants",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-pendants/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm chiều treo, lỗ xuyên và đường luồn đầu dây."
+    },
+    "chains": {
+      "skill": "lamynus-chains",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-chains/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm bước lặp, chiều dài hữu dụng và hai đầu nối."
+    },
+    "accessories": {
+      "skill": "lamynus-accessories",
+      "read_now": [
+        "skills/lamynus-command-selection/SKILL.md",
+        "skills/lamynus-command-selection/references/jewelry.md",
+        "skills/lamynus-accessories/SKILL.md"
+      ],
+      "read_if": [
+        {"when": "MCP Live", "paths": ["skills/lamynus-command-selection/references/runtime.md"]}
+      ],
+      "exit_criteria": "Kiểm cơ cấu gắn hoặc số lượng theo món và cả bộ."
+    },
+    "inventory": {
+      "skill": "lamynus-workflow",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json",
+        "docs/lamynus-progress.json"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "standalone-foundation": {
+      "skill": "lamynus-feature-port",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-03 - Be Document Scene Entities/L2.json",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-05 - Be Occt Brep Kernel Bridge/L2.json",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export/L2.json"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "ui-menu": {
+      "skill": "lamynus-ui",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-07 - Febe Matrix Main Menu Iconhistory And Docking/L2.json",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L2.json",
+        "Resources/menu/layout.json"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "ui-viewports": {
+      "skill": "lamynus-ui",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L2.json",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-01 - Febe Jewelry Viewport Layout And Cplanes/L2.json",
+        "skills/lamynus-workspace-contract/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "project-manager": {
+      "skill": "lamynus-ui",
+      "read_now": [
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-15 - Febe Matrix File Project And Jobbags/L2.json",
+        "skills/lamynus-ui/references/project-manager.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify the affected catalog, Info draft or Job Bag action, including the document state when a pending operation returns."
+    },
+    "ui-theme": {
+      "skill": "lamynus-ui-theme",
+      "read_now": [
+        "skills/lamynus-ui-theme/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify panel presentation and control readability in the affected layouts."
+    },
+    "icons": {
+      "skill": "lamynus-icons",
+      "read_now": [
+        "skills/lamynus-icons/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Check the authored symbol at menu size against the meaning of the command."
+    },
+    "workspace-contract": {
+      "skill": "lamynus-workspace-contract",
+      "read_now": [
+        "skills/lamynus-workspace-contract/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Check the affected workspace interaction against its approved contract."
+    },
+    "layers-contract": {
+      "skill": "lamynus-layers-contract",
+      "read_now": [
+        "skills/lamynus-layers-contract/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Verify the affected layer action and resulting document and selection state."
+    },
+    "plugin-port": {
+      "skill": "lamynus-plugin-port",
+      "read_now": [
+        "skills/lamynus-plugin-port/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record the mapped SDK capability, package or migration gap for the selected plugin."
+    },
+    "headless-testing": {
+      "skill": "lamynus-headless-testing",
+      "read_now": [
+        "skills/lamynus-headless-testing/SKILL.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Report the observed input, state, geometry or pixels and the limits of the headless test."
+    },
+    "native-mapping": {
+      "skill": "lamynus-native-mapping",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "docs/lamynus-reference-locations.json"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "feature-port": {
+      "skill": "lamynus-feature-port",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json",
+        "docs/private-reference-policy.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    },
+    "build-validation": {
+      "skill": "lamynus-build-validation",
+      "read_now": [
+        "AGENTS.md",
+        "skills/lamynus-workflow/references/milestones-target.md",
+        "Cargo.toml",
+        "skills/lamynus-build-validation/references/validation-playbook.md"
+      ],
+      "read_if": [],
+      "exit_criteria": "Record target-scoped code/test/runtime evidence and remaining gaps; source/planning presence is not completion. Preserve Matrix9 UI and shared owners."
+    }
+  }
+}

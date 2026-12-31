@@ -1,9 +1,9 @@
 """Actual Solid commands must publish owned GeometryResult and source evidence."""
 import gc,json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,Points,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,Points,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def settle():
     loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(160,loop.quit);loop.exec()
@@ -33,18 +33,18 @@ def positive(console,case):
             texts=['Sphere','FitPoints','Selection',''];kind='Sphere';volume=4*math.pi/3
         before=doc.UndoCount
         for text in texts:enter(console,text)
-        obj=doc.getObject(kind);raw=getattr(obj,'OM9GeometryResult','') if obj else '';result=json.loads(raw) if raw else {}
+        obj=doc.getObject(kind);raw=getattr(obj,'LamynusGeometryResult','') if obj else '';result=json.loads(raw) if raw else {}
         check(case+' owned result published with native Shape',bool(result) and obj is not None and obj.Shape.isValid() and obj.Shape.isClosed())
         check(case+' native volume has independent expectation',obj is not None and abs(obj.Shape.Volume-volume)<1e-7)
-        check(case+' genuine operation and accepted generation',result.get('operation')=='ConstructSolid' and result.get('status')=='accepted' and result.get('operation_context',{}).get('construction')==json.loads(getattr(obj,'OM9SolidConstruction','{}')))
+        check(case+' genuine operation and accepted generation',result.get('operation')=='ConstructSolid' and result.get('status')=='accepted' and result.get('operation_context',{}).get('construction')==json.loads(getattr(obj,'LamynusSolidConstruction','{}')))
         inputs=result.get('input_snapshots',[]);outputs=result.get('output_snapshots',[]);refs=result.get('operation_context',{}).get('source_refs',[])
         numeric=inputs[0].get('geometry_data',{}) if inputs else {}
-        check(case+' accepted numeric input is an owned snapshot',numeric.get('representation')=='point_cloud' and numeric.get('coordinates')=='document_world_mm' and numeric.get('points_xyz')==json.loads(getattr(obj,'OM9SolidConstruction','{}')).get('accepted_points'))
+        check(case+' accepted numeric input is an owned snapshot',numeric.get('representation')=='point_cloud' and numeric.get('coordinates')=='document_world_mm' and numeric.get('points_xyz')==json.loads(getattr(obj,'LamynusSolidConstruction','{}')).get('accepted_points'))
         rebuilt=Part.Shape()
         if outputs:rebuilt.importBrepFromString(outputs[0]['geometry_data']['native_master']['payload'])
         check(case+' owned output CAD master reconstructs one valid closed solid',bool(outputs) and rebuilt.isValid() and rebuilt.isClosed() and len(rebuilt.Solids)==1 and abs(rebuilt.Volume-volume)<1e-7)
         check(case+' no fabricated global conversion or import certificate',bool(result.get('conversion_reports')) and all(r.get('exactness')=='uninspected' and r.get('parameter_map') is None and r.get('deviation_report') is None for r in result.get('conversion_reports',[])) and result.get('topology_map') is None and 'NativeBuilder' not in raw and 'upstream_archive_conversion' not in raw)
-        check(case+' unit revision bound in all input output snapshots',bool(result) and all(s.get('unit_context_snapshot')==obj.OM9UnitContext and s.get('unit_context_revision')=='1' for s in inputs+outputs))
+        check(case+' unit revision bound in all input output snapshots',bool(result) and all(s.get('unit_context_snapshot')==obj.LamynusUnitContext and s.get('unit_context_revision')=='1' for s in inputs+outputs))
         if source:
             check(case+' actual source identity attributes and snapshot retained',len(refs)==1 and len(inputs)==2 and refs[0].get('object_name')=='Source' and inputs[1].get('source_attributes',{}).get('object_name')=='Source')
             if case in ['AroundCurve','AroundPoint']:
@@ -57,9 +57,9 @@ def positive(console,case):
         else:check(case+' pure numeric command has no invented native source',len(refs)==0 and len(inputs)==1)
         check(case+' result and Shape have one Undo',doc.UndoCount==before+1)
         doc.undo();missing=doc.getObject(kind) is None;doc.redo();obj=doc.getObject(kind)
-        check(case+' Undo Redo restores result bytes and native output',missing and obj is not None and bool(raw) and getattr(obj,'OM9GeometryResult','')==raw and abs(obj.Shape.Volume-volume)<1e-7)
+        check(case+' Undo Redo restores result bytes and native output',missing and obj is not None and bool(raw) and getattr(obj,'LamynusGeometryResult','')==raw and abs(obj.Shape.Volume-volume)<1e-7)
         path=out/(case+'.FCStd');doc.saveAs(str(path));App.closeDocument(name);doc=App.openDocument(str(path));obj=doc.getObject(kind)
-        check(case+' same process FCStd restores owned result bytes',obj is not None and bool(raw) and getattr(obj,'OM9GeometryResult','')==raw)
+        check(case+' same process FCStd restores owned result bytes',obj is not None and bool(raw) and getattr(obj,'LamynusGeometryResult','')==raw)
         report['observations'].append(dict(case=case,result=result,raw=raw,volume=volume))
     finally:
         Gui.Selection.clearSelection();enter(console,'Cancel')
@@ -77,7 +77,7 @@ def stale_fit(console,undo):
             for text in ['1,0,0','0,1,0','-1,0,0']:enter(console,text)
         enter(console,'');obj=doc.getObject('Sphere');diagnostic=console.toPlainText()
         if undo:
-            value=json.loads(getattr(obj,'OM9GeometryResult','{}')) if obj else {}
+            value=json.loads(getattr(obj,'LamynusGeometryResult','{}')) if obj else {}
             check('FitPoints Undo removes entire batch and its stale native owner',obj is not None and value.get('operation_context',{}).get('source_refs')==[] and len(value.get('input_snapshots',[]))==1)
         else:
             check('FitPoints changed source rejects output without Undo',obj is None and (len(doc.Objects),doc.UndoCount,doc.RedoCount)==before)
@@ -87,7 +87,7 @@ def stale_fit(console,undo):
         Gui.Selection.clearSelection();enter(console,'Cancel');App.closeDocument(doc.Name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         for case in ['BoxCenter','SphereCenter','AroundCurve','AroundPoint','FitCloud']:positive(console,case)
         stale_fit(console,False);stale_fit(console,True)
         report['ok']=all(c['passed'] for c in report['checks'])

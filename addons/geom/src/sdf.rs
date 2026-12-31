@@ -4,7 +4,7 @@
 //! morphological opening), shells, thick offsets of a whole object.
 use crate::mesh::Mesh;
 use crate::shapes;
-use om9_addon_abi::session::{Vec3, add, cross, dot, scale, sub};
+use lamynus_addon_abi::session::{Vec3, add, cross, dot, scale, sub};
 
 /// Values on a regular grid (x fastest).
 pub struct Grid {
@@ -110,7 +110,7 @@ pub fn from_mesh(m: &Mesh, cell: f64, band: f64) -> Grid {
                 for i in r0[0]..=r1[0] {
                     let p = add(lo, [i as f64 * cell, j as f64 * cell, k as f64 * cell]);
                     let q = closest_on_triangle(p, a, bb, c);
-                    let d = om9_addon_abi::session::dist(p, q);
+                    let d = lamynus_addon_abi::session::dist(p, q);
                     let e = &mut dist[idx(i, j, k)];
                     if d < *e {
                         *e = d;
@@ -294,7 +294,7 @@ pub fn from_meshes_union_parallel(
                             for i in te.r0[0]..=te.r1[0] {
                                 let p = [lo[0] + i as f64 * cell, y, z];
                                 let q = closest_on_triangle(p, te.a, te.b, te.c);
-                                let d = om9_addon_abi::session::dist(p, q);
+                                let d = lamynus_addon_abi::session::dist(p, q);
                                 let slot = &mut slab[row_off + i];
                                 if d < *slot {
                                     *slot = d;
@@ -438,7 +438,7 @@ pub fn voxel_union(meshes: &[&Mesh], cell: f64, max_voxels: usize, smooth_iters:
                 welded.vertices[t[1] as usize],
                 welded.vertices[t[2] as usize],
             ];
-            om9_addon_abi::session::norm(cross(sub(b, a), sub(c, a))) > 1e-16
+            lamynus_addon_abi::session::norm(cross(sub(b, a), sub(c, a))) > 1e-16
         })
         .collect();
     let cleaned = Mesh {

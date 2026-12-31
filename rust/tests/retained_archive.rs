@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::retained_archive::{
-    ManifestError, canonical_uuid, om9_retained_manifest_validate,
-    om9_retained_record_identity_valid, om9_retained_uuid_normalize, valid_record_identity,
+use lamynus_rust::retained_archive::{
+    ManifestError, canonical_uuid, lamynus_retained_manifest_validate,
+    lamynus_retained_record_identity_valid, lamynus_retained_uuid_normalize, valid_record_identity,
     validate_manifest,
 };
 use std::ffi::CString;
@@ -29,7 +29,7 @@ fn instance_snapshot(selected: &str, dependencies: &str, extras: &str) -> String
 
 #[test]
 fn retained_instance_snapshot_requires_unchanged_current_graph() {
-    use openmatrix9_rust::retained_archive::unchanged_instance_snapshot;
+    use lamynus_rust::retained_archive::unchanged_instance_snapshot;
     let root =
         format!(r#"{{"namespace":"{NAMESPACE}","source_uuid":"{UUID}","action":"unchanged"}}"#);
     let member =
@@ -126,8 +126,8 @@ fn early_identity_policy_handles_semantic_uuid_and_namespace() {
         let id = CString::new(id).unwrap();
         let namespace = CString::new(NAMESPACE).unwrap();
         let empty = CString::new("").unwrap();
-        assert!(unsafe { om9_retained_record_identity_valid(id.as_ptr(), namespace.as_ptr()) });
-        assert!(!unsafe { om9_retained_record_identity_valid(id.as_ptr(), empty.as_ptr()) });
+        assert!(unsafe { lamynus_retained_record_identity_valid(id.as_ptr(), namespace.as_ptr()) });
+        assert!(!unsafe { lamynus_retained_record_identity_valid(id.as_ptr(), empty.as_ptr()) });
     }
     let namespace = CString::new(NAMESPACE).unwrap();
     for id in [
@@ -138,17 +138,17 @@ fn early_identity_policy_handles_semantic_uuid_and_namespace() {
     ] {
         assert!(!valid_record_identity(id, NAMESPACE));
         let id = CString::new(id).unwrap();
-        assert!(!unsafe { om9_retained_record_identity_valid(id.as_ptr(), namespace.as_ptr()) });
+        assert!(!unsafe { lamynus_retained_record_identity_valid(id.as_ptr(), namespace.as_ptr()) });
     }
     let id = CString::new(UUID).unwrap();
     let invalid_utf8 = [0xff_u8, 0];
-    assert!(!unsafe { om9_retained_record_identity_valid(std::ptr::null(), namespace.as_ptr()) });
-    assert!(!unsafe { om9_retained_record_identity_valid(id.as_ptr(), std::ptr::null()) });
+    assert!(!unsafe { lamynus_retained_record_identity_valid(std::ptr::null(), namespace.as_ptr()) });
+    assert!(!unsafe { lamynus_retained_record_identity_valid(id.as_ptr(), std::ptr::null()) });
     assert!(!unsafe {
-        om9_retained_record_identity_valid(invalid_utf8.as_ptr().cast(), namespace.as_ptr())
+        lamynus_retained_record_identity_valid(invalid_utf8.as_ptr().cast(), namespace.as_ptr())
     });
     assert!(!unsafe {
-        om9_retained_record_identity_valid(id.as_ptr(), invalid_utf8.as_ptr().cast())
+        lamynus_retained_record_identity_valid(id.as_ptr(), invalid_utf8.as_ptr().cast())
     });
 }
 
@@ -177,21 +177,21 @@ fn uuid_normalization_returns_decoder_canonical_spelling_atomically() {
         let input = CString::new(value).unwrap();
         let mut output = [b'!'; 37];
         assert!(unsafe {
-            om9_retained_uuid_normalize(input.as_ptr(), output.as_mut_ptr().cast(), output.len())
+            lamynus_retained_uuid_normalize(input.as_ptr(), output.as_mut_ptr().cast(), output.len())
         });
         assert_eq!(&output[..36], UUID.as_bytes());
         assert_eq!(output[36], 0);
         output.fill(b'!');
         assert!(!unsafe {
-            om9_retained_uuid_normalize(input.as_ptr(), output.as_mut_ptr().cast(), 36)
+            lamynus_retained_uuid_normalize(input.as_ptr(), output.as_mut_ptr().cast(), 36)
         });
         assert_eq!(output, [b'!'; 37]);
     }
     let mut output = [b'!'; 37];
     let nil = CString::new("00000000-0000-0000-0000-000000000000").unwrap();
-    assert!(!unsafe { om9_retained_uuid_normalize(nil.as_ptr(), output.as_mut_ptr().cast(), 37) });
+    assert!(!unsafe { lamynus_retained_uuid_normalize(nil.as_ptr(), output.as_mut_ptr().cast(), 37) });
     assert!(!unsafe {
-        om9_retained_uuid_normalize(std::ptr::null(), output.as_mut_ptr().cast(), 37)
+        lamynus_retained_uuid_normalize(std::ptr::null(), output.as_mut_ptr().cast(), 37)
     });
     assert_eq!(output, [b'!'; 37]);
 }
@@ -363,13 +363,13 @@ fn source_dependencies_must_resolve_across_records_and_components_without_cycles
 
 #[test]
 fn dependency_ffi_enforces_utf8_and_input_budget() {
-    use openmatrix9_rust::retained_archive::om9_retained_dependencies_valid;
+    use lamynus_rust::retained_archive::lamynus_retained_dependencies_valid;
     let raw = manifest(&row(UUID), "1");
     unsafe {
-        assert!(om9_retained_dependencies_valid(raw.as_ptr(), raw.len()));
-        assert!(!om9_retained_dependencies_valid(std::ptr::null(), 1));
-        assert!(!om9_retained_dependencies_valid(raw.as_ptr(), usize::MAX));
-        assert!(!om9_retained_dependencies_valid([0xff].as_ptr(), 1));
+        assert!(lamynus_retained_dependencies_valid(raw.as_ptr(), raw.len()));
+        assert!(!lamynus_retained_dependencies_valid(std::ptr::null(), 1));
+        assert!(!lamynus_retained_dependencies_valid(raw.as_ptr(), usize::MAX));
+        assert!(!lamynus_retained_dependencies_valid([0xff].as_ptr(), 1));
     }
 }
 
@@ -443,7 +443,7 @@ fn ffi_reports_stable_codes_and_only_writes_output_after_success() {
         let raw = CString::new(raw).unwrap();
         scale = -99.;
         let code = unsafe {
-            om9_retained_manifest_validate(
+            lamynus_retained_manifest_validate(
                 raw.as_ptr(),
                 digest.as_ptr(),
                 uuid.as_ptr(),
@@ -460,7 +460,7 @@ fn ffi_reports_stable_codes_and_only_writes_output_after_success() {
     scale = -99.;
     let invalid_utf8 = [0xff_u8, 0];
     let code = unsafe {
-        om9_retained_manifest_validate(
+        lamynus_retained_manifest_validate(
             invalid_utf8.as_ptr().cast(),
             digest.as_ptr(),
             uuid.as_ptr(),
@@ -474,7 +474,7 @@ fn ffi_reports_stable_codes_and_only_writes_output_after_success() {
     assert_eq!(code, -1);
     assert_eq!(scale, -99.);
     let code = unsafe {
-        om9_retained_manifest_validate(
+        lamynus_retained_manifest_validate(
             std::ptr::null(),
             digest.as_ptr(),
             uuid.as_ptr(),

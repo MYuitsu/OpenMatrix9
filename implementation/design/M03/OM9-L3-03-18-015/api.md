@@ -3,7 +3,7 @@
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Command:** `Torus 5 1`
 - **Feature:** `OM9-SOLID-015`
-- **Owner:** OCCT `om9-kernel`; app adapter `session/solid.rs`
+- **Owner:** OCCT `lamynus-kernel`; app adapter `session/solid.rs`
 
 ## Behavior
 Menu and command line resolve to the same feature id. The adapter validates the selection/arguments, calls the OCCT owner once, and commits one transaction with Undo.

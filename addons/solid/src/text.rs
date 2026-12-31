@@ -13,9 +13,9 @@
 //! - Fillet radius (solids only): the top edges of each letter rounded, the bottom kept flat
 //!   ([`rounded`]).
 
-use om9_addon_abi::session::{Geo, Vec3};
-use om9_addon_geom::exact::Nc;
-use om9_addon_geom::mesh::Frame;
+use lamynus_addon_abi::session::{Geo, Vec3};
+use lamynus_addon_geom::exact::Nc;
+use lamynus_addon_geom::mesh::Frame;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use ttf_parser::{Face, OutlineBuilder};
@@ -318,8 +318,8 @@ fn letter_distance(p: [f64; 2], rings: &[Vec<[f64; 2]>]) -> f64 {
 /// cut at the bottom: from the exact 2-D distance `d` to the outline, the signed distance is
 /// `|max(q, 0)| + min(max(q.x, q.y), 0) - r` with `q = (d + r, z - (t - r))`, the level
 /// surface of which is meshed on a fine grid.
-pub fn rounded(glyphs: &[Glyph], frame: &Frame, thickness: f64, radius: f64, height: f64) -> Vec<om9_addon_geom::mesh::Mesh> {
-    use om9_addon_geom::sdf::{Grid, level};
+pub fn rounded(glyphs: &[Glyph], frame: &Frame, thickness: f64, radius: f64, height: f64) -> Vec<lamynus_addon_geom::mesh::Mesh> {
+    use lamynus_addon_geom::sdf::{Grid, level};
     let t = thickness.max(1e-3);
     let r = radius.clamp(0.0, t);
     let cell = (r / 3.0).min(height / 90.0).max(height / 400.0).max(1e-3);
@@ -373,7 +373,7 @@ pub fn rounded(glyphs: &[Glyph], frame: &Frame, thickness: f64, radius: f64, hei
 pub fn build(curves: &[Nc], create: &str, thickness: f64, normal: Vec3) -> Vec<Geo> {
     match create {
         "curves" => curves.iter().map(|c| c.to_geo()).collect(),
-        "surfaces" => om9_surfaces::planar_faces(curves),
-        _ => om9_surfaces::extruded(curves, [0.0; 3], [normal[0] * thickness, normal[1] * thickness, normal[2] * thickness], true),
+        "surfaces" => lamynus_surfaces::planar_faces(curves),
+        _ => lamynus_surfaces::extruded(curves, [0.0; 3], [normal[0] * thickness, normal[1] * thickness, normal[2] * thickness], true),
     }
 }

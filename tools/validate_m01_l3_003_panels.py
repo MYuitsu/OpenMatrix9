@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Real-window evidence for OM9-L3-01-01-003 (menu reorder, collapse and float).
 
-Runs the application with `--ui-audit` and `OM9_UI_AUDIT_PANELS=<scenario>`; the
+Runs the application with `--ui-audit` and `LAMYNUS_UI_AUDIT_PANELS=<scenario>`; the
 application drives a real menu drag with real pointer events, records what the
 preview showed and what the release applied, writes `ui-receipt.json` and
 `workspace.png` itself. This tool checks those receipts against the same
@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOW = "1600x1000"
 WORK_AREA = [8.0, 29.0, 1584.0, 943.0]
 DOCUMENTED_LEFT = [
-    "icon-history",
     "main-menu",
+    "icon-history",
     "display",
     "snaps",
     "info-settings",
@@ -271,9 +271,9 @@ def run_scenario(binary: Path, output: Path, name: str, timeout: float) -> dict:
         shutil.rmtree(audit)
     audit.mkdir(parents=True)
     environment = dict(os.environ)
-    environment["OM9_UI_AUDIT_PANELS"] = name
-    environment["OM9_UI_AUDIT_WINDOW"] = WINDOW
-    environment.pop("OM9_UI_AUDIT_HOLD", None)
+    environment["LAMYNUS_UI_AUDIT_PANELS"] = name
+    environment["LAMYNUS_UI_AUDIT_WINDOW"] = WINDOW
+    environment.pop("LAMYNUS_UI_AUDIT_HOLD", None)
     problems: list[str] = []
     started = time.time()
     # Files, not pipes: the application must own a real console handle, and a
@@ -428,7 +428,7 @@ def run_scenario(binary: Path, output: Path, name: str, timeout: float) -> dict:
         "label": scenario["label"],
         "fixture": scenario["fixture"],
         "limitations": scenario["expect"].get("limitations"),
-        "env": {"OM9_UI_AUDIT_PANELS": name, "OM9_UI_AUDIT_WINDOW": WINDOW},
+        "env": {"LAMYNUS_UI_AUDIT_PANELS": name, "LAMYNUS_UI_AUDIT_WINDOW": WINDOW},
         "receipt": str(receipt_path.relative_to(ROOT)).replace("\\", "/"),
         "receipt_sha256": sha256(receipt_path),
         "screenshot": str(png_path.relative_to(ROOT)).replace("\\", "/"),
@@ -455,7 +455,7 @@ def self_test() -> int:
     assert not notes_contain([], "Recovered")
     assert with_at(DOCUMENTED_LEFT, "projects", 2)[2] == "projects"
     assert without(DOCUMENTED_LEFT, "display") == [
-        "icon-history", "main-menu", "snaps", "info-settings", "layers", "projects", "builder-slot"
+        "main-menu", "icon-history", "snaps", "info-settings", "layers", "projects", "builder-slot"
     ]
     print("self-test: comparators and expectations are consistent")
     return 0
@@ -476,7 +476,7 @@ def main() -> int:
         binary = Path(args.binary)
     else:
         target = os.environ.get("CARGO_TARGET_DIR")
-        binary = Path(target) / "debug/om9.exe" if target else ROOT / "target/debug/om9.exe"
+        binary = Path(target) / "debug/lamynus.exe" if target else ROOT / "target/debug/lamynus.exe"
     binary = binary.resolve()
     if not binary.exists():
         print(f"binary not found: {binary}", file=sys.stderr)
@@ -503,7 +503,7 @@ def main() -> int:
         for problem in case["problems"]:
             print(f"     - {problem}")
     summary = {
-        "schema": "om9.m01.l3_003.panels-summary.v1",
+        "schema": "lamynus.m01.l3_003.panels-summary.v1",
         "l3_id": "OM9-L3-01-01-003",
         "binary": str(binary),
         "window": WINDOW,

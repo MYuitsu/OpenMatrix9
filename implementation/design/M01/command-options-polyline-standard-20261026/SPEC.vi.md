@@ -18,11 +18,11 @@ Ba lỗi cần ngăn tận gốc:
 
 ## 2. Đọc nguồn theo đúng thứ tự
 
-1. `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, `docs/openmatrix9-progress.json`.
-2. `skills/openmatrix9-workflow/SKILL.md`; các reference Rust-first, milestone target, progress.
-3. `OM9_Milestones/M01 - CAD Shell, Viewport/L1.json`; owner `OM9-L2-03-10` và L3 `OM9-L3-03-10-003`; command-engine owner `OM9-L2-01-02` cho input/dispatch/session.
-4. `skills/openmatrix9-ui/SKILL.md`, `skills/openmatrix9-workspace-contract/SKILL.md`, reference Command/Curve, `skills/openmatrix9-build-validation/SKILL.md`.
-5. `crates/om9-app/src/command_options.rs`, `polyline_options.rs`, `session/command_options.rs`, `session/polyline.rs`, `ui/command.rs`, `transcript.rs`.
+1. `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, `docs/lamynus-progress.json`.
+2. `skills/lamynus-workflow/SKILL.md`; các reference Rust-first, milestone target, progress.
+3. `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; owner `OM9-L2-03-10` và L3 `OM9-L3-03-10-003`; command-engine owner `OM9-L2-01-02` cho input/dispatch/session.
+4. `skills/lamynus-ui/SKILL.md`, `skills/lamynus-workspace-contract/SKILL.md`, reference Command/Curve, `skills/lamynus-build-validation/SKILL.md`.
+5. `crates/lamynus-app/src/command_options.rs`, `polyline_options.rs`, `session/command_options.rs`, `session/polyline.rs`, `ui/command.rs`, `transcript.rs`.
 6. `COMMAND-MATRIX.vi.md`, `OWNER-CARDS.vi.md`, `TASKS.vi.md`, `ACCEPTANCE.csv` trong thư mục này.
 7. Trước mỗi family: đọc đúng `session/<owner>.rs`, parser và test của family đó, rồi resolve exact feature/milestone bằng workflow router. Không tải toàn bộ milestone hay Ghidra export vào context.
 
@@ -41,7 +41,7 @@ Các skill cũ mô tả một slice Polyline thẳng và chưa xác nhận Arc/H
 | UI | Polyline có inline token; các owner khác còn hàng button chung | Chưa thống nhất hoàn toàn prompt inline theo chuẩn đích |
 | Identity | `CommandOptionId { owner, name }` | Chưa có run/generation trong ID nên cần bảo vệ snapshot cũ qua phiên mới |
 | Controller | 57 field `_pending`; 19 field ngoài registry option | Số field không phải số command; cần audit các branch và command không dùng `_pending` |
-| Runtime | Debug `28915c56…` đã kiểm tra; release `f6b75cee…` cũ hơn | Không mặc định executable mang tên `om9.exe` là bản mới |
+| Runtime | Debug `28915c56…` đã kiểm tra; release `f6b75cee…` cũ hơn | Không mặc định executable mang tên `lamynus.exe` là bản mới |
 
 Số liệu source và khai báo token đầy đủ nằm trong `source-inventory.json`. Các số này là inventory ngày viết, không phải tỷ lệ hoàn thành. Khi nguồn đổi, đối chiếu SHA256 và cập nhật inventory trước khi kết luận thiếu/thừa.
 
@@ -271,17 +271,17 @@ Lệnh kiểm tra mẫu, sau khi resolve đúng target:
 
 ```powershell
 # Mọi shell command phải bắt đầu bằng rtk. Set CARGO_TARGET_DIR qua env của runner.
-rtk proxy cargo test -p om9-app --test command_options_interface -j 2
-rtk proxy cargo test -p om9-app --test polyline_options_interface --test polyline_mode_regression --test pinned_command -j 2
-rtk proxy cargo test -p om9-app --test <test-owner-thuc-te> -j 2
-rtk proxy cargo clippy -p om9-app --lib -j 2 -- -D warnings
-rtk proxy cargo build -p om9-app --bin om9 -j 2
+rtk proxy cargo test -p lamynus-app --test command_options_interface -j 2
+rtk proxy cargo test -p lamynus-app --test polyline_options_interface --test polyline_mode_regression --test pinned_command -j 2
+rtk proxy cargo test -p lamynus-app --test <test-owner-thuc-te> -j 2
+rtk proxy cargo clippy -p lamynus-app --lib -j 2 -- -D warnings
+rtk proxy cargo build -p lamynus-app --bin lamynus -j 2
 rtk proxy python tools/public_source_audit.py
 rtk git diff --check
 rtk proxy python tools/prune_build_artifacts.py --apply
 ```
 
-`<test-owner-thuc-te>` là chỗ cần thay bằng test tồn tại, không phải lệnh copy nguyên. `CARGO_TARGET_DIR=L:/om9-target`, không build trong checkout, không tạo lại `standalone/`. Chỉ fmt file/chunk đang sửa; giữ dirty changes có sẵn. Native adapter mới nằm ngoài scope mặc định; nếu cần phải có constraint và validation tương ứng, không tự chọn C++/Python cho logic session.
+`<test-owner-thuc-te>` là chỗ cần thay bằng test tồn tại, không phải lệnh copy nguyên. `CARGO_TARGET_DIR=L:/lamynus-target`, không build trong checkout, không tạo lại `standalone/`. Chỉ fmt file/chunk đang sửa; giữ dirty changes có sẵn. Native adapter mới nằm ngoài scope mặc định; nếu cần phải có constraint và validation tương ứng, không tự chọn C++/Python cho logic session.
 
 Report binary cũ/mới rõ: nếu chỉ debug mới mà release vẫn cũ thì ghi đúng, không nói “bản người dùng đang dùng đã cập nhật”. Không thay/force-close binary đang có user document để build đè. Không publish/commit/stage ngoài yêu cầu.
 
@@ -291,4 +291,4 @@ Một hàng command chỉ `PARITY_DONE` khi có: phân loại/owner, stage table
 
 Toàn chương trình chỉ có thể được báo hoàn tất khi mọi entry point đã reconcile và mọi hàng có trạng thái kết thúc có bằng chứng, không còn unknown bị bỏ quên. Các blocker geometry ngoài scope, test baseline hỏng, test ignore và manual gate chưa ký phải được báo riêng; không biến số test pass thành phần trăm xong của tất cả lệnh.
 
-Ghi vào `docs/openmatrix9-progress.json`, runtime_implementation của exact milestone owner, README nhóm/root và report. Giữ planning/source content và ID cũ. Khi cần thay nghiệp vụ ngoài chuẩn tương tác đã yêu cầu, ghi before/after và đề xuất skill sau khi code/verify; chỉ cập nhật skill khi có consent đúng thay đổi. Tài liệu này tự nó không sửa skill và không ký M01-UI/M03-UI.
+Ghi vào `docs/lamynus-progress.json`, runtime_implementation của exact milestone owner, README nhóm/root và report. Giữ planning/source content và ID cũ. Khi cần thay nghiệp vụ ngoài chuẩn tương tác đã yêu cầu, ghi before/after và đề xuất skill sau khi code/verify; chỉ cập nhật skill khi có consent đúng thay đổi. Tài liệu này tự nó không sửa skill và không ký M01-UI/M03-UI.

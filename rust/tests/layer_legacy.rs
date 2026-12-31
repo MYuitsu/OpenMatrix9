@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{layer_legacy::normalize_native_layers, layer_state::*};
+use lamynus_rust::{layer_legacy::normalize_native_layers, layer_state::*};
 
 #[test]
 fn flat_native_names_gain_parents_without_changing_object_identity_or_own_flags() {

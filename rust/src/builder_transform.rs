@@ -13,7 +13,7 @@ fn index(v:&Json,maximum:usize)->Result<usize,u32>{
  let n=number(v)?;if n.fract()!=0.||n<1.||n>maximum as f64{return Err(8);}Ok(n as usize)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_builder_trace_counts(vertices:usize,edges:usize,faces:usize,samples:usize)->bool{
+pub extern "C" fn lamynus_builder_trace_counts(vertices:usize,edges:usize,faces:usize,samples:usize)->bool{
  crate::edge_geometry::counts_allowed(edges,vertices)&&crate::topology_snapshot::counts_allowed(faces,0,0)
   &&faces.checked_add(edges).and_then(|n|n.checked_add(vertices)).is_some_and(|n|n<=16384)
   &&samples<=262144
@@ -21,7 +21,7 @@ pub extern "C" fn om9_builder_trace_counts(vertices:usize,edges:usize,faces:usiz
 fn counts(snapshot:&BTreeMap<String,Json>)->Result<[usize;3],u32>{
  let topology=object(field(snapshot,"topology_data")?)?;
  let counts=[rows(topology,"vertices")?.len(),rows(topology,"edges_3d")?.len(),rows(topology,"faces")?.len()];
- if !om9_builder_trace_counts(counts[0],counts[1],counts[2],0){return Err(2);}
+ if !lamynus_builder_trace_counts(counts[0],counts[1],counts[2],0){return Err(2);}
  // Native enumeration may differ from the snapshot row order. Its namespace
  // must nevertheless be a complete unique permutation of 1..=row_count.
  for (kind,key) in ["vertices","edges_3d","faces"].iter().enumerate(){
@@ -74,7 +74,7 @@ pub(crate) fn inspect(value:&Json,context:&BTreeMap<String,Json>,output:&BTreeMa
   if !failures.is_empty()&&ordinal==0{return Err(1);}
   total=total.checked_add(samples.len()).ok_or(2u32)?;
   let attempts=total.checked_add(unavailable.len()).and_then(|n|n.checked_add(failures.len())).ok_or(2u32)?;
-  if !om9_builder_trace_counts(source_counts[0],source_counts[1],source_counts[2],attempts){return Err(2);}
+  if !lamynus_builder_trace_counts(source_counts[0],source_counts[1],source_counts[2],attempts){return Err(2);}
   if ordinal==0&&samples.len()!=1{return Err(1);}
   let domains=if ordinal==1&&(!samples.is_empty()||!failures.is_empty()){Some((domain(field(p,"source_domain")?)?,domain(field(p,"output_domain")?)?))}else{None};
   let uv_domains=if ordinal==2&&(!samples.is_empty()||!failures.is_empty()){Some((uv_domain(field(p,"source_uv_domain")?)?,uv_domain(field(p,"output_uv_domain")?)?))}else{None};

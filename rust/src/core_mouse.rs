@@ -61,15 +61,15 @@ pub fn selection_hit(rect: [f64; 4], bounds: [f64; 4], crossing: bool) -> bool {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_mouse_action(button: u32, modifiers: u32, perspective: bool) -> u32 {
+pub extern "C" fn lamynus_mouse_action(button: u32, modifiers: u32, perspective: bool) -> u32 {
     action(button, modifiers, perspective) as u32
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_mouse_moved(ax: f64, ay: f64, bx: f64, by: f64, threshold: f64) -> bool {
+pub extern "C" fn lamynus_mouse_moved(ax: f64, ay: f64, bx: f64, by: f64, threshold: f64) -> bool {
     moved([ax, ay], [bx, by], threshold)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_mouse_window_contains(
+pub extern "C" fn lamynus_mouse_window_contains(
     x0: f64,
     y0: f64,
     x1: f64,

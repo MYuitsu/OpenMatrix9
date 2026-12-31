@@ -1,9 +1,9 @@
 """Compare retained constructor basis with native CAD, warm and cold hosts."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(text=''):
  console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -29,22 +29,22 @@ def inspect(case,obj,raw,expected):
 def run():
  global console
  try:
-  cold=os.environ.get('OM9_CURVE_BASIS_ARCHIVE_DIR','')
+  cold=os.environ.get('LAMYNUS_CURVE_BASIS_ARCHIVE_DIR','')
   if cold:
    source=Path(cold);warm=json.loads((source/'results.json').read_text());expected={o['case']:o for o in warm['observations']}
    check('cold basis host has no active constructor',json.loads(OM.geometryCurveCapability(1,2))['status']==100)
    for case,observation in expected.items():
-    doc=App.openDocument(str(source/(case+'.FCStd')));obj=doc.getObject(observation['construction']['command']);raw=getattr(obj,'OM9CurveConstruction','') if obj else ''
+    doc=App.openDocument(str(source/(case+'.FCStd')));obj=doc.getObject(observation['construction']['command']);raw=getattr(obj,'LamynusCurveConstruction','') if obj else ''
     inspect(case,obj,raw,observation['raw']);App.closeDocument(doc.Name)
   else:
-   Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+   Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
    cases=[('PeriodicInterp','InterpCrv',['Degree=1','0,0,0','3,0,0','3,4,0','Close']),('DeformCircle','Circle',['Deformable=Yes','0,0,0','5']),('DeformEllipse','Ellipse',['Deformable=Yes','0,0,0','5,0,0','0,3,0']),('BoundaryLine','Line',['1000000000,0,0','999999990,0,0']),('BoundaryBothSides','Line',['BothSides=Yes','1000000000,0,0','999999990,0,0'])]
    for case,command,texts in cases:
     doc=App.newDocument(case);doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01)
     enter(command)
     for text in texts:enter(text)
-    obj=doc.getObject(command);raw=getattr(obj,'OM9CurveConstruction','') if obj else '';name=doc.Name;doc.saveAs(str(out/(case+'.FCStd')));enter('Cancel');App.closeDocument(name)
-    doc=App.openDocument(str(out/(case+'.FCStd')));obj=doc.getObject(command);restored=getattr(obj,'OM9CurveConstruction','') if obj else ''
+    obj=doc.getObject(command);raw=getattr(obj,'LamynusCurveConstruction','') if obj else '';name=doc.Name;doc.saveAs(str(out/(case+'.FCStd')));enter('Cancel');App.closeDocument(name)
+    doc=App.openDocument(str(out/(case+'.FCStd')));obj=doc.getObject(command);restored=getattr(obj,'LamynusCurveConstruction','') if obj else ''
     inspect(case,obj,restored,raw);App.closeDocument(doc.Name)
   report['ok']=all(c['passed'] for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()

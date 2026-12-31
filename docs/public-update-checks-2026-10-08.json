@@ -8,7 +8,7 @@
     "python": {"passed": 29, "skipped": 1, "failed": 0, "skip_reason": "Optional real SDK/runtime/raw property evidence is not distributed"},
     "authored_icon_bindings": 510,
     "source_audit_errors": 0,
-    "native_sdk_build": "MSVC x64 RelWithDebInfo; OpenMatrix9Gui and OM9ThreeDmImportWorker built and linked",
+    "native_sdk_build": "MSVC x64 RelWithDebInfo; LamynusGui and LamynusThreeDmImportWorker built and linked",
     "freecad_decoded_serial_parallel_comparison": {"checks": 9, "passed": 9, "source": "Privately supplied ring; geometry/records/signatures compared to the verified serial golden"},
     "freecad_native_qt_import_export_final_binary": {"checks": 8, "passed": 8, "process_exit": 0},
     "publication_review": "All four findings addressed; no remaining findings",

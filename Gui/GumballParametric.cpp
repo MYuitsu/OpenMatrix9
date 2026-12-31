@@ -13,7 +13,7 @@
 #include <limits>
 #include <set>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 std::string number(double value){
     char buffer[64];
@@ -48,7 +48,7 @@ std::optional<GumballParametricScale> planGumballParametricScale(
         if(map->getValue()!=0)return std::nullopt;
     GumballParametricScale plan;
     const double oldScale[3]={1,1,1};
-    if(om9_gumball_owner_scale(affine,world,oldScale,kind,&plan.owner))return std::nullopt;
+    if(lamynus_gumball_owner_scale(affine,world,oldScale,kind,&plan.owner))return std::nullopt;
     const auto* factor=plan.owner.factors;
     // Oblique Cylinder/Prism need angle composition under unequal axial/radial
     // scale. Route to affine output rather than preserving an incorrect slope.

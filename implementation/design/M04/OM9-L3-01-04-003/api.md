@@ -6,8 +6,8 @@ invalidate dependent outputs and recompute in DAG order.
 
 ## Contract
 
-- `crates/om9-core/src/history_ops.rs: stale_recipes, mark_stale, mark_document_stale, plan_recompute, plan_document_recompute`
-- `crates/om9-core/src/history.rs: HistoryGraph::execution_order (Kahn, cycle refusal)`
+- `crates/lamynus-core/src/history_ops.rs: stale_recipes, mark_stale, mark_document_stale, plan_recompute, plan_document_recompute`
+- `crates/lamynus-core/src/history.rs: HistoryGraph::execution_order (Kahn, cycle refusal)`
 
 ## Positive oracle
 
@@ -19,7 +19,7 @@ invalidate dependent outputs and recompute in DAG order.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `editing_the_source_dirties_b_and_d_then_c_in_topological_order`
 - `a_cycle_is_refused_instead_of_being_ordered_or_planned`

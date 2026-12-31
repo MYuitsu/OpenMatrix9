@@ -28,48 +28,48 @@ EVIDENCE = ROOT / "implementation/evidence/M01"
 # One entry per L3: the test targets that carry it (the module's oracle per item).
 ITEMS = [
     ("OM9-L3-01-03-001", "Document Entity IDs", [
-        ["-p", "om9-core", "--test", "document_graph"],
-        ["-p", "om9-archive", "--test", "document_identity_round_trip"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
+        ["-p", "lamynus-archive", "--test", "document_identity_round_trip"],
     ]),
     ("OM9-L3-01-03-002", "Typed Scene Entity Records", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-003", "Geometry Handle And Attributes", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-004", "Layer Domain Records", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-005", "Entity To Layer Membership", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-006", "Layer Selection Visibility Rules", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-007", "Group Membership Model", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-008", "Block Definition And Instance Graph", [
-        ["-p", "om9-core", "--test", "document_graph"],
-        ["-p", "om9-scene", "--test", "shared_instances"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
+        ["-p", "lamynus-scene", "--test", "shared_instances"],
     ]),
     ("OM9-L3-01-03-009", "Jewelry Semantic Extension Record", [
-        ["-p", "om9-core", "--test", "document_graph"],
+        ["-p", "lamynus-core", "--test", "document_graph"],
     ]),
     ("OM9-L3-01-03-010", "Selection State Document Contract", [
-        ["-p", "om9-core", "--test", "selection_state"],
-        ["-p", "om9-app", "--test", "document_contract"],
+        ["-p", "lamynus-core", "--test", "selection_state"],
+        ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
     ("OM9-L3-01-03-011", "Document Change Notification", [
-        ["-p", "om9-core", "--test", "document_changes"],
-        ["-p", "om9-app", "--test", "document_contract"],
+        ["-p", "lamynus-core", "--test", "document_changes"],
+        ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
     ("OM9-L3-01-03-012", "Document Snapshot And Restore", [
-        ["-p", "om9-archive", "--test", "document_snapshot"],
-        ["-p", "om9-app", "--test", "document_contract"],
+        ["-p", "lamynus-archive", "--test", "document_snapshot"],
+        ["-p", "lamynus-app", "--test", "document_contract"],
     ]),
     ("OM9-L3-01-03-013", "Import Source Provenance Metadata", [
-        ["-p", "om9-core", "--test", "provenance"],
+        ["-p", "lamynus-core", "--test", "provenance"],
     ]),
 ]
 
@@ -82,10 +82,10 @@ SUITES = [
 
 # Used by --quick: the same coverage as the workspace run, crate by crate.
 QUICK_SUITES = [
-    ("core", ["test", "-p", "om9-core"], "IDs, records, layers, groups, blocks, extensions, changes, selection, provenance"),
-    ("archive", ["test", "-p", "om9-archive"], "container admission, snapshot codec, identity round trip"),
-    ("scene", ["test", "-p", "om9-scene"], "scene capture and picking of shared block instances"),
-    ("app", ["test", "-p", "om9-app"], "the controller contract and every existing app suite"),
+    ("core", ["test", "-p", "lamynus-core"], "IDs, records, layers, groups, blocks, extensions, changes, selection, provenance"),
+    ("archive", ["test", "-p", "lamynus-archive"], "container admission, snapshot codec, identity round trip"),
+    ("scene", ["test", "-p", "lamynus-scene"], "scene capture and picking of shared block instances"),
+    ("app", ["test", "-p", "lamynus-app"], "the controller contract and every existing app suite"),
 ]
 
 # The acceptance L4 of each L3; the module's evidence must exist for every one.

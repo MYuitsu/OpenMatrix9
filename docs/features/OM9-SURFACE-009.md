@@ -27,7 +27,7 @@ Full results/conversion/maps/ownership mọi family còn mở; **RCORE-01 đang 
 [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-surface-history-admission.md).
 <!-- rhino-core-surface-history-admission-20261011:end -->
 
-Menu ID: `OM9_SurfaceLoft`. CMD alias: `Loft`.
+Menu ID: `LAMYNUS_SurfaceLoft`. CMD alias: `Loft`.
 Verified supported slice: 2026-10-09; full feature remains partially implemented.
 
 ## Reference and implementation contract

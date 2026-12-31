@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-02-05.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-02-05.source_crosswalk.v1",
   "l3_id": "OM9-L3-02-05-005",
   "owner_l2_id": "OM9-L2-02-05",
   "date": "2026-10-22",
@@ -37,12 +37,12 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-core + om9-kernel",
+    "crate": "lamynus-core + lamynus-kernel",
     "files": [
-      "crates/om9-core/src/surface_ops.rs",
-      "crates/om9-core/src/rhino_semantics.rs",
-      "crates/om9-core/src/surface_kernel.rs",
-      "crates/om9-kernel/src/editing.rs"
+      "crates/lamynus-core/src/surface_ops.rs",
+      "crates/lamynus-core/src/rhino_semantics.rs",
+      "crates/lamynus-core/src/surface_kernel.rs",
+      "crates/lamynus-kernel/src/editing.rs"
     ],
     "symbols": [
       "surface_kernel::sweep1",
@@ -72,9 +72,9 @@
     ]
   },
   "decision": "ADD",
-  "rationale": "QymCAD exposes OCCT-backed shape C ABI calls and profile naming only. The portable NURBS surface workflows, trims, matches and unroll are new Rust code against the OM9 surface record; no QymCAD source is copied.",
+  "rationale": "QymCAD exposes OCCT-backed shape C ABI calls and profile naming only. The portable NURBS surface workflows, trims, matches and unroll are new Rust code against the Lamynus surface record; no QymCAD source is copied.",
   "not_reused": [
-    "QymCAD OCCT C ABI surface calls are not the portable OM9 surface record.",
+    "QymCAD OCCT C ABI surface calls are not the portable Lamynus surface record.",
     "FreeCAD legacy surface adapters remain historical inputs, not the standalone runtime."
   ],
   "l3_scope": "Rhino-like surface trimming preserving underlying NURBS"

@@ -5,7 +5,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 static QString uuid(ON_UUID id){char s[37]{};ON_UuidToString(id,s);return QString::fromLatin1(s);}
 static int edgeMappingCases(QDir dir){int count=0;for(bool consistent:{true,false})for(bool reversed:{false,true}){
@@ -20,7 +20,7 @@ static int edgeMappingCases(QDir dir){int count=0;for(bool consistent:{true,fals
     if(consistent){auto graph=archive.nativeReferences->graphs.at(id);auto linked=ON_CurveOnSurface::Cast(graph->geometry.at(id).get());auto child=ON_PolyEdgeCurve::Cast(linked->m_c3)->SegmentCurve(0);for(int i=0;i<5;++i){auto t=31+16*i/4.;require(child->PointAt(t).DistanceTo(child->BrepEdge()->PointAt(child->EdgeParameter(t)))<1e-12,"Native geometry and topological EdgeParameter agree across strict subdomain");}}
     else require(!archive.nativeReferences->graphs.contains(id)&&analysis["message"].toString().contains("parameter"),"Inconsistent parameter fields refuse without exposing a graph");++count;
 }return count;}
-int main(){try{ON::Begin();QDir dir(QStringLiteral(OM9_REFERENCE_INTEGRITY_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");
+int main(){try{ON::Begin();QDir dir(QStringLiteral(LAMYNUS_REFERENCE_INTEGRITY_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");
     ONX_Model model;ON_Layer layer;layer.SetName(L"Shared owners");model.AddModelComponent(layer);
     auto target=new ON_LineCurve(ON_3dPoint(0,0,0),ON_3dPoint(1,2,3));target->SetDomain(11,23);auto owner=model.AddManagedModelGeometryComponent(target,nullptr);require(!owner.IsEmpty(),"Add real shared target");QJsonArray roots;
     for(int i=0;i<3;++i){auto ref=new ON_PolyEdgeCurve;require(ref->Create(target,owner.ModelComponent()->Id()),"Create shared reference");auto uv=new ON_LineCurve(ON_3dPoint(0,0,0),ON_3dPoint(1,1,0));uv->ChangeDimension(2);uv->SetDomain(11,23);auto root=new ON_CurveOnSurface(uv,ref,new ON_PlaneSurface(ON_xy_plane));require(root->IsValid(),"Valid root");auto component=model.AddManagedModelGeometryComponent(root,nullptr);roots.append(uuid(component.ModelComponent()->Id()));}

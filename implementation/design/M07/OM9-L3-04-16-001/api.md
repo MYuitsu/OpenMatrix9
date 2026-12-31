@@ -4,8 +4,8 @@ Feature: `BuilderGemCutter` · commands: `BuilderGemCutter`, `gvAzureCutter`, `A
 
 ## Owner
 
-- `crates/om9-core/src/cutters/gem.rs`
-- `crates/om9-app/src/session/gem_cutters.rs`
+- `crates/lamynus-core/src/cutters/gem.rs`
+- `crates/lamynus-app/src/session/gem_cutters.rs`
 
 ## Symbols
 
@@ -43,11 +43,11 @@ Feature: `BuilderGemCutter` · commands: `BuilderGemCutter`, `gvAzureCutter`, `A
 
 ## Input contract
 
-The builder reads the gem owner's `om9.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
+The builder reads the gem owner's `lamynus.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
 
 ## Output contract
 
-One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `om9.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
+One `lamynus.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `lamynus.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
 
 ## Refusals
 
@@ -58,10 +58,10 @@ One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_
 
 ## Tests
 
-- `cargo test -p om9-core --test cutters the_three_builder_modes_build_closed_cutters_that_clear_the_stone`
-- `cargo test -p om9-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused`
-- `cargo test -p om9-app --test gem_cutters the_gem_cutter_icon_stages_a_preview_and_enter_commits_cutter_bodies`
-- `cargo test -p om9-app --test gem_cutters the_builder_needs_a_selected_gem`
+- `cargo test -p lamynus-core --test cutters the_three_builder_modes_build_closed_cutters_that_clear_the_stone`
+- `cargo test -p lamynus-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused`
+- `cargo test -p lamynus-app --test gem_cutters the_gem_cutter_icon_stages_a_preview_and_enter_commits_cutter_bodies`
+- `cargo test -p lamynus-app --test gem_cutters the_builder_needs_a_selected_gem`
 
 ## Limitations
 

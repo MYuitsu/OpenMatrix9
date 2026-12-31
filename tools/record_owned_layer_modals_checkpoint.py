@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 RECEIPT = "docs/validation/2026-10-14-owned-layer-modals.json"
 REPORT = "docs/validation/2026-10-14-owned-layer-modals.md"
 MARKER = "## Owned Layers modal checkpoint — 2026-10-14"
@@ -40,7 +40,7 @@ def main():
             assert digest(ROOT / image["path"]) == image["sha256"]
     baseline = json.loads((PACKAGE / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and digest(path) == row["sha256"]
     passed, ignored, focused = receipt["workspace_passed"], receipt["workspace_ignored"], receipt["focused_tests"]
     publication = [row["publication_peak"] for row in receipt["modal_allocation_peaks"]]
@@ -79,7 +79,7 @@ visibility/selectability, layer Off/Lock, unrelated Hidden roots, canvas selecti
 and current remain independent. Each row routes through captured SourceStamp and
 object identity even when labels duplicate. Definition-member Hidden masks stay
 independent; complete structural/imported/builder families are not certified.
-The initially unchecked choice policy is an OM9 ruling; screenshots alone do not
+The initially unchecked choice policy is an Lamynus ruling; screenshots alone do not
 establish the original dialog's default selection.
 
 Snapshot vectors/string capacity, current dialog and bounded UI input/error
@@ -105,8 +105,8 @@ Measured: **{passed} portable workspace tests / {ignored} ignored SDK tests**;
 **{focused} focused checks are a workspace subset**. Warning-strict all-target
 Clippy, format and release build passed. Eleven controller and19 actual-widget
 tests cover stale/foreign/cancel/no-op/invalid/IME-event/budget paths. Four cold
-fixture tests spawn five bounded own OM9 children; each exits cleanly. The new
-fixture commits actual dialogs, checks Undo/Redo, saves/reopens `.om9` in a fresh
+fixture tests spawn five bounded own Lamynus children; each exits cleanly. The new
+fixture commits actual dialogs, checks Undo/Redo, saves/reopens `.lamynus` in a fresh
 CLI child and rejects an old modal handle after same-file reopening. This is not
 an accepted interactive native Save/Open workflow.
 
@@ -131,7 +131,7 @@ feature, capability or migration gate is promoted by this checkpoint.
     (ROOT / REPORT).write_text(report, encoding="utf-8")
     meta = {"scope": "owned_layers_delayed_modals_only", "receipt": "../" + RECEIPT,
             "report": "../" + REPORT, "workspace_tests": passed, "workspace_ignored_sdk": ignored,
-            "focused_subset": focused, "cold_om9_processes": receipt["cold_om9_processes"],
+            "focused_subset": focused, "cold_lamynus_processes": receipt["cold_lamynus_processes"],
             "native_dialog_checks": 10, "native_layers_regression_checks": 13,
             "native_viewport_regression_checks": 6, "full_feature_acceptance": False}
     ledger = PACKAGE / "MIGRATION_LEDGER.json"
@@ -142,13 +142,13 @@ feature, capability or migration gate is promoted by this checkpoint.
         path = PACKAGE / filename
         data = json.loads(path.read_text(encoding="utf-8"))
         feature = next(row for row in data if row["id"] == "OM9-LAYER-001") if isinstance(data, list) else data["OM9-LAYER-001"]
-        assert feature["implementation_status"] == "not_implemented_on_standalone_om9"
+        assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
         feature["standalone_layers_modals_evidence"] = meta
         write(path, data)
         if filename == "FEATURES.json":
             (PACKAGE / "FEATURES.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
     text = (MARKER + f"\n\nOwned Advanced Rename/Color and selective Show now have [measured modal evidence](../../../{REPORT}): "
-            f"{passed} workspace tests/{focused} focused subsets;10 native dialog checks plus13 Layers and6 viewport regressions;five bounded cold OM9 children. "
+            f"{passed} workspace tests/{focused} focused subsets;10 native dialog checks plus13 Layers and6 viewport regressions;five bounded cold Lamynus children. "
             "The earlier unavailable-dialog limitation is historical for this owned-root slice. Token/session/stale guards, Cancel/no-op/Undo/Redo, "
             "bounded RGB and snapshot storage, fixed single-line rows and reusable UI owners are verified. "
             "Full Layer output families, interactive Save/Open, OS IME/DPI, async capture/global budgets and complete Layers/M9IMG/RCORE gates remain open.")
@@ -160,17 +160,17 @@ feature, capability or migration gate is promoted by this checkpoint.
         append_once(path, note)
     for path in [ROOT / "README.md", ROOT / "README.en.md"]:
         append_once(path, text.replace("../../../" + REPORT, REPORT))
-    progress = ROOT / "docs/openmatrix9-progress.json"
+    progress = ROOT / "docs/lamynus-progress.json"
     data = json.loads(progress.read_text(encoding="utf-8"))
     data["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     item = next(row for row in data["items"] if row.get("key") == "rcore00-standalone-foundation")
-    for path in [RECEIPT, REPORT, "crates/om9-app/src/layer_dialog.rs",
-                 "crates/om9-app/src/session/layer_dialogs.rs", "crates/om9-app/src/ui/layer_dialogs.rs"]:
+    for path in [RECEIPT, REPORT, "crates/lamynus-app/src/layer_dialog.rs",
+                 "crates/lamynus-app/src/session/layer_dialogs.rs", "crates/lamynus-app/src/ui/layer_dialogs.rs"]:
         if path not in item["outputs"]:
             item["outputs"].append(path)
     prefix = "Owned Layers modal checkpoint;"
     item["evidence"] = [row for row in item["evidence"] if not row.startswith(prefix)]
-    item["evidence"].append(prefix + f" {passed} workspace/{focused} focused subsets;10 native dialogs+13 Layers+6 viewport regressions;five cold OM9 children. Complete gates remain open; no new SDK jobs.")
+    item["evidence"].append(prefix + f" {passed} workspace/{focused} focused subsets;10 native dialogs+13 Layers+6 viewport regressions;five cold Lamynus children. Complete gates remain open; no new SDK jobs.")
     item["next_action"] = "Continue every RCORE-00/screenshot requirement: owned interactive save/open workflow, full output families and structural/native coverage, OS input/DPI, global budget/cancellation/performance gates; preserve partial acceptance."
     write(progress, data)
     roadmap = ROOT / "docs/validation/opennurbs-test-roadmap.json"
@@ -192,7 +192,7 @@ feature, capability or migration gate is promoted by this checkpoint.
             manifest.append({"path": path.relative_to(PACKAGE).as_posix(), "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()})
     write(PACKAGE / "MANIFEST.json", manifest)
     print(json.dumps({"workspace": passed, "focused_subset": focused, "native_checks": [10, 13, 6],
-                      "cold_om9_processes": receipt["cold_om9_processes"], "v1_unchanged": len(baseline["files"]),
+                      "cold_lamynus_processes": receipt["cold_lamynus_processes"], "v1_unchanged": len(baseline["files"]),
                       "v2_manifest": len(manifest), "goal_complete": False}))
 
 

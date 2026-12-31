@@ -1,5 +1,5 @@
-use openmatrix9_rust::layer_ffi::*;
-use openmatrix9_rust::{layer_document::default_document, layer_lifecycle::*, layer_state::*};
+use lamynus_rust::layer_ffi::*;
+use lamynus_rust::{layer_document::default_document, layer_lifecycle::*, layer_state::*};
 
 fn fact(id: &str, rgb: [u8; 3], locked: bool, visible: bool) -> LegacyObject {
     LegacyObject {
@@ -13,7 +13,7 @@ fn fact(id: &str, rgb: [u8; 3], locked: bool, visible: bool) -> LegacyObject {
 
 fn mixed_state() -> LayerSnapshotV1 {
     let mut state = default_document("mixed-panel").unwrap();
-    state.active_layer = Some("om9-preset-7".into());
+    state.active_layer = Some("lamynus-preset-7".into());
     state = plan_observed(&state, &["canonical".into()]).unwrap().after;
     let mut legacy = fact("legacy", [1, 2, 3], false, true);
     legacy.path = Some("Gem 01".into());
@@ -166,11 +166,11 @@ fn bytes(text: &str) -> ByteView {
 #[test]
 fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() {
     let state = mixed_state();
-    let encoded = openmatrix9_rust::layer_codec::encode_snapshot(&state).unwrap();
+    let encoded = lamynus_rust::layer_codec::encode_snapshot(&state).unwrap();
     let mut source = 0;
     assert_eq!(
         unsafe {
-            om9_layer_snapshot_from_json(
+            lamynus_layer_snapshot_from_json(
                 ByteView {
                     data: encoded.as_ptr(),
                     len: encoded.len(),
@@ -194,7 +194,7 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
     let mut plan = 77;
     assert_eq!(
         unsafe {
-            om9_layer_document_refresh_verified_legacy(
+            lamynus_layer_document_refresh_verified_legacy(
                 source,
                 witness.as_ptr(),
                 1,
@@ -208,13 +208,13 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
     id.clear();
     let mut after = 0;
     assert_eq!(
-        unsafe { om9_layer_plan_after_snapshot(plan, &mut after) },
+        unsafe { lamynus_layer_plan_after_snapshot(plan, &mut after) },
         0
     );
-    assert_eq!(om9_layer_plan_free(plan), 0);
+    assert_eq!(lamynus_layer_plan_free(plan), 0);
     let mut effective = EffectiveView::default();
     assert_eq!(
-        unsafe { om9_layer_snapshot_effective(after, bytes("legacy"), &mut effective) },
+        unsafe { lamynus_layer_snapshot_effective(after, bytes("legacy"), &mut effective) },
         0
     );
     assert_eq!(
@@ -222,7 +222,7 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
         ([12, 100, 180], 1, 0)
     );
     assert_eq!(
-        unsafe { om9_layer_snapshot_effective(after, bytes("canonical"), &mut effective) },
+        unsafe { lamynus_layer_snapshot_effective(after, bytes("canonical"), &mut effective) },
         0
     );
     let canonical = effective_state(&state, "canonical").unwrap();
@@ -243,7 +243,7 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
         plan = 77;
         assert_eq!(
             unsafe {
-                om9_layer_document_refresh_verified_legacy(
+                lamynus_layer_document_refresh_verified_legacy(
                     source,
                     std::ptr::null(),
                     id_count,
@@ -272,7 +272,7 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
         plan = 77;
         assert_eq!(
             unsafe {
-                om9_layer_document_refresh_verified_legacy(
+                lamynus_layer_document_refresh_verified_legacy(
                     source,
                     witness.as_ptr(),
                     1,
@@ -285,6 +285,6 @@ fn verified_refresh_abi_copies_facts_and_rejects_bad_spans_before_publication() 
         );
         assert_eq!(plan, 0);
     }
-    assert_eq!(om9_layer_snapshot_free(source), 0);
-    assert_eq!(om9_layer_snapshot_free(after), 0);
+    assert_eq!(lamynus_layer_snapshot_free(source), 0);
+    assert_eq!(lamynus_layer_snapshot_free(after), 0);
 }

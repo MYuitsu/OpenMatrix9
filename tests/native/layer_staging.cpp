@@ -7,20 +7,20 @@
 #include <iostream>
 #include <stdexcept>
 #include <limits>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace{int checks=0;void check(bool value,const char* text){++checks;if(!value)throw std::runtime_error(text);}}
 int main(){try{
-    const auto fixtures=std::filesystem::path(OM9_LAYER_FIXTURES);
+    const auto fixtures=std::filesystem::path(LAMYNUS_LAYER_FIXTURES);
     auto model=readArchive(fixtures/"layer-source.3dm");
     auto encoded=encodeExchangeLayers(model,"staging-test",7);
     const auto bytes=QJsonDocument(encoded).toJson(QJsonDocument::Compact);
     auto snapshot=nativeLayerSnapshotFromJson(std::string(bytes.constData(),bytes.size()));
-    Om9LayerCounts counts{};check(!om9_layer_snapshot_counts(snapshot.get(),&counts),"Rust accepts staged full snapshot");
+    LamynusLayerCounts counts{};check(!lamynus_layer_snapshot_counts(snapshot.get(),&counts),"Rust accepts staged full snapshot");
     check(counts.layer_count==4&&counts.object_count==2&&counts.generation==7,"Staging carries complete table and selected metadata");
     auto highest=encodeExchangeLayers(model,"generation-lossless",std::numeric_limits<std::uint64_t>::max());
     auto highestBytes=QJsonDocument(highest).toJson(QJsonDocument::Compact);
     auto highestHandle=nativeLayerSnapshotFromJson(std::string(highestBytes.constData(),highestBytes.size()));
-    check(!om9_layer_snapshot_counts(highestHandle.get(),&counts)&&counts.generation==std::numeric_limits<std::uint64_t>::max(),"Qt staging preserves full uint64 generation exactly");
+    check(!lamynus_layer_snapshot_counts(highestHandle.get(),&counts)&&counts.generation==std::numeric_limits<std::uint64_t>::max(),"Qt staging preserves full uint64 generation exactly");
     const auto directory=fixtures/"staged-geometry";std::filesystem::create_directories(directory);
     auto item=encodeExchangeItem(model.items[0],directory,0);
     check(item["layer_object_id"].toString().toStdString()==model.items[0].ownState->id,"Geometry row binds its exact Rust metadata object ID");
@@ -43,14 +43,14 @@ int main(){try{
     check(palette["items"].toArray().isEmpty()&&palette["layer_session"].isObject(),"Palette-only preparation allowed");
     auto paletteBytes=QJsonDocument(palette["layer_session"].toObject()).toJson(QJsonDocument::Compact);
     auto paletteHandle=nativeLayerSnapshotFromJson(std::string(paletteBytes.constData(),paletteBytes.size()));
-    check(!om9_layer_snapshot_counts(paletteHandle.get(),&counts)&&counts.layer_count==4&&!counts.object_count,"Palette-only metadata validates through Rust");
+    check(!lamynus_layer_snapshot_counts(paletteHandle.get(),&counts)&&counts.layer_count==4&&!counts.object_count,"Palette-only metadata validates through Rust");
     const auto clipboardPath=fixtures/"layer-staging-clipboard.3dm";writeArchive5(model,clipboardPath);
     QFile clipboard(QString::fromStdWString(clipboardPath.wstring()));check(clipboard.open(QIODevice::ReadOnly),"Read real clipboard geometry");
     auto geometry=clipboard.readAll();clipboard.close();
-    auto byteView=[](const QByteArray& body)->Om9LayerByteView{return {reinterpret_cast<const unsigned char*>(body.constData()),static_cast<std::size_t>(body.size())};};
-    std::uint64_t binding=0;check(!om9_layer_clipboard_prepare(highestHandle.get(),2,byteView(geometry),&binding),"Bind current archive and full source metadata");
-    std::size_t needed=0;check(om9_layer_clipboard_bytes(binding,nullptr,0,&needed)==15,"Query extended metadata size");
-    QByteArray metadata(static_cast<qsizetype>(needed),'\0');check(!om9_layer_clipboard_bytes(binding,reinterpret_cast<unsigned char*>(metadata.data()),metadata.size(),&needed),"Get exact bound metadata");om9_layer_clipboard_free(binding);
+    auto byteView=[](const QByteArray& body)->LamynusLayerByteView{return {reinterpret_cast<const unsigned char*>(body.constData()),static_cast<std::size_t>(body.size())};};
+    std::uint64_t binding=0;check(!lamynus_layer_clipboard_prepare(highestHandle.get(),2,byteView(geometry),&binding),"Bind current archive and full source metadata");
+    std::size_t needed=0;check(lamynus_layer_clipboard_bytes(binding,nullptr,0,&needed)==15,"Query extended metadata size");
+    QByteArray metadata(static_cast<qsizetype>(needed),'\0');check(!lamynus_layer_clipboard_bytes(binding,reinterpret_cast<unsigned char*>(metadata.data()),metadata.size(),&needed),"Get exact bound metadata");lamynus_layer_clipboard_free(binding);
     const auto metadataPath=fixtures/"layer-staging-clipboard.json";
     auto writeBytes=[](const std::filesystem::path& path,const QByteArray& body){QFile file(QString::fromStdWString(path.wstring()));if(!file.open(QIODevice::WriteOnly|QIODevice::Truncate)||file.write(body)!=body.size())throw std::runtime_error("Fixture write failed");};
     writeBytes(metadataPath,metadata);
@@ -59,7 +59,7 @@ int main(){try{
     auto extended=prepareModelingArchive(clipboardPath,extendedDir,0,metadataPath);
     auto extendedBytes=QJsonDocument(extended["layer_session"].toObject()).toJson(QJsonDocument::Compact);
     auto extendedHandle=nativeLayerSnapshotFromJson(std::string(extendedBytes.constData(),extendedBytes.size()));
-    check(!om9_layer_snapshot_counts(extendedHandle.get(),&counts)&&counts.generation==std::numeric_limits<std::uint64_t>::max(),"Worker keeps exact source generation");
+    check(!lamynus_layer_snapshot_counts(extendedHandle.get(),&counts)&&counts.generation==std::numeric_limits<std::uint64_t>::max(),"Worker keeps exact source generation");
     check(extended["layer_session"].toObject()["snapshot"].toObject()["document_id"].toString()=="generation-lossless","Worker keeps source document identity");
     check(extended["clipboard"].toObject()["evidence"].toInt()==2&&extended["clipboard"].toObject()["scope"].toInt()==2,"Worker reports verified extended Session evidence");
     auto sourceObjects=extended["layer_session"].toObject()["snapshot"].toObject()["objects"].toArray();

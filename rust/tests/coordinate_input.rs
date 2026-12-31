@@ -1,8 +1,8 @@
-use openmatrix9_rust::coordinate_input::{
+use lamynus_rust::coordinate_input::{
     Context, CoordinateRequest, CoordinateValue, Expected, Request, Source, Value,
-    om9_coordinate_report, om9_coordinate_resolve, om9_coordinate_verify_context, report, resolve,
+    lamynus_coordinate_report, lamynus_coordinate_resolve, lamynus_coordinate_verify_context, report, resolve,
 };
-use openmatrix9_rust::coordinates::Frame;
+use lamynus_rust::coordinates::Frame;
 
 fn context() -> Context {
     Context {
@@ -276,7 +276,7 @@ fn abi_size_probe_is_read_only_and_short_buffer_never_partially_writes() {
     let mut value = sentinel();
     let mut error = [0u8; 512];
     let size = unsafe {
-        om9_coordinate_resolve(
+        lamynus_coordinate_resolve(
             &input,
             &mut value,
             std::ptr::null_mut(),
@@ -289,7 +289,7 @@ fn abi_size_probe_is_read_only_and_short_buffer_never_partially_writes() {
     assert_eq!(value, sentinel());
     let mut output = vec![0xa5; size - 1];
     let actual = unsafe {
-        om9_coordinate_resolve(
+        lamynus_coordinate_resolve(
             &input,
             &mut value,
             output.as_mut_ptr(),
@@ -305,7 +305,7 @@ fn abi_size_probe_is_read_only_and_short_buffer_never_partially_writes() {
     let mut output = vec![0xa5; size];
     assert_eq!(
         unsafe {
-            om9_coordinate_resolve(
+            lamynus_coordinate_resolve(
                 &input,
                 &mut value,
                 output.as_mut_ptr(),
@@ -372,7 +372,7 @@ fn abi_invalid_metadata_utf8_and_bounds_leave_all_results_untouched() {
         let mut error = [0u8; 512];
         assert_eq!(
             unsafe {
-                om9_coordinate_resolve(
+                lamynus_coordinate_resolve(
                     &input,
                     &mut value,
                     output.as_mut_ptr(),
@@ -398,7 +398,7 @@ fn abi_combined_reports_are_atomic_when_a_later_input_is_invalid() {
     let mut error = [0u8; 512];
     assert_eq!(
         unsafe {
-            om9_coordinate_report(
+            lamynus_coordinate_report(
                 inputs.as_ptr(),
                 inputs.len(),
                 output.as_mut_ptr(),
@@ -412,7 +412,7 @@ fn abi_combined_reports_are_atomic_when_a_later_input_is_invalid() {
     assert!(output.iter().all(|v| *v == 0xa5));
     assert_eq!(
         unsafe {
-            om9_coordinate_report(
+            lamynus_coordinate_report(
                 std::ptr::null(),
                 65,
                 output.as_mut_ptr(),
@@ -426,7 +426,7 @@ fn abi_combined_reports_are_atomic_when_a_later_input_is_invalid() {
     assert!(output.iter().all(|v| *v == 0xa5));
     let input = abi(&context, "1,2,3");
     let size = unsafe {
-        om9_coordinate_report(
+        lamynus_coordinate_report(
             &input,
             1,
             std::ptr::null_mut(),
@@ -439,7 +439,7 @@ fn abi_combined_reports_are_atomic_when_a_later_input_is_invalid() {
     let mut output = vec![0xa5; size];
     assert_eq!(
         unsafe {
-            om9_coordinate_report(
+            lamynus_coordinate_report(
                 &input,
                 1,
                 output.as_mut_ptr(),
@@ -464,7 +464,7 @@ fn abi_context_verification_uses_lifetime_and_units_without_current_frame() {
     let mut error = [0u8; 512];
     let uid = context.document_uid.as_bytes();
     let verify = |owner, units: &str, error: &mut [u8]| unsafe {
-        om9_coordinate_verify_context(
+        lamynus_coordinate_verify_context(
             &input,
             owner,
             uid.as_ptr(),
@@ -491,7 +491,7 @@ fn abi_extended_point_or_length_and_angle_failure_preserve_atomic_outputs() {
     let mut value = sentinel();
     let mut output = [0xa5; 4096];
     let count = unsafe {
-        om9_coordinate_resolve(
+        lamynus_coordinate_resolve(
             &input,
             &mut value,
             output.as_mut_ptr(),
@@ -511,7 +511,7 @@ fn abi_extended_point_or_length_and_angle_failure_preserve_atomic_outputs() {
     output.fill(0xa5);
     assert_eq!(
         unsafe {
-            om9_coordinate_resolve(
+            lamynus_coordinate_resolve(
                 &input,
                 &mut value,
                 output.as_mut_ptr(),
@@ -539,7 +539,7 @@ fn abi_exact_angle_bounds_and_multiturn_singularities_leave_outputs_untouched() 
         let mut error = [0u8; 512];
         assert_eq!(
             unsafe {
-                om9_coordinate_resolve(
+                lamynus_coordinate_resolve(
                     &input,
                     &mut value,
                     output.as_mut_ptr(),

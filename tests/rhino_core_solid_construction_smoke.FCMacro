@@ -1,11 +1,11 @@
 """Owned Solid construction evidence; this does not certify conversion/maps."""
 import gc,json,os,sys,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-sys.path.insert(0,os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,probe=Fault.__file__,checks=[],observations=[])
+sys.path.insert(0,os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,probe=Fault.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def settle():
     loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(160,loop.quit);loop.exec()
@@ -28,9 +28,9 @@ def positive(console,mode):
         else:texts=['Sphere','1,2,3','Radius=2'];kind='Sphere';expected=[1,2,3,1,0,0,0,1,0,0,0,1,2,0,0];name='Center';points=[[1,2,3]];accepted=points
         console.clear()
         for text in texts:enter(console,text)
-        settle();outputs=[o for o in doc.Objects if getattr(o,'OM9Command','')==kind]
+        settle();outputs=[o for o in doc.Objects if getattr(o,'LamynusCommand','')==kind]
         obj=outputs[0] if outputs else None
-        raw=getattr(obj,'OM9SolidConstruction','');units=getattr(obj,'OM9UnitContext','')
+        raw=getattr(obj,'LamynusSolidConstruction','');units=getattr(obj,'LamynusUnitContext','')
         value=json.loads(raw) if raw else {};context=units
         report['observations'].append(dict(case=mode,construction=value,unit_context=context,diagnostic=console.toPlainText()))
         check(mode+' Shape and independent construction metadata published together',len(outputs)==1 and bool(raw) and bool(units) and obj.Shape.isValid())
@@ -41,12 +41,12 @@ def positive(console,mode):
         check(mode+' exactly one publication Undo',doc.UndoCount==before+1)
         restored=False
         if obj:
-            object_name=obj.Name;doc.undo();removed=doc.getObject(object_name) is None;doc.redo();restored=removed and doc.getObject(object_name) is obj and getattr(obj,'OM9SolidConstruction','')==raw and getattr(obj,'OM9UnitContext','')==units
+            object_name=obj.Name;doc.undo();removed=doc.getObject(object_name) is None;doc.redo();restored=removed and doc.getObject(object_name) is obj and getattr(obj,'LamynusSolidConstruction','')==raw and getattr(obj,'LamynusUnitContext','')==units
         check(mode+' Undo Redo restores the same native identity and frozen evidence',restored)
         source.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(20,0,0));doc.recompute()
-        check(mode+' standalone evidence remains the accepted input after source edit',bool(raw) and getattr(obj,'OM9SolidConstruction','')==raw)
+        check(mode+' standalone evidence remains the accepted input after source edit',bool(raw) and getattr(obj,'LamynusSolidConstruction','')==raw)
         file=out/(mode+'.FCStd');doc.saveAs(str(file));doc_name=doc.Name;App.closeDocument(doc_name);loaded=App.openDocument(str(file));loaded_obj=loaded.getObject(kind)
-        check(mode+' FCStd restores shape and evidence bytes',loaded_obj is not None and loaded_obj.Shape.isValid() and getattr(loaded_obj,'OM9SolidConstruction','')==raw and getattr(loaded_obj,'OM9UnitContext','')==units and bool(raw))
+        check(mode+' FCStd restores shape and evidence bytes',loaded_obj is not None and loaded_obj.Shape.isValid() and getattr(loaded_obj,'LamynusSolidConstruction','')==raw and getattr(loaded_obj,'LamynusUnitContext','')==units and bool(raw))
         App.closeDocument(loaded.Name)
     finally:
         enter(console,'Cancel')
@@ -54,11 +54,11 @@ def positive(console,mode):
 class Tamper:
     def __init__(self,name,action):self.name=name;self.action=action;self.calls=0
     def slotChangedObject(self,obj,prop):
-        if self.calls or prop!='OM9SolidConstruction' or obj.Document.Name!=self.name or not getattr(obj,prop,''):return
+        if self.calls or prop!='LamynusSolidConstruction' or obj.Document.Name!=self.name or not getattr(obj,prop,''):return
         self.calls+=1
         if self.action=='remove':obj.removeProperty(prop)
-        elif self.action=='units':obj.removeProperty('OM9UnitContext')
-        else:obj.OM9SolidConstruction='tampered'
+        elif self.action=='units':obj.removeProperty('LamynusUnitContext')
+        else:obj.LamynusSolidConstruction='tampered'
 def rejected(console,action):
     doc=App.newDocument('SolidCaptureReject'+action);doc.UndoMode=1;observer=Tamper(doc.Name,action)
     try:
@@ -76,7 +76,7 @@ def rejected(console,action):
         check(action+' source Undo and prior Redo unchanged',snapshot(doc)==before)
         check(action+' typed original operation and input diagnostic',any('StaleGeometry:' in line and 'Box' in line and 'typed construction points' in line for line in diagnostic.splitlines()))
         check(action+' native output invalidated and wrapper released',len(captured)==1 and all(not r['valid'] and r['refcount']==1 for r in captured))
-        check(action+' no partial output metadata object remains',all(getattr(o,'OM9Command','')!='Box' for o in doc.Objects))
+        check(action+' no partial output metadata object remains',all(getattr(o,'LamynusCommand','')!='Box' for o in doc.Objects))
         redo=False
         if doc.RedoCount:doc.redo();redo=source.Label=='Prior value'
         check(action+' prior native Redo remains executable',redo)
@@ -102,8 +102,8 @@ def stale_units(console):
         enter(console,'Cancel');App.closeDocument(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');settle()
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');settle()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         for mode in ['BoxCenter','SphereCenter','AroundCurve','FitPoints','4Point']:positive(console,mode)
         for action in ['replace','remove','units']:rejected(console,action)
         stale_units(console)

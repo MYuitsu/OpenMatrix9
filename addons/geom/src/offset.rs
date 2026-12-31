@@ -13,7 +13,7 @@ use crate::exact::{self, Nc};
 #[cfg(test)]
 use crate::exact::H;
 use crate::nurbs::Srf;
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 #[derive(Debug, Clone)]
 pub struct Offset {

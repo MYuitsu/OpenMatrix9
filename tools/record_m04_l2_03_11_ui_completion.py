@@ -36,17 +36,17 @@ KEY = "m04-l2-03-11-ui-completion-2026-10-27"
 OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-11-COMPLETION"
 
 CODE = [
-    "crates/om9-core/src/builder.rs",
-    "crates/om9-core/src/producers.rs",
-    "crates/om9-core/tests/builder_session.rs",
-    "crates/om9-core/tests/builder_controls.rs",
-    "crates/om9-app/src/session/builder.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/chrome.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/tests/builder_panel.rs",
-    "crates/om9-app/tests/builder_controls.rs",
-    "crates/om9-app/tests/builder_slot.rs",
+    "crates/lamynus-core/src/builder.rs",
+    "crates/lamynus-core/src/producers.rs",
+    "crates/lamynus-core/tests/builder_session.rs",
+    "crates/lamynus-core/tests/builder_controls.rs",
+    "crates/lamynus-app/src/session/builder.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/tests/builder_panel.rs",
+    "crates/lamynus-app/tests/builder_controls.rs",
+    "crates/lamynus-app/tests/builder_slot.rs",
 ]
 
 L3_COVERAGE = [
@@ -188,7 +188,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-core",
+                "lamynus-core",
                 "--test",
                 "builder_session",
                 "--test",
@@ -206,7 +206,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-app",
+                "lamynus-app",
                 "--test",
                 "builder_panel",
                 "--test",
@@ -226,7 +226,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-kernel",
+                "lamynus-kernel",
                 "--features",
                 "3dm-brep",
                 "--test",
@@ -242,7 +242,7 @@ def main() -> int:
                 "cargo",
                 "clippy",
                 "-p",
-                "om9-core",
+                "lamynus-core",
                 "--all-targets",
                 "-j",
                 "2",
@@ -287,11 +287,11 @@ def main() -> int:
     _, revision = run(["git", "rev-parse", "HEAD"])
     _, status = run(["git", "status", "--porcelain"])
     observed = {
-        "schema": "om9.m04.builder_ui_completion.v1",
+        "schema": "lamynus.m04.builder_ui_completion.v1",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
-        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
+        "target": f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "scope": [
             "builder mode tabs with per-tab parameters over five modes",
             "step-quantised typed fields and sliders (2.0 -> 2.5 mm at step 0.1)",
@@ -344,11 +344,11 @@ and-live-handles). It completes the capabilities the first slice
 - The BUILDERS panel paints one tab per mode (each keeps its own parameters), a slider next
   to each numeric field, a read-only warning line and the Profile Library window (with a stable
   `.id`, so it keeps its place when the title changes).
-- The reserved M01 slot is now the live panel: `crates/om9-app/tests/builder_slot.rs` records
+- The reserved M01 slot is now the live panel: `crates/lamynus-app/tests/builder_slot.rs` records
   that handover and still proves the dock reservation itself.
 - `RingBuilder` is accepted as the L3-009 fixture's command-line name for the ring rail mode.
-- New automated suites: `crates/om9-core/tests/builder_controls.rs` and
-  `crates/om9-app/tests/builder_controls.rs`.
+- New automated suites: `crates/lamynus-core/tests/builder_controls.rs` and
+  `crates/lamynus-app/tests/builder_controls.rs`.
 
 ## L3 traceability
 
@@ -360,9 +360,9 @@ and-live-handles). It completes the capabilities the first slice
 
 See `observed.json` and the logs here. Focused commands:
 
-- `cargo test -p om9-core --test builder_session --test builder_controls --test history_mutation`
-- `cargo test -p om9-app --test builder_panel --test builder_controls --test builder_slot --test top11`
-- `cargo test -p om9-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
+- `cargo test -p lamynus-core --test builder_session --test builder_controls --test history_mutation`
+- `cargo test -p lamynus-app --test builder_panel --test builder_controls --test builder_slot --test top11`
+- `cargo test -p lamynus-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
 - `cargo check --workspace --all-targets`
 
 ## Not claimed
@@ -373,7 +373,7 @@ See `observed.json` and the logs here. Focused commands:
 """
     (OUTPUT / "README.md").write_text(readme, encoding="utf-8")
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -412,7 +412,7 @@ See `observed.json` and the logs here. Focused commands:
             "app_builder_slot": "9 passed (the reserved M01 slot now hosts the live builder panel)",
             "app_top11": "19 passed (Ring Rail opens the builder; a running command disables the toolbar)",
             "occt_chain": "2 passed (real B-Rep sweep, topology names, reference after edit)",
-            "clippy_core": "cargo clippy -p om9-core --all-targets -- -D warnings exit 0",
+            "clippy_core": "cargo clippy -p lamynus-core --all-targets -- -D warnings exit 0",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
         },
         "uncertainties": [
@@ -420,7 +420,7 @@ See `observed.json` and the logs here. Focused commands:
             "Preview chạy đồng bộ mỗi lần sửa, chưa có throttle theo thời gian; yêu cầu 'preview không commit' thì đã đảm bảo (chỉ Apply mới ghi document).",
             "Workspace bị các session khác sửa song song trong lúc chạy batch; log là trạng thái quan sát của cây tại revision ghi trong observed.json.",
             "Chưa có bằng chứng macOS; toàn bộ log là Windows x64.",
-            "Cliproxy không chạy -D warnings cho om9-app vì warning dead_code thuộc module transform của session khác, không thuộc batch này.",
+            "Cliproxy không chạy -D warnings cho lamynus-app vì warning dead_code thuộc module transform của session khác, không thuộc batch này.",
         ],
         "manual_gate": "OPEN: M04-UI cần nghiệm thu người (panel/handle gesture); batch chỉ ghi bằng chứng tự động",
         "next_action": "Chụp panel + handle gesture cho gate M04-UI, rồi chuyển sang L2-03-12 (builder styles/presets) hoặc L2-04-02 rail/profile tools.",
@@ -434,7 +434,7 @@ See `observed.json` and the logs here. Focused commands:
     # planning status. The gate stays manual until a human signs M04-UI.
     owner_path = (
         ROOT
-        / "OM9_Milestones"
+        / "Lamynus_Milestones"
         / "M04 - Builder and History"
         / "L2-03-11 - 02-febe-matrix-builder-ui-and-live-handles"
         / "L2.json"
@@ -443,15 +443,15 @@ See `observed.json` and the logs here. Focused commands:
     owner["runtime_implementation"] = {
         "date": "2026-10-27",
         "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-        "target": "standalone Rust OM9, Windows x64",
+        "target": "standalone Rust Lamynus, Windows x64",
         "scope": "builder panel, mode tabs, live preview, viewport handles, profile selector",
         "owner": {
-            "crates": ["om9-core", "om9-app"],
+            "crates": ["lamynus-core", "lamynus-app"],
             "tests": [
-                "crates/om9-core/tests/builder_session.rs",
-                "crates/om9-core/tests/builder_controls.rs",
-                "crates/om9-app/tests/builder_panel.rs",
-                "crates/om9-app/tests/builder_controls.rs",
+                "crates/lamynus-core/tests/builder_session.rs",
+                "crates/lamynus-core/tests/builder_controls.rs",
+                "crates/lamynus-app/tests/builder_panel.rs",
+                "crates/lamynus-app/tests/builder_controls.rs",
             ],
         },
         "evidence": [

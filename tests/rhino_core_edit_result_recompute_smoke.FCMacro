@@ -1,9 +1,9 @@
 """A source mutation nested in native recompute must remain stale."""
 import os,json,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def events():QtWidgets.QApplication.processEvents()
 def master(shape):
@@ -31,7 +31,7 @@ def run():
  global console
  observer=None
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   d=App.newDocument('EditRecomputeMutation');d.UndoMode=1
   a=d.addObject('Part::Feature','A');a.Shape=Part.makeBox(10,10,10)
   b=d.addObject('Part::Feature','B');b.Shape=Part.makeBox(10,10,10,App.Vector(5,0,0))
@@ -40,7 +40,7 @@ def run():
   baseline=(tuple(o.Name for o in d.Objects),master(a.Shape),master(b.Shape),d.UndoCount)
   Gui.Selection.clearSelection();Gui.Selection.addSelection(a);Gui.Selection.addSelection(b);enter('BooleanUnion');enter()
   observer=Observer();observer.doc=d;App.addDocumentObserver(observer)
-  dialog=next(q for q in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9EditOptions') if q.isVisible());dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events();App.removeDocumentObserver(observer)
+  dialog=next(q for q in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusEditOptions') if q.isVisible());dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();events();App.removeDocumentObserver(observer)
   check('native source edit actually occurs during command recompute',observer.fired)
   check('recompute source mutation rejects staged output',d.getObject('BooleanUnion') is None)
   restored_a,restored_b=d.getObject('A').Shape,d.getObject('B').Shape

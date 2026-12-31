@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-02-04.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-02-04.source_crosswalk.v1",
   "l3_id": "OM9-L3-02-04-006",
   "owner_l2_id": "OM9-L2-02-04",
   "date": "2026-10-22",
@@ -51,12 +51,12 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-core",
+    "crate": "lamynus-core",
     "files": [
-      "crates/om9-core/src/curve_modify.rs",
-      "crates/om9-core/src/offset_curve.rs",
-      "crates/om9-core/tests/l2_02_04.rs",
-      "crates/om9-core/tests/curve_modify.rs"
+      "crates/lamynus-core/src/curve_modify.rs",
+      "crates/lamynus-core/src/offset_curve.rs",
+      "crates/lamynus-core/tests/l2_02_04.rs",
+      "crates/lamynus-core/tests/curve_modify.rs"
     ],
     "symbols": [
       "curve_modify::offset_curve",
@@ -70,7 +70,7 @@
     ]
   },
   "decision": "ADAPT",
-  "rationale": "The exact offset derivative contract already lives in OM9 `offset_curve`; this slice adds the record-producing path and line-line corner arithmetic. QymCAD offsets 2D bulge contours through `cavalier_contours` and fillets sketch entities by Id, so no code is copied.",
+  "rationale": "The exact offset derivative contract already lives in Lamynus `offset_curve`; this slice adds the record-producing path and line-line corner arithmetic. QymCAD offsets 2D bulge contours through `cavalier_contours` and fillets sketch entities by Id, so no code is copied.",
   "not_reused": [
     "QymCAD sketch/model Id state and its 2D contour representation.",
     "QymCAD native/OCCT adapter types; this slice keeps portable safe-Rust records only."

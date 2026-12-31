@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! **OM9 Matrix** — one add-on package with every Matrix-style command OM9 add-ons provide,
+//! **Lamynus Matrix** — one add-on package with every Matrix-style command Lamynus add-ons provide,
 //! grouped by menu (Curve, Transform, Gems, Settings, Cutters …). Each menu is its own crate
-//! under `addons/`; this crate links them into one library (`om9_matrix.dll`) and routes each
+//! under `addons/`; this crate links them into one library (`lamynus_matrix.dll`) and routes each
 //! command to its menu.
 //!
 //! - Interactive commands (points, command-line options, preview) go through
-//!   `om9_addon_session`.
+//!   `lamynus_addon_session`.
 //! - Commands of the older one-shot interface (Gem On Crv, Gem Count On Crv) go through
-//!   `om9_addon_invoke`.
-use om9_addon_abi::sdk::{Addon, Output, Request};
-use om9_addon_abi::session::{Event, Interactive, Reply};
+//!   `lamynus_addon_invoke`.
+use lamynus_addon_abi::sdk::{Addon, Output, Request};
+use lamynus_addon_abi::session::{Event, Interactive, Reply};
 
 /// One menu of the package: its folder name and the commands it routes.
 pub struct Category {
@@ -22,73 +22,73 @@ pub struct Category {
 pub const CATEGORIES: &[Category] = &[
     Category {
         name: "Top11",
-        commands: <om9_top11::Top11 as Interactive>::SESSION_COMMANDS,
-        step: <om9_top11::Top11 as Interactive>::step,
+        commands: <lamynus_top11::Top11 as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_top11::Top11 as Interactive>::step,
     },
     Category {
         name: "Curve",
-        commands: <om9_curves::Curves as Interactive>::SESSION_COMMANDS,
-        step: <om9_curves::Curves as Interactive>::step,
+        commands: <lamynus_curves::Curves as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_curves::Curves as Interactive>::step,
     },
     Category {
         name: "Curve",
-        commands: <om9_curve_tools::CurveTools as Interactive>::SESSION_COMMANDS,
-        step: <om9_curve_tools::CurveTools as Interactive>::step,
+        commands: <lamynus_curve_tools::CurveTools as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_curve_tools::CurveTools as Interactive>::step,
     },
     Category {
         name: "Transform",
-        commands: <om9_transform::Transforms as Interactive>::SESSION_COMMANDS,
-        step: <om9_transform::Transforms as Interactive>::step,
+        commands: <lamynus_transform::Transforms as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_transform::Transforms as Interactive>::step,
     },
     Category {
         name: "Surface",
-        commands: <om9_surfaces::Surfaces as Interactive>::SESSION_COMMANDS,
-        step: <om9_surfaces::Surfaces as Interactive>::step,
+        commands: <lamynus_surfaces::Surfaces as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_surfaces::Surfaces as Interactive>::step,
     },
     Category {
         name: "Solid",
-        commands: <om9_solid::Solids as Interactive>::SESSION_COMMANDS,
-        step: <om9_solid::Solids as Interactive>::step,
+        commands: <lamynus_solid::Solids as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_solid::Solids as Interactive>::step,
     },
     Category {
         name: "Transform",
-        commands: <om9_transform_tools::TransformTools as Interactive>::SESSION_COMMANDS,
-        step: <om9_transform_tools::TransformTools as Interactive>::step,
+        commands: <lamynus_transform_tools::TransformTools as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_transform_tools::TransformTools as Interactive>::step,
     },
     Category {
         name: "Tools",
-        commands: <om9_tools::Tools as Interactive>::SESSION_COMMANDS,
-        step: <om9_tools::Tools as Interactive>::step,
+        commands: <lamynus_tools::Tools as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_tools::Tools as Interactive>::step,
     },
     Category {
         name: "SubD",
-        commands: <om9_subd::SubD as Interactive>::SESSION_COMMANDS,
-        step: <om9_subd::SubD as Interactive>::step,
+        commands: <lamynus_subd::SubD as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_subd::SubD as Interactive>::step,
     },
     Category {
         name: "Builder",
-        commands: <om9_builders::Builders as Interactive>::SESSION_COMMANDS,
-        step: <om9_builders::Builders as Interactive>::step,
+        commands: <lamynus_builders::Builders as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_builders::Builders as Interactive>::step,
     },
     Category {
         name: "Gems",
-        commands: <om9_gems::Gems as Interactive>::SESSION_COMMANDS,
-        step: <om9_gems::Gems as Interactive>::step,
+        commands: <lamynus_gems::Gems as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_gems::Gems as Interactive>::step,
     },
     Category {
         name: "Gems",
-        commands: <om9_gem_tools::GemTools as Interactive>::SESSION_COMMANDS,
-        step: <om9_gem_tools::GemTools as Interactive>::step,
+        commands: <lamynus_gem_tools::GemTools as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_gem_tools::GemTools as Interactive>::step,
     },
     Category {
         name: "Settings",
-        commands: <om9_settings::Settings as Interactive>::SESSION_COMMANDS,
-        step: <om9_settings::Settings as Interactive>::step,
+        commands: <lamynus_settings::Settings as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_settings::Settings as Interactive>::step,
     },
     Category {
         name: "Settings",
-        commands: <om9_setting_tools::SettingTools as Interactive>::SESSION_COMMANDS,
-        step: <om9_setting_tools::SettingTools as Interactive>::step,
+        commands: <lamynus_setting_tools::SettingTools as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_setting_tools::SettingTools as Interactive>::step,
     },
     Category {
         name: "Cutters",
@@ -97,13 +97,13 @@ pub const CATEGORIES: &[Category] = &[
     },
     Category {
         name: "Cutters",
-        commands: <om9_cutters::Cutters as Interactive>::SESSION_COMMANDS,
-        step: <om9_cutters::Cutters as Interactive>::step,
+        commands: <lamynus_cutters::Cutters as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_cutters::Cutters as Interactive>::step,
     },
     Category {
         name: "Cutters",
-        commands: <om9_setting_tools::BooleanTool as Interactive>::SESSION_COMMANDS,
-        step: <om9_setting_tools::BooleanTool as Interactive>::step,
+        commands: <lamynus_setting_tools::BooleanTool as Interactive>::SESSION_COMMANDS,
+        step: <lamynus_setting_tools::BooleanTool as Interactive>::step,
     },
 ];
 
@@ -144,7 +144,7 @@ pub static SESSION: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock
         .iter()
         .flat_map(|c| c.commands.iter().copied())
         // In the bundle the two original ring names are TSClay aliases.
-        .filter(|code| !matches!(*code, om9_builders::SUBD_RING | om9_builders::SUBD_SIGNET))
+        .filter(|code| !matches!(*code, lamynus_builders::SUBD_RING | lamynus_builders::SUBD_SIGNET))
         .collect()
 });
 
@@ -180,7 +180,7 @@ pub fn invoke(r: &Request, out: &mut dyn Output) -> Result<(), String> {
     if INVOKE_COMMANDS.iter().any(|c| c.0 == r.command) {
         <gem_on_curve::GemOnCurve as Addon>::invoke(r, out)
     } else {
-        Err(format!("{} chạy theo từng bước (om9_addon_session)", r.command))
+        Err(format!("{} chạy theo từng bước (lamynus_addon_session)", r.command))
     }
 }
 
@@ -190,34 +190,34 @@ pub fn invoke(r: &Request, out: &mut dyn Output) -> Result<(), String> {
 #[cfg(feature = "export")]
 mod export {
     use super::*;
-    use om9_addon_abi::{ABI_VERSION, INVOKE_BAD_INPUT, Om9Invocation, Om9Str, Om9Write};
+    use lamynus_addon_abi::{ABI_VERSION, INVOKE_BAD_INPUT, LamynusInvocation, LamynusStr, LamynusWrite};
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn om9_addon_abi_version() -> u32 {
+    pub extern "C" fn lamynus_addon_abi_version() -> u32 {
         ABI_VERSION
     }
     #[unsafe(no_mangle)]
-    pub extern "C" fn om9_addon_command_count() -> usize {
+    pub extern "C" fn lamynus_addon_command_count() -> usize {
         ALL.len()
     }
     #[unsafe(no_mangle)]
-    pub extern "C" fn om9_addon_command_name(index: usize) -> Om9Str {
-        ALL.get(index).map(|s| Om9Str::new(s)).unwrap_or(Om9Str::EMPTY)
+    pub extern "C" fn lamynus_addon_command_name(index: usize) -> LamynusStr {
+        ALL.get(index).map(|s| LamynusStr::new(s)).unwrap_or(LamynusStr::EMPTY)
     }
     /// # Safety
-    /// Only the OM9 host calls this, with a valid invocation for the call.
+    /// Only the Lamynus host calls this, with a valid invocation for the call.
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn om9_addon_invoke(invocation: *const Om9Invocation) -> i32 {
+    pub unsafe extern "C" fn lamynus_addon_invoke(invocation: *const LamynusInvocation) -> i32 {
         // SAFETY: forwards the host's contract.
-        unsafe { om9_addon_abi::sdk::dispatch::<Matrix>(invocation) }
+        unsafe { lamynus_addon_abi::sdk::dispatch::<Matrix>(invocation) }
     }
     /// # Safety
-    /// Only the OM9 host calls this, with a valid buffer and writer for the call.
+    /// Only the Lamynus host calls this, with a valid buffer and writer for the call.
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn om9_addon_session(
+    pub unsafe extern "C" fn lamynus_addon_session(
         input: *const u8,
         len: usize,
-        write: Om9Write,
+        write: LamynusWrite,
         ctx: *mut std::ffi::c_void,
     ) -> i32 {
         if input.is_null() && len > 0 {
@@ -229,7 +229,7 @@ mod export {
             // SAFETY: the host passes `len` readable bytes for this call.
             unsafe { std::slice::from_raw_parts(input, len) }
         };
-        let (code, out) = om9_addon_abi::session::session_json::<Matrix>(bytes);
+        let (code, out) = lamynus_addon_abi::session::session_json::<Matrix>(bytes);
         // SAFETY: the writer and its context are valid for this call.
         unsafe { write(ctx, out.as_ptr(), out.len()) };
         code

@@ -1,6 +1,6 @@
-use openmatrix9_rust::geometry_contract::*;
-use openmatrix9_rust::native_surface_capability::{Request,Stage};
-use openmatrix9_rust::surface::Kind;
+use lamynus_rust::geometry_contract::*;
+use lamynus_rust::native_surface_capability::{Request,Stage};
+use lamynus_rust::surface::Kind;
 
 fn capability(input:RepresentationKind, request:Request)->Result<OperationCapability,CapabilityError>{
     operation_capability(OperationId::EditSurface,input,OperationOptions::NativeSurface(request))

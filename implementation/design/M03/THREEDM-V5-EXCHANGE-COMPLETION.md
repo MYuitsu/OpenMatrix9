@@ -11,7 +11,7 @@ export 5.23 s). The gaps below are V5 metadata, host classes and retained record
 
 ## 1. Current host surface
 
-| Surface | Host in OM9 today | Export today |
+| Surface | Host in Lamynus today | Export today |
 |---|---|---|
 | Layer | name, parent, color, visible, selectable, locked, preset slot | name, parent, color, visible, locked |
 | Object attributes | layer, color, visible, hidden, selectable, locked | layer, color, visible, locked |
@@ -58,7 +58,7 @@ need an archive bump:
 - Export packet includes `document.groups`; the native writer creates the V5
   group table and applies `AddToGroup` indices to object attributes.
 - `ImportReceipt.groups` and the UI import summary expose the count.
-- Evidence: `om9-app` `three_dm_groups` export→native→import round-trip passes;
+- Evidence: `lamynus-app` `three_dm_groups` export→native→import round-trip passes;
   the native artifact was rebuilt and rehashed.
 
 Still pending in P1: render materials, dim/text/hatch pattern tables, and typed
@@ -180,7 +180,7 @@ pub struct ExchangeMetadata {
 ```
 
 `Document.exchange: ExchangeMetadata` with serde default and skip-if-empty.
-Old `.om9` loads with empty metadata; new `.om9` written by an old binary must
+Old `.lamynus` loads with empty metadata; new `.lamynus` written by an old binary must
 fail explicitly, so the archive schema is bumped or version-gated.
 
 ### Attributes and layer
@@ -257,13 +257,13 @@ No silent loss. Export receipt must report:
    and layer/object references imports with exact counts.
 2. Export/reimport via native `--inspect` preserves table names/IDs and object
    references.
-3. `.om9` save/reopen preserves metadata; old documents default empty.
+3. `.lamynus` save/reopen preserves metadata; old documents default empty.
 4. No change to `RenderBuffers`, tests still 116/116 app lib.
 5. Import/export timing regression ≤20% over 5.09/5.23 s on the BRep fixture.
 
 ## 7. Open decisions before P1 code
 
-1. Archive schema bump: `.om9` schema 5 vs version-gated additive field.
+1. Archive schema bump: `.lamynus` schema 5 vs version-gated additive field.
 2. Group display/UI: groups are selection sets; no viewport render change.
 3. Material/linetype editing scope: property display only in P1, full render use
    is P5.

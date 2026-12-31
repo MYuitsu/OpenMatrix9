@@ -29,7 +29,7 @@ def sources() -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'target')) / 'debug/om9.exe')
+    parser.add_argument('--binary', type=Path, default=Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'target')) / 'debug/lamynus.exe')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--zoom', type=float, default=1.0)
     parser.add_argument('--gpu', action='store_true', help=argparse.SUPPRESS)  # Historical CLI spelling; rendering is always GPU.
@@ -42,17 +42,17 @@ def main() -> None:
     output = args.output.resolve()
     output.relative_to((ROOT / 'build/standalone-validation/ui-artifacts').resolve())
     output.mkdir(parents=True, exist_ok=False)
-    env = {k: v for k, v in os.environ.items() if not k.startswith('OM9_')}
-    env.update(OM9_UI_AUDIT_SELECTION='1', OM9_UI_AUDIT_ZOOM=str(args.zoom),
-               OM9_STARTUP_DIALOG='0',
-               OM9_UI_AUDIT_WINDOW=f'{max(1600,round(1400*args.zoom))}x{max(1000,round(800*args.zoom))}', OM9_UI_LAYOUT=str(output / 'profile/ui-layout.json'),
-               OM9_GUMBALL_SETTINGS=str(output / 'profile/gumball.json'), OM9_CONFIG_DIR=str(output / 'profile/addons'),
-               OM9_PROJECT_CATALOG=str(output / 'profile/project-catalog.json'),
+    env = {k: v for k, v in os.environ.items() if not k.startswith('LAMYNUS_')}
+    env.update(LAMYNUS_UI_AUDIT_SELECTION='1', LAMYNUS_UI_AUDIT_ZOOM=str(args.zoom),
+               LAMYNUS_STARTUP_DIALOG='0',
+               LAMYNUS_UI_AUDIT_WINDOW=f'{max(1600,round(1400*args.zoom))}x{max(1000,round(800*args.zoom))}', LAMYNUS_UI_LAYOUT=str(output / 'profile/ui-layout.json'),
+               LAMYNUS_GUMBALL_SETTINGS=str(output / 'profile/gumball.json'), LAMYNUS_CONFIG_DIR=str(output / 'profile/addons'),
+               LAMYNUS_PROJECT_CATALOG=str(output / 'profile/project-catalog.json'),
                LOCALAPPDATA=str(output / 'profile'), APPDATA=str(output / 'profile'))
     if args.occurrences:
-        env['OM9_UI_AUDIT_OCCURRENCES']='1'
+        env['LAMYNUS_UI_AUDIT_OCCURRENCES']='1'
     if args.brep:
-        env['OM9_UI_AUDIT_BREP']='1'
+        env['LAMYNUS_UI_AUDIT_BREP']='1'
     if args.brep:
         sdk=ROOT / 'build/standalone-deps/occt-8.0.1-sdk/bin'
         third=ROOT / 'build/standalone-deps/occt-8.0.1-3rdparty'
@@ -68,7 +68,7 @@ def main() -> None:
         try:
             process.wait(timeout=60)
         except subprocess.TimeoutExpired:
-            process.terminate()  # Only this harness's child process, never an existing OM9 session.
+            process.terminate()  # Only this harness's child process, never an existing Lamynus session.
             process.wait(timeout=5)
     receipt_path = output / 'ui-receipt.json'
     receipt = json.loads(receipt_path.read_text(encoding='utf-8')) if receipt_path.exists() else {}

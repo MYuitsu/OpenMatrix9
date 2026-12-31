@@ -3,13 +3,13 @@ import json,os,subprocess,traceback,uuid
 from pathlib import Path
 import FreeCADGui as Gui
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         fixtures=Path(native.__file__).parents[2]/'layer-abi'/'archive-fixtures'
         # Exact native-fixture/Rust-bound bytes isolate worker preparation from
         # the separately tested OS clipboard carrier and unrelated clipboard owners.
@@ -20,7 +20,7 @@ def run():
         direct=json.loads(native.prepareModeling3dm(str(captured),str(directDir),0,str(metadata)))
         check('native API retains source context',direct['layer_session']['snapshot']['document_id']=='generation-lossless' and direct['layer_session']['snapshot']['generation']==str(2**64-1))
         check('native API declares extended Session evidence',direct['clipboard']['evidence']==2 and direct['clipboard']['scope']==2)
-        worker=Path(native.__file__).parent/'OM9ThreeDmImportWorker.exe'
+        worker=Path(native.__file__).parent/'LamynusThreeDmImportWorker.exe'
         def launch(label,**changes):
             folder=output/label;folder.mkdir()
             row={'source':str(captured),'staging':str(folder),'scale':0,'working':True,'members':False,'ids':[],'layer_transfer':True,'layer_metadata':str(metadata)}

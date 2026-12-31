@@ -16,9 +16,9 @@ import argparse
 import json
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-MILESTONES = ROOT / "OM9_Milestones"
-STAGING = ROOT / "build/m08-incoming/OpenMatrix9"
+ROOT = Path(__file__).resolve().parents[1]
+MILESTONES = ROOT / "Lamynus_Milestones"
+STAGING = ROOT / "build/m08-incoming/Lamynus"
 PACKAGE_MANIFEST = STAGING / "planning/M08/M08_L4_EXECUTION_MANIFEST.json"
 M08_DIR = "M08 - Jewelry Modeling"
 M03_DIR = "M03 - Geometry 3DM"

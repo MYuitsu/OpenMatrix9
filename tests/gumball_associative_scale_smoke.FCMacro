@@ -1,7 +1,7 @@
 """Real Gumball actions retain native definitions through associative Scale graphs.
 
-Set OM9_ASSOCIATIVE_COLD to the warm report directory for a fresh-process reopen.
-The saved graph uses standard FreeCAD types and the registered native OM9 Compound helper.
+Set LAMYNUS_ASSOCIATIVE_COLD to the warm report directory for a fresh-process reopen.
+The saved graph uses standard FreeCAD types and the registered native Lamynus Compound helper.
 """
 import json, os, sys, traceback, zipfile
 import xml.etree.ElementTree as XML
@@ -10,9 +10,9 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtWidgets
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report={'checks':[], 'feature_ids':['OM9-INFO-020']}
-COMPOUND_TYPE='OpenMatrix9Gui::GumballScaleCompound'
+COMPOUND_TYPE='LamynusGui::GumballScaleCompound'
 COMPOUND_PROVIDER='PartGui::ViewProviderPartExt'
 def checkpoint(stage):
     report['last_checkpoint']=stage
@@ -129,7 +129,7 @@ def same_shape(actual,expected):
             if Part.Vertex(point).distToShape(expected)[0]>1e-6:return closed_solid_equivalent(actual,expected)
     return True
 def result_for(doc,source):
-    matches=[obj for obj in doc.Objects if getattr(obj,'OM9GumballScaleSource',None)==source]
+    matches=[obj for obj in doc.Objects if getattr(obj,'LamynusGumballScaleSource',None)==source]
     return matches[-1] if matches else None
 def saved_compound_providers(path,names):
     with zipfile.ZipFile(path) as archive:objects=XML.fromstring(archive.read('Document.xml')).findall('./Objects/Object')
@@ -195,7 +195,7 @@ def assert_graph(doc,source,expected,name,selected=True):
     if selected:check(name+' selection follows the new result',result in Gui.Selection.getSelection())
     return result
 def cold_reopen():
-    warm=Path(os.environ['OM9_ASSOCIATIVE_COLD'])
+    warm=Path(os.environ['LAMYNUS_ASSOCIATIVE_COLD'])
     manifest=json.loads((warm/'cold-manifest.json').read_text())
     doc=App.openDocument(str(warm/'associative-scale.FCStd'))
     try:
@@ -208,12 +208,12 @@ def cold_reopen():
 def verify_cold_reopen(doc,manifest):
     for obj in doc.Objects:obj.touch()
     doc.recompute()
-    check('cold graph uses registered native FreeCAD and OM9 Compound types',all(obj.TypeId in
+    check('cold graph uses registered native FreeCAD and Lamynus Compound types',all(obj.TypeId in
           ('App::FeaturePython','Part::Box','Part::Sphere','Part::Cylinder','Part::Cut','App::Part','App::DocumentObjectGroup',
            'App::Link','App::Origin','App::Point','App::Line','App::Plane','Part::Scale','Part::Compound',COMPOUND_TYPE,'PartDesign::Body','PartDesign::AdditiveBox','PartDesign::ShapeBinder','PartDesign::SubShapeBinder') for obj in doc.Objects))
     for item in manifest:
         source=doc.getObject(item['source']);result=doc.getObject(item['output'])
-        check('cold '+item['output']+' retains original source association',result.OM9GumballScaleSource==source)
+        check('cold '+item['output']+' retains original source association',result.LamynusGumballScaleSource==source)
         input_owner=result.LinkedObject.Base.LinkedObject
         if input_owner.TypeId==COMPOUND_TYPE:
             check('cold '+item['output']+' normalizer retains the native non-hiding Part view provider',input_owner.ViewObject.TypeId=='PartGui::ViewProviderPartExt')
@@ -258,15 +258,15 @@ def verify_cold_reopen(doc,manifest):
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        if os.environ.get('OM9_ASSOCIATIVE_COLD'):
+        if os.environ.get('LAMYNUS_ASSOCIATIVE_COLD'):
             cold_reopen();report['ok']=True;return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballAssociative');doc.UndoMode=1
         ui=GumballUI(native);ui.command('Gumball On');ui.command('GumballAlignment World')
         area=Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-        area.setActiveSubWindow(next(sub for sub in area.subWindowList() if sub.widget().property('om9ViewSlot')==1))
+        area.setActiveSubWindow(next(sub for sub in area.subWindowList() if sub.widget().property('lamynusViewSlot')==1))
         ui.settle();Gui.activeDocument().activeView().viewAxonometric()
         driver=doc.addObject('App::FeaturePython','Driver');driver.addProperty('App::PropertyLength','Dimension');driver.Dimension=3
         source=doc.addObject('Part::Box','ExpressionSource');source.setExpression('Length','Driver.Dimension')
@@ -325,7 +325,7 @@ def run():
         check('Undo removes the native graph and restores all incoming references',all(doc.getObject(name) is None for name in created) and
               dependent.Base==source and face.Support[0][0]==source and edge.Support[0][0]==source and legacy_face.Support[0][0]==source and legacy_edge.Support[0][0]==source and source.Visibility)
         doc.redo();doc.recompute();ui.settle();result=doc.getObject(output_name)
-        check('Redo restores the graph geometry and source owner',result.OM9GumballScaleSource==source and same_shape(world_shape(result),expected))
+        check('Redo restores the graph geometry and source owner',result.LamynusGumballScaleSource==source and same_shape(world_shape(result),expected))
         check_compound_redo_provider(doc,created,'legacy result owner','native-compound-redo-legacy.FCStd')
         for _ in range(3):
             for name in created:doc.getObject(name).touch()
@@ -350,7 +350,7 @@ def run():
         result_cylinder=result_for(doc,cylinder)
         check('elliptical primitive preserves its circular native definition',result_cylinder is not None and cylinder.Radius.Value==3 and cylinder.Height.Value==4)
         # Use the persisted operation matrix because the result gets a new idle pivot.
-        cylinder_matrix=App.Matrix(*json.loads(result_cylinder.OM9GumballReport)['matrix'])
+        cylinder_matrix=App.Matrix(*json.loads(result_cylinder.LamynusGumballReport)['matrix'])
         assert_graph(doc,cylinder,world_shape(cylinder).transformGeometry(cylinder_matrix),'signed elliptical Cylinder')
         manifest.append({'source':cylinder.Name,'output':result_cylinder.Name,'matrix':list(cylinder_matrix.A)})
         # Two nested Parts plus an ordinary group retain one owning coordinate system.
@@ -675,7 +675,7 @@ def run():
         doc.undo();doc.recompute();ui.settle()
         check('Body fallback Scale Undo restores native Tip result and removes graph',all(doc.getObject(name) is None for name in created) and body.Tip==tip and tip in body.Group and body.Visibility and same_shape(world_shape(body),baseline))
         doc.redo();doc.recompute();ui.settle();body_result=doc.getObject(body_output_name)
-        check('Body fallback Scale Redo restores exact affine result with original Tip',body_result.OM9GumballScaleSource==body and body.Tip==tip and same_shape(world_shape(body_result),expected))
+        check('Body fallback Scale Redo restores exact affine result with original Tip',body_result.LamynusGumballScaleSource==body and body.Tip==tip and same_shape(world_shape(body_result),expected))
         manifest.append({'source':body.Name,'output':body_result.Name,'matrix':list(body_matrix.A)})
         # A late native input edit can leave a stale, apparently correct Shape.
         # Verify the recipe's durable inputs again after report callbacks.
@@ -685,7 +685,7 @@ def run():
         class LateScaleObserver:
             fired=False
             def slotChangedObject(self,obj,prop):
-                if not self.fired and prop=='OM9GumballReport' and getattr(obj,'OM9GumballScaleSource',None)==late_source:
+                if not self.fired and prop=='LamynusGumballReport' and getattr(obj,'LamynusGumballScaleSource',None)==late_source:
                     self.fired=True;obj.LinkedObject.XScale=3
         observer=LateScaleObserver();App.addDocumentObserver(observer);prior_transcript=ui.transcript()
         try:
@@ -705,7 +705,7 @@ def run():
         class LateSupportObserver:
             fired=False
             def slotChangedObject(self,obj,prop):
-                if not self.fired and prop=='OM9GumballReport' and getattr(obj,'OM9GumballScaleSource',None)==late_support_source:
+                if not self.fired and prop=='LamynusGumballReport' and getattr(obj,'LamynusGumballScaleSource',None)==late_support_source:
                     self.fired=True;late_support.Support=[(late_support_source,['Face1'])]
         observer=LateSupportObserver();App.addDocumentObserver(observer);prior_transcript=ui.transcript()
         try:
@@ -737,7 +737,7 @@ def run():
             fired=False
             replacement_id=None
             def slotChangedObject(self,obj,prop):
-                if not self.fired and prop=='OM9GumballReport' and getattr(obj,'OM9GumballScaleSource',None)==identity_source:
+                if not self.fired and prop=='LamynusGumballReport' and getattr(obj,'LamynusGumballScaleSource',None)==identity_source:
                     self.fired=True
                     doc.removeObject(target_name)
                     replacement=doc.addObject('Part::Box',target_name);self.replacement_id=replacement.ID
@@ -844,7 +844,7 @@ def run():
         if doc is not None:
             report['failure_objects']=[{'name':obj.Name,'type':obj.TypeId,'state':list(obj.State),
                   'members':[member.Name for member in getattr(obj,'Group',[])],
-                  'source':getattr(getattr(obj,'OM9GumballScaleSource',None),'Name',None),
+                  'source':getattr(getattr(obj,'LamynusGumballScaleSource',None),'Name',None),
                   'linked':getattr(getattr(obj,'LinkedObject',None),'Name',None)} for obj in doc.Objects]
     finally:
         (out/'results.json').write_text(json.dumps(report,indent=2),encoding='utf-8')

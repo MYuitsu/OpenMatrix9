@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import json
 
-path = Path('H:/FreeCAD-src/build/om9-layer-edits/docs/openmatrix9-progress.json')
+path = Path('H:/FreeCAD-src/build/lamynus-layer-edits/docs/lamynus-progress.json')
 data = json.loads(path.read_text(encoding='utf-8-sig'))
 key = 'layer-session-handoff-20261010'
 data['updated_at'] = datetime.now(timezone.utc).isoformat()

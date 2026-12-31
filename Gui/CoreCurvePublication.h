@@ -10,7 +10,7 @@
 #include <string>
 #include <cstdint>
 namespace App {class Document;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // GUI-thread bridge only. All expected geometry/metadata are owned values;
 // document/feature pointers are resolved and checked afresh after callbacks.
 class CurvePublication {

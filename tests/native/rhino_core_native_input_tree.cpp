@@ -30,7 +30,7 @@
 #include <functional>
 #include <chrono>
 #include <vector>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 class UnverifiedNurbsOwner : public ON_NurbsCurve {ON_OBJECT_DECLARE(UnverifiedNurbsOwner);};
 ON_OBJECT_IMPLEMENT(UnverifiedNurbsOwner,ON_NurbsCurve,"ec83398c-ec93-4070-905a-c7c7575e8f77");
 namespace {
@@ -174,7 +174,7 @@ void deletedTopology(){
     rejected("active null trim proxy still rejects before orientation copy",*ON_NurbsSurface::Cast(activeTrim.m_S[0]),[&]{resolvedBrepOrientation(activeTrim,1e-7);});
 }
 void archiveStaging(){
-    const auto root=std::filesystem::temp_directory_path()/"om9-native-input-tree-archive";
+    const auto root=std::filesystem::temp_directory_path()/"lamynus-native-input-tree-archive";
     std::filesystem::create_directories(root);
     ON_3dmObjectAttributes attributes;
     ONX_Model block;block.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
@@ -213,7 +213,7 @@ void archiveStaging(){
     if(signedMemberId!=ON_nil_uuid)signedDefinition.AddInstanceGeometryId(signedMemberId);
     auto signedDefinitionRef=signedModel.AddModelComponent(signedDefinition);
     ON_InstanceRef signedInstance;signedInstance.m_instance_definition_uuid=signedDefinitionRef.ModelComponent()->Id();
-    auto signedAttributes=attributes;signedAttributes.SetUserString(L"OpenMatrix9.InwardSolidInstance",L"1");
+    auto signedAttributes=attributes;signedAttributes.SetUserString(L"Lamynus.InwardSolidInstance",L"1");
     signedModel.AddModelGeometryComponent(&signedInstance,&signedAttributes);
     const auto signedPath=root/"invalid-signed-placement-brep.3dm";
     const bool signedWritten=invalidBrep!=nullptr&&support&&signedMemberId!=ON_nil_uuid&&signedModel.Write(signedPath.c_str(),5,nullptr);
@@ -230,7 +230,7 @@ void archiveStaging(){
     check("archive retains existing Mesh and PointCloud adapters after preflight",reuseWritten&&reusedCount==2&&entries["mesh.IsValid"]==1&&entries["archive.pointcloud.Copy"]==1);
 }
 void explodeStaging(){
-    const auto root=std::filesystem::temp_directory_path()/("om9-native-input-tree-explode-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    const auto root=std::filesystem::temp_directory_path()/("lamynus-native-input-tree-explode-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     std::filesystem::create_directories(root);
     ON_3dmObjectAttributes attributes;
     ONX_Model block;block.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
@@ -374,7 +374,7 @@ void meshAndPointCloud(){
     for(const auto& value:summaryPlane)canonical=canonical&&value.isDouble()&&value.toDouble()==0.0;
     check("inactive invalid PointCloud plane is omitted from fields and summary",canonical);
 
-    const auto fieldsPath=std::filesystem::temp_directory_path()/("om9-point-cloud-overlay-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".json");
+    const auto fieldsPath=std::filesystem::temp_directory_path()/("lamynus-point-cloud-overlay-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".json");
     ON_PointCloud overlay;overlay.m_P.Append(ON_3dPoint(7,8,9));
     const auto fieldsHash=writePointCloudFields(overlay,fieldsPath);
     ON_PointCloud emptySource;ON_Geometry& emptyGeometry=emptySource;entries.clear();bool applied=false;
@@ -389,7 +389,7 @@ void meshAndPointCloud(){
     std::filesystem::remove(fieldsPath);
 }
 }
-namespace OpenMatrix9Gui::ThreeDm::InputTrace {void entered(const char* name){++entries[name];}}
+namespace LamynusGui::ThreeDm::InputTrace {void entered(const char* name){++entries[name];}}
 int main(int argc,char** argv){ON::Begin();std::string fatal;try{invalidOwners();positiveOwners();vertexAdjacency();brepTopologyReferences();deletedTopology();traversalPolicy();archiveStaging();explodeStaging();meshAndPointCloud();}catch(const Standard_Failure& error){fatal=error.GetMessageString();++failures;}catch(const std::exception& error){fatal=error.what();++failures;}
     QJsonObject report{{"ok",failures==0},{"checks",cases},{"failure_count",failures},{"fatal",QString::fromStdString(fatal)},{"instrumentation","fixture-only actual converter copy/GetNurbForm/output entries; input setup and extraction are excluded"}};
     if(argc>1){std::ofstream stream(argv[1]);stream<<QJsonDocument(report).toJson().constData();}

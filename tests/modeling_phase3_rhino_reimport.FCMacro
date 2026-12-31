@@ -1,11 +1,11 @@
-"""Reread this run's exact Rhino SaveAs and Export Selected outputs in OM9."""
+"""Reread this run's exact Rhino SaveAs and Export Selected outputs in Lamynus."""
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,sys,traceback,tempfile,hashlib
 sys.path.insert(0,str(Path(__file__).parent))
 from phase3_oracle import measure
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);(out/'temp').mkdir(exist_ok=True);tempfile.tempdir=str(out/'temp')
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);(out/'temp').mkdir(exist_ok=True);tempfile.tempdir=str(out/'temp')
 report={'checks':[],'cases':[]}
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def check(name,value):
@@ -13,9 +13,9 @@ def check(name,value):
     if not value:raise AssertionError(name)
 def run():
     try:
-        import ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        path=Path(os.environ['OM9_PHASE3_RHINO_REPORT']);prior=json.loads(path.read_text(encoding='utf-8-sig'))
+        import ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        path=Path(os.environ['LAMYNUS_PHASE3_RHINO_REPORT']);prior=json.loads(path.read_text(encoding='utf-8-sig'))
         check('actual completed Rhino5 report',prior['ok'] and prior['rhino_version'].startswith('5.') and len(prior['cases'])==15)
         for case in prior['cases']:
             for index,output in enumerate(case['outputs']):
@@ -29,7 +29,7 @@ def run():
                     s=o.Shape;m=measure(s,out/(label+'-'+str(i)+'.brep'));box=s.optimalBoundingBox(False,False)
                     bounds=m['bounds']
                     report['current_measurement']={'case':label,'object':o.Label,'bounds':bounds,'expected':before,'mass':m}
-                    check(label+' '+str(i)+' native CAD valid',o.OM9Representation=='native-cad' and s.isValid())
+                    check(label+' '+str(i)+' native CAD valid',o.LamynusRepresentation=='native-cad' and s.isValid())
                     check(label+' '+str(i)+' native open/solid',bool(s.Solids)==bool(before['solids']))
                     check(label+' '+str(i)+' current bounds',max(abs(x-y) for x,y in zip(bounds,before['bounds']))<=.001)
                     check(label+' '+str(i)+' current material area',abs(m['area']-before['area'])<=max(.001,.0001*abs(before['area'])))

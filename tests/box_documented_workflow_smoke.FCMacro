@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import *
 
 def run():

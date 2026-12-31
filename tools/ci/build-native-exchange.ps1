@@ -9,7 +9,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot 'msvc.ps1')
-Initialize-OM9Msvc
+Initialize-LamynusMsvc
 $root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 if (-not $OutDir) { $OutDir = Join-Path $root "build/ci/native-exchange" }
 $openSource = Join-Path $root "build/standalone-deps/opennurbs"
@@ -25,9 +25,9 @@ if (-not $OpenNurbsLib) {
     if ($LASTEXITCODE -ne 0) { throw "openNURBS pin checkout failed" }
     # Reconfigure against the pin even if an older SDK left a library behind.
     $binary = Join-Path $root "build/ci/opennurbs-msvc"
-    & cmake --fresh -S (Join-Path $root "native") -B $binary -G 'Visual Studio 17 2022' -A x64 -DOM9_SDK_ONLY=ON
+    & cmake --fresh -S (Join-Path $root "native") -B $binary -G 'Visual Studio 17 2022' -A x64 -DLAMYNUS_SDK_ONLY=ON
     if ($LASTEXITCODE -ne 0) { throw "openNURBS configure failed" }
-    & cmake --build $binary --config Release --target OpenNURBS --parallel 2
+    & cmake --build $binary --config Release --target lamynus-sdk --parallel 2
     if ($LASTEXITCODE -ne 0) { throw "openNURBS build failed" }
     $built = Get-Item (Join-Path $binary "opennurbs/Release/opennurbsStatic.lib")
     if (-not $built) { throw "opennurbsStatic.lib not found after build" }
@@ -45,4 +45,4 @@ if (-not (Test-Path (Join-Path $JsonDir "json.hpp"))) {
 }
 & (Join-Path $root "tools/build-native-exchange.ps1") -OpenNurbsLib $OpenNurbsLib -OpenNurbsZlib $OpenNurbsZlib -JsonDir $JsonDir -OutDir $OutDir
 if ($LASTEXITCODE -ne 0) { throw "native exchange build failed" }
-Get-ChildItem $OutDir | Where-Object { $_.Name -like "om9-exchange-native*" } | Select-Object FullName,Length
+Get-ChildItem $OutDir | Where-Object { $_.Name -like "lamynus-exchange-native*" } | Select-Object FullName,Length

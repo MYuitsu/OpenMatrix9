@@ -5,14 +5,14 @@
 - **Delivery date:** 2026-10-22
 - **Status:** `AUTOMATED_TARGET_VALIDATED` (`manual_test_gate: AUTO_ONLY`)
 - **Kernel:** OCCT 8.0.1, pinned at `native/occt/pin.json` (`V8_0_1`, `b8f597c…`)
-- **Crate:** `crates/om9-kernel` — `src/transform_ops.rs` (safe Rust) over
+- **Crate:** `crates/lamynus-kernel` — `src/transform_ops.rs` (safe Rust) over
   `src/transform_bridge.cpp` and the shared `src/brep_snapshot.hxx`
 
 ## What was delivered
 
 | L3 | Capability | Rust / native entry point |
 |---|---|---|
-| `OM9-L3-01-11-001` | Translation/rotation/scaling matrices | `transform_ops::{translation,rotation,scaling,inverse,compose,apply}`, `om9_occt_transform_brep` |
+| `OM9-L3-01-11-001` | Translation/rotation/scaling matrices | `transform_ops::{translation,rotation,scaling,inverse,compose,apply}`, `lamynus_occt_transform_brep` |
 | `OM9-L3-01-11-002` | Mirror across a plane | `transform_ops::mirror` + oriented body transform |
 | `OM9-L3-01-11-003` | Non-uniform scaling and units | `transform_ops::scaling` (negative determinant mirror) |
 | `OM9-L3-01-11-004` | Polar and linear instance pattern | `linear_pattern`, `polar_pattern` |
@@ -37,7 +37,7 @@
 
 ## Measured acceptance (this checkout)
 
-`cargo test -p om9-kernel --features 3dm-brep --test l2_01_11 m03_01_11_receipt -- --exact --nocapture`
+`cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_11 m03_01_11_receipt -- --exact --nocapture`
 
 | Fixture | Measured |
 |---|---:|
@@ -59,13 +59,13 @@ points) all return a typed error; no body is published.
 ## Verification commands
 
 ```
-cargo test -p om9-kernel --features 3dm-brep --test l2_01_11
-cargo test -p om9-kernel --features 3dm-brep
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_11
+cargo test -p lamynus-kernel --features 3dm-brep
 cargo check --workspace --all-targets -j 2
-cargo clippy -p om9-kernel --features 3dm-brep --all-targets -- -D warnings
+cargo clippy -p lamynus-kernel --features 3dm-brep --all-targets -- -D warnings
 cargo fmt --all -- --check
 python tools/public_source_audit.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 
 ### Runtime DLLs

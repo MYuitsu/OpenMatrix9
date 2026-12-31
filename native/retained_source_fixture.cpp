@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Authored native test archives only; no application or merge capability.
-#define wmain om9_retained_fixture_unused_exchange_entry
+#define wmain lamynus_retained_fixture_unused_exchange_entry
 #include "native_exchange.cpp"
 #undef wmain
 
@@ -14,14 +14,14 @@ public:
   bool Archive() const override {return true;}
   bool Write(ON_BinaryArchive& archive) const override {return archive.WriteString(payload);}
   bool Read(ON_BinaryArchive& archive) override {return archive.ReadString(payload);}
-  ON_wString payload=L"OM9 authored original copycount-zero attachment";
+  ON_wString payload=L"Lamynus authored original copycount-zero attachment";
 };
 ON_OBJECT_IMPLEMENT(AuthoredRetainedCopyZeroData,ON_UserData,"f0fb2e54-7de9-4dca-8f2c-76535788522f");
 
 namespace {
 ON_UUID authored_id(unsigned n){char value[37]{};std::snprintf(value,sizeof(value),"20000000-0000-4000-8000-%012x",n);return ON_UuidFromString(value);}
 void authored_prefix(ON_BinaryArchive& archive,const NativeSourceArchive& source) {
-  require(archive.Write3dmStartSection(50,"OM9 authored retained preparation fixture")
+  require(archive.Write3dmStartSection(50,"Lamynus authored retained preparation fixture")
     &&archive.Write3dmProperties(source.properties())&&archive.Write3dmSettings(source.settings()),"authored fixture prefix");
   archive.SetReferencedComponentIndexMapping(false);archive.SetShouldSerializeUserDataDefault(true);
 }
@@ -105,5 +105,5 @@ int wmain(int argc,wchar_t** argv) {
     }else result=mode==L"oracle-copycount-zero"?authored_zero_oracle(std::filesystem::path(argv[2]))
       :author_retained(mode,std::filesystem::path(argv[2]),std::filesystem::path(argv[3]));
     std::cout<<result.dump()<<'\n';return 0;
-  }catch(const std::exception& error){std::cerr<<"OM9 retained source fixture ("<<operation_record<<"): "<<error.what()<<'\n';return 1;}
+  }catch(const std::exception& error){std::cerr<<"Lamynus retained source fixture ("<<operation_record<<"): "<<error.what()<<'\n';return 1;}
 }

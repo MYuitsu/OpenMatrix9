@@ -1,0 +1,202 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-09",
+  "milestone": "M05",
+  "title": "01-febe-gem-asset-shapes-and-loader",
+  "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
+  "scope": "Gem shapes/cuts, size, loader/instances",
+  "source_original_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-09",
+    "milestone_id": "M05",
+    "module_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/09-febe-gem-asset-shapes-and-loader/",
+    "scope": "Gem shapes/cuts, size, loader/instances",
+    "exclude": "Không dùng chung hardcode render gems.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          400,
+          406
+        ],
+        "pdf_pages_1based": [
+          174,
+          180
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-01-03",
+      "OM9-L2-03-11"
+    ],
+    "downstream_contracts": [
+      "gem-assets-and-instances"
+    ],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M05-UI",
+    "l3_count": 8,
+    "l3_catalog_path": "specs/05-ms05-gems-and-layout/01-febe-gem-asset-shapes-and-loader/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-09-001",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-001 - Gem Shape Cut Dimension Schema/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-002",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-002 - Gem Reference Mesh And B-Rep Assets/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-003",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-003 - Gem Loader Shape Cut Size Picker/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-004",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-004 - Gem Custom Shape From Profile/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-005",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-005 - Gem Emerald And Baguette Builders/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-006",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-006 - Gem Instance Create Rotate And Position/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-007",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-007 - Gem Asset Properties And Layer Defaults/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-09-008",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L3-008 - Gem Facet Outline Girdle Reference API/l3.json",
+      "target_implementation_milestone": "M05"
+    }
+  ],
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "planned_l4_count_m05": 21,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-09",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M05",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Audit Rust service và evidence đúng L3; phần có xuất public adapter, phần thiếu triển khai shared service + SDK theo Gems/Settings/Cutters/Advanced Jewelry cùng lượt.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-09-001",
+      "OM9-L3-04-09-002",
+      "OM9-L3-04-09-003",
+      "OM9-L3-04-09-004",
+      "OM9-L3-04-09-005",
+      "OM9-L3-04-09-006",
+      "OM9-L3-04-09-007",
+      "OM9-L3-04-09-008"
+    ]
+  },
+  "runtime_implementation": {
+    "dust_marquire_2026_11_23": {
+      "status": "SCOPED_AUTOMATED_RUNTIME_VERIFIED",
+      "date": "2026-11-23",
+      "scope": "One Lamynus Diamond Cut preset for Dust Marquire with a parametric closed mesh and Gem Loader placement.",
+      "evidence": "docs/features/OM9-L3-04-09-003.md"
+    },
+    "round_top_and_palette_2026_11_22": {
+      "status": "SCOPED_GEM_RUNTIME_VERIFIED",
+      "scope": "Gem groups reuse a layer by shape, cut, material and nominal length/width. New groups advance from Gem 01 through Gem 04 and then User. Mesh archive round trip, Undo and Redo checked.",
+      "evidence": "docs/validation/2026-11-22-round-wire-palette.md"
+    },
+    "date": "2026-10-27",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+    "scope": "Typed gem cut/shape/dimension schema, procedural closed meshes and canonical size library, loader/emerald/baguette/custom/positioner commands, F6 gem properties, Gem 01 layer routing, the girdle/table/facet reference API, the viewport preview overlay and the mesh->B-Rep adapter (`BRep=Yes` default, `BRep=No` keeps the mesh)",
+    "owner": {
+      "crates": [
+        "lamynus-core",
+        "lamynus-kernel",
+        "lamynus-app"
+      ],
+      "tests": [
+        "crates/lamynus-core/tests/gem_assets.rs",
+        "crates/lamynus-kernel/tests/gem_brep.rs",
+        "crates/lamynus-app/tests/gem_panel.rs",
+        "crates/lamynus-app/src/ui/gem.rs (preview_tests)"
+      ]
+    },
+    "evidence": [
+      "implementation/evidence/M05/OM9-L2-04-09/observed.json",
+      "implementation/evidence/M05/OM9-L2-04-09/README.md",
+      "implementation/evidence/M05/OM9-L2-04-09/core-gem-assets.log",
+      "implementation/evidence/M05/OM9-L2-04-09/app-gem-panel.log",
+      "implementation/evidence/M05/OM9-L2-04-09/kernel-gem-brep.log",
+      "implementation/evidence/M05/OM9-L2-04-09/workspace-check.log"
+    ],
+    "notes": "Gem body là mesh kín do entity sở hữu, có oracle closed/volume của ring_builder; khi kernel OCCT bật, Apply lưu Geometry::Brep sewn từ chính mesh đó (BRep=No giữ mesh), preview được vẽ trong viewport trước khi Apply. Không copy asset Matrix. settings::gems::GemStone/GemRow là input của prong/channel chứ không phải record này.",
+    "l3_coverage": {
+      "OM9-L3-04-09-001": "automated_verified_auto_only",
+      "OM9-L3-04-09-002": "automated_verified_auto_only",
+      "OM9-L3-04-09-003": "automated_verified_manual_gate_open",
+      "OM9-L3-04-09-004": "automated_verified_manual_gate_open",
+      "OM9-L3-04-09-005": "automated_verified_manual_gate_open",
+      "OM9-L3-04-09-006": "automated_verified_manual_gate_open",
+      "OM9-L3-04-09-007": "automated_verified_manual_gate_open",
+      "OM9-L3-04-09-008": "automated_verified_auto_only"
+    },
+    "l4": {
+      "planned": 21,
+      "artifacts": 21,
+      "receipts": [
+        "OM9-L4-09-003-03",
+        "OM9-L4-09-004-03",
+        "OM9-L4-09-005-03",
+        "OM9-L4-09-006-03",
+        "OM9-L4-09-007-03"
+      ]
+    },
+    "tests": [
+      "core gem_assets: exit 0",
+      "app gem_panel: exit 0",
+      "workspace check: exit 0",
+      "clippy: exit 0",
+      "kernel gem_brep: exit 0"
+    ],
+    "human_approval": null,
+    "manual_gate": "M05-UI",
+    "remaining": [
+      "The five UI L3 keep the M05-UI manual gate open: no human has reviewed the gem window or the viewport preview on screen and no reviewer signature is claimed.",
+      "The gem B-Rep conversion requires the OCCT SDK; `BRep=No` keeps the portable mesh body, and only Windows x64 was exercised in this run.",
+      "The sewn B-Rep is planar-facet topology of the authored gem; analytic curved faces and gem-specific surface editing belong to a later kernel owner."
+    ]
+  }
+}

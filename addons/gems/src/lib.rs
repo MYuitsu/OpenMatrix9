@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix-style **Gems** menu commands, written for OM9 from the documented behaviour (prompts,
+//! Matrix-style **Gems** menu commands, written for Lamynus from the documented behaviour (prompts,
 //! options, results), not copied from Matrix.
 //!
 //! - **Gem Loader**, **Emerald Builder**, **Baguette Builder**: stones of any cut and size,
@@ -12,18 +12,18 @@
 //! - **Gems Between Two Curves**: stones sized to the gap between two curves.
 //! - **Gem Update**: rebuild stone meshes from their records after a non-uniform edit.
 //!
-//! Every stone carries an `om9.gem` record (cut, size, material, girdle frame), so cutters,
+//! Every stone carries an `lamynus.gem` record (cut, size, material, girdle frame), so cutters,
 //! prongs and bezels can find it.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, OptionToken, RecordUpdate, Reply, Replacement, Vec3, Want, add,
     dist, dot, fmt, parse_point, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{
+use lamynus_addon_geom::cmd::{
     Built, closed_polyline, ignored, load, plane_frame, save, selected_curves,
     selected_gems, selection_command,
 };
-use om9_addon_geom::gems::{Cut, Gem, MATERIALS, PlacedGem, spaced_on_outline};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::gems::{Cut, Gem, MATERIALS, PlacedGem, spaced_on_outline};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeMap;

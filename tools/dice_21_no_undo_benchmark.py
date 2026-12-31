@@ -1,10 +1,10 @@
 import json, os, sys, time
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client, DEBUG_EXE
+from lamynus_mcp_client import Client, DEBUG_EXE
 
 out = os.path.abspath('build/dice-21-no-undo-2026-11-02')
 os.makedirs(out, exist_ok=True)
-if os.path.exists(os.path.join(out, 'dice.om9')):
+if os.path.exists(os.path.join(out, 'dice.lamx')):
     raise SystemExit('Output already exists; refusing to overwrite')
 started = time.perf_counter()
 log = open(os.path.join(out, 'timings.jsonl'), 'w', encoding='utf-8', buffering=1)
@@ -29,7 +29,7 @@ faces = [(1,lambda a,b:[a,b,20]),(6,lambda a,b:[a,b,0]),
          (3,lambda a,b:[20,a,b]),(4,lambda a,b:[0,a,b])]
 try:
     record('start', binary=DEBUG_EXE)
-    state = chk(c.tool('om9_new', name='Dice 20mm - 21 recessed pips', benchmark_no_undo=True))
+    state = chk(c.tool('lamynus_new', name='Dice 20mm - 21 recessed pips', benchmark_no_undo=True))
     assert state['benchmark_no_undo'] and state['undo'] == 0
     cmd('Box'); point([0,0,0]); point([20,20,0]); cmd('20')
     record('box')
@@ -51,9 +51,9 @@ try:
         record('face', face=number, seconds=round(time.perf_counter()-face_started,3))
     assert count == 21
     save_started = time.perf_counter()
-    saved = chk(c.tool('om9_save', path=os.path.join(out,'dice.om9')))
+    saved = chk(c.tool('lamynus_save', path=os.path.join(out,'dice.lamx')))
     record('saved', seconds=round(time.perf_counter()-save_started,3), cavities=count, result=saved)
-    chk(c.tool('om9_report', path=os.path.join(out,'dice-report.json')))
+    chk(c.tool('lamynus_report', path=os.path.join(out,'dice-report.json')))
     record('report_written')
 except Exception as error:
     record('failure', error=str(error))

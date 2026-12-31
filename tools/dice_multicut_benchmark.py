@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client
+from lamynus_mcp_client import Client
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--exe', required=True)
@@ -72,9 +72,9 @@ try:
         record('boolean_committed', seconds=round(time.perf_counter()-cut_start, 3))
     after = state()
     assert len(after['objects']) == 1 and not after['benchmark_no_undo']
-    check(c.tool('om9_save', path=str(out / 'dice.om9')))
+    check(c.tool('lamynus_save', path=str(out / 'dice.lamx')))
     record('saved', undo=after['undo'])
-    check(c.tool('om9_report', path=str(out / 'report.json')))
+    check(c.tool('lamynus_report', path=str(out / 'report.json')))
     report = json.loads((out / 'report.json').read_text(encoding='utf-8'))
     brep = report['objects'][0]['geometry']['Brep']
     digest = hashlib.sha256(brep['source'].encode()).hexdigest()
@@ -86,17 +86,17 @@ try:
         volume6 += p[0]*(q[1]*r[2]-q[2]*r[1]) + p[1]*(q[2]*r[0]-q[0]*r[2]) + p[2]*(q[0]*r[1]-q[1]*r[0])
     expected = 8000.0 - 21 * 2 * math.pi * 1.5**3 / 3
     record('geometry', sha256=digest, faces=len(mesh['faces']), mesh_volume=abs(volume6)/6, ideal_volume=expected)
-    undo = check(c.tool('om9_undo'))
+    undo = check(c.tool('lamynus_undo'))
     undone = state()
     assert len(undone['objects']) == (22 if args.mode == 'batch' else 2)
     assert undone['undo'] == after['undo'] - 1
     if args.mode == 'batch': assert {o['id'] for o in undone['objects']} == {body, *cutters}
     record('undo_verified', objects=len(undone['objects']), undo=undone['undo'])
-    check(c.tool('om9_redo'))
+    check(c.tool('lamynus_redo'))
     redone = state()
     assert len(redone['objects']) == 1 and redone['objects'][0]['id'] == after['objects'][0]['id']
     assert redone['undo'] == after['undo']
-    check(c.tool('om9_report', path=str(out / 'redo-report.json')))
+    check(c.tool('lamynus_report', path=str(out / 'redo-report.json')))
     redo_report = json.loads((out / 'redo-report.json').read_text(encoding='utf-8'))
     assert hashlib.sha256(redo_report['objects'][0]['geometry']['Brep']['source'].encode()).hexdigest() == digest
     record('redo_verified', objects=1, sha256=digest)

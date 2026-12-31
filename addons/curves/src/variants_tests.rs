@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! The Matrix 9 sub-options of Polyline, InterpCrv, Rectangle, Circle and Ellipse, step by
-//! step as OM9 sends them, with the geometry they create.
+//! step as Lamynus sends them, with the geometry they create.
 use crate::*;
-use om9_addon_abi::session::{Selected, dist, norm};
-use om9_addon_abi::session::{add, cross};
+use lamynus_addon_abi::session::{Selected, dist, norm};
+use lamynus_addon_abi::session::{add, cross};
 use std::f64::consts::{FRAC_PI_2, PI};
 
 fn ev(command: &str, input: Input, state: &Value, sel: &[Selected]) -> Event {
@@ -27,7 +27,7 @@ fn run_sel(command: &str, inputs: Vec<Input>, sel: &[Selected]) -> Vec<Reply> {
     if let Some(last) = out.last().filter(|r| r.done) {
         let inputs: Vec<Geo> = sel.iter().filter_map(|s| s.exact.clone()).collect();
         let test = std::thread::current().name().unwrap_or("").to_owned();
-        om9_addon_geom::audit::record("curves", &test, command, &inputs, &last.create);
+        lamynus_addon_geom::audit::record("curves", &test, command, &inputs, &last.create);
     }
     out
 }
@@ -874,7 +874,7 @@ fn picks(command: &str, steps: Vec<(Input, Vec<Selected>, Option<Vec3>)>) -> Rep
     assert!(last.done, "{command}: {}", last.prompt);
     let inputs: Vec<Geo> = sel_last.iter().filter_map(|s| s.exact.clone()).collect();
     let test = std::thread::current().name().unwrap_or("").to_owned();
-    om9_addon_geom::audit::record("curves", &test, command, &inputs, &last.create);
+    lamynus_addon_geom::audit::record("curves", &test, command, &inputs, &last.create);
     last
 }
 fn ends(g: &Geo) -> (Vec3, Vec3) {
@@ -1053,7 +1053,7 @@ fn audit_polygon_spiral_helix() {
             assert!((norm(p[k]) - 5.0).abs() < 1e-9);
             assert!((dist(p[k], p[(k + 1) % n]) - side).abs() < 1e-9);
         }
-        om9_addon_geom::audit::record("curves", &format!("polygon_{n}"), POLYGON, &[], &ok(&r).create);
+        lamynus_addon_geom::audit::record("curves", &format!("polygon_{n}"), POLYGON, &[], &ok(&r).create);
     }
     // Spiral along an axis: 3D, radius 2 → 5 over the axis 0 → 10, ends on the radii.
     let g = created(&run(SPIRAL, vec![pt(0.0, 0.0), Input::Point { point: [0.0, 0.0, 10.0] }, text("2"), text("5")]));

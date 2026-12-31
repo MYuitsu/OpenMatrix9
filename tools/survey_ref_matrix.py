@@ -8,7 +8,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "ref/matrix/decompiled-ui/Matrix"
 GHIDRA = ROOT / "ref/matrix/ghidra/Matrix90.exe.c"
 OUT = ROOT / "build" / "ref-matrix-survey.json"
@@ -83,7 +83,7 @@ def survey_ghidra():
 
 def main():
     payload = {
-        "schema": "om9.ref_matrix_survey.v1",
+        "schema": "lamynus.ref_matrix_survey.v1",
         "matrix_dirs": survey_dirs(MATRIX),
     }
     counts, per_area = keyword_census(MATRIX)

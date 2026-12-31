@@ -1,5 +1,5 @@
 # Diagnostic-only registry ownership checks; no product layer policy.
-function Test-OM9ProbeRegistryFacts($Facts,[string]$Probe,[string]$Name='OM9 Layer API Command Probe',[string]$Prefix='OM9LayerApi',[switch]$CleanupCommand) {
+function Test-LamynusProbeRegistryFacts($Facts,[string]$Probe,[string]$Name='Lamynus Layer API Command Probe',[string]$Prefix='LamynusLayerApi',[switch]$CleanupCommand) {
  if($null -eq $Facts -or $Facts.name -cne $Name -or $Facts.dotnet -ne 1 -or $Facts.type -ne 16){return $false}
  try {if([IO.Path]::GetFullPath($Facts.filename) -ine [IO.Path]::GetFullPath($Probe)){return $false}}catch{return $false}
  $expected=@('PrepareFixture','ApplyProbe','FailLayerProbe','FailGeometryProbe','Sample') | ForEach-Object {$Prefix+$_}
@@ -9,7 +9,7 @@ function Test-OM9ProbeRegistryFacts($Facts,[string]$Probe,[string]$Name='OM9 Lay
  foreach($name in $expected){if(-not $Facts.commands.Contains($name) -or $Facts.commands[$name] -cne ('2;'+$name)){return $false}}
  return $true
 }
-function Get-OM9ProbeRegistryFacts($Hive,[string]$Path) {
+function Get-LamynusProbeRegistryFacts($Hive,[string]$Path) {
  $key=$Hive.OpenSubKey($Path)
  if($null -eq $key){return $null}
  try {
@@ -20,7 +20,7 @@ function Get-OM9ProbeRegistryFacts($Hive,[string]$Path) {
   }finally{if($null -ne $commandKey){$commandKey.Dispose()};if($null -ne $pluginKey){$pluginKey.Dispose()}}
  }finally{$key.Dispose()}
 }
-function Assert-OM9PriorProbeOwnership([string]$Directory,[string]$Probe,[string]$PluginId) {
+function Assert-LamynusPriorProbeOwnership([string]$Directory,[string]$Probe,[string]$PluginId) {
  $registration=Get-Content -LiteralPath (Join-Path $Directory 'registration.json') -Raw | ConvertFrom-Json
  $launch=Get-Content -LiteralPath (Join-Path $Directory 'launch.json') -Raw | ConvertFrom-Json
  $report=Get-Content -LiteralPath (Join-Path $Directory 'matrix-api-prerequisite.json') -Raw | ConvertFrom-Json

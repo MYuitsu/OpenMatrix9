@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 inventory = json.loads((ROOT / "docs/analysis/matrix-command-layers.json").read_text(encoding="utf-8"))
 solid = next(menu for menu in inventory["menus"] if menu["name"] == "Solid")
-bindings = (ROOT / "crates/om9-app/src/solid_menu.rs").read_text(encoding="utf-8")
+bindings = (ROOT / "crates/lamynus-app/src/solid_menu.rs").read_text(encoding="utf-8")
 rows = re.findall(
     r'row\(\s*"(OM9-L3-03-18-\d+)",\s*"[^"]*",\s*"[^"]*",\s*"([^"]+)"',
     bindings,
@@ -20,7 +20,7 @@ owners = {icon: owner for owner, icon in rows}
 if len(rows) != 21 or len(owners) != 21:
     raise SystemExit("Solid binding inventory changed; review extractor")
 
-palette_text = (ROOT / "crates/om9-app/src/menu_catalog.rs").read_text(encoding="utf-8")
+palette_text = (ROOT / "crates/lamynus-app/src/menu_catalog.rs").read_text(encoding="utf-8")
 palette_block = palette_text.split("pub const SOLID: &[&str] = &[", 1)[1].split("];", 1)[0]
 palette = set(re.findall(r'"([^"]+)"', palette_block))
 

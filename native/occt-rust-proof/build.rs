@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 fn main() {
     let sdk = PathBuf::from(
-        env::var("OM9_OCCT_SDK").unwrap_or_else(|_| {
+        env::var("LAMYNUS_OCCT_SDK").unwrap_or_else(|_| {
             concat!(env!("CARGO_MANIFEST_DIR"), "/../../build/standalone-deps/occt-8.0.1-sdk").into()
         }),
     );
@@ -47,7 +47,7 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         build.flag("/EHa");
     }
-    build.compile("om9_occt_bridge");
+    build.compile("lamynus_occt_bridge");
 
     println!("cargo:rustc-link-search=native={}", library.display());
     // Modeling, topology, mesh and boolean toolkits the bridge exercises.

@@ -4,15 +4,15 @@ from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     ui=None
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballFrameObjects');doc.UndoMode=1;ui=GumballUI(native)
         check('native frame-object creation bridge exists',hasattr(native,'createGumballFrameObject'))
         for kind in ['Camera','Light']:
@@ -42,7 +42,7 @@ def run():
             ui.select(obj);ui.command('RelocateGumball');ui.command('w20,30,40');ui.command('w21,30,40');ui.command('')
             check(kind+' relocation leaves native properties intact',obj.Placement==baseline[0] and native.gumballState()['frame'][:3]==[20,30,40])
         doc.recompute();path=out/'frame-objects.FCStd';doc.saveAs(str(path));App.closeDocument(doc.Name);opened=App.openDocument(str(path));ui.settle()
-        check('FCStd retains two typed frame objects',sum(o.TypeId in ['OpenMatrix9Gui::GumballCamera','OpenMatrix9Gui::GumballLight'] for o in opened.Objects)==2)
+        check('FCStd retains two typed frame objects',sum(o.TypeId in ['LamynusGui::GumballCamera','LamynusGui::GumballLight'] for o in opened.Objects)==2)
         report['ok']=True
     except Exception:report.update(ok=False,error=traceback.format_exc())
     finally:

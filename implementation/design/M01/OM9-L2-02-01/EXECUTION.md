@@ -1,7 +1,7 @@
 # `OM9-L2-02-01` — execution record (2026-10-19)
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_REVIEW_PENDING`
-**Target:** standalone Rust OM9 · **Workspace:** `H:/OpenMatrix9` · **Head:** `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a`
+**Target:** standalone Rust Lamynus · **Workspace:** `H:/Lamynus` · **Head:** `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a`
 **Active scope:** 10 L3 × 5 L4 = 50 tasks, all `VERIFIED_WITH_EVIDENCE`.
 
 Machine-readable records: `crosswalk.json`, `l4-matrix.json`, `oracles.json`, `api.md`.
@@ -9,7 +9,7 @@ Machine-readable records: `crosswalk.json`, `l4-matrix.json`, `oracles.json`, `a
 ## 1. What this pass added
 
 The semantic rules did not exist as one owner. This pass added
-`crates/om9-core/src/rhino_semantics.rs`:
+`crates/lamynus-core/src/rhino_semantics.rs`:
 
 - `SemanticKind` / `entity_semantic_kind` with Point, Line, Circle, Polyline, Polycurve, NURBS
   curve/surface, trimmed surface, extrusion, mesh, cloud, B-Rep and instance kinds.
@@ -29,14 +29,14 @@ The semantic rules did not exist as one owner. This pass added
   occurrence identity and transform).
 
 Model integration:
-- `om9.trim.surface` and `om9.extrusion` are registered known slots
-  (`crates/om9-core/src/model.rs:100-111`).
+- `lamynus.trim.surface` and `lamynus.extrusion` are registered known slots
+  (`crates/lamynus-core/src/model.rs:100-111`).
 - `Document::validate` calls `rhino_semantics::validate_extension` for known slots
   (`model.rs:716`), so a damaged semantic payload fails archive decode/encode.
 
 Tests added:
-- `crates/om9-core/tests/rhino_semantics.rs` (11 tests for L3-001..010).
-- `crates/om9-archive/tests/rhino_semantics_persistence.rs` (4 persistence tests for trim/extrusion,
+- `crates/lamynus-core/tests/rhino_semantics.rs` (11 tests for L3-001..010).
+- `crates/lamynus-archive/tests/rhino_semantics_persistence.rs` (4 persistence tests for trim/extrusion,
   damaged payload, mesh-vs-BRep across the codec).
 
 ## 2. L4 loop per L3
@@ -56,23 +56,23 @@ Tests added:
 
 ## 3. Commands and observed results
 
-All commands used `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`. Logs are in
+All commands used `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`. Logs are in
 `build/standalone-validation/ui-artifacts/m01-l2-02-01-20261019/`.
 
 | # | Command | Result |
 | --- | --- | --- |
-| 1 | `cargo test -p om9-core -j 2` | exit 0, **385 passed** (374 prior + 11 new), 0 failed |
-| 2 | `cargo test -p om9-archive -j 2` | exit 0, **56 passed** (52 prior + 4 new), 0 failed |
-| 3 | `cargo test -p om9-exchange -j 2` | exit 0, **97 passed**, 0 failed |
-| 4 | `cargo test -p om9-app --features gpu-sphere --test file_lifecycle --test cold_reopen --test cold_layers --test brep_selection -j 2` | exit 0, **38 passed** |
-| 5 | `cargo clippy -p om9-core -p om9-archive --all-targets -j 2 -- -D warnings` | exit 0 |
+| 1 | `cargo test -p lamynus-core -j 2` | exit 0, **385 passed** (374 prior + 11 new), 0 failed |
+| 2 | `cargo test -p lamynus-archive -j 2` | exit 0, **56 passed** (52 prior + 4 new), 0 failed |
+| 3 | `cargo test -p lamynus-exchange -j 2` | exit 0, **97 passed**, 0 failed |
+| 4 | `cargo test -p lamynus-app --features gpu-sphere --test file_lifecycle --test cold_reopen --test cold_layers --test brep_selection -j 2` | exit 0, **38 passed** |
+| 5 | `cargo clippy -p lamynus-core -p lamynus-archive --all-targets -j 2 -- -D warnings` | exit 0 |
 | 6 | `rustfmt --check --edition 2024` on the three touched files | exit 0 |
 | 7 | `cargo test --workspace --no-fail-fast -j 2` | exit 101: **1,199 passed / 170 suites**, 2 known unrelated failures (`mesh_fill`, `ui_events`); see §4 |
 | 8 | `python tools/validate_m00_execution.py --require-ready` | exit 1, `NOT READY` (pre-existing M00 records; no QymCAD code imported) |
 
 New test files:
 
-- `crates/om9-core/tests/rhino_semantics.rs`: `point_line_polyline_and_polycurve_have_distinct_kinds`,
+- `crates/lamynus-core/tests/rhino_semantics.rs`: `point_line_polyline_and_polycurve_have_distinct_kinds`,
   `a_degenerate_line_is_refused_and_never_becomes_a_point_or_polygon`,
   `cubic_nurbs_curve_reports_degree_knots_weights_and_rationality`,
   `closed_and_planar_rules_use_the_stated_tolerance_not_raw_equality`,
@@ -83,7 +83,7 @@ New test files:
   `extrusion_stays_lightweight_and_converts_to_a_closed_brep_with_provenance`,
   `a_mesh_and_an_exact_box_never_share_a_semantic_kind`,
   `block_instances_share_a_definition_but_not_identity_or_transform`.
-- `crates/om9-archive/tests/rhino_semantics_persistence.rs`:
+- `crates/lamynus-archive/tests/rhino_semantics_persistence.rs`:
   `trimmed_surface_semantics_survive_save_and_reopen_without_becoming_untrimmed`,
   `extrusion_semantics_survive_save_and_reopen_and_still_convert`,
   `a_damaged_trim_payload_is_refused_before_publication`,
@@ -94,8 +94,8 @@ New test files:
 `cargo test --workspace --no-fail-fast -j 2` result is recorded in `workspace-all-final.log`
 (**1,199 passed / 170 suites**). Two failures
 were already present in this working tree before this pass and are unrelated to the semantic module
-(`om9-app --test mesh_fill` and `om9-app --test ui_events` still expect the removed CPU painter; the
-ledger records them at `docs/openmatrix9-progress.json:12939`). Every other target passed; the exact
+(`lamynus-app --test mesh_fill` and `lamynus-app --test ui_events` still expect the removed CPU painter; the
+ledger records them at `docs/lamynus-progress.json:12939`). Every other target passed; the exact
 counts are in `2026-10-19-l2-02-01-checks.json`.
 
 ## 5. Explicit deviations / residuals
@@ -118,4 +118,4 @@ counts are in `2026-10-19-l2-02-01-checks.json`.
 - Checks receipt: `implementation/evidence/M01/2026-10-19-l2-02-01-checks.json`
 - Logs: `build/standalone-validation/ui-artifacts/m01-l2-02-01-20261019/`
 - Milestone runtime records: `L2.json` and each `L3-*/l3.json` `runtime_implementation`
-- Ledger: `docs/openmatrix9-progress.json` (`m01-l2-02-01-rhino-nurbs-semantics-2026-10-19`)
+- Ledger: `docs/lamynus-progress.json` (`m01-l2-02-01-rhino-nurbs-semantics-2026-10-19`)

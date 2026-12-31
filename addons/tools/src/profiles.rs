@@ -3,10 +3,10 @@
 //! modes with direct VCH handles), and `BuilderOutsideRingRail` (parametric outer ring shapes
 //! with Top/Side/Bottom VCH arrows & Lock toggle).
 use crate::{fmt, rail_circle, rail_point, rail_radius};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Reply, Selected, Vec3, Want, add, cross, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::path::Path;
+use lamynus_addon_geom::path::Path;
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
 
@@ -28,7 +28,7 @@ pub const PROFILE_SHAPES: &[&str] = &[
     "signet",
 ];
 
-pub use om9_core::outside_rail::{OUTSIDE_RAIL_SHAPES, outside_rail_points, outside_rail_shape_points};
+pub use lamynus_core::outside_rail::{OUTSIDE_RAIL_SHAPES, outside_rail_points, outside_rail_shape_points};
 
 /// Rotate vector `v` about unit axis `k` by `angle_rad` (Rodrigues formula).
 pub(crate) fn rotate_axis(v: Vec3, k: Vec3, angle_rad: f64) -> Vec3 {
@@ -669,29 +669,29 @@ pub fn outside_rail(e: &Event) -> Reply {
     let b = e.number("orr_bottom", 1.5);
     let lock = e.flag("orr_lock", true);
     let selected = e.selection.iter().find(|sel| matches!(sel.exact, Some(Geo::Circle { .. })));
-    let limits = om9_core::budget::Limits::default();
-    let build = || -> om9_core::Result<_> {
-        use om9_core::{geometry::Curve, outside_rail::Outside, ring_rail_shape::RailShape};
-        let source = if let Some(value) = e.settings.get("_om9_outside_source") {
-            serde_json::from_value::<Curve>(value.clone()).map_err(|_| om9_core::Error::Invalid("outside source"))?
+    let limits = lamynus_core::budget::Limits::default();
+    let build = || -> lamynus_core::Result<_> {
+        use lamynus_core::{geometry::Curve, outside_rail::Outside, ring_rail_shape::RailShape};
+        let source = if let Some(value) = e.settings.get("_lamynus_outside_source") {
+            serde_json::from_value::<Curve>(value.clone()).map_err(|_| lamynus_core::Error::Invalid("outside source"))?
         } else if let Some(Geo::Circle {center,x,y,radius})=selected.and_then(|v|v.exact.as_ref()) {
             Curve::Circle {center:*center,x:*x,y:*y,radius:*radius,domain:[0.,TAU],angle_domain:None}
         } else {
-            let diameter=om9_core::ring_size::rail_diameter_mm(e.text("orr_size_system","us"),e.number("orr_ring_size",7.))?;
-            om9_core::ring_size::front_rail([0.;3],diameter)?
+            let diameter=lamynus_core::ring_size::rail_diameter_mm(e.text("orr_size_system","us"),e.number("orr_ring_size",7.))?;
+            lamynus_core::ring_size::front_rail([0.;3],diameter)?
         };
         source.validate(&limits)?;
-        let custom=e.settings.get("_om9_outside_profile")
+        let custom=e.settings.get("_lamynus_outside_profile")
             .map(|v|RailShape::from_json(&v.to_string(),&limits)).transpose()?;
         let profile=Outside {shape:&shape,top:t,side:s,bottom:b,lock,custom:custom.as_ref()};
-        let r=match source {Curve::Circle {radius,..}=>radius,_=>om9_core::curve_ops::arc_length(&source,&limits)?/TAU};
+        let r=match source {Curve::Circle {radius,..}=>radius,_=>lamynus_core::curve_ops::arc_length(&source,&limits)?/TAU};
         Ok((profile.build(&source,&limits)?,r))
     };
     let (contour,r)=match build() {
         Ok(result)=>result,
         Err(err)=>return Reply::ask("Outside Ring Rail: select a valid rail",json!({})).refuse(err.to_string()),
     };
-    let has_rail = selected.is_some() || e.settings.contains_key("_om9_outside_source");
+    let has_rail = selected.is_some() || e.settings.contains_key("_lamynus_outside_source");
     let n = contour.curve;
     let rail_geo = Geo::Nurbs {degree:n.degree, points:n.poles, weights:n.weights, knots:n.knots};
 

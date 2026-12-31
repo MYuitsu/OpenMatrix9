@@ -1,10 +1,10 @@
-use openmatrix9_rust::phase3_modeling::{
+use lamynus_rust::phase3_modeling::{
     InputFacts, Kind, Operation, Reason, Request, Snapshot, capability,
 };
 
 #[test]
 fn empty_kernel_output_is_never_committable() {
-    use openmatrix9_rust::phase3_modeling::validate_result_count;
+    use lamynus_rust::phase3_modeling::validate_result_count;
     assert_eq!(validate_result_count(0), Err(Reason::InvalidTopology));
     for count in [1, 2, 4096, usize::MAX] {
         assert_eq!(validate_result_count(count), Ok(()));
@@ -193,7 +193,7 @@ fn requests_reject_duplicate_empty_or_oversized_identity() {
 }
 #[test]
 fn numeric_surface_options_have_rust_policy() {
-    use openmatrix9_rust::phase3_modeling::surface_options;
+    use lamynus_rust::phase3_modeling::surface_options;
     assert!(surface_options(3, 0, false, 0, 16, 0.01, 2).is_ok());
     assert!(surface_options(3, 6, false, 0, 16, 0.01, 2).is_err());
     assert!(surface_options(3, 5, true, 0, 16, 0.01, 3).is_err());
@@ -208,7 +208,7 @@ fn numeric_surface_options_have_rust_policy() {
 }
 #[test]
 fn join_routes_by_native_kind_in_rust_without_geometry_arrays() {
-    use openmatrix9_rust::phase3_modeling::{Kind, join_uses_surface_adapter};
+    use lamynus_rust::phase3_modeling::{Kind, join_uses_surface_adapter};
     assert!(!join_uses_surface_adapter(Kind::Curve));
     for kind in [
         Kind::Face,

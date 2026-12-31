@@ -45,7 +45,7 @@
 #include <vector>
 #include <functional>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CadModeElement : public SoInt32Element {
     SO_ELEMENT_HEADER(CadModeElement);
 public:
@@ -62,7 +62,7 @@ class CadFaceGate : public SoGroup {
 public:
     SoSFBool cad;
     static void initClass(){SO_NODE_INIT_CLASS(CadFaceGate,SoGroup,"Group");}
-    CadFaceGate(){SO_NODE_CONSTRUCTOR(CadFaceGate);SO_NODE_ADD_FIELD(cad,(true));setName("OM9CadFaceGate");}
+    CadFaceGate(){SO_NODE_CONSTRUCTOR(CadFaceGate);SO_NODE_ADD_FIELD(cad,(true));setName("LamynusCadFaceGate");}
     void GLRender(SoGLRenderAction* action) override{
         if(CadModeElement::value(action->getState())!=1)SoGroup::GLRender(action);
         else if(!cad.getValue()){auto* state=action->getState();state->push();SoDrawStyleElement::set(state,SoDrawStyleElement::LINES);SoGroup::GLRender(action);state->pop();}
@@ -82,7 +82,7 @@ class CadEdgeGate : public SoGroup {
     SoColorPacker packer;
 public:
     static void initClass(){SO_NODE_INIT_CLASS(CadEdgeGate,SoGroup,"Group");}
-    CadEdgeGate(){SO_NODE_CONSTRUCTOR(CadEdgeGate);setName("OM9CadEdgeGate");}
+    CadEdgeGate(){SO_NODE_CONSTRUCTOR(CadEdgeGate);setName("LamynusCadEdgeGate");}
     void GLRender(SoGLRenderAction* action) override{
         auto* state=action->getState();const auto& color=SoLazyElement::getDiffuse(state,0);
         const bool contrast=CadModeElement::value(state)==1&&std::max({color[0],color[1],color[2]})<.12f;
@@ -101,7 +101,7 @@ public:
     int density=-999;
     Base::Color color;
     static void initClass(){SO_NODE_INIT_CLASS(CadIsocurves,SoGroup,"Group");}
-    CadIsocurves(){SO_NODE_CONSTRUCTOR(CadIsocurves);setName("OM9CadIsocurves");}
+    CadIsocurves(){SO_NODE_CONSTRUCTOR(CadIsocurves);setName("LamynusCadIsocurves");}
     void GLRender(SoGLRenderAction* action) override{
         if(CadModeElement::value(action->getState())==1)SoGroup::GLRender(action);
     }
@@ -144,7 +144,7 @@ void unwrap(SoGroup* root,std::unordered_set<SoNode*>& visited){
         if(auto* gate=dynamic_cast<CadFaceGate*>(child)){if(gate->getNumChildren())root->replaceChild(i,gate->getChild(0));}
         else if(auto* gate=dynamic_cast<CadEdgeGate*>(child)){if(gate->getNumChildren())root->replaceChild(i,gate->getChild(0));}
         else if(dynamic_cast<CadIsocurves*>(child))root->removeChild(i);
-        else if(child->getName()==SbName("OM9CadOriginalOverride"))root->removeChild(i);
+        else if(child->getName()==SbName("LamynusCadOriginalOverride"))root->removeChild(i);
         else if(auto* group=dynamic_cast<SoGroup*>(child))unwrap(group,visited);
     }
 }
@@ -178,7 +178,7 @@ void addIso(const TopoDS_Face& face,const Handle(Geom_Surface)& surface,bool u,d
         GeomAdaptor_Curve adaptor(curve,a,b);GCPnts_QuasiUniformDeflection points(adaptor,0.005,a,b);
         if(!points.IsDone()||points.NbPoints()<2)continue;
         // Bound preview complexity without silently generating an enormous scene.
-        if(points.NbPoints()>65536||coords.size()+points.NbPoints()>2000000)throw Standard_Failure("OM9 isocurve preview exceeds display limit");
+        if(points.NbPoints()>65536||coords.size()+points.NbPoints()>2000000)throw Standard_Failure("Lamynus isocurve preview exceeds display limit");
         if(points.Value(1).Distance(points.Value(points.NbPoints()))<1e-10&&points.NbPoints()==2)continue;
         lengths.push_back(points.NbPoints());for(int j=1;j<=points.NbPoints();++j){auto p=points.Value(j);coords.emplace_back(float(p.X()),float(p.Y()),float(p.Z()));}
     }
@@ -194,11 +194,11 @@ void rebuild(CadIsocurves* overlay,const TopoDS_Shape& shape,int density,const B
             auto surface=BRep_Tool::Surface(face);auto basis=surface;if(auto trimmed=Handle(Geom_RectangularTrimmedSurface)::DownCast(basis);!trimmed.IsNull())basis=trimmed->BasisSurface();
             auto spline=Handle(Geom_BSplineSurface)::DownCast(basis);
             auto us=parameters(u0,u1,spline,true,density),vs=parameters(v0,v1,spline,false,density);
-            if(us.size()+vs.size()>4096)throw Standard_Failure("OM9 isocurve preview exceeds parameter limit");
+            if(us.size()+vs.size()>4096)throw Standard_Failure("Lamynus isocurve preview exceeds parameter limit");
             for(double u:us)addIso(face,surface,true,u,v0,v1,coords,lengths);
             for(double v:vs)addIso(face,surface,false,v,u0,u1,coords,lengths);
         }
-    }catch(const Standard_Failure& error){coords.clear();lengths.clear();Base::Console().warning("OM9 isocurve preview unavailable: {}\n",error.GetMessageString());}
+    }catch(const Standard_Failure& error){coords.clear();lengths.clear();Base::Console().warning("Lamynus isocurve preview unavailable: {}\n",error.GetMessageString());}
     auto* sep=new SoSeparator;sep->renderCaching=SoSeparator::OFF;
     auto* light=new SoLightModel;light->model=SoLightModel::BASE_COLOR;sep->addChild(light);
     auto* tint=new SoBaseColor;const bool dark=std::max({color.r,color.g,color.b})<.12f;tint->rgb.setValue(dark?.8f:color.r,dark?.8f:color.g,dark?.8f:color.b);sep->addChild(tint);
@@ -221,8 +221,8 @@ void adaptCadProviders(Gui::Document* doc,const std::map<std::string,std::string
         auto* object=objectProvider?objectProvider->getObject():nullptr;
         // Links forward override writes; only the canonical source owns a mode.
         const bool forwards=object&&object->getLinkedObject(true)!=object;
-        if(external&&!forwards){auto* root=base->getRoot();bool remembered=false;for(int i=0;i<root->getNumChildren();++i)if(root->getChild(i)->getName()==SbName("OM9CadOriginalOverride"))remembered=true;
-            if(!remembered){auto* note=new SoInfo;note->setName("OM9CadOriginalOverride");auto mode=originalModes.find(doc->getDocument()->getName());note->string=(mode==originalModes.end()?base->getOverrideMode():mode->second).c_str();root->addChild(note);}
+        if(external&&!forwards){auto* root=base->getRoot();bool remembered=false;for(int i=0;i<root->getNumChildren();++i)if(root->getChild(i)->getName()==SbName("LamynusCadOriginalOverride"))remembered=true;
+            if(!remembered){auto* note=new SoInfo;note->setName("LamynusCadOriginalOverride");auto mode=originalModes.find(doc->getDocument()->getName());note->string=(mode==originalModes.end()?base->getOverrideMode():mode->second).c_str();root->addChild(note);}
         }
         if(auto* p=dynamic_cast<Gui::ViewProviderDocumentObject*>(base);p&&p->getObject())if(auto* linked=p->getObject()->getLinkedObject(true);linked&&linked->getDocument()!=doc->getDocument())adapt(Gui::Application::Instance->getDocument(linked->getDocument()),true);
     }
@@ -234,11 +234,11 @@ void adaptCadProviders(Gui::Document* doc,const std::map<std::string,std::string
         auto* display=dynamic_cast<SoGroup*>(provider->getDisplayMaskMode("Flat Lines"));if(!display)continue;
         CadIsocurves* overlay=nullptr;for(int i=0;i<display->getNumChildren();++i)if(auto* n=dynamic_cast<CadIsocurves*>(display->getChild(i)))overlay=n;
         if(!overlay){overlay=new CadIsocurves;display->addChild(overlay);}
-        int density=1;if(auto* p=dynamic_cast<App::PropertyInteger*>(provider->getPropertyByName("OM9IsoCurveDensity")))density=int(p->getValue());
+        int density=1;if(auto* p=dynamic_cast<App::PropertyInteger*>(provider->getPropertyByName("LamynusIsoCurveDensity")))density=int(p->getValue());
         Base::Color color(0.8f,0.8f,0.8f);if(auto* p=dynamic_cast<App::PropertyColor*>(provider->getPropertyByName("LineColor")))color=p->getValue();
         auto shape=prop->getValue();shape.Location(TopLoc_Location()); // Provider already applies object placement.
         if(!shape.IsSame(overlay->snapshot)||density!=overlay->density||color!=overlay->color){
-            if(density>32)Base::Console().warning("OM9 displays at most density 32; requested density {} is retained.\n",density);
+            if(density>32)Base::Console().warning("Lamynus displays at most density 32; requested density {} is retained.\n",density);
             rebuild(overlay,shape,std::min(density,32),color);overlay->density=density;
         }
     }
@@ -254,7 +254,7 @@ void restoreCadProviders(){
         for(auto* p:gui->getViewProvidersOfType(Gui::ViewProvider::getClassTypeId())){
             providers.push_back(p);auto* root=p->getRoot();
             for(int i=0;i<root->getNumChildren();++i)
-                if(auto* note=dynamic_cast<SoInfo*>(root->getChild(i));note&&note->getName()==SbName("OM9CadOriginalOverride")){
+                if(auto* note=dynamic_cast<SoInfo*>(root->getChild(i));note&&note->getName()==SbName("LamynusCadOriginalOverride")){
                     auto* vp=dynamic_cast<Gui::ViewProviderDocumentObject*>(p);auto* obj=vp?vp->getObject():nullptr;
                     if(!obj||obj->getLinkedObject(true)==obj)modes.emplace_back(p,note->string.getValue().getString());
                 }

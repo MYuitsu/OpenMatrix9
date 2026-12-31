@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/{model,transaction}.rs`. Reuse decision: **ADD the group record and its two mutations; REUSE the identity ledger**.
+Implementation owner: `crates/lamynus-core/src/{model,transaction}.rs`. Reuse decision: **ADD the group record and its two mutations; REUSE the identity ledger**.
 
 Oracle — positive: *Group rồi ungroup không đổi hình học và ID; xoá thành viên cuối thì group tự mất.*
 Negative: *Thành viên không tồn tại/lặp/rỗng bị từ chối; GroupId đã nghỉ không được cấp lại.*
@@ -27,7 +27,7 @@ Mutation::{GroupCreate, GroupDelete} { document, expected_revision, .. }
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_007 -> 5 passed`
+- `cargo test -p lamynus-core --test document_graph l3_007 -> 5 passed`
 
 ## 4. Evidence
 

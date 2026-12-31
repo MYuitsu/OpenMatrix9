@@ -14,7 +14,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 DOTNET = ROOT / "ref/rhino5/dnspy/Rhino_DotNet"
 COMMON = ROOT / "ref/rhino5/dnspy/RhinoCommon"
 OUT = ROOT / "build" / "ref-rhino5-gem-usability.json"
@@ -61,7 +61,7 @@ def scan(base):
 
 
 def main():
-    payload = {"schema": "om9.ref_rhino5_gem_usability.v1"}
+    payload = {"schema": "lamynus.ref_rhino5_gem_usability.v1"}
 
     dotnet = scan(DOTNET)
     common = scan(COMMON)

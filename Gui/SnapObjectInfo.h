@@ -4,7 +4,7 @@
 #include <TopoDS_Shape.hxx>
 #include <string>
 namespace App { class DocumentObject; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct SnapObjectInfo {
     unsigned kind=9;
     bool native_cad=false,preview=false;

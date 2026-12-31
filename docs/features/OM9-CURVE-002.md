@@ -1,11 +1,11 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-002](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-002-line.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-002](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-002-line.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-CURVE-002 — Line
 
 Status: PARTIAL. Original public command: `Line`.
 
-Reference: `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-002-line.md`. Use the existing spec without PDF rereading.
+Reference: `ref/matrix9/Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-002-line.md`. Use the existing spec without PDF rereading.
 
 ## Spec-derived behavior
 

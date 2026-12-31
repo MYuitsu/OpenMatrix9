@@ -30,8 +30,8 @@ class TimestampReleaseTests(unittest.TestCase):
         (plugin / 'bin').mkdir(parents=True)
         payload = {
             'InitGui.py': b'# package fixture',
-            'bin/OpenMatrix9Gui.pyd': b'native package fixture',
-            'bin/OM9ThreeDmImportWorker.exe': b'worker package fixture',
+            'bin/LamynusGui.pyd': b'native package fixture',
+            'bin/LamynusThreeDmImportWorker.exe': b'worker package fixture',
         }
         for path, data in payload.items():
             (plugin / path).write_bytes(data)
@@ -39,8 +39,8 @@ class TimestampReleaseTests(unittest.TestCase):
             'ok': True, 'version': version,
             'release_metadata_sha256': hashlib.sha256((source / 'release.json').read_bytes()).hexdigest(),
             'host': 'Official FreeCAD 1.1.4 Windows x64',
-            'plugin_sha256': hashlib.sha256(payload['bin/OpenMatrix9Gui.pyd']).hexdigest(),
-            'worker_sha256': hashlib.sha256(payload['bin/OM9ThreeDmImportWorker.exe']).hexdigest(),
+            'plugin_sha256': hashlib.sha256(payload['bin/LamynusGui.pyd']).hexdigest(),
+            'worker_sha256': hashlib.sha256(payload['bin/LamynusThreeDmImportWorker.exe']).hexdigest(),
         }))
         result = subprocess.run([
             sys.executable, str(source / 'tools/build-launcher-bundle.py'),
@@ -54,20 +54,20 @@ class TimestampReleaseTests(unittest.TestCase):
     def test_timestamp_version_produces_installable_named_bundle(self):
         result, root = self.build('0.3.4-202610121234')
         self.assertEqual(result.returncode, 0, result.stderr)
-        archive = root / 'OpenMatrix9-0.3.4-202610121234-SetupLauncher-Windows-x64.zip'
+        archive = root / 'Lamynus-0.3.4-202610121234-SetupLauncher-Windows-x64.zip'
         self.assertTrue(archive.is_file())
         with zipfile.ZipFile(archive) as package:
             manifest = json.loads(package.read('launcher-manifest.json'))
             self.assertEqual(manifest['version'], '0.3.4-202610121234')
-            self.assertEqual(package.read('OpenMatrix9/bin/OpenMatrix9Gui.pyd'), b'native package fixture')
-            evidence = json.loads(package.read('OpenMatrix9/release-validation.json'))
+            self.assertEqual(package.read('Lamynus/bin/LamynusGui.pyd'), b'native package fixture')
+            evidence = json.loads(package.read('Lamynus/release-validation.json'))
             self.assertEqual(evidence['version'], manifest['version'])
             self.assertEqual(evidence['release_metadata_sha256'], hashlib.sha256((root / 'source/release.json').read_bytes()).hexdigest())
 
     def test_legacy_release_remains_installable(self):
         result, root = self.build('0.0.3')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((root / 'OpenMatrix9-0.0.3-SetupLauncher-Windows-x64.zip').is_file())
+        self.assertTrue((root / 'Lamynus-0.0.3-SetupLauncher-Windows-x64.zip').is_file())
 
     def test_invalid_date_and_noncanonical_versions_are_rejected(self):
         for version in ['0.3.4-202602291200', '0.3.4-202613011200',

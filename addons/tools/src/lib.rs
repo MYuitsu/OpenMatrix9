@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The Matrix-style **Tools** menu for OM9: ring rails and profiles (ring rail, profile
+//! The Matrix-style **Tools** menu for Lamynus: ring rails and profiles (ring rail, profile
 //! placer, outside rail, custom rails, four-rail profile, profile, merge and end cap), smart
 //! targets and smart blends, metal weights, ring resizer, surface pullback, findings
 //! libraries (our own parametric parts), image trace, object checker, mesh repair, reducer
@@ -9,15 +9,15 @@
 //! Ring rails follow the Matrix habit: the finger circle lies in the Front view (world XZ)
 //! around the origin, the ring axis is world Y.
 #![allow(clippy::too_many_arguments, clippy::type_complexity)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, ObjectMatrix, Replacement, Reply, Selected, SelectedMesh,
     TransformOp, Vec3, Want, add, apply, cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Flow, Show, load, save};
-use om9_addon_geom::csg::{self, Op};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::{Path, Target, frame_matrix};
-use om9_addon_geom::{interpolate, nurbs, section, shapes};
+use lamynus_addon_geom::cmd::{Flow, Show, load, save};
+use lamynus_addon_geom::csg::{self, Op};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::{Path, Target, frame_matrix};
+use lamynus_addon_geom::{interpolate, nurbs, section, shapes};
 // serde traits are used directly inside tool submodules
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
@@ -149,7 +149,7 @@ impl Interactive for Tools {
 
 /// Inner diameter (mm) of a ring size: US/Canada, ISO (inner circumference) or diameter/VNM (mm).
 pub fn inner_diameter(system: &str, size: f64) -> f64 {
-    if let Ok(d)=om9_core::ring_size::rail_diameter_mm(system,size){return d;}
+    if let Ok(d)=lamynus_core::ring_size::rail_diameter_mm(system,size){return d;}
     match system {
         "diameter" | "vnm" => size,
         "iso" => size / PI,
@@ -306,20 +306,20 @@ pub fn ring_rail(e: &Event) -> Reply {
     // Custom source travels in the bounded session state. The sampled ABI
     // polyline is display-only; the host validates and publishes the exact
     // shared-core curve, never this outline.
-    if let Some(value) = e.settings.get("_om9_ring_rail_shape") {
-        let result = (|| -> om9_core::Result<_> {
-            let limits = om9_core::budget::Limits::default();
-            let shape = om9_core::ring_rail_shape::RailShape::from_json(&value.to_string(), &limits)?;
-            let diameter = om9_core::ring_size::rail_diameter_mm(e.text("rr_size_system", "vnm"), e.number("rr_ring_size", 18.))?;
+    if let Some(value) = e.settings.get("_lamynus_ring_rail_shape") {
+        let result = (|| -> lamynus_core::Result<_> {
+            let limits = lamynus_core::budget::Limits::default();
+            let shape = lamynus_core::ring_rail_shape::RailShape::from_json(&value.to_string(), &limits)?;
+            let diameter = lamynus_core::ring_size::rail_diameter_mm(e.text("rr_size_system", "vnm"), e.number("rr_ring_size", 18.))?;
             let center = [e.number("rr_center_x", 0.), e.number("rr_center_y", 0.), e.number("rr_center_z", 0.)];
             let curve = shape.sized_curve(diameter, center, "front", 1., &limits)?;
-            let points = om9_core::surface_kernel::sample_curve(&curve, 129, &limits)?;
+            let points = lamynus_core::surface_kernel::sample_curve(&curve, 129, &limits)?;
             Ok((curve, points, diameter, shape.name().to_owned()))
         })();
         return match result {
             Ok((curve, points, diameter, name)) => {
                 let mut reply = Reply::ask(format!("Ring Rail: {name}, {} mm inside circumference. Enter to create", fmt(PI * diameter)),
-                    json!({"_om9_ring_rail_curve": curve})).want(Want::Objects);
+                    json!({"_lamynus_ring_rail_curve": curve})).want(Want::Objects);
                 if matches!(e.input, Input::Enter) { reply.done = true; }
                 else { reply.preview = vec![Geo::Polyline { points, closed: true }]; }
                 reply
@@ -332,11 +332,11 @@ pub fn ring_rail(e: &Event) -> Reply {
         "Ring Rail",
         "choose the size in the builder, Enter",
         || {
-            let diameter = om9_core::ring_size::rail_diameter_mm(e.text("rr_size_system", "vnm"), e.number("rr_ring_size", 18.0))
+            let diameter = lamynus_core::ring_size::rail_diameter_mm(e.text("rr_size_system", "vnm"), e.number("rr_ring_size", 18.0))
                 .map_err(|error| error.to_string())?;
             let center = [e.number("rr_center_x", 0.), e.number("rr_center_y", 0.), e.number("rr_center_z", 0.)];
-            let curve = om9_core::ring_size::front_rail(center, diameter).map_err(|error| error.to_string())?;
-            let om9_core::geometry::Curve::Circle { center, x, y, radius, .. } = curve else { unreachable!() };
+            let curve = lamynus_core::ring_size::front_rail(center, diameter).map_err(|error| error.to_string())?;
+            let lamynus_core::geometry::Curve::Circle { center, x, y, radius, .. } = curve else { unreachable!() };
             Ok((
                 vec![Geo::Circle { center, x, y, radius }],
                 format!(
@@ -378,7 +378,7 @@ fn profile(e: &Event) -> Reply {
                 points: c.points.clone(),
                 closed: true,
             });
-            let mut nc = om9_addon_geom::exact::Nc::from_geo(&src).ok_or("unsupported profile")?;
+            let mut nc = lamynus_addon_geom::exact::Nc::from_geo(&src).ok_or("unsupported profile")?;
             let x = unit(sub(c.points[1], c.points[0]));
             let frame = Frame::new(o, n, x);
             let mut low = [f64::INFINITY; 2];
@@ -390,15 +390,20 @@ fn profile(e: &Event) -> Reply {
                     high[j] = high[j].max(q[j]);
                 }
             }
-            let base = frame.point([(low[0] + high[0]) * 0.5, low[1], 0.]);
+            // The sample centroid used to construct the frame is not necessarily
+            // the bounding-box midpoint. Fit and Origin must use the same anchor.
+            let mid = (low[0] + high[0]) * 0.5;
+            let base = frame.point([mid, low[1], 0.]);
             if e.flag("prof_fit", false) {
                 if (0..2).any(|i| high[i] - low[i] < 1e-9) {
                     return Err("degenerate profile".into());
                 }
+                let sx = w / (high[0] - low[0]);
+                let sy = h / (high[1] - low[1]);
                 for p in &mut nc.points {
-                    let mut q = frame.local(om9_addon_geom::exact::euclid(*p));
-                    q[0] *= w / (high[0] - low[0]);
-                    q[1] = (q[1] - low[1]) * h / (high[1] - low[1]) + low[1];
+                    let mut q = frame.local(lamynus_addon_geom::exact::euclid(*p));
+                    q[0] = (q[0] - mid) * sx + mid;
+                    q[1] = (q[1] - low[1]) * sy + low[1];
                     let pt = frame.point(q);
                     for j in 0..3 {
                         p[j] = pt[j] * p[3];
@@ -517,7 +522,7 @@ fn end_cap(e: &Event) -> Reply {
             }
             // A rational quadratic quarter ellipse at each pole retains the
             // original profile (including its knots and weights) at the seam.
-            use om9_addon_geom::exact::{Nc, euclid};
+            use lamynus_addon_geom::exact::{Nc, euclid};
             if !amount.is_finite() || amount <= 0.0 || e.selection.len() != 1 {
                 return Err("select one profile and a positive cap length".into());
             }
@@ -832,10 +837,10 @@ pub fn join_curves(pieces: &[Vec<Vec3>], tol: f64) -> Vec<(Vec<Vec3>, bool)> {
     out
 }
 
-// The add-on ABI cannot publish a dependency recipe. Interactive OM9 dispatch
+// The add-on ABI cannot publish a dependency recipe. Interactive Lamynus dispatch
 // intercepts this command before invoking the package (Controller::create_join_history).
 fn join(e: &Event) -> Reply {
-    let prompt = "Join History requires the OM9 History controller";
+    let prompt = "Join History requires the Lamynus History controller";
     let r = Reply::ask(prompt, json!({})).want(Want::Objects);
     if matches!(e.input, Input::Start) { r } else { r.refuse(prompt) }
 }
@@ -843,9 +848,9 @@ fn join(e: &Event) -> Reply {
 // ---- metal weights ---------------------------------------------------------------------------
 
 fn metal_weights(e: &Event) -> Reply {
-    let reply = Reply::ask("Metal Weights requires source-based measurement in OM9", json!({}));
+    let reply = Reply::ask("Metal Weights requires source-based measurement in Lamynus", json!({}));
     if matches!(e.input, Input::Enter) {
-        reply.refuse("Metal Weights requires source-based measurement in OM9")
+        reply.refuse("Metal Weights requires source-based measurement in Lamynus")
     } else {
         reply
     }
@@ -939,7 +944,7 @@ pub fn finding(kind: &str, size: f64) -> Mesh {
 
 fn library(e: &Event) -> Reply {
     if !e.flag("lib_procedural",false) {
-        return Reply::ask("Choose a local 3DM item in the library or enable OM9 parametric items",json!({}));
+        return Reply::ask("Choose a local 3DM item in the library or enable Lamynus parametric items",json!({}));
     }
     let settings = e.command == SETTINGS_LIBRARY;
     let (p, label) = if settings {
@@ -1567,7 +1572,7 @@ fn object_on_curve(e: &Event) -> Reply {
             return Reply::ask(label, json!({})).want(Want::Objects).refuse("Gem Tops requires a known table");
         }
     } else if tops {
-        return Reply::ask(label, json!({})).want(Want::Objects).refuse("Gem Tops requires one OM9 gem");
+        return Reply::ask(label, json!({})).want(Want::Objects).refuse("Gem Tops requires one Lamynus gem");
     }
     let start_s = start * path.length();
     // The culet points along local -Z. Keep +Z toward the table and project
@@ -1719,7 +1724,7 @@ fn transform_wire(
     let pivot = path.at(h);
     let end = path.at(b);
     let rotate =
-        |q: Vec3, t: f64| apply(&om9_addon_abi::session::rotation(pivot, axis, angle * t), q);
+        |q: Vec3, t: f64| apply(&lamynus_addon_abi::session::rotation(pivot, axis, angle * t), q);
     let mut s = 0.;
     let mut out = Vec::with_capacity(points.len());
     for (i, &q) in points.iter().enumerate() {

@@ -8,12 +8,12 @@
 //! - Section: `Select objects for section. Press Enter when done`, then `Start of section`,
 //!   `End of section`, again and again: section curves of surfaces, solids and meshes, and
 //!   points where the plane crosses curves.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Reply, Vec3, Want, add, cross, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{load, save};
-use om9_addon_geom::pick::CurveRef;
-use om9_addon_geom::section;
+use lamynus_addon_geom::cmd::{load, save};
+use lamynus_addon_geom::pick::CurveRef;
+use lamynus_addon_geom::section;
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, Serialize, Deserialize)]
@@ -26,6 +26,16 @@ struct State {
 /// Where a curve crosses the plane (`o`, `n`): every crossing parameter.
 fn crossings(c: &CurveRef, o: Vec3, n: Vec3) -> Vec<f64> {
     let f = |t: f64| dot(sub(c.at(t), o), n);
+    // On an exact segment the signed distance is affine. Two endpoint
+    // distances suffice even for a hit at an endpoint. A coplanar segment
+    // has no isolated crossing and must not emit a point per sample.
+    if matches!(c.exact, Some(Geo::Line { .. })) {
+        let (a, b) = (f(0.0), f(1.0));
+        if a == b || (a > 0.0 && b > 0.0) || (a < 0.0 && b < 0.0) {
+            return Vec::new();
+        }
+        return vec![a / (a - b)];
+    }
     let steps = 1024;
     let mut out = Vec::new();
     let mut prev = f(0.0);
@@ -94,7 +104,7 @@ fn profile(e: &Event, a: Vec3, b: Vec3) -> Result<Geo, String> {
             end: pts[1],
         });
     }
-    om9_addon_geom::interpolate(&pts, 3, true)
+    lamynus_addon_geom::interpolate(&pts, 3, true)
         .ok_or_else(|| "No profile through these points".to_owned())
 }
 
@@ -124,7 +134,8 @@ fn cut(e: &Event, a: Vec3, b: Vec3) -> Result<Vec<Geo>, String> {
 fn run(e: &Event, csec: bool) -> Reply {
     let label = if csec { "CSec" } else { "Section" };
     let mut st: State = load(e);
-    if !st.selected {
+    let selecting = !st.selected;
+    if selecting {
         let enough = if csec {
             CurveRef::all(e).len() >= 2
         } else {
@@ -180,7 +191,9 @@ fn run(e: &Event, csec: bool) -> Reply {
                 st.made.pop();
             }
         }
-        Input::Enter => {
+        // The first Enter confirms the sources. Only an Enter in the
+        // point phase finishes the command.
+        Input::Enter if !selecting => {
             if st.made.is_empty() {
                 return Reply::finish(Vec::new()).say(format!("{label}: nothing made"));
             }

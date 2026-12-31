@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-017`
 - Authored script: `! _OrientOnCrv`
 - Menu: Transform ▸ Orient on Curve (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
 
 ## What the row does
 
@@ -35,7 +35,7 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_017_orient_on_curve_follows_the_tangent`
-- `cargo test -p om9-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_017_orient_on_curve_follows_the_tangent`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
 
 The golden case: path (0,0,0)->(10,0,0), box 0..2, point (5,2,0) -> the reference point snaps to (5,0,0) and the local X axis is (1,0,0), one Undo entry.

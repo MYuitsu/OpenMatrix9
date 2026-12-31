@@ -2,22 +2,22 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os, json, traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']); report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value: raise AssertionError(name)
 def run():
     try:
-        import Part, Mesh, OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import Part, Mesh, LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('SnapClassifier')
         cad=doc.addObject('Part::Feature','CAD'); cad.Shape=Part.makeBox(2,3,4)
-        cad.addProperty('App::PropertyInteger','OM9GeometryKind');cad.OM9GeometryKind=4
+        cad.addProperty('App::PropertyInteger','LamynusGeometryKind');cad.LamynusGeometryKind=4
         cad.Shape.tessellate(0.1)
         info=json.loads(native.classifySnap3dm(doc.Name,cad.Name))
         check('cad_with_render_mesh_remains_cad',info['kind']==3 and info['native_cad'] and info['display_mesh_state']=='present' and info['eligible_modes']&2)
         mesh=doc.addObject('Mesh::Feature','Mesh');mesh.Mesh=Mesh.Mesh([((0,0,0),(1,0,0),(0,1,0))])
-        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','OM9CloudPoints');cloud.OM9CloudPoints=[App.Vector(1,2,3)]
+        cloud=doc.addObject('App::FeaturePython','Cloud');cloud.addProperty('App::PropertyVectorList','LamynusCloudPoints');cloud.LamynusCloudPoints=[App.Vector(1,2,3)]
         class Poison:
             def __getattr__(self,name):
                 if name in ('Points','Vertexes','Edges'): raise AssertionError('Heavy accessor read: '+name)

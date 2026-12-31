@@ -1,4 +1,4 @@
-"""Run the opt-in real-window OM9 sphere/Boolean audit; no desktop privileges needed.
+"""Run the opt-in real-window Lamynus sphere/Boolean audit; no desktop privileges needed.
 
 Only disposable audit processes are launched. Python supplies Windows process/environment
 orchestration and analysis; CAD, UI replay, timing markers and geometry stay in Rust.
@@ -290,7 +290,7 @@ def analyze_viewport(rows,path,start):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/om9.exe"))
+    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/lamynus.exe"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--analyze-only", action="store_true")
     parser.add_argument("--motion-comparison", action="store_true", help="compare baseline Light with optimized pointer-event handling and transient render targets")
@@ -322,24 +322,24 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
         executable=args.exe.resolve(strict=True)
         fingerprint=hashlib.sha256(executable.read_bytes()).hexdigest()
-        source_paths=["crates/om9-app/src/ui/sphere_boolean_audit.rs","crates/om9-app/src/ui.rs",
-                      "crates/om9-app/src/display.rs","crates/om9-app/src/gpu_viewport.rs",
-                      "crates/om9-app/src/session.rs","crates/om9-app/src/session/solid.rs",
-                      "crates/om9-app/src/session/topology_remesh.rs","crates/om9-app/src/session/plugins.rs",
-                      "crates/om9-scene/src/scene.rs",
-                      "crates/om9-native-owner/src/lib.rs","crates/om9-app/src/frame_scheduler.rs",
-                      "crates/om9-core/src/brep.rs","crates/om9-core/src/transaction.rs","crates/om9-scene/src/scene/admission.rs",
-                      "crates/om9-app/src/session/boolean_union_worker.rs","crates/om9-scene/src/camera.rs",
-                      "crates/om9-core/src/transaction/undo_memory.rs","crates/om9-native-owner/src/system_memory.rs",
-                      "crates/om9-app/src/ui/undo_settings.rs","tools/benchmark_sphere_viewport.py",
-                      "crates/om9-app/src/session/boolean_union_worker/mesh_preview.rs",
-                      "crates/om9-kernel/src/editing.rs","crates/om9-kernel/src/editing_bridge.cpp",
-                      "crates/om9-kernel/src/transform_bridge.cpp","crates/om9-kernel/src/brep_snapshot.hxx",
-                       "crates/om9-kernel/src/brep/intermediate.rs","crates/om9-kernel/src/brep.rs",
-                       "crates/om9-render/src/lib.rs","crates/om9-render/src/scene.rs","crates/om9-render/src/normals.rs",
-                       "crates/om9-core/src/transaction/retained_projection_cache.rs",
-                       "crates/om9-core/src/transaction/cache_pressure.rs",
-                       "crates/om9-core/src/transaction/memory_diagnostics.rs"]
+        source_paths=["crates/lamynus-app/src/ui/sphere_boolean_audit.rs","crates/lamynus-app/src/ui.rs",
+                      "crates/lamynus-app/src/display.rs","crates/lamynus-app/src/gpu_viewport.rs",
+                      "crates/lamynus-app/src/session.rs","crates/lamynus-app/src/session/solid.rs",
+                      "crates/lamynus-app/src/session/topology_remesh.rs","crates/lamynus-app/src/session/plugins.rs",
+                      "crates/lamynus-scene/src/scene.rs",
+                      "crates/lamynus-native-owner/src/lib.rs","crates/lamynus-app/src/frame_scheduler.rs",
+                      "crates/lamynus-core/src/brep.rs","crates/lamynus-core/src/transaction.rs","crates/lamynus-scene/src/scene/admission.rs",
+                      "crates/lamynus-app/src/session/boolean_union_worker.rs","crates/lamynus-scene/src/camera.rs",
+                      "crates/lamynus-core/src/transaction/undo_memory.rs","crates/lamynus-native-owner/src/system_memory.rs",
+                      "crates/lamynus-app/src/ui/undo_settings.rs","tools/benchmark_sphere_viewport.py",
+                      "crates/lamynus-app/src/session/boolean_union_worker/mesh_preview.rs",
+                      "crates/lamynus-kernel/src/editing.rs","crates/lamynus-kernel/src/editing_bridge.cpp",
+                      "crates/lamynus-kernel/src/transform_bridge.cpp","crates/lamynus-kernel/src/brep_snapshot.hxx",
+                       "crates/lamynus-kernel/src/brep/intermediate.rs","crates/lamynus-kernel/src/brep.rs",
+                       "crates/lamynus-render/src/lib.rs","crates/lamynus-render/src/scene.rs","crates/lamynus-render/src/normals.rs",
+                       "crates/lamynus-core/src/transaction/retained_projection_cache.rs",
+                       "crates/lamynus-core/src/transaction/cache_pressure.rs",
+                       "crates/lamynus-core/src/transaction/memory_diagnostics.rs"]
         receipt={"exe":str(executable),"sha256":fingerprint,"pairs":args.pairs,"repeats":args.repeats,
                  "profile_commit":args.profile_commit,"profile_request":args.profile_request,
                  "viewport_only":args.viewport_only,
@@ -351,7 +351,7 @@ def main():
                  "resources":args.resources,"timeout_seconds":args.timeout_seconds,
                  "profile_commit":args.profile_commit,"profile_request":args.profile_request,
                  "present_mode_override":args.present_mode,"wgpu_backend_override":os.environ.get("WGPU_BACKEND"),
-                 "frame_latency_override":os.environ.get("OM9_FRAME_LATENCY"),
+                 "frame_latency_override":os.environ.get("LAMYNUS_FRAME_LATENCY"),
                  "source_sha256":{p:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in source_paths}}
         (args.output/"binary.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
         runs=([(p,"shaded") for p in ["baseline","motion","motion","baseline","baseline","motion"]]
@@ -381,36 +381,36 @@ def main():
             if args.selection_comparison: suffix=f"-selection-{selection}"
             path=(args.output/f"{index:02d}-{profile}{suffix}-{display}.jsonl").resolve()
             env=os.environ.copy()
-            env.pop("OM9_SPHERE_VIEWPORT_AUDIT",None)
-            if args.viewport_only:env['OM9_SPHERE_VIEWPORT_AUDIT']='1'
-            if args.viewport_only:env['OM9_VIEWPORT_SCREENSHOT_PATH']=str(path.with_suffix('.png'))
-            env.pop("OM9_SPHERE_BOOLEAN_AUDIT_RESOURCES",None)
-            if args.resources:env["OM9_SPHERE_BOOLEAN_AUDIT_RESOURCES"]="1"
-            env.pop("OM9_SPHERE_BOOLEAN_AUDIT_TIMEOUT_SECS",None)
-            if args.timeout_seconds is not None:env["OM9_SPHERE_BOOLEAN_AUDIT_TIMEOUT_SECS"]=str(args.timeout_seconds)
-            env.pop("OM9_SELECTION_FRAME_BASELINE",None)
-            if selection=="baseline": env["OM9_SELECTION_FRAME_BASELINE"]="1"
-            env["OM9_SPHERE_BOOLEAN_AUDIT_ARCHITECTURE"]=architecture
-            env.pop("OM9_BOOLEAN_REQUEST_BASELINE",None)
-            if capture=="serial": env["OM9_BOOLEAN_REQUEST_BASELINE"]="1"
-            env.pop("OM9_BOOLEAN_REQUEST_PROFILE",None)
-            if args.profile_request: env["OM9_BOOLEAN_REQUEST_PROFILE"]="1"
-            env.pop("OM9_PRESENT_MODE",None)
-            if args.present_mode: env["OM9_PRESENT_MODE"]=args.present_mode
-            env.pop("OM9_COMMIT_PROFILE",None)
-            if args.profile_commit: env["OM9_COMMIT_PROFILE"]="1"
-            env.pop("OM9_BOOLEAN_COMMIT_BASELINE",None)
-            if args.commit_baseline: env["OM9_BOOLEAN_COMMIT_BASELINE"]="1"
-            for key in ["OM9_CAMERA_AUDIT","OM9_NAVIGATION_AUDIT","OM9_GPU_STRESS","OM9_MESH_STRESS","OM9_LIGHT_MOTION_BASELINE","OM9_SPHERE_BOOLEAN_AUDIT_POINTER","OM9_SPHERE_BOOLEAN_AUDIT_PAIRS"]:env.pop(key,None)
+            env.pop("LAMYNUS_SPHERE_VIEWPORT_AUDIT",None)
+            if args.viewport_only:env['LAMYNUS_SPHERE_VIEWPORT_AUDIT']='1'
+            if args.viewport_only:env['LAMYNUS_VIEWPORT_SCREENSHOT_PATH']=str(path.with_suffix('.png'))
+            env.pop("LAMYNUS_SPHERE_BOOLEAN_AUDIT_RESOURCES",None)
+            if args.resources:env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_RESOURCES"]="1"
+            env.pop("LAMYNUS_SPHERE_BOOLEAN_AUDIT_TIMEOUT_SECS",None)
+            if args.timeout_seconds is not None:env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_TIMEOUT_SECS"]=str(args.timeout_seconds)
+            env.pop("LAMYNUS_SELECTION_FRAME_BASELINE",None)
+            if selection=="baseline": env["LAMYNUS_SELECTION_FRAME_BASELINE"]="1"
+            env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_ARCHITECTURE"]=architecture
+            env.pop("LAMYNUS_BOOLEAN_REQUEST_BASELINE",None)
+            if capture=="serial": env["LAMYNUS_BOOLEAN_REQUEST_BASELINE"]="1"
+            env.pop("LAMYNUS_BOOLEAN_REQUEST_PROFILE",None)
+            if args.profile_request: env["LAMYNUS_BOOLEAN_REQUEST_PROFILE"]="1"
+            env.pop("LAMYNUS_PRESENT_MODE",None)
+            if args.present_mode: env["LAMYNUS_PRESENT_MODE"]=args.present_mode
+            env.pop("LAMYNUS_COMMIT_PROFILE",None)
+            if args.profile_commit: env["LAMYNUS_COMMIT_PROFILE"]="1"
+            env.pop("LAMYNUS_BOOLEAN_COMMIT_BASELINE",None)
+            if args.commit_baseline: env["LAMYNUS_BOOLEAN_COMMIT_BASELINE"]="1"
+            for key in ["LAMYNUS_CAMERA_AUDIT","LAMYNUS_NAVIGATION_AUDIT","LAMYNUS_GPU_STRESS","LAMYNUS_MESH_STRESS","LAMYNUS_LIGHT_MOTION_BASELINE","LAMYNUS_SPHERE_BOOLEAN_AUDIT_POINTER","LAMYNUS_SPHERE_BOOLEAN_AUDIT_PAIRS"]:env.pop(key,None)
             if args.motion_comparison:
-                env["OM9_SPHERE_BOOLEAN_AUDIT_POINTER"]="1"
-                if profile=="baseline":env["OM9_LIGHT_MOTION_BASELINE"]="1"
+                env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_POINTER"]="1"
+                if profile=="baseline":env["LAMYNUS_LIGHT_MOTION_BASELINE"]="1"
             if args.pairs > 1:
-                env["OM9_SPHERE_BOOLEAN_AUDIT_POINTER"]="1"
-                env["OM9_SPHERE_BOOLEAN_AUDIT_PAIRS"]=str(args.pairs)
-            env.update(OM9_SPHERE_BOOLEAN_AUDIT="light" if args.motion_comparison else profile,OM9_INTERACTION_LOG=str(path),OM9_STARTUP_DIALOG="0",
-                OM9_FRAME_HZ="30",OM9_SPHERE_BOOLEAN_AUDIT_DISPLAY=display,
-                OM9_SPHERE_BOOLEAN_AUDIT_ORIGIN="cmd" if args.motion_comparison or args.pairs>1 else ("menu" if index%2==0 else "cmd"))
+                env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_POINTER"]="1"
+                env["LAMYNUS_SPHERE_BOOLEAN_AUDIT_PAIRS"]=str(args.pairs)
+            env.update(LAMYNUS_SPHERE_BOOLEAN_AUDIT="light" if args.motion_comparison else profile,LAMYNUS_INTERACTION_LOG=str(path),LAMYNUS_STARTUP_DIALOG="0",
+                LAMYNUS_FRAME_HZ="30",LAMYNUS_SPHERE_BOOLEAN_AUDIT_DISPLAY=display,
+                LAMYNUS_SPHERE_BOOLEAN_AUDIT_ORIGIN="cmd" if args.motion_comparison or args.pairs>1 else ("menu" if index%2==0 else "cmd"))
             env["PATH"]=str(executable.parent.parent / "debug") + os.pathsep+env.get("PATH","")
             print(f"running {path.name}",flush=True)
             with path.with_suffix(".stderr.txt").open("w",encoding="utf-8") as stderr:

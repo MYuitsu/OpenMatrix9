@@ -46,7 +46,7 @@ pub fn default_document(document_id: &str) -> Result<LayerSnapshotV1, LayerError
         .iter()
         .enumerate()
         .map(|(i, (name, color))| LayerRow {
-            source_id: format!("om9-preset-{}", i + 1),
+            source_id: format!("lamynus-preset-{}", i + 1),
             parent_id: None,
             name: (*name).into(),
             path_components: vec![(*name).into()],

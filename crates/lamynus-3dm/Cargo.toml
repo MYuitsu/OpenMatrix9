@@ -1,0 +1,18 @@
+[package]
+name = "lamynus-3dm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "openNURBS 3DM mesh import: read mesh objects into lamynus_core::geometry::Mesh"
+
+[build-dependencies]
+cc = "1"
+
+[dependencies]
+lamynus-core = { path = "../lamynus-core" }
+
+[dev-dependencies]
+lamynus-render = { path = "../lamynus-render" }
+pollster = "0.4"
+wgpu = "=30.0.1"

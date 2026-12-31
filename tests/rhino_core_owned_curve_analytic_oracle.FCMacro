@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Native values/D1 for owned curve basis; no OM9 evaluation implementation."""
+"""Native values/D1 for owned curve basis; no Lamynus evaluation implementation."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as native
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as native
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=native.__file__,checks=[],cases=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=native.__file__,checks=[],cases=[])
 def xyz(p):return [p.x,p.y,p.z]
 def check(name,value):
     report['checks'].append(dict(name=name,passed=bool(value)))
@@ -17,7 +17,7 @@ def spline(poles,mults,knots,periodic,degree,weights=None):
     return c
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('OwnedCurveAnalyticOracle');doc.UndoMode=1
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('OwnedCurveAnalyticOracle');doc.UndoMode=1
         triangle=[[0,0,0],[1,2,0],[2,0,0]]
         cases=[
             ('RationalArc',spline([[10,0,0],[10,10,0],[0,10,0]],[3,3],[0,1],False,2,[1,math.sqrt(.5),1])),

@@ -2,20 +2,20 @@
 """A swallowed finalizer violation cannot produce an accepted replay verdict."""
 import json, os, sys, traceback
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, OpenMatrix9Gui as OM
+import FreeCAD as App, FreeCADGui as Gui, LamynusGui as OM
 from PySide6 import QtCore
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, checks=[], observations=[])
-sys.path.insert(0, os.environ['OM9_REPLAY_RETIREMENT_PROBE'])
-import OM9ReplayRetirement as probe
+sys.path.insert(0, os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE'])
+import LamynusReplayRetirement as probe
 
 def check(name, passed):
     report['checks'].append(dict(name=name, passed=bool(passed)))
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         for mode in (0, 1):
             for action in ('value', 'clear', 'close', 'close_object', 'remove'):
                 events = []

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-01-007-01",
   "l3_id": "OM9-L3-01-01-007",
   "l3_title": "Global Status And Error Surface",
@@ -14,7 +14,7 @@
   "verified_clean": true,
   "verified_utc": "2026-10-16",
   "checkout_note": "As recorded for OM9-L3-01-01-004: the pinned revision is verified in vendor-research/QymCAD; QymCAD/ is not a git checkout here.",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -28,8 +28,8 @@
         "gui.rs:198, 298, 338, 365, 424, 538, 586, 644 — the status is threaded as &mut into the feature code"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "QymCAD's status is one String that the next message overwrites: there is no severity, no acknowledgement and no history, so a failure is lost as soon as anything else is said. Its report_problem::ReportDraft is a document the user composes, not a surface. OM9 keeps the threading idea (the operation tells the surface what happened) and adds severity, an explicit acknowledgement and a bounded tail.",
-      "om9_owner": "standalone/crates/om9-app/src/status_surface.rs + ui/chrome.rs::status_bar_ui"
+      "what_is_missing": "QymCAD's status is one String that the next message overwrites: there is no severity, no acknowledgement and no history, so a failure is lost as soon as anything else is said. Its report_problem::ReportDraft is a document the user composes, not a surface. Lamynus keeps the threading idea (the operation tells the surface what happened) and adds severity, an explicit acknowledgement and a bounded tail.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/status_surface.rs + ui/chrome.rs::status_bar_ui"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -38,7 +38,7 @@
       "observed_symbols": ["qymcad-shell/src/lib.rs:21 pub enum Slot { ... Bottom }"],
       "decision": "ADAPT",
       "what_is_missing": "A 'bar across the bottom: the status line' slot exists as a KIND. The shell decides nothing about its content, severity or lifetime.",
-      "om9_owner": "standalone/crates/om9-app/src/workbench_regions.rs (the status bar region) + ui/chrome.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/workbench_regions.rs (the status bar region) + ui/chrome.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -49,7 +49,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No status or error surface at all.",
-      "om9_owner": "standalone/crates/om9-app/src/status_surface.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/status_surface.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -57,8 +57,8 @@
       "lines": 67,
       "observed_symbols": ["qymcad/Cargo.toml:24 eframe 0.35 with persistence and wgpu"],
       "decision": "ADD",
-      "what_is_missing": "Dependency shape only; OM9 pins eframe/egui 0.36.2.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "what_is_missing": "Dependency shape only; Lamynus pins eframe/egui 0.36.2.",
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -78,7 +78,7 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-01-007/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-01-007/negative.json",
-    "standalone/crates/om9-app/tests/global_status_surface.rs",
+    "standalone/crates/lamynus-app/tests/global_status_surface.rs",
     "implementation/evidence/M01/OM9-L3-01-01-007/OM9-L4-01-01-007-04.integration.log"
   ]
 }

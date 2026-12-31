@@ -1,15 +1,15 @@
 # OM9-L2-04-01 — 13-febe-matrix-transform-toolbar-bridges
 
-- Owner record: `OM9_Milestones/M03 - Geometry 3DM/L2-04-01 - 13-febe/L2.json`
-- Shared code: `crates/om9-app/src/session/transform.rs`
-- Row catalog: `crates/om9-app/src/transform_menu.rs`
-- Tests: `crates/om9-app/tests/transform_menu.rs` (`m03_04_01_*`), unit tests in `session/transform.rs`
+- Owner record: `Lamynus_Milestones/M03 - Geometry 3DM/L2-04-01 - 13-febe/L2.json`
+- Shared code: `crates/lamynus-app/src/session/transform.rs`
+- Row catalog: `crates/lamynus-app/src/transform_menu.rs`
+- Tests: `crates/lamynus-app/tests/transform_menu.rs` (`m03_04_01_*`), unit tests in `session/transform.rs`
 
 ## What this bridge is
 
 The Transform menu already exists as authored artwork: `menu_catalog::TRANSFORM` holds the
 40 icon names, `MainMenu.ini [Menu10] Name=Transform IconCount=40` lays the rows out, and
-`crates/om9-app/src/ui/chrome.rs` maps every `OM9-TRANSFORM-*` id to the Transform
+`crates/lamynus-app/src/ui/chrome.rs` maps every `OM9-TRANSFORM-*` id to the Transform
 category, and `icons.rs` binds the authored artwork to feature ids.
 
 The parity audit that came with this batch found the artwork table incomplete for the newer
@@ -65,9 +65,9 @@ One finished command is **one** transaction:
 - an array command keeps the source and commits `Mutation::Insert` copies whose placement
   is `step.compose(source.placement)`.
 
-The transform arithmetic is never written here. `om9_core::gumball` owns
+The transform arithmetic is never written here. `lamynus_core::gumball` owns
 `scaling_along`, `rotation_about`, `rectangular_array` and `polar_array`, and
-`om9_core::transform_session` owns the orient/remap solve
+`lamynus_core::transform_session` owns the orient/remap solve
 (`AlignRequest` + `align_transform`). The bridge only collects inputs, composes the kernel
 steps and asks for one commit.
 
@@ -97,9 +97,9 @@ No row is deferred any more, and the two that stay disabled are blocked by their
 M03 and stay visible and disabled with the reason recorded in `transform_menu.rs`.
 
 Six of the M08-deferred rows were enabled early because their owner services already existed
-in `om9-core` and no M03 code called them: 015 Orient on Surface, 017 Orient on Curve, 018
+in `lamynus-core` and no M03 code called them: 015 Orient on Surface, 017 Orient on Curve, 018
 Symmetry, 024 Array Along Surface, 025 Array Curve on Surface and 032 Stretch. They live in
-`crates/om9-app/src/session/transform/rows.rs` and keep their M08 owner, planning state and
+`crates/lamynus-app/src/session/transform/rows.rs` and keep their M08 owner, planning state and
 manual gate; see the section below.
 
 ## Explicit limits
@@ -116,11 +116,11 @@ manual gate; see the section below.
 ## Verification
 
 ```
-$env:CARGO_TARGET_DIR='L:\om9-target'
-cargo test -p om9-app --test transform_menu -j 2   # 50 passed
-cargo test -p om9-core --lib deform -j 2           # 7 passed
-cargo test -p om9-app --lib -j 2                   # 188 passed (includes 7 unit tests)
-cargo test -p om9-core --test gumball -j 2         # 15 passed
+$env:CARGO_TARGET_DIR='L:\lamynus-target'
+cargo test -p lamynus-app --test transform_menu -j 2   # 50 passed
+cargo test -p lamynus-core --lib deform -j 2           # 7 passed
+cargo test -p lamynus-app --lib -j 2                   # 188 passed (includes 7 unit tests)
+cargo test -p lamynus-core --test gumball -j 2         # 15 passed
 python tools/public_source_audit.py                # 0 errors
 ```
 
@@ -142,7 +142,7 @@ review.
 
 `ArrayCrv` supports `Spacing=10mm` or Count, Basepoint and NoRotation/Freeform/Roadlike.
 Roadlike follows the station tangent about captured CPlane up; a tangent parallel to up refuses.
-NoRotation remains the prior OM9 default; no recovered Matrix default is claimed. Closed paths
+NoRotation remains the prior Lamynus default; no recovered Matrix default is claimed. Closed paths
 omit the duplicated end; total count is bounded at 512. Preview is read-only; Enter/click commits one Undo.
 
 019 stays disabled for the missing solid-grip owner. 025 stays disabled for its unverified command
@@ -155,8 +155,8 @@ receipt and runtime-launch metadata. M03-UI remains unsigned; the desktop helper
 ## Reference-frame rows — fourth pass, 2026-10-27
 
 Six rows that the tree still defers to M08 were enabled because their owner services exist in
-`om9-core` today and nothing in M03 called them. The bodies live in
-`crates/om9-app/src/session/transform/rows.rs`, behind the same `begin_transform` /
+`lamynus-core` today and nothing in M03 called them. The bodies live in
+`crates/lamynus-app/src/session/transform/rows.rs`, behind the same `begin_transform` /
 `submit_transform_text` / `finish_transform` path as every other row, so the menu click and the
 typed name still reach one handler and each row is still one transaction.
 
@@ -195,7 +195,7 @@ still unsigned for all 22 enabled rows.
 ## Deformer rows — fifth pass, 2026-10-27
 
 The kernel had no deformer at all, so this pass added one before enabling a single row:
-`crates/om9-core/src/deform.rs` owns `Deform::{Bend, Taper, Twist, Shear, Maelstrom,
+`crates/lamynus-core/src/deform.rs` owns `Deform::{Bend, Taper, Twist, Shear, Maelstrom,
 SoftMove}`, `Deform::validate`, `Deform::span`, `Deform::map`, `deform::apply` and
 `deform::apply_placed`, with seven unit tests of its own.
 
@@ -328,16 +328,16 @@ The cage family is the first group whose owner is an **M08** L3 (`OM9-L3-04-08-0
 with inputs "GeometryRef, cage BRep/control grid, vertex edits, release mode"). Instead of
 duplicating the owner inside M03, the behaviour now lives where the milestone tree puts it:
 
-- **Kernel** `crates/om9-core/src/cage.rs` gains the box cage (`box_corners`, `box_cage`,
+- **Kernel** `crates/lamynus-core/src/cage.rs` gains the box cage (`box_corners`, `box_cage`,
   `cage_from_corners`), the exact parameter inversion `Cage::invert` (Newton on the trilinear
   map with an analytic Jacobian, box cages only), the displacement field `cage::displacement`,
   the visible box `cage::box_mesh` / `cage::mesh_corners` and a real `capture_parameters`.
-- **Document model** gets one namespaced extension slot `om9.cage`, registered in
+- **Document model** gets one namespaced extension slot `lamynus.cage`, registered in
   `model::extension_slot_known` so a transaction may write it. A cage is an ordinary **mesh box
   object** whose eight vertices are the corners, and its extension keeps the corners it was
   created with; a caged object carries the **back pointer** to that cage. No new geometry kind
   was added, so a cage persists, moves, selects and undoes like any other object.
-- **Rows** in `crates/om9-app/src/session/transform/cage.rs`: `Create Cage`
+- **Rows** in `crates/lamynus-app/src/session/transform/cage.rs`: `Create Cage`
   (`OM9-TRANSFORM-041`, script `! _Cage`) hugs the world bounds of the selection and links every
   object; `Cage Edit` (`OM9-TRANSFORM-020`) asks for one corner (`1-8`) and one offset and
   carries the attached geometry with the cage field; `ReleaseFromCage` (`OM9-TRANSFORM-022`,
@@ -367,9 +367,9 @@ in the kernel plus one persisted link instead of a second M03 implementation:
   geometry.
 - **`deform::pulldown_from_target`** — the inverse of `flow_along_surface`: a curve that sits on
   the target surface is rebuilt on the base surface at the same parameters.
-- **`om9.flow` extension slot** — the flow link: base, target, `rigid`, `revision` and the
+- **`lamynus.flow` extension slot** — the flow link: base, target, `rigid`, `revision` and the
   `ACTIVE`/`BROKEN` state. It is document state, so it saves, undoes and moves with the object.
-- Rows in `crates/om9-app/src/session/transform/flow.rs`: `SmartFlow` (011, flow + record),
+- Rows in `crates/lamynus-app/src/session/transform/flow.rs`: `SmartFlow` (011, flow + record),
   `SmartFlowRigid` (012, placement only), `SmartFlowBreak` (014, mark `BROKEN`, keep geometry,
   refuse an already-broken link) and `SmartFlowPullDownCurves` (015, target → base).
 

@@ -186,7 +186,7 @@ Native/SDK paths are relative to `H:/FreeCAD-src/build/`.
 | `p0-polycurve-native-regressions-exits.json` | build/query/kernel/CTest all 0; `b1f4b5bf3f37f79adb80121de12766847d6d323bb92f613fe5cf5d143745019b` |
 | `p0-polycurve-native-regressions-ctest.log` | seven selected CTests passed; `260d160416c944719b847f02efa7a4cff0e3dfdec293e55bce2998f089910db2` |
 | `rcore-native/ThreeDmPolycurveTests.exe` | final native executable; `9010c1a2bce891f3c17daf98902f05f1b04864c34bde561ac3c59ba74e280db8` |
-| `reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | module used by both final host reports; `61708e51c37e9dc150d355b968a5be9ab29886858ae9ce0cea108fc2b87e5e09` |
+| `reusable-history-runtime/bin/LamynusGui.pyd` | module used by both final host reports; `61708e51c37e9dc150d355b968a5be9ab29886858ae9ce0cea108fc2b87e5e09` |
 | `polycurve-fixtures/nested-unsupported.3dm` | exact native-authored archive used by host negative import; `d014e153e47741acbe641c968816524df5f35cbdfbdcebf57b46fa932a2fdf54` |
 
 The final regression query/kernel runs pass 159/59 checks respectively. Selected
@@ -197,7 +197,7 @@ process held the module open; it is excluded as successful build proof. The
 parent identified/stopped that fixture process, rebuilt in
 `sdk-final-unlocked`, and ran the final application evidence on the new module.
 
-Application paths are relative to `H:/FreeCAD-src/Mod/OpenMatrix9/`.
+Application paths are relative to `H:/FreeCAD-src/Mod/Lamynus/`.
 
 | Artifact | Result / SHA-256 |
 |---|---|
@@ -221,7 +221,7 @@ replay; earlier evidence must not be labeled as execution of a later binary.
 
 ## Reviewed source fingerprints
 
-Paths are relative to `H:/FreeCAD-src/Mod/OpenMatrix9/`.
+Paths are relative to `H:/FreeCAD-src/Mod/Lamynus/`.
 
 | File | SHA-256 |
 |---|---|

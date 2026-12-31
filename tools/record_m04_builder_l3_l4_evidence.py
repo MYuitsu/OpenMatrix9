@@ -28,11 +28,11 @@ EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
 L3_SPECS = {
     "OM9-L3-03-11-002": {
         "title": "Builder Mode Tabs And Context",
-        "owner": "om9-app builder panel + om9-core BuilderSession",
+        "owner": "lamynus-app builder panel + lamynus-core BuilderSession",
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderKind", "BuilderSession::new", "BuilderSession::fields"]),
-            ("crates/om9-app/src/session/builder.rs", ["switch_builder", "builder_tabs", "builder_selection", "builder_saved"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["builder_slot_ui tab row"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind", "BuilderSession::new", "BuilderSession::fields"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["switch_builder", "builder_tabs", "builder_selection", "builder_saved"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["builder_slot_ui tab row"]),
         ],
         "api": [
             ("BuilderKind::ALL", "five modes in tab order"),
@@ -48,18 +48,18 @@ L3_SPECS = {
             "expected": "switch is refused with Missing(profile preset); the previous tab stays active",
         },
         "tests": [
-            ("om9-app", "builder_panel", "tabs_keep_each_mode_parameters_and_switch_safely"),
-            ("om9-app", "builder_panel", "a_failed_tab_switch_restores_the_previous_tab"),
+            ("lamynus-app", "builder_panel", "tabs_keep_each_mode_parameters_and_switch_safely"),
+            ("lamynus-app", "builder_panel", "a_failed_tab_switch_restores_the_previous_tab"),
         ],
     },
     "OM9-L3-03-11-007": {
         "title": "Builder Profile Selector Window",
-        "owner": "om9-core ProfilePreset library + app selector window",
+        "owner": "lamynus-core ProfilePreset library + app selector window",
         "sources": [
-            ("crates/om9-core/src/producers.rs", ["ProfilePreset", "profile_preset_curve", "RailProfileProducer"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderSession::set_preset", "remove_preset", "presets"]),
-            ("crates/om9-app/src/session/builder.rs", ["builder_presets", "builder_set_preset", "builder_remove_preset"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["builder_profile_window_ui"]),
+            ("crates/lamynus-core/src/producers.rs", ["ProfilePreset", "profile_preset_curve", "RailProfileProducer"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderSession::set_preset", "remove_preset", "presets"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_presets", "builder_set_preset", "builder_remove_preset"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["builder_profile_window_ui"]),
         ],
         "api": [
             ("ProfilePreset::ALL", "rectangle, rounded_rectangle, circle"),
@@ -76,18 +76,18 @@ L3_SPECS = {
             "expected": "preview drops; refresh and Apply return Missing(profile preset)",
         },
         "tests": [
-            ("om9-core", "builder_session", "the_profile_library_switches_shape_and_refuses_a_removed_preset"),
-            ("om9-app", "builder_panel", "the_profile_library_changes_the_preview_and_the_applied_shape"),
-            ("om9-app", "builder_panel", "the_preset_can_be_chosen_from_the_command_line"),
+            ("lamynus-core", "builder_session", "the_profile_library_switches_shape_and_refuses_a_removed_preset"),
+            ("lamynus-app", "builder_panel", "the_profile_library_changes_the_preview_and_the_applied_shape"),
+            ("lamynus-app", "builder_panel", "the_preset_can_be_chosen_from_the_command_line"),
         ],
     },
     "OM9-L3-04-02-002": {
         "title": "Outside Ring Rail Generator",
-        "owner": "om9-core OutsideRailProducer",
+        "owner": "lamynus-core OutsideRailProducer",
         "sources": [
-            ("crates/om9-core/src/producers.rs", ["OutsideRailProducer", "OUTSIDE_RAIL_COMMAND"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderKind::OutsideRail fields/handles"]),
-            ("crates/om9-app/src/session/builder.rs", ["switch_builder", "builder_text Offset="]),
+            ("crates/lamynus-core/src/producers.rs", ["OutsideRailProducer", "OUTSIDE_RAIL_COMMAND"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind::OutsideRail fields/handles"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["switch_builder", "builder_text Offset="]),
         ],
         "api": [
             ("OutsideRailProducer::produce", "concentric outer circle at radius + offset_mm"),
@@ -103,17 +103,17 @@ L3_SPECS = {
             "expected": "typed rejection (field domain / Unsupported(non-circular rail)); committed document unchanged",
         },
         "tests": [
-            ("om9-core", "builder_session", "an_outside_rail_offsets_a_closed_circular_rail_only"),
-            ("om9-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
+            ("lamynus-core", "builder_session", "an_outside_rail_offsets_a_closed_circular_rail_only"),
+            ("lamynus-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
         ],
     },
     "OM9-L3-04-02-007": {
         "title": "Ring Resizer Builder",
-        "owner": "om9-core RingResizerProducer",
+        "owner": "lamynus-core RingResizerProducer",
         "sources": [
-            ("crates/om9-core/src/producers.rs", ["RingResizerProducer", "RING_RESIZER_COMMAND"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderKind::RingResizer fields/handles"]),
-            ("crates/om9-app/src/session/builder.rs", ["builder_text Target= / Thickness="]),
+            ("crates/lamynus-core/src/producers.rs", ["RingResizerProducer", "RING_RESIZER_COMMAND"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind::RingResizer fields/handles"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_text Target= / Thickness="]),
         ],
         "api": [
             ("RingResizerProducer::produce", "new independent ring at target_diameter_mm"),
@@ -129,17 +129,17 @@ L3_SPECS = {
             "expected": "Invalid(ring resizer target below thickness); no entity written",
         },
         "tests": [
-            ("om9-core", "builder_session", "a_ring_resizer_creates_an_independent_ring_and_refuses_a_shrink_below_thickness"),
-            ("om9-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
+            ("lamynus-core", "builder_session", "a_ring_resizer_creates_an_independent_ring_and_refuses_a_shrink_below_thickness"),
+            ("lamynus-app", "builder_panel", "outside_rail_and_resizer_apply_independent_outputs"),
         ],
     },
     "OM9-L3-03-11-001": {
         "title": "Builder Typed Input Boxes",
-        "owner": "om9-core BuilderSession input slots",
+        "owner": "lamynus-core BuilderSession input slots",
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderKind::input_roles", "BuilderSession::new", "BuilderSession::inputs"]),
-            ("crates/om9-core/src/geometry.rs", ["GeometryKind"]),
-            ("crates/om9-core/tests/builder_controls.rs", ["a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderKind::input_roles", "BuilderSession::new", "BuilderSession::inputs"]),
+            ("crates/lamynus-core/src/geometry.rs", ["GeometryKind"]),
+            ("crates/lamynus-core/tests/builder_controls.rs", ["a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id"]),
         ],
         "api": [
             ("BuilderKind::input_roles", "declared slot order for each mode"),
@@ -155,21 +155,21 @@ L3_SPECS = {
             "expected": "Invalid(builder input kind) before a field or preview exists",
         },
         "notes": [
-            "`om9-core` has no Gem geometry kind: this builder family declares Curve slots only, so the"
+            "`lamynus-core` has no Gem geometry kind: this builder family declares Curve slots only, so the"
             " generic fixture's GemRef placeholder is out of scope. The Surface-into-Curve refusal covers"
             " the typed-slot negative.",
         ],
         "tests": [
-            ("om9-core", "builder_controls", "a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id"),
+            ("lamynus-core", "builder_controls", "a_typed_input_slot_refuses_the_wrong_geometry_kind_and_keeps_the_entity_id"),
         ],
     },
     "OM9-L3-03-11-003": {
         "title": "Builder Parameter Controls And Sliders",
-        "owner": "om9-core BuilderField domain + panel slider",
+        "owner": "lamynus-core BuilderField domain + panel slider",
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderField::step", "adjust_field", "set_slider", "slider_ratio"]),
-            ("crates/om9-app/src/session/builder.rs", ["builder_set_slider", "BuilderFieldView::ratio/step"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["builder slider widget"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderField::step", "adjust_field", "set_slider", "slider_ratio"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_set_slider", "BuilderFieldView::ratio/step"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["builder slider widget"]),
         ],
         "api": [
             ("BuilderField::step", "quantisation in millimetres"),
@@ -186,18 +186,18 @@ L3_SPECS = {
             "expected": "stored value clamps to the field min/max (0.1 / 20 mm); no value outside the domain is stored",
         },
         "tests": [
-            ("om9-core", "builder_controls", "a_slider_move_lands_exactly_on_the_field_step"),
-            ("om9-app", "builder_controls", "a_slider_edit_from_the_panel_quantises_and_previews_the_same_value"),
+            ("lamynus-core", "builder_controls", "a_slider_move_lands_exactly_on_the_field_step"),
+            ("lamynus-app", "builder_controls", "a_slider_edit_from_the_panel_quantises_and_previews_the_same_value"),
         ],
     },
     "OM9-L3-03-11-004": {
         "title": "Builder Live Preview Lifecycle",
-        "owner": "om9-app builder preview (no document writes before Apply)",
+        "owner": "lamynus-app builder preview (no document writes before Apply)",
         "sources": [
-            ("crates/om9-app/src/session/builder.rs", ["refresh", "builder_adjust_field", "builder_cancel"]),
-            ("crates/om9-core/src/builder.rs", ["BuilderSession::refresh", "BuilderSession::preview"]),
-            ("crates/om9-app/tests/builder_controls.rs", ["escape_after_preview_edits_leaves_the_document_bytewise_unchanged"]),
-            ("crates/om9-app/tests/builder_panel.rs", ["cancel_and_reset_leave_the_document_untouched"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["refresh", "builder_adjust_field", "builder_cancel"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderSession::refresh", "BuilderSession::preview"]),
+            ("crates/lamynus-app/tests/builder_controls.rs", ["escape_after_preview_edits_leaves_the_document_bytewise_unchanged"]),
+            ("crates/lamynus-app/tests/builder_panel.rs", ["cancel_and_reset_leave_the_document_untouched"]),
         ],
         "api": [
             ("BuilderSession::refresh", "recompute the preview from fields only"),
@@ -213,17 +213,17 @@ L3_SPECS = {
             "expected": "history recipes and undo journal stay empty",
         },
         "tests": [
-            ("om9-app", "builder_controls", "escape_after_preview_edits_leaves_the_document_bytewise_unchanged"),
-            ("om9-app", "builder_panel", "cancel_and_reset_leave_the_document_untouched"),
+            ("lamynus-app", "builder_controls", "escape_after_preview_edits_leaves_the_document_bytewise_unchanged"),
+            ("lamynus-app", "builder_panel", "cancel_and_reset_leave_the_document_untouched"),
         ],
     },
     "OM9-L3-03-11-005": {
         "title": "Builder Viewport Control Handles",
-        "owner": "om9-core handle list + om9-app viewport drag",
+        "owner": "lamynus-core handle list + lamynus-app viewport drag",
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderSession::handles", "BuilderHandle", "adjust_handle"]),
-            ("crates/om9-app/src/ui.rs", ["builder_handles_ui", "builder_handle_drag"]),
-            ("crates/om9-app/tests/builder_controls.rs", ["a_locked_input_makes_the_builder_read_only_and_hides_its_handles"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderSession::handles", "BuilderHandle", "adjust_handle"]),
+            ("crates/lamynus-app/src/ui.rs", ["builder_handles_ui", "builder_handle_drag"]),
+            ("crates/lamynus-app/tests/builder_controls.rs", ["a_locked_input_makes_the_builder_read_only_and_hides_its_handles"]),
         ],
         "api": [
             ("BuilderSession::handles", "dimension handles with anchor, axis and field"),
@@ -239,17 +239,17 @@ L3_SPECS = {
             "expected": "handles hidden / typed refusal; committed document unchanged",
         },
         "tests": [
-            ("om9-core", "builder_session", "a_ring_rail_builder_previews_its_field_and_exposes_a_diameter_handle"),
-            ("om9-app", "builder_controls", "a_locked_input_makes_the_builder_read_only_and_hides_its_handles"),
+            ("lamynus-core", "builder_session", "a_ring_rail_builder_previews_its_field_and_exposes_a_diameter_handle"),
+            ("lamynus-app", "builder_controls", "a_locked_input_makes_the_builder_read_only_and_hides_its_handles"),
         ],
     },
     "OM9-L3-03-11-006": {
         "title": "Builder Handle And Panel Bidirectional Sync",
-        "owner": "om9-app Controller revision/set_field_at",
+        "owner": "lamynus-app Controller revision/set_field_at",
         "sources": [
-            ("crates/om9-app/src/session/builder.rs", ["builder_revision", "builder_set_field_at", "builder_adjust_field"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["captured revision on painted widgets"]),
-            ("crates/om9-app/tests/builder_controls.rs", ["a_stale_panel_event_cannot_overwrite_a_newer_handle_drag"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_revision", "builder_set_field_at", "builder_adjust_field"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["captured revision on painted widgets"]),
+            ("crates/lamynus-app/tests/builder_controls.rs", ["a_stale_panel_event_cannot_overwrite_a_newer_handle_drag"]),
         ],
         "api": [
             ("Controller::builder_revision", "edit counter captured when a widget paints"),
@@ -265,17 +265,17 @@ L3_SPECS = {
             "expected": "stale event is refused; the newer value survives",
         },
         "tests": [
-            ("om9-app", "builder_controls", "a_stale_panel_event_cannot_overwrite_a_newer_handle_drag"),
-            ("om9-app", "builder_panel", "a_handle_drag_and_a_typed_value_share_the_one_field"),
+            ("lamynus-app", "builder_controls", "a_stale_panel_event_cannot_overwrite_a_newer_handle_drag"),
+            ("lamynus-app", "builder_panel", "a_handle_drag_and_a_typed_value_share_the_one_field"),
         ],
     },
     "OM9-L3-03-11-008": {
         "title": "Builder Accept Cancel Reset And Undo",
-        "owner": "om9-app Controller apply/cancel + journal",
+        "owner": "lamynus-app Controller apply/cancel + journal",
         "sources": [
-            ("crates/om9-app/src/session/builder.rs", ["builder_apply", "builder_cancel", "builder_reset", "builder_journal"]),
-            ("crates/om9-app/tests/builder_controls.rs", ["double_enter_applies_once_and_reset_creates_no_journal_entry", "escape_after_preview_edits_leaves_the_document_bytewise_unchanged"]),
-            ("crates/om9-app/tests/builder_panel.rs", ["a_parameter_edit_and_its_recompute_are_two_undoable_steps"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_apply", "builder_cancel", "builder_reset", "builder_journal"]),
+            ("crates/lamynus-app/tests/builder_controls.rs", ["double_enter_applies_once_and_reset_creates_no_journal_entry", "escape_after_preview_edits_leaves_the_document_bytewise_unchanged"]),
+            ("crates/lamynus-app/tests/builder_panel.rs", ["a_parameter_edit_and_its_recompute_are_two_undoable_steps"]),
         ],
         "api": [
             ("Controller::builder_apply", "one Undo transaction per Apply"),
@@ -292,18 +292,18 @@ L3_SPECS = {
             "expected": "the second Enter is a no-op; Reset creates no journal entry",
         },
         "tests": [
-            ("om9-app", "builder_controls", "double_enter_applies_once_and_reset_creates_no_journal_entry"),
-            ("om9-app", "builder_panel", "a_parameter_edit_and_its_recompute_are_two_undoable_steps"),
+            ("lamynus-app", "builder_controls", "double_enter_applies_once_and_reset_creates_no_journal_entry"),
+            ("lamynus-app", "builder_panel", "a_parameter_edit_and_its_recompute_are_two_undoable_steps"),
         ],
     },
     "OM9-L3-03-11-009": {
         "title": "Builder F6 And Commandline Input Binding",
-        "owner": "om9-app session dispatch + F6 prefill",
+        "owner": "lamynus-app session dispatch + F6 prefill",
         "sources": [
-            ("crates/om9-app/src/session/builder.rs", ["builder_command", "BuilderFieldView", "builder_text"]),
-            ("crates/om9-app/src/ui.rs", ["builder_from_prefill", "BuilderPrefill"]),
-            ("crates/om9-app/tests/builder_controls.rs", ["the_f6_prefill_and_the_command_line_reach_the_same_builder_service"]),
-            ("crates/om9-app/tests/f6_context.rs", ["f6_uses_the_selected_class_and_empty_general_context"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["builder_command", "BuilderFieldView", "builder_text"]),
+            ("crates/lamynus-app/src/ui.rs", ["builder_from_prefill", "BuilderPrefill"]),
+            ("crates/lamynus-app/tests/builder_controls.rs", ["the_f6_prefill_and_the_command_line_reach_the_same_builder_service"]),
+            ("crates/lamynus-app/tests/f6_context.rs", ["f6_uses_the_selected_class_and_empty_general_context"]),
         ],
         "api": [
             ("Controller::submit", "command-line builder names and field tokens"),
@@ -319,80 +319,80 @@ L3_SPECS = {
             "expected": "typed error; no builder session is opened",
         },
         "tests": [
-            ("om9-app", "builder_controls", "the_f6_prefill_and_the_command_line_reach_the_same_builder_service"),
-            ("om9-app", "f6_context", "f6_uses_the_selected_class_and_empty_general_context"),
+            ("lamynus-app", "builder_controls", "the_f6_prefill_and_the_command_line_reach_the_same_builder_service"),
+            ("lamynus-app", "f6_context", "f6_uses_the_selected_class_and_empty_general_context"),
         ],
     },
 }
 
 CHANGED_FILES = {
     "OM9-L3-03-11-002": [
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/src/ui/chrome.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/src/ui/chrome.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-03-11-007": [
-        "crates/om9-core/src/producers.rs",
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/src/ui/chrome.rs",
-        "crates/om9-core/tests/builder_session.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-core/src/producers.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/src/ui/chrome.rs",
+        "crates/lamynus-core/tests/builder_session.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-04-02-002": [
-        "crates/om9-core/src/producers.rs",
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-core/tests/builder_session.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-core/src/producers.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-core/tests/builder_session.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-04-02-007": [
-        "crates/om9-core/src/producers.rs",
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-core/tests/builder_session.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-core/src/producers.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-core/tests/builder_session.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-03-11-001": [
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-core/tests/builder_controls.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-core/tests/builder_controls.rs",
     ],
     "OM9-L3-03-11-003": [
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/src/ui/chrome.rs",
-        "crates/om9-core/tests/builder_controls.rs",
-        "crates/om9-app/tests/builder_controls.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/src/ui/chrome.rs",
+        "crates/lamynus-core/tests/builder_controls.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
     ],
     "OM9-L3-03-11-004": [
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/tests/builder_controls.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-03-11-005": [
-        "crates/om9-core/src/builder.rs",
-        "crates/om9-app/src/ui.rs",
-        "crates/om9-core/tests/builder_session.rs",
-        "crates/om9-app/tests/builder_controls.rs",
+        "crates/lamynus-core/src/builder.rs",
+        "crates/lamynus-app/src/ui.rs",
+        "crates/lamynus-core/tests/builder_session.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
     ],
     "OM9-L3-03-11-006": [
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/src/ui/chrome.rs",
-        "crates/om9-app/tests/builder_controls.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/src/ui/chrome.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-03-11-008": [
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/tests/builder_controls.rs",
-        "crates/om9-app/tests/builder_panel.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
+        "crates/lamynus-app/tests/builder_panel.rs",
     ],
     "OM9-L3-03-11-009": [
-        "crates/om9-app/src/session/builder.rs",
-        "crates/om9-app/src/ui.rs",
-        "crates/om9-app/tests/builder_controls.rs",
-        "crates/om9-app/tests/f6_context.rs",
+        "crates/lamynus-app/src/session/builder.rs",
+        "crates/lamynus-app/src/ui.rs",
+        "crates/lamynus-app/tests/builder_controls.rs",
+        "crates/lamynus-app/tests/f6_context.rs",
     ],
 }
 
@@ -456,7 +456,7 @@ def main() -> int:
                 failures = True
                 print(f"FAIL {l3} {test}", file=sys.stderr)
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": l3,
             "title": spec["title"],
             "owner": spec["owner"],
@@ -495,7 +495,7 @@ def main() -> int:
         ]
         (directory / "api.md").write_text("\n".join(api), encoding="utf-8")
         positive = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": l3,
             "kind": "positive",
             **spec["positive"],
@@ -506,7 +506,7 @@ def main() -> int:
             ],
         }
         negative = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": l3,
             "kind": "negative",
             **spec["negative"],
@@ -524,7 +524,7 @@ def main() -> int:
             + (directory / "negative.json").read_text(encoding="utf-8")
         )
         base = {
-            "schema": "om9.m04.l4.receipt.v1",
+            "schema": "lamynus.m04.l4.receipt.v1",
             "l3_id": l3,
             "title": spec["title"],
             "generated_at_utc": now,
@@ -614,7 +614,7 @@ artefacts present (6/6, or 7/7 where the plan adds an adversarial task).
 """,
             encoding="utf-8",
         )
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     key = "m04-builder-ui-l4-evidence-2026-10-27"
     evidence_paths = []
@@ -630,7 +630,7 @@ artefacts present (6/6, or 7/7 where the plan adds an adversarial task).
         "date": "2026-10-27",
         "stage": "feature-port",
         "status": "l4_automated_evidence_ready_manual_gate_open",
-        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
+        "target": f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "feature_ids": list(L3_SPECS),
         "scope": (
             "L4 evidence package cho toàn bộ L2-03-11 (9 L3 builder UI): source crosswalk, API contract, "

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Authored cache/userdata and valid-but-stale bbox negatives. No host capability.
-#define wmain om9_retained_current_fixture_unused_entry
+#define wmain lamynus_retained_current_fixture_unused_entry
 #include "native_exchange.cpp"
 #undef wmain
 
@@ -37,5 +37,5 @@ int wmain(int argc,wchar_t** argv) {
       retained_write_assembled(*source,replacements,std::filesystem::path(argv[3]));result=J{{"status","authored_current_cache_fixture"},{"mode",native_text(ON_wString(mode.c_str()))}};
     }
     std::cout<<result.dump()<<'\n';return 0;
-  }catch(const std::exception& e){std::cerr<<"OM9 authored retained current cache: "<<e.what()<<'\n';return 1;}
+  }catch(const std::exception& e){std::cerr<<"Lamynus authored retained current cache: "<<e.what()<<'\n';return 1;}
 }

@@ -20,12 +20,12 @@
 #include <limits>
 #include <algorithm>
 #include <map>
-extern "C" bool om9_history_can_update(bool,bool);
-extern "C" bool om9_history_can_edit(bool,bool);
-extern "C" std::size_t om9_history_schedule(const std::uint64_t*,const std::uint64_t*,std::size_t,const std::uint64_t*,std::size_t,bool,bool,std::uint64_t*,std::size_t);
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::HistorySettings,App::DocumentObject)
-PROPERTY_SOURCE(OpenMatrix9Gui::HistoryJoin,Part::Feature)
+extern "C" bool lamynus_history_can_update(bool,bool);
+extern "C" bool lamynus_history_can_edit(bool,bool);
+extern "C" std::size_t lamynus_history_schedule(const std::uint64_t*,const std::uint64_t*,std::size_t,const std::uint64_t*,std::size_t,bool,bool,std::uint64_t*,std::size_t);
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::HistorySettings,App::DocumentObject)
+PROPERTY_SOURCE(LamynusGui::HistoryJoin,Part::Feature)
 namespace {
 struct Writing {bool& flag;bool old;explicit Writing(bool& f):flag(f),old(f){flag=true;}~Writing(){flag=old;}};
 std::vector<App::DocumentObject*> historyParents(App::DocumentObject* object){
@@ -44,7 +44,7 @@ void warn(App::DocumentObject* o){
     if(Gui::Application::Instance){
         // Nonblocking: property callbacks must finish before processing another edit.
         auto* box=new QMessageBox(QMessageBox::Warning,"Broken History",QString("History detached from %1. Undo restores the relationship.").arg(QString::fromUtf8(o->getNameInDocument())),QMessageBox::Ok,Gui::getMainWindow());
-        box->setObjectName("OM9BrokenHistoryWarning");box->setAttribute(Qt::WA_DeleteOnClose);box->setWindowModality(Qt::NonModal);box->show();
+        box->setObjectName("LamynusBrokenHistoryWarning");box->setAttribute(Qt::WA_DeleteOnClose);box->setWindowModality(Qt::NonModal);box->show();
     }
 }
 void resume(App::Document& doc){
@@ -54,7 +54,7 @@ void resume(App::Document& doc){
         if(hasRecordedHistory(o)){std::set<std::uint64_t> seen;for(auto* p:historyParents(o)){
             if(!p||p->getDocument()!=&doc||!doc.containsObject(p))throw Base::RuntimeError("History dependency belongs to a missing or different document");
             const auto parent=std::uint64_t(p->getID());if(seen.insert(parent).second){parents.push_back(parent);children.push_back(child);}}}}
-    auto count=om9_history_schedule(parents.data(),children.data(),parents.size(),changed.data(),changed.size(),true,true,result.data(),result.size());
+    auto count=lamynus_history_schedule(parents.data(),children.data(),parents.size(),changed.data(),changed.size(),true,true,result.data(),result.size());
     if(count==std::numeric_limits<std::size_t>::max()||count>result.size())throw Base::RuntimeError("Invalid History dependency graph");
     for(std::size_t i=0;i<count;++i)byId.at(result[i])->touch();
 }
@@ -65,21 +65,21 @@ HistorySettings::HistorySettings(){
 HistorySettings* historySettings(App::Document& d,bool create){
     for(auto* o:d.getObjects())if(auto* s=dynamic_cast<HistorySettings*>(o))return s;
     if(!create)return nullptr;
-    return dynamic_cast<HistorySettings*>(d.addObject("OpenMatrix9Gui::HistorySettings","OM9HistorySettings"));
+    return dynamic_cast<HistorySettings*>(d.addObject("LamynusGui::HistorySettings","LamynusHistorySettings"));
 }
 void HistorySettings::onChanged(const App::Property* p){
     App::DocumentObject::onChanged(p);
     if(getDocument()&&getDocument()->isPerformingTransaction())setStatus(App::ObjectStatus::PendingTransactionUpdate,true);
     if(guarded(this))return;
-    if((p==&Record||p==&Update)&&om9_history_can_update(Record.getValue(),Update.getValue()))resume(*getDocument());
+    if((p==&Record||p==&Update)&&lamynus_history_can_update(Record.getValue(),Update.getValue()))resume(*getDocument());
 }
-void HistorySettings::onUndoRedoFinished(){App::DocumentObject::onUndoRedoFinished();if(getDocument()&&om9_history_can_update(Record.getValue(),Update.getValue()))resume(*getDocument());}
+void HistorySettings::onUndoRedoFinished(){App::DocumentObject::onUndoRedoFinished();if(getDocument()&&lamynus_history_can_update(Record.getValue(),Update.getValue()))resume(*getDocument());}
 HistoryJoin::HistoryJoin(){
     ADD_PROPERTY(Parents,(nullptr));Parents.setSize(0);
-    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native parent frame dependencies without container cycles");
+    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native parent frame dependencies without container cycles");
     ADD_PROPERTY(Tolerance,(1e-7));ADD_PROPERTY(Recorded,(false));
-    ADD_PROPERTY_TYPE(HistoryDirty,(false),"OpenMatrix9",App::Prop_ReadOnly,"Output is stale or failed and must be recomputed from its History parents");
-    ADD_PROPERTY(OM9FeatureId,("OM9-TOOLS-017"));OM9FeatureId.setReadOnly(true);
+    ADD_PROPERTY_TYPE(HistoryDirty,(false),"Lamynus",App::Prop_ReadOnly,"Output is stale or failed and must be recomputed from its History parents");
+    ADD_PROPERTY(LamynusFeatureId,("OM9-TOOLS-017"));LamynusFeatureId.setReadOnly(true);
     Parents.setReadOnly(true);Recorded.setReadOnly(true);
 }
 HistoryJoin::~HistoryJoin(){changedConnection.disconnect();}
@@ -119,7 +119,7 @@ short HistoryJoin::mustExecute()const{return Recorded.getValue()&&(Parents.isTou
 App::DocumentObjectExecReturn* HistoryJoin::execute(){
     if(!Recorded.getValue())return App::DocumentObject::StdReturn;
     auto* s=historySettings(*getDocument(),false);
-    if(s&&!om9_history_can_update(s->Record.getValue(),s->Update.getValue()))return App::DocumentObject::StdReturn;
+    if(s&&!lamynus_history_can_update(s->Record.getValue(),s->Update.getValue()))return App::DocumentObject::StdReturn;
     try{
         Base::PyGILStateLocker lock;Writing internal(writing);
         HistoryDirty.setValue(true);
@@ -150,9 +150,9 @@ bool hasRecordedHistory(App::DocumentObject* o){
     return false;
 }
 bool historyRecordingEnabled(App::Document& d){auto* s=historySettings(d,false);return !s||s->Record.getValue();}
-bool historyUpdatesEnabled(App::Document& d){auto* s=historySettings(d,false);return !s||om9_history_can_update(s->Record.getValue(),s->Update.getValue());}
+bool historyUpdatesEnabled(App::Document& d){auto* s=historySettings(d,false);return !s||lamynus_history_can_update(s->Record.getValue(),s->Update.getValue());}
 void warnBrokenHistory(App::DocumentObject* o){if(o&&o->getDocument())warn(o);}
-bool historyEditLocked(App::DocumentObject* o){if(!o||!o->getDocument())return false;auto* s=historySettings(*o->getDocument(),false);return s&&!om9_history_can_edit(s->Lock.getValue(),hasRecordedHistory(o));}
+bool historyEditLocked(App::DocumentObject* o){if(!o||!o->getDocument())return false;auto* s=historySettings(*o->getDocument(),false);return s&&!lamynus_history_can_edit(s->Lock.getValue(),hasRecordedHistory(o));}
 void HistoryJoin::onBeforeChange(const App::Property* p){
     if(!writing&&!guarded(this)&&(p==&Shape||p==&Placement||p==&Tolerance)&&historyEditLocked(this))throw Base::RuntimeError("History Lock prevents child geometry edits; edit its parents or set Lock=No");
     Part::Feature::onBeforeChange(p);
@@ -192,13 +192,13 @@ HistoryJoin* createHistoryJoin(App::Document& d,const std::vector<std::string>& 
     for(const auto& input:inputs){CurvePyRef faces(PyObject_GetAttrString(input.shape->value,"Faces"));if(PySequence_Size(faces.value)!=0)throw std::runtime_error("Join History accepts curves only");}
     auto result=buildEdit(inputs,1,inputs.size(),0,tolerance);
     if(result.size()!=1)throw std::runtime_error("Join History requires a single connected result");
-    om9OpenTransaction(d,"Join History");
+    lamynusOpenTransaction(d,"Join History");
     try{
-        auto* s=historySettings(d);auto* j=dynamic_cast<HistoryJoin*>(d.addObject("OpenMatrix9Gui::HistoryJoin","JoinHistory"));
+        auto* s=historySettings(d);auto* j=dynamic_cast<HistoryJoin*>(d.addObject("LamynusGui::HistoryJoin","JoinHistory"));
         j->Tolerance.setValue(tolerance);j->setInitialShape(result.front()->value);
         if(s->Record.getValue()){j->Parents.setValues(parents);j->Recorded.setValue(true);}
         d.recompute();if(j->isError())throw std::runtime_error("Join History recompute failed");
-        om9CommitTransaction(d);return j;
-    }catch(...){om9AbortTransaction(d);throw;}
+        lamynusCommitTransaction(d);return j;
+    }catch(...){lamynusAbortTransaction(d);throw;}
 }
 }

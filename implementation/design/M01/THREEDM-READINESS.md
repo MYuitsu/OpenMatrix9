@@ -13,17 +13,17 @@ Bạn yêu cầu: gộp code ra root (đã xong, xem `docs/standalone-foundation
 
 | Lớp | Vị trí | Bằng chứng chạy được |
 | --- | --- | --- |
-| Rust exchange | `crates/om9-exchange/src/` — 18 module, ~300 KB: `retained_cold`, `retained_packet`, `retained_stage`, `retained_write`, `source_preparation`, `staged`, `current_overlay`, `wire_output`, `output_identity`, `import_capture`, `import_dto`, `import_graph`, `imported`, `inspection`, `dependency_cache`, `merge_inputs` | 19 test binary (`cargo test -p om9-exchange`), gồm `retained_native_import`, `retained_native_write`, `retained_native_inputs`, `staged_export`, `current_overlay`, `wire_output_review` |
+| Rust exchange | `crates/lamynus-exchange/src/` — 18 module, ~300 KB: `retained_cold`, `retained_packet`, `retained_stage`, `retained_write`, `source_preparation`, `staged`, `current_overlay`, `wire_output`, `output_identity`, `import_capture`, `import_dto`, `import_graph`, `imported`, `inspection`, `dependency_cache`, `merge_inputs` | 19 test binary (`cargo test -p lamynus-exchange`), gồm `retained_native_import`, `retained_native_write`, `retained_native_inputs`, `staged_export`, `current_overlay`, `wire_output_review` |
 | Cầu openNURBS | `native/native_exchange.cpp` (107 KB), `native/retained_merge.hpp` (94 KB), `native/CMakeLists.txt` pin openNURBS `eb92af3…` | build native + 4 fixture executable (`*_fixture.cpp`) |
 | Validator | `tools/validate_native_exchange_conversion.py`, `validate_standalone_exchange.py`, `validate_native_retained_{source,current}*.py`, `verify_standalone_foundation_evidence.py` | chạy được, xem `docs/validation/*` |
-| Mô hình retained | `crates/om9-core/src/retained.rs` (SourceRecord, ImportNamespace, EntityBaseline, ImportBundle) + `provenance.rs` | `om9-core` test `retained_imports`, `retained_peak_review`, `provenance` |
+| Mô hình retained | `crates/lamynus-core/src/retained.rs` (SourceRecord, ImportNamespace, EntityBaseline, ImportBundle) + `provenance.rs` | `lamynus-core` test `retained_imports`, `retained_peak_review`, `provenance` |
 
 Nghĩa là: **đường 3DM đã có thật ở dạng "retained + byte-preserving"** — đọc file nguồn, giữ nguyên bản
 ghi native, xuất lại kèm báo cáo mất mát. Đây không phải "import hình học đầy đủ".
 
 ## 2. Cái đang thiếu — đo bằng chính mã
 
-### 2.1 Các biên `Unsupported(...)` trong `om9-exchange` (18 chỗ)
+### 2.1 Các biên `Unsupported(...)` trong `lamynus-exchange` (18 chỗ)
 
 Đây là danh sách *chính xác* những gì chưa hoàn thiện, nhóm theo nghĩa:
 
@@ -61,8 +61,8 @@ Mỗi dòng trên là một quyết định kỹ thuật đã ghi trong code, kh
 | # | Lát cắt | Nội dung | Phụ thuộc | Giá trị |
 | --- | --- | --- | --- | --- |
 | **S1** | `import-diagnostics` | Đóng các biên Unsupported **có fixture thật** trước: `nonuniform native circle placement`, `zero native normal`, `native component type mapping`; mỗi cái thành một báo cáo có mã lỗi ổn định + test | không | Làm import "không im lặng" trên file thật |
-| **S2** | `3dm-clipboard` | Copy/paste native records giữa hai `.om9` (và từ 3DM đã retained sang document), dùng `ImportBundle` + `SourceRecord` sẵn có; một transaction, một Undo | cần L3 owner (xem §2.2) | Đây chính là "copy 3dm" bạn hỏi |
-| **S3** | `export-completeness` | Viết 3DM đầy đủ (không chỉ retained write): map `Geometry` → native cho Point/Curve/Surface/Mesh, còn `Brep` chờ OCCT | `OM9-L2-01-12`, và S? cho OCCT | Xuất được hình học mới tạo trong OM9 |
+| **S2** | `3dm-clipboard` | Copy/paste native records giữa hai `.lamynus` (và từ 3DM đã retained sang document), dùng `ImportBundle` + `SourceRecord` sẵn có; một transaction, một Undo | cần L3 owner (xem §2.2) | Đây chính là "copy 3dm" bạn hỏi |
+| **S3** | `export-completeness` | Viết 3DM đầy đủ (không chỉ retained write): map `Geometry` → native cho Point/Curve/Surface/Mesh, còn `Brep` chờ OCCT | `OM9-L2-01-12`, và S? cho OCCT | Xuất được hình học mới tạo trong Lamynus |
 | **S4** | `occt-geometry` | `OM9-L2-01-05` + `OM9-L2-01-09..11` để có BRep thật | **M00-OCCT chưa duyệt** | Mở khoá 148 L3 |
 
 Khuyến nghị: **S1 + S2 ngay** (không cần OCCT, không cần SDK mới, dùng hạ tầng đã có), **S3** sau khi

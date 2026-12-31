@@ -21,7 +21,7 @@ Chữ chạy theo đường cong: căn lề, đậm/nghiêng, lật, đùn khố
 |---|---|---|---|
 | `Font=` | Phông chữ | Arial | Arial, Arial Black, Bahnschrift, Calibri, Cambria, Candara, Consolas, Courier New, Georgia, Impact, Segoe UI, Tahoma, Times New Roman, Verdana, single_stroke |
 | `FontName=` | Phông khác (trống = ô trên) |  |  |
-| `Text=` | Chữ | OM9 |  |
+| `Text=` | Chữ | Lamynus |  |
 | `Height=` | Cao chữ | 2 | 0.2 … 50 |
 | `Spacing=` | Khoảng cách chữ | 20 | 0 … 200 |
 | `Alignment=` | Căn lề | left | left, center, right, justify |

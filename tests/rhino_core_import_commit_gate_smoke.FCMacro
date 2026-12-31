@@ -4,7 +4,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import hashlib, io, json, os, threading, traceback, zipfile
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'cases': [], 'snapshots': {}}
 
 def check(name, value):
@@ -42,8 +42,8 @@ def item(name):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as native
         report['module'] = str(Path(native.__file__).resolve())
         doc = App.newDocument('ImportCommitGate')
         doc.UndoMode = 1

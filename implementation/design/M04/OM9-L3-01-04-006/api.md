@@ -6,7 +6,7 @@ discard preview graph state without affecting the saved design.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: PreviewSession::{begin, base_revision, staged_counts, set_parameter, stage_recipe, stage_entity, stage_result, plan, commit, discard}`
+- `crates/lamynus-core/src/associative.rs: PreviewSession::{begin, base_revision, staged_counts, set_parameter, stage_recipe, stage_entity, stage_result, plan, commit, discard}`
 - The preview stores only staged recipes/entities/results: `begin` copies the base identity/revision, not the document
 
 ## Positive oracle
@@ -19,7 +19,7 @@ discard preview graph state without affecting the saved design.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `preview_edits_never_touch_the_committed_document_until_one_apply`
 

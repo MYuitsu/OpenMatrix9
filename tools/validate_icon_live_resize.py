@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Observe one isolated OM9 GPU window through native maximize and restore.
+"""Observe one isolated Lamynus GPU window through native maximize and restore.
 
 Python exception: Windows process/window orchestration only; sizing stays Rust.
 """
@@ -81,10 +81,10 @@ def main():
     def edges(receipt):
         return [receipt['toolbar_slot_pt']] + [receipt[key][0][2] for key in ('main', 'display', 'snaps', 'info')]
 
-    with tempfile.TemporaryDirectory(prefix='om9-live-resize-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='lamynus-live-resize-') as temporary:
         profile = Path(temporary)
         environment = {key: os.environ[key] for key in ('SystemRoot', 'TEMP', 'TMP') if key in os.environ}
-        environment.update(OM9_UI_AUDIT_WINDOW='1280x720', OM9_UI_AUDIT_HOLD='1', OM9_UI_LAYOUT=str(profile / 'layout.json'))
+        environment.update(LAMYNUS_UI_AUDIT_WINDOW='1280x720', LAMYNUS_UI_AUDIT_HOLD='1', LAMYNUS_UI_LAYOUT=str(profile / 'layout.json'))
         with (output / 'native.log').open('w') as log:
             process = subprocess.Popen([str(binary), '--ui-audit', str(output)], cwd=profile, env=environment,
                                        stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)

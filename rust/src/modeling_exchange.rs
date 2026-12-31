@@ -9,12 +9,12 @@ pub fn bounded_workers(available: u32, tasks: u32, ram_slots: u32) -> u32 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_modeling_worker_target(available: u32) -> u32 {
+pub extern "C" fn lamynus_modeling_worker_target(available: u32) -> u32 {
     worker_target(available)
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_modeling_workers(available: u32, tasks: u32, ram_slots: u32) -> u32 {
+pub extern "C" fn lamynus_modeling_workers(available: u32, tasks: u32, ram_slots: u32) -> u32 {
     bounded_workers(available, tasks, ram_slots)
 }
 
@@ -92,7 +92,7 @@ pub fn snap_allowed(kind: GeometryKind, native_cad: bool, preview: bool, mode: u
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_modeling_snap_allowed(
+pub extern "C" fn lamynus_modeling_snap_allowed(
     kind: u32,
     native_cad: bool,
     preview: bool,
@@ -102,7 +102,7 @@ pub extern "C" fn om9_modeling_snap_allowed(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_modeling_capabilities(kind: u32) -> u32 {
+pub extern "C" fn lamynus_modeling_capabilities(kind: u32) -> u32 {
     let c = capabilities(kind.into());
     u32::from(c.select)
         | (u32::from(c.snap) << 1)

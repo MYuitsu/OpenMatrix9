@@ -1,7 +1,7 @@
 # M02 `OM9-L2-03-05` — Febe Viewport Display Shading And Gems
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-03-05` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-03-05` (M02)
 
 ## Audit result
 
@@ -10,7 +10,7 @@ implemented them without fabricating M05/M07 data:
 
 - **Shaded** was listed in the View menu but explicitly refused; it now switches only
   `ViewState.mode`, with the same scene bbox and no document/journal write.
-- **Gem View cue**: a typed `gem_cue` reads only the `om9.gem` semantic extension; a colour token is
+- **Gem View cue**: a typed `gem_cue` reads only the `lamynus.gem` semantic extension; a colour token is
   used when present, otherwise the neutral placeholder carries the explicit `DEFERRED_WAIT_M05`.
 - **Curve/cutter visibility**: a presentation-only `VisibilityFilter` resolves semantic categories;
   the cutter category is disabled (and cannot hide model geometry) until M07 records exist.
@@ -32,15 +32,15 @@ implemented them without fabricating M05/M07 data:
 
 | Suite | Result | Log |
 |---|---:|---|
-| `om9-app display_modes` | **3 passed** | `implementation/evidence/M02/2026-10-22-display-modes.log` |
+| `lamynus-app display_modes` | **3 passed** | `implementation/evidence/M02/2026-10-22-display-modes.log` |
 | Display cue unit tests | **6 passed** | `implementation/evidence/M02/2026-10-22-display-cues.log` |
-| `om9-app display_persistence` | **2 passed** | `implementation/evidence/M02/2026-10-22-display-preset-persistence.log` |
+| `lamynus-app display_persistence` | **2 passed** | `implementation/evidence/M02/2026-10-22-display-preset-persistence.log` |
 | `cargo fmt --all -- --check` | exit 0 | `implementation/evidence/M02/2026-10-22-app-fmt.log` |
-| `cargo clippy -p om9-app --all-targets -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-app-clippy-final.log` |
+| `cargo clippy -p lamynus-app --all-targets -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-app-clippy-final.log` |
 | `cargo clippy --workspace --all-targets -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-workspace-clippy-final.log` |
 | Display/persistence/selection regressions | **33 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-display-regressions.log` |
-| `om9-app --features gpu-sphere --lib` | **155 passed** | `implementation/evidence/M02/2026-10-22-display-app-lib.log` |
-| `om9-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-snaps-scene-full.log` |
+| `lamynus-app --features gpu-sphere --lib` | **155 passed** | `implementation/evidence/M02/2026-10-22-display-app-lib.log` |
+| `lamynus-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-snaps-scene-full.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-display-public-source-audit.log` |
 
 ## Manual gate and limits
@@ -50,7 +50,7 @@ implemented them without fabricating M05/M07 data:
 - macOS runtime is unverified.
 - The typed M05 `GemMaterialRecord` and M07 `CutterRecord` contracts are tested with synthetic fixtures; no production M05 asset library or M07 cutter generator is claimed.
 - `DEFERRED_WAIT_M05` / `DEFERRED_WAIT_M07` remain intentional when those records are absent.
-- Display preferences are embedded in the `.om9` archive as `om9.display.v1` and restored on reload; visual sign-off is still pending.
+- Display preferences are embedded in the `.lamynus` archive as `lamynus.display.v1` and restored on reload; visual sign-off is still pending.
 - Synthetic provider fixtures: `implementation/fixtures/M02/OM9-L3-03-05-002/m05-gem-material.example.json` and `.../OM9-L3-03-05-003/m07-cutter-record.example.json`. They are not production M05 assets or M07 cutters.
 - QymCAD remains a reference only; no build-time dependency and no pinned-source reuse claim.
 

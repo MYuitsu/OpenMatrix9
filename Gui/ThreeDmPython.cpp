@@ -1,6 +1,6 @@
-extern "C" unsigned om9_geometry_operation(unsigned,unsigned,unsigned,unsigned);
-extern "C" bool om9_retained_dependencies_valid(const unsigned char*,std::size_t);
-extern "C" bool om9_3dm_export_manifest_valid(const unsigned char*,std::size_t);
+extern "C" unsigned lamynus_geometry_operation(unsigned,unsigned,unsigned,unsigned);
+extern "C" bool lamynus_retained_dependencies_valid(const unsigned char*,std::size_t);
+extern "C" bool lamynus_3dm_export_manifest_valid(const unsigned char*,std::size_t);
 #include <cstring>
 #include <Python.h>
 #ifdef _WIN64
@@ -49,7 +49,7 @@ extern "C" bool om9_3dm_export_manifest_valid(const unsigned char*,std::size_t);
 #include <Gui/Application.h>
 #include <Gui/Document.h>
 #include <Gui/Control.h>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 void AddLayerClipboardMethods(PyObject* module);
 static PyObject* inspect3dmRegistry(PyObject*,PyObject*){
     try{const auto json=QJsonDocument(linkedClassRegistry()).toJson(QJsonDocument::Compact);return PyUnicode_DecodeUTF8(json.constData(),json.size(),"strict");}
@@ -63,13 +63,13 @@ static PyObject* inspect3dm(PyObject*,PyObject* args){const char* path;double sc
     try{auto json=inventoryJson(inspectArchive(std::filesystem::u8path(path),scale));return PyUnicode_DecodeUTF8(json.data(),json.size(),"strict");}
     catch(const std::exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}
 }
-static PyObject* archiveLegacyExportAllowed(PyObject*,PyObject* args){unsigned mode;if(!PyArg_ParseTuple(args,"I",&mode))return nullptr;return PyBool_FromLong(om9_3dm_archive_legacy_export_allowed(mode));}
+static PyObject* archiveLegacyExportAllowed(PyObject*,PyObject* args){unsigned mode;if(!PyArg_ParseTuple(args,"I",&mode))return nullptr;return PyBool_FromLong(lamynus_3dm_archive_legacy_export_allowed(mode));}
 static PyObject* prepare3dmArchive(PyObject*,PyObject* args){const char *path,*dir;double scale;unsigned mode;
     if(!PyArg_ParseTuple(args,"ssdI",&path,&dir,&scale,&mode))return nullptr;
     try{
         QJsonObject timings;auto tick=std::chrono::steady_clock::now();
         auto mark=[&](const char* stage){auto now=std::chrono::steady_clock::now();timings[stage]=timings[stage].toDouble()+std::chrono::duration<double>(now-tick).count();tick=now;};
-        if(!om9_3dm_archive_mode_valid(mode))throw ExchangeError("Invalid 3DM archive mode");
+        if(!lamynus_3dm_archive_mode_valid(mode))throw ExchangeError("Invalid 3DM archive mode");
         auto input=std::filesystem::u8path(path),staging=std::filesystem::u8path(dir);
         auto snapshot=staging/"source.3dm";
         if(std::filesystem::exists(snapshot))throw ExchangeError("Snapshot destination already exists");
@@ -77,7 +77,7 @@ static PyObject* prepare3dmArchive(PyObject*,PyObject* args){const char *path,*d
         mark("source_inventory");
         if(!manifest["issues"].toArray().isEmpty())throw ExchangeError("3DM archive has unresolved dependencies");
         const auto manifestBytes=QJsonDocument(manifest).toJson(QJsonDocument::Compact);
-        if(!om9_retained_dependencies_valid(reinterpret_cast<const unsigned char*>(manifestBytes.constData()),manifestBytes.size()))throw ExchangeError("3DM archive has invalid, missing or cyclic source dependencies");
+        if(!lamynus_retained_dependencies_valid(reinterpret_cast<const unsigned char*>(manifestBytes.constData()),manifestBytes.size()))throw ExchangeError("3DM archive has invalid, missing or cyclic source dependencies");
         std::filesystem::copy_file(input,snapshot);
         try{
             auto snapshotInventory=inspectArchive(snapshot,scale);auto snapshotManifest=snapshotInventory.document;
@@ -103,7 +103,7 @@ static PyObject* prepare3dmArchive(PyObject*,PyObject* args){const char *path,*d
                 previews.append(preview);
             }
             auto payload=QJsonObject{{"manifest",manifest},{"snapshot",QString::fromStdWString(snapshot.wstring())},{"prepared_geometry",geometry},{"retained_records",retained},{"definition_geometry",definitionGeometry},{"definition_retained",definitionRetained},{"point_cloud_data",pointCloudData},{"affine_previews",previews},{"mode",static_cast<int>(mode)}};
-            if(std::getenv("OM9_3DM_PROFILE"))payload["_performance_seconds"]=timings;
+            if(std::getenv("LAMYNUS_3DM_PROFILE"))payload["_performance_seconds"]=timings;
             auto json=QJsonDocument(payload).toJson(QJsonDocument::Compact);
             return PyUnicode_DecodeUTF8(json.constData(),json.size(),"strict");
         }catch(...){std::filesystem::remove(snapshot);throw;}
@@ -179,7 +179,7 @@ static PyObject* hatchBoundary3dm(PyObject*,PyObject* args){const char *json,*di
 static PyObject* write3dm(PyObject*,PyObject* args){const char *json,*path;
     if(!PyArg_ParseTuple(args,"ss",&json,&path))return nullptr;
     try{{
-        if(!om9_3dm_export_manifest_valid(reinterpret_cast<const unsigned char*>(json),std::strlen(json)))throw ExchangeError("Invalid export manifest: typed geometry and exact canonical layer bindings required");
+        if(!lamynus_3dm_export_manifest_valid(reinterpret_cast<const unsigned char*>(json),std::strlen(json)))throw ExchangeError("Invalid export manifest: typed geometry and exact canonical layer bindings required");
         auto request=QByteArray(json);auto output=std::filesystem::u8path(path);
         struct ReleaseGIL {PyThreadState* state=PyEval_SaveThread();~ReleaseGIL(){PyEval_RestoreThread(state);}} release;
         std::lock_guard sdkLock(sdkArchiveMutex());
@@ -191,7 +191,7 @@ static PyObject* write3dm(PyObject*,PyObject* args){const char *json,*path;
         quint64 cloudBytes=0;for(auto value:doc.object()["items"].toArray()){auto row=value.toObject();if(row.contains("point_cloud_fields")){QFile file(row["point_cloud_fields"].toString());if(!file.exists()||file.size()<=0)throw ExchangeError("Missing PointCloud current-field file");cloudBytes+=static_cast<quint64>(file.size());if(cloudBytes>512ULL*1024*1024)throw ExchangeError("Combined PointCloud current fields exceed512MiB");}}
         for(auto value:doc.object()["items"].toArray()){auto o=value.toObject();ExchangeItem item;
             const unsigned kind=o.contains("point_cloud_fields")?5:o.contains("brep")?3:4;
-            if(om9_geometry_operation(3,kind,5,1)>=100)throw ExchangeError("Unsupported working geometry export contract");
+            if(lamynus_geometry_operation(3,kind,5,1)>=100)throw ExchangeError("Unsupported working geometry export contract");
             item.name=o["name"].toString().toStdString();item.layer=o["layer"].toString().toStdString();item.visible=o["visible"].toBool(true);item.locked=o["locked"].toBool();
             if(canonical){
                 if(!o["layer_object_id"].isString())throw ExchangeError("Canonical export geometry is missing its metadata object ID");
@@ -229,7 +229,7 @@ std::string layerPyText(PyObject* value) {
     if(!value || !PyUnicode_Check(value))throw ExchangeError("Layer binding must be UTF-8 text");
     Py_ssize_t size=0;const char* text=PyUnicode_AsUTF8AndSize(value,&size);
     if(!text || size<0)throw ExchangeError("Cannot read layer binding text");
-    if(om9_layer_clipboard_check_size(2,static_cast<std::size_t>(size)))throw ExchangeError("Layer binding text exceeds metadata budget");
+    if(lamynus_layer_clipboard_check_size(2,static_cast<std::size_t>(size)))throw ExchangeError("Layer binding text exceeds metadata budget");
     return {text,static_cast<std::size_t>(size)};
 }
 std::vector<std::string> layerPyIds(PyObject* sequence,std::size_t count,bool pairs) {
@@ -246,16 +246,16 @@ std::vector<std::string> layerPyIds(PyObject* sequence,std::size_t count,bool pa
         }
         auto id=layerPyText(value);
         if(id.size()>SIZE_MAX-total)throw ExchangeError("Layer binding size overflow");
-        total+=id.size();if(om9_layer_clipboard_check_size(2,total))throw ExchangeError("Layer bindings exceed metadata budget");
+        total+=id.size();if(lamynus_layer_clipboard_check_size(2,total))throw ExchangeError("Layer bindings exceed metadata budget");
         ids.push_back(std::move(id));
     }
     return ids;
 }
 void validateLayerBindings(std::uint64_t source,const std::vector<std::string>& ids) {
-    Om9LayerCounts counts{};auto status=om9_layer_snapshot_counts(source,&counts);
+    LamynusLayerCounts counts{};auto status=lamynus_layer_snapshot_counts(source,&counts);
     if(status || counts.object_count!=ids.size())throw ExchangeError("Canonical source and prepared geometry bindings disagree");
-    std::vector<Om9LayerByteView> views;views.reserve(ids.size());for(const auto& id:ids)views.push_back({reinterpret_cast<const unsigned char*>(id.data()),id.size()});
-    std::uint64_t checked=0;status=om9_layer_snapshot_subset(source,views.data(),views.size(),&checked);
+    std::vector<LamynusLayerByteView> views;views.reserve(ids.size());for(const auto& id:ids)views.push_back({reinterpret_cast<const unsigned char*>(id.data()),id.size()});
+    std::uint64_t checked=0;status=lamynus_layer_snapshot_subset(source,views.data(),views.size(),&checked);
     NativeLayerSnapshot subset(checked);
     if(status)throw ExchangeError("Layer geometry binding rejected: Rust code "+std::to_string(status));
 }
@@ -304,7 +304,7 @@ static PyObject* exportLayerSelection3dm(PyObject*,PyObject* args) {
     if(!PyArg_ParseTuple(args,"sO",&name,&selection))return nullptr;
     try {
         auto* doc=App::GetApplication().getDocument(name);if(!doc)throw ExchangeError("Export document not found");
-        auto value=OpenMatrix9Gui::layerDocumentExportSelection(*doc,selectedNativeNames(*doc,selection));
+        auto value=LamynusGui::layerDocumentExportSelection(*doc,selectedNativeNames(*doc,selection));
         QJsonParseError error;auto layer=QJsonDocument::fromJson(QByteArray::fromStdString(value.snapshotJson),&error);
         if(error.error!=QJsonParseError::NoError || !layer.isObject())throw ExchangeError("Cannot carry canonical export metadata");
         QJsonArray ids;for(const auto& id:value.objectIds)ids.append(QString::fromStdString(id));
@@ -317,7 +317,7 @@ static PyObject* collectLayerTransfer3dm(PyObject*,PyObject* args) {
     if(!PyArg_ParseTuple(args,"sOI",&name,&selection,&scope))return nullptr;
     try {
         auto* doc=App::GetApplication().getDocument(name);if(!doc)throw ExchangeError("Collection document not found");
-        const auto names=OpenMatrix9Gui::collectLayerTransferObjects(*doc,selectedNativeNames(*doc,selection),scope);
+        const auto names=LamynusGui::collectLayerTransferObjects(*doc,selectedNativeNames(*doc,selection),scope);
         result=PyList_New(Py_ssize_t(names.size()));if(!result)return nullptr;
         for(std::size_t i=0;i<names.size();++i) {
             auto* object=doc->getObject(names[i].c_str());if(!object || object->getDocument()!=doc)throw ExchangeError("Collection native binding changed");
@@ -335,7 +335,7 @@ static PyObject* verifySourceArchive3dm(PyObject*,PyObject* args) {
         if(!owner || !PyObject_TypeCheck(owner,&App::DocumentObjectPy::Type))throw ExchangeError("Source archive requires an actual native owner");
         auto* object=static_cast<App::DocumentObjectPy*>(owner)->getDocumentObjectPtr();
         if(!object || object->getDocument()!=doc)throw ExchangeError("Source archive owner belongs to a foreign document");
-        auto inventory=OpenMatrix9Gui::verifyLayerSourceArchive(*doc,*object);
+        auto inventory=LamynusGui::verifyLayerSourceArchive(*doc,*object);
         const auto json=QJsonDocument(inventory).toJson(QJsonDocument::Compact);
         return PyUnicode_DecodeUTF8(json.constData(),json.size(),"strict");
     }catch(const std::exception& error){PyErr_SetString(PyExc_RuntimeError,error.what());return nullptr;}
@@ -345,55 +345,55 @@ static PyObject* validateLayerExport3dm(PyObject*,PyObject* args) {
     if(!PyArg_ParseTuple(args,"sOs",&name,&selection,&json))return nullptr;
     try {
         auto* doc=App::GetApplication().getDocument(name);if(!doc)throw ExchangeError("Export document changed or closed");
-        OpenMatrix9Gui::validateLayerDocumentExportSelection(*doc,selectedNativeNames(*doc,selection),json);Py_RETURN_NONE;
+        LamynusGui::validateLayerDocumentExportSelection(*doc,selectedNativeNames(*doc,selection),json);Py_RETURN_NONE;
     }catch(const std::exception& error){PyErr_SetString(PyExc_RuntimeError,error.what());return nullptr;}
 }
 static PyObject* validateLayerBindings3dm(PyObject*,PyObject* args) {
     const char* json=nullptr;PyObject* sequence=nullptr;
     if(!PyArg_ParseTuple(args,"sO",&json,&sequence))return nullptr;
     try {
-        auto source=nativeLayerSnapshotFromJson(json);Om9LayerCounts counts{};
-        auto status=om9_layer_snapshot_counts(source.get(),&counts);if(status)throw ExchangeError("Invalid canonical layer source");
+        auto source=nativeLayerSnapshotFromJson(json);LamynusLayerCounts counts{};
+        auto status=lamynus_layer_snapshot_counts(source.get(),&counts);if(status)throw ExchangeError("Invalid canonical layer source");
         auto ids=layerPyIds(sequence,counts.object_count,false);validateLayerBindings(source.get(),ids);Py_RETURN_NONE;
     }catch(const std::exception& error){PyErr_SetString(PyExc_RuntimeError,error.what());return nullptr;}
 }
 static PyObject* commit3dm(PyObject*,PyObject* args){const char* name;PyObject* prepared;if(!PyArg_ParseTuple(args,"sO",&name,&prepared))return nullptr;
     auto* doc=App::GetApplication().getDocument(name);auto* gui=Gui::Application::Instance->activeDocument();
-    if(!doc||doc!=App::GetApplication().getActiveDocument()||!gui||gui->getInEdit()||!om9AlterDocument(doc)){PyErr_SetString(PyExc_RuntimeError,"The active project is not editable");return nullptr;}
+    if(!doc||doc!=App::GetApplication().getActiveDocument()||!gui||gui->getInEdit()||!lamynusAlterDocument(doc)){PyErr_SetString(PyExc_RuntimeError,"The active project is not editable");return nullptr;}
     const std::string documentName=doc->getName(),documentIdentity=doc->Uid.getValueStr();
     auto alive=[&]{auto* current=App::GetApplication().getDocument(documentName.c_str());return current && current==doc && current->Uid.getValueStr()==documentIdentity;};
     auto requireTarget=[&]{
         if(!alive())throw ExchangeError("3DM receive target changed or closed during binding");
         auto* currentGui=Gui::Application::Instance->getDocument(doc);
-        if(App::GetApplication().getActiveDocument()!=doc || !currentGui || currentGui->isAboutToClose() || currentGui->getInEdit() || om9ReadOnlyFile(*doc) || !om9AlterDocument(doc))
+        if(App::GetApplication().getActiveDocument()!=doc || !currentGui || currentGui->isAboutToClose() || currentGui->getInEdit() || lamynusReadOnlyFile(*doc) || !lamynusAlterDocument(doc))
             throw ExchangeError("3DM receive target is no longer editable");
     };
     int transactionId=0;PyObject* result=nullptr;LayerSelection selection;
     auto rollback=[&] {
-        if(alive() && OpenMatrix9Gui::ownsLayerGeometryTransaction(*doc,transactionId)){
-            om9AbortTransaction(*doc);if(alive())restoreReceiveSelection(*doc,selection);
+        if(alive() && LamynusGui::ownsLayerGeometryTransaction(*doc,transactionId)){
+            lamynusAbortTransaction(*doc);if(alive())restoreReceiveSelection(*doc,selection);
         }
     };
 
     try {
-    OpenMatrix9Gui::requireLayerGeometryEditable(*doc);
+    LamynusGui::requireLayerGeometryEditable(*doc);
     for(const auto& entry:Gui::Selection().getSelection(doc->getName()))selection.emplace_back(entry.FeatName,entry.SubName?entry.SubName:"");
     PyObject* geometry=prepared;std::vector<std::string> sourceIds;
-    std::unique_ptr<OpenMatrix9Gui::LayerDocumentReceivePlan> layers;
+    std::unique_ptr<LamynusGui::LayerDocumentReceivePlan> layers;
     if(PyDict_Check(prepared) && PyDict_GetItemString(prepared,"layer_session") && !PyDict_GetItemString(prepared,"manifest")) {
         auto* layerSession=PyDict_GetItemString(prepared,"layer_session");geometry=PyDict_GetItemString(prepared,"host_geometry");
         if(!layerSession || !geometry)throw ExchangeError("Prepared receive packet is incomplete");
-        const auto json=layerPyJson(layerSession);auto source=nativeLayerSnapshotFromJson(json);Om9LayerCounts counts{};
-        auto status=om9_layer_snapshot_counts(source.get(),&counts);if(status)throw ExchangeError("Invalid canonical layer source");
+        const auto json=layerPyJson(layerSession);auto source=nativeLayerSnapshotFromJson(json);LamynusLayerCounts counts{};
+        auto status=lamynus_layer_snapshot_counts(source.get(),&counts);if(status)throw ExchangeError("Invalid canonical layer source");
         sourceIds=layerPyIds(geometry,counts.object_count,true);validateLayerBindings(source.get(),sourceIds);
         requireTarget();
-        layers=std::make_unique<OpenMatrix9Gui::LayerDocumentReceivePlan>(*doc,json,sourceIds);
+        layers=std::make_unique<LamynusGui::LayerDocumentReceivePlan>(*doc,json,sourceIds);
     }
-    std::unique_ptr<PyObject,decltype(&Py_DecRef)> frozen(OpenMatrix9Gui::prepareOwnedCad(geometry,name),Py_DecRef);
+    std::unique_ptr<PyObject,decltype(&Py_DecRef)> frozen(LamynusGui::prepareOwnedCad(geometry,name),Py_DecRef);
     geometry=frozen.get();requireTarget();
-    transactionId=om9OpenTransaction(*doc,std::string("Import Rhino 5 3DM"));
-    if(!OpenMatrix9Gui::ownsLayerGeometryTransaction(*doc,transactionId))throw std::runtime_error("Cannot own 3DM import transaction");
-    OpenMatrix9Gui::LayerNativeReceiveScope receiving(*doc);
+    transactionId=lamynusOpenTransaction(*doc,std::string("Import Rhino 5 3DM"));
+    if(!LamynusGui::ownsLayerGeometryTransaction(*doc,transactionId))throw std::runtime_error("Cannot own 3DM import transaction");
+    LamynusGui::LayerNativeReceiveScope receiving(*doc);
     auto* module=PyImport_ImportModule("ThreeDm");
     result=module?(layers?PyObject_CallMethod(module,"_insert_prepared","sOO",name,geometry,Py_False):PyObject_CallMethod(module,"_insert_prepared","sO",name,geometry)):nullptr;Py_XDECREF(module);
     requireTarget();
@@ -414,7 +414,7 @@ static PyObject* commit3dm(PyObject*,PyObject* args){const char* name;PyObject* 
                 }
             }
         }
-        OpenMatrix9Gui::setPreparedCadError(OpenMatrix9Gui::PreparedCadFailure(7,"CommitImport3dm",QJsonObject{{"document_name",QString::fromUtf8(name)}},reason));
+        LamynusGui::setPreparedCadError(LamynusGui::PreparedCadFailure(7,"CommitImport3dm",QJsonObject{{"document_name",QString::fromUtf8(name)}},reason));
         PyObject *errorType=nullptr,*errorValue=nullptr,*errorTrace=nullptr;PyErr_Fetch(&errorType,&errorValue,&errorTrace);
         if(errorValue&&PyExceptionInstance_Check(errorValue)&&value&&PyExceptionInstance_Check(value)){
             if(trace)PyException_SetTraceback(value,trace);
@@ -424,20 +424,20 @@ static PyObject* commit3dm(PyObject*,PyObject* args){const char* name;PyObject* 
     }
     if(layers)layers->finish(transactionId,receivedNativeNames(*doc,result,sourceIds.size()));
     requireTarget();
-    if(!OpenMatrix9Gui::ownsLayerGeometryTransaction(*doc,transactionId))throw std::runtime_error("3DM import transaction ownership changed");
-    om9CommitTransaction(*doc);return result;
-    } catch(const OpenMatrix9Gui::PreparedCadFailure& error) {
+    if(!LamynusGui::ownsLayerGeometryTransaction(*doc,transactionId))throw std::runtime_error("3DM import transaction ownership changed");
+    lamynusCommitTransaction(*doc);return result;
+    } catch(const LamynusGui::PreparedCadFailure& error) {
         Py_XDECREF(result);try{rollback();}catch(...){}
-        OpenMatrix9Gui::setPreparedCadError(error);return nullptr;
+        LamynusGui::setPreparedCadError(error);return nullptr;
     } catch(const std::exception& error) {
         Py_XDECREF(result);try{rollback();}catch(...){}
-        OpenMatrix9Gui::setPreparedCadError(OpenMatrix9Gui::PreparedCadFailure(7,"CommitImport3dm",QJsonObject{{"document_name",QString::fromUtf8(name)}},error.what()));return nullptr;
+        LamynusGui::setPreparedCadError(LamynusGui::PreparedCadFailure(7,"CommitImport3dm",QJsonObject{{"document_name",QString::fromUtf8(name)}},error.what()));return nullptr;
     } catch(...) {
         Py_XDECREF(result);try{rollback();}catch(...){}
         PyErr_SetString(PyExc_RuntimeError,"KernelFailure CommitImport3dm: Unknown native receive failure");return nullptr;
     }
 }
-static bool ready3dm(const char* name){auto* doc=App::GetApplication().getDocument(name);auto* gui=Gui::Application::Instance->activeDocument();if(doc&&doc==App::GetApplication().getActiveDocument()&&gui&&!gui->getInEdit()&&om9AlterDocument(doc))return true;PyErr_SetString(PyExc_RuntimeError,"The active project is not editable");return false;}
+static bool ready3dm(const char* name){auto* doc=App::GetApplication().getDocument(name);auto* gui=Gui::Application::Instance->activeDocument();if(doc&&doc==App::GetApplication().getActiveDocument()&&gui&&!gui->getInEdit()&&lamynusAlterDocument(doc))return true;PyErr_SetString(PyExc_RuntimeError,"The active project is not editable");return false;}
 static PyObject* validateDocument(PyObject*,PyObject* args){const char* name;if(!PyArg_ParseTuple(args,"s",&name)||!ready3dm(name))return nullptr;Py_RETURN_NONE;}
 static PyObject* import3dm(PyObject*,PyObject* args){const char *path,*name;double scale=0;if(!PyArg_ParseTuple(args,"ss|d",&path,&name,&scale)||!ready3dm(name))return nullptr;auto* module=PyImport_ImportModule("ThreeDm");auto* result=module?PyObject_CallMethod(module,"import_file","sOd",path,Py_None,scale):nullptr;Py_XDECREF(module);return result;}
 static PyObject* export3dm(PyObject*,PyObject* args){const char *path,*name;PyObject* names;if(!PyArg_ParseTuple(args,"ssO",&path,&name,&names)||!ready3dm(name))return nullptr;auto* module=PyImport_ImportModule("ThreeDm");auto* result=module?PyObject_CallMethod(module,"export_named","ssO",path,name,names):nullptr;Py_XDECREF(module);return result;}

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The rest of Matrix's **Top 11** toolbar for OM9: edit points and control points (pick a
+//! The rest of Matrix's **Top 11** toolbar for Lamynus: edit points and control points (pick a
 //! point, place it, repeat), explode, join, split, trim and ring rail. (Duplicate, mirror,
 //! move and rotate are in the Transform crate.)
 #![allow(clippy::type_complexity)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, Replacement, Reply, Selected, SelectedMesh, Vec3, Want, add,
     cross, dist, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Flow, Show, load, save};
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::nurbs::Srf;
-use om9_addon_geom::path::Path;
-use om9_addon_geom::{interpolate, nurbs};
+use lamynus_addon_geom::cmd::{Flow, Show, load, save};
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::nurbs::Srf;
+use lamynus_addon_geom::path::Path;
+use lamynus_addon_geom::{interpolate, nurbs};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -136,7 +136,7 @@ pub fn editable(s: &Selected, control: bool) -> Option<(Editable, Vec<Vec3>)> {
             (s.kind == "curve" && s.points.len() >= 2).then(|| {
                 (
                     Editable::Through { closed: s.closed },
-                    om9_surfaces::resample(&s.points, s.closed, 10),
+                    lamynus_surfaces::resample(&s.points, s.closed, 10),
                 )
             })
         }
@@ -264,7 +264,7 @@ pub fn edit_points(e: &Event, control: bool, label: &str) -> Reply {
             // Typed coordinates place the picked point exactly.
             if let (Some((o, i)), Some(p)) = (
                 st.picked,
-                om9_addon_abi::session::parse_point(text, &e.plane, None),
+                lamynus_addon_abi::session::parse_point(text, &e.plane, None),
             ) {
                 st.objects[o].2[i] = p;
                 st.picked = None;
@@ -488,7 +488,7 @@ fn join(e: &Event) -> Reply {
         let mut create = Vec::new();
         let mut delete = Vec::new();
         if curves.len() >= 2 {
-            for (pts, closed) in om9_tools::join_curves(
+            for (pts, closed) in lamynus_tools::join_curves(
                 &curves.iter().map(|c| c.points.clone()).collect::<Vec<_>>(),
                 tol,
             ) {
@@ -512,7 +512,7 @@ fn join(e: &Event) -> Reply {
                     triangles: m.triangles.clone(),
                 });
             }
-            create.push(om9_addon_geom::shapes::weld(&all, tol * 0.01).geo("Joined", None, None));
+            create.push(lamynus_addon_geom::shapes::weld(&all, tol * 0.01).geo("Joined", None, None));
             delete.extend(meshes.iter().map(|s| s.id.clone()));
         }
         if create.is_empty() {
@@ -586,7 +586,7 @@ pub fn split_mesh(m: &SelectedMesh, o: Vec3, n: Vec3) -> [Mesh; 2] {
             }
         }
     }
-    sides.map(|m| om9_addon_geom::shapes::weld(&m, 1e-9))
+    sides.map(|m| lamynus_addon_geom::shapes::weld(&m, 1e-9))
 }
 
 fn split(e: &Event) -> Reply {
@@ -875,7 +875,7 @@ fn ring_rail(e: &Event) -> Reply {
     for (old, new) in [("t11_size_system", "rr_size_system"), ("t11_ring_size", "rr_ring_size")] {
         if let Some(value) = e.settings.get(old) { event.settings.insert(new.into(), value.clone()); }
     }
-    om9_tools::ring_rail(&event)
+    lamynus_tools::ring_rail(&event)
 }
 
 /// For tests.

@@ -3,8 +3,8 @@ import os,sys,json,traceback,math
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh
 from PySide6 import QtCore
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[]}
 def check(name,ok):
     report['checks'].append({'name':name,'passed':bool(ok)})
@@ -13,7 +13,7 @@ def world(o):return o.getGlobalPlacement().multiply(o.Placement.inverse()).multV
 def meshworld(o):return o.getGlobalPlacement().multiply(o.Placement.inverse()).multVec(o.Mesh.Topology[0][0])
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM
         md=App.newDocument('CageMeshFrames');md.UndoMode=1
         mc=OM.createCage(md.Name,[0,0,0],[10,10,10]);mg=md.addObject('App::Part','MeshControlFrame');mg.addObject(mc)
         mt=md.addObject('Mesh::Feature','MeshCaptive');mt.Mesh=Mesh.Mesh([[(1,1,1),(2,1,1),(1,2,1)]]);mtg=md.addObject('App::Part','MeshCaptiveFrame');mtg.addObject(mt)
@@ -30,7 +30,7 @@ def run():
         mb.LocalMin=App.Vector(0,0,0);mb.LocalMax=App.Vector(10,10,10);md.recompute()
         check('editing only Local bounds recomputes mesh',abs(meshworld(mt).x-6)<1e-7)
         mb.Region='Global';md.recompute();check('editing only Region recomputes mesh',abs(meshworld(mt).x-6)<1e-7)
-        ms=md.addObject('OpenMatrix9Gui::HistorySettings','MeshPolicy');ms.Lock=True;ms.BrokenHistoryWarning=False;rejected=False
+        ms=md.addObject('LamynusGui::HistorySettings','MeshPolicy');ms.Lock=True;ms.BrokenHistoryWarning=False;rejected=False
         try:mtg.Placement=App.Placement(App.Vector(1,0,0),App.Rotation())
         except Exception:rejected=True
         check('grouped mesh captive ancestor honors Lock',rejected and mb.Active)
@@ -64,7 +64,7 @@ def run():
         check('native initial capture',binding.Active and abs(world(target).x-2)<1e-7)
         cg.Placement.Base=App.Vector(5,0,0);d.recompute()
         check('grouped cage placement updates captive',binding.Active and abs(world(target).x-7)<1e-7)
-        settings=d.addObject('OpenMatrix9Gui::HistorySettings','OM9HistorySettings');settings.BrokenHistoryWarning=False
+        settings=d.addObject('LamynusGui::HistorySettings','LamynusHistorySettings');settings.BrokenHistoryWarning=False
         settings.Lock=True;rejected=False
         try:tg.Placement=App.Placement(App.Vector(1,0,0),App.Rotation())
         except Exception:rejected=True

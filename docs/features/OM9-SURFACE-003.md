@@ -27,7 +27,7 @@ Full results/conversion/maps/ownership mọi family còn mở; **RCORE-01 đang 
 [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-surface-history-admission.md).
 <!-- rhino-core-surface-history-admission-20261011:end -->
 
-Menu ID: `OM9_SurfaceSweepSweep2Rails`. CMD alias: `Sweep2`.
+Menu ID: `LAMYNUS_SurfaceSweepSweep2Rails`. CMD alias: `Sweep2`.
 Verified supported slice: 2026-10-09; full feature remains partially implemented.
 
 ## Reference and implementation contract
@@ -40,7 +40,7 @@ with two distinct rails before profiles. Links retain every rail component and
 section, including parent world placement.
 
 The matching SDK's ContactOnBorder path fails on minimal fixtures and is not
-used. These strategies and bounds are explicit OM9 decisions:
+used. These strategies and bounds are explicit Lamynus decisions:
 
 - One profile must intersect both rail starts; rails share closure state.
   Sample 65 equivalent arc-length stations on each rail; Rust computes frames

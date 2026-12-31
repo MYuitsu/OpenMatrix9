@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-012](../../OpenMatrix9_Codex_Spec_v2/specs/04-solid/om9-solid-012-box.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-012](../../Lamynus_Codex_Spec_v2/specs/04-solid/lamynus-solid-012-box.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-SOLID-012 — Box
 
@@ -57,7 +57,7 @@ Extended typed point input through existing native geometry; no all-option or al
 
 Native Diagonal/3Point/Vertical/Center and oriented Cube Box; required method selection removes implicit Corners. 3Point/Vertical require two edge points then pick/type Width and Height; Center accepts center then corner or full Length. Enter defaults, signed extents, frozen CPlane, CMD/mouse, right-click shortcut, preview and persistence. Single-character D/3/V/C links, native focus and accepted-input history retained. Associative History/layer/Styles integration remains unverified.
 
-[Contract, options and limits](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-012-box.md).
+[Contract, options and limits](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-012-box.md).
 
 [Native validation](../validation/2026-10-09-solid-box-sphere-options.md).
 

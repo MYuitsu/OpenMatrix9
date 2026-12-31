@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Authored native-only inventory fixtures. Run through om9-native-runner.
+// Authored native-only inventory fixtures. Run through lamynus-native-runner.
 #include <opennurbs.h>
 #include <filesystem>
 #include <cstring>
@@ -28,7 +28,7 @@ class AuthoredOpaqueData : public ON_UserData {
 public:
   AuthoredOpaqueData() { m_userdata_uuid=id(1001); m_application_uuid=id(1002); m_userdata_copycount=1; }
   bool Archive() const override { return true; }
-  bool Write(ON_BinaryArchive& a) const override { return a.WriteString(ON_wString(L"OM9 authored opaque attachment")); }
+  bool Write(ON_BinaryArchive& a) const override { return a.WriteString(ON_wString(L"Lamynus authored opaque attachment")); }
   bool Read(ON_BinaryArchive& a) override { ON_wString s; return a.ReadString(s); }
 };
 ON_OBJECT_IMPLEMENT(AuthoredOpaqueData,ON_UserData,"a041186b-6c27-4272-965d-0657f4073c85");
@@ -70,7 +70,7 @@ void clean_model(ONX_Model& m,double millimeters_per_unit,bool mixed,bool unreso
     if(d->Id()==id(33))d->SetUnitSystem(ON::LengthUnitSystem::None);
     if(mixed && (d->Id()==id(30)||d->Id()==id(32))) {
       const double local=d->Id()==id(30)?25.4:2.5;
-      d->SetUnitSystem(d->Id()==id(30)?ON_UnitSystem(ON::LengthUnitSystem::Inches):ON_UnitSystem::CreateCustomUnitSystem(L"OM9 clean definition unit",0.0025));
+      d->SetUnitSystem(d->Id()==id(30)?ON_UnitSystem(ON::LengthUnitSystem::Inches):ON_UnitSystem::CreateCustomUnitSystem(L"Lamynus clean definition unit",0.0025));
       auto b=d->BoundingBox(); b.Transform(ON_Xform::DiagonalTransformation(1/local)); d->SetBoundingBox(b);
       auto* member=const_cast<ON_Geometry*>(m.ModelGeometryComponentFromId(id(d->Id()==id(30)?40:43)).Geometry(nullptr));
       check(member&&member->Transform(ON_Xform::DiagonalTransformation(1/local)),"clean definition-local geometry");
@@ -103,14 +103,14 @@ void create(const std::wstring& requested_mode, const std::filesystem::path& pat
   auto& units=m.m_settings.m_ModelUnitsAndTolerances;
   units.m_unit_system=ON_UnitSystem::Millimeters;
   if(mode==L"inch") units.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Inches);
-  else if(mode==L"custom") units.m_unit_system=ON_UnitSystem::CreateCustomUnitSystem(L"OM9 authored unit",0.0025);
+  else if(mode==L"custom") units.m_unit_system=ON_UnitSystem::CreateCustomUnitSystem(L"Lamynus authored unit",0.0025);
   else if(mode==L"unitless") units.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::None);
   else if(mode==L"unset") units.m_unit_system=ON_UnitSystem::Unset;
   else check(mode==L"mm" || mode==L"unknown-class" || mode==L"unknown-table" || mode==L"record-budget" || mode==L"polycurve-point-budget" || mode==L"duplicate-id" || mode==L"missing-dependency" || mode==L"definition-cycle" || mode==L"invalid-tolerance" || mode==L"attribute-userdata","fixture mode");
   units.m_absolute_tolerance=0.002; units.m_angle_tolerance=0.02; units.m_relative_tolerance=0.005;
   if(mode==L"invalid-tolerance")units.m_absolute_tolerance=0;
   m.m_settings.m_PageUnitsAndTolerances.m_unit_system=mode==L"custom"
-    ? ON_UnitSystem::CreateCustomUnitSystem(L"OM9 paper unit",0.007)
+    ? ON_UnitSystem::CreateCustomUnitSystem(L"Lamynus paper unit",0.007)
     : ON_UnitSystem(ON::LengthUnitSystem::Inches);
   m.m_settings.m_model_basepoint=ON_3dPoint(3,4,5);
   ON_Layer layer; layer.SetId(id(1)); layer.SetName(L"Source Parent"); layer.SetIndex(0); layer.SetColor(ON_Color(100,110,120)); layer.SetRenderMaterialIndex(0);
@@ -171,7 +171,7 @@ void create(const std::wstring& requested_mode, const std::filesystem::path& pat
   auto* unrelated=new ON_InstanceRef(); unrelated->m_instance_definition_uuid=id(32); unrelated->m_xform=ON_Xform::IdentityTransformation; unrelated->m_xform[0][3]=7; add(m,unrelated,27,L"Unrelated exact instance");
   add(m,new ON_Point(ON_3dPoint(1,2,3)),44,L"Orphan different-unit definition point",true);
   ON_InstanceDefinition orphan; orphan.SetId(id(33)); orphan.SetName(L"Orphan different-unit master"); orphan.SetUnitSystem(ON::LengthUnitSystem::Meters); orphan.SetBoundingBox(ON_BoundingBox(ON_3dPoint(1,2,3),ON_3dPoint(1,2,3))); members.SetCount(0); members.Append(id(44)); orphan.SetInstanceGeometryIdList(members); check(!m.AddModelComponent(orphan,false).IsEmpty(),"orphan definition");
-  auto* data=new ONX_Model_UserData(); data->m_uuid=id(1003); data->m_usertable_3dm_version=50; data->m_usertable_opennurbs_version=ON::Version(); data->m_goo.m_typecode=TCODE_USER_RECORD; data->m_goo.m_value=8; data->m_goo.m_goo=static_cast<unsigned char*>(onmemdup("OM9 goo!",8)); m.m_userdata_table.Append(data);
+  auto* data=new ONX_Model_UserData(); data->m_uuid=id(1003); data->m_usertable_3dm_version=50; data->m_usertable_opennurbs_version=ON::Version(); data->m_goo.m_typecode=TCODE_USER_RECORD; data->m_goo.m_value=8; data->m_goo.m_goo=static_cast<unsigned char*>(onmemdup("Lamynus goo!",8)); m.m_userdata_table.Append(data);
   if(mode==L"unknown-class") add(m,new AuthoredUnknownPoint(),23,L"Unregistered cold class");
   if(mode==L"unknown-table") { auto* unknown=new AuthoredUnknownLayer(); unknown->SetId(id(1004)); unknown->SetName(L"Unregistered cold layer"); unknown->SetIndex(2); check(!m.AddModelComponentForExperts(unknown,true,false,true).IsEmpty(),"unknown table fixture"); }
   if(mode==L"duplicate-id")line_attributes->m_uuid=id(10);
@@ -259,7 +259,7 @@ void periodic_outer_fixture(const std::wstring& mode,const std::filesystem::path
   for(int i=0;i<7;++i)check(curve->SetKnot(i,knots[i]),"periodic fixture knot");
   check(curve->IsValid()&&curve->IsPeriodic(),"periodic fixture validity");
   const wchar_t* value=mode==L"--periodic-bad-json"?L"{bad":mode==L"--periodic-stale"?L"[-3.0,6.0]":L"[-2.0,6.0]";
-  if(mode!=L"--periodic-no-metadata")check(curve->SetUserString(L"org.openmatrix9.periodic_outer_knots.v1",value),"periodic fixture metadata");
+  if(mode!=L"--periodic-no-metadata")check(curve->SetUserString(L"org.lamynus.periodic_outer_knots.v1",value),"periodic fixture metadata");
   if(mode==L"--periodic-extra")check(curve->SetUserString(L"fixture.other",L"preserve opaque external string"),"periodic fixture unrelated metadata");
   auto attr=std::make_unique<ON_3dmObjectAttributes>();attr->m_uuid=id(2);attr->m_layer_index=0;attr->m_name=L"periodic metadata";
   check(!model.AddManagedModelGeometryComponent(curve.get(),attr.get(),false).IsEmpty(),"periodic fixture object");curve.release();attr.release();
@@ -276,7 +276,7 @@ void periodic_userdata_oracle(const std::filesystem::path& path) {
     if(attrs->m_name==L"periodic metadata") {check(!curve,"periodic userdata oracle ambiguous");curve=ON_Curve::Cast(item->Geometry(nullptr));}
   }
   check(curve,"periodic userdata oracle missing");ON_wString own,other;
-  const bool has_own=curve->GetUserString(L"org.openmatrix9.periodic_outer_knots.v1",own);
+  const bool has_own=curve->GetUserString(L"org.lamynus.periodic_outer_knots.v1",own);
   const bool has_other=curve->GetUserString(L"fixture.other",other);
   check(!has_other || other==L"preserve opaque external string","periodic userdata oracle unexpected value");
   std::cout<<"{\"own\":"<<(has_own?"true":"false")<<",\"other\":"<<(has_other?"true":"false")<<"}\n";
@@ -307,7 +307,7 @@ void mutate_short_line_metadata(const std::wstring& mode,const std::filesystem::
       check(!found,"ambiguous short line");found=true;
       auto* n=const_cast<ON_NurbsCurve*>(ON_NurbsCurve::Cast(item->Geometry(nullptr)));check(n,"short line mutation NURBS");
       if(mode==L"--short-line-extra")check(n->SetUserString(L"fixture.other",L"preserve external string"),"short line extra string");
-      else check(n->SetUserString(L"org.openmatrix9.short_line.v1",mode==L"--short-line-bad"?L"invalid":nullptr),"short line mutation string");
+      else check(n->SetUserString(L"org.lamynus.short_line.v1",mode==L"--short-line-bad"?L"invalid":nullptr),"short line mutation string");
     }
   }
   check(found&&model.Write(output.c_str(),50,&log),"short line mutation write");
@@ -320,7 +320,7 @@ void short_line_userdata_oracle(const std::filesystem::path& path) {
     if(item->Attributes(nullptr)->m_name==L"tiny line") {check(!g,"short line userdata ambiguous");g=item->Geometry(nullptr);}
   }
   check(g,"short line userdata missing");ON_wString own,other;
-  const bool has_own=g->GetUserString(L"org.openmatrix9.short_line.v1",own),has_other=g->GetUserString(L"fixture.other",other);
+  const bool has_own=g->GetUserString(L"org.lamynus.short_line.v1",own),has_other=g->GetUserString(L"fixture.other",other);
   check(!has_own||own==L"1","short line own string changed");check(!has_other||other==L"preserve external string","short line foreign string changed");
   std::cout<<"{\"own\":"<<(has_own?"true":"false")<<",\"other\":"<<(has_other?"true":"false")<<"}\n";
 }
@@ -380,5 +380,5 @@ int wmain(int argc,wchar_t** argv) {
     else { create(argv[1],std::filesystem::path(argv[2])); std::cout<<"{\"status\":\"authored_native_fixture\"}\n"; }
     ON::End(); return 0;
   }
-  catch(const std::exception& e) { std::cerr<<"OM9 authored source fixture: "<<e.what()<<'\n'; return 1; }
+  catch(const std::exception& e) { std::cerr<<"Lamynus authored source fixture: "<<e.what()<<'\n'; return 1; }
 }

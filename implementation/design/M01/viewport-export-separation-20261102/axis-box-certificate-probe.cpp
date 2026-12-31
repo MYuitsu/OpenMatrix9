@@ -34,9 +34,9 @@
 #include <fstream>
 #include <set>
 
-#include "../../../../crates/om9-kernel/src/axis_box_certificate.hxx"
-using Point=om9_axis_box::Point;
-using om9_axis_box::certify;
+#include "../../../../crates/lamynus-kernel/src/axis_box_certificate.hxx"
+using Point=lamynus_axis_box::Point;
+using lamynus_axis_box::certify;
 static TopoDS_Shape read(const char* path) {
  TopoDS_Shape s; BRep_Builder b; std::ifstream f(path); if (f) BRepTools::Read(s,f,b); return s;
 }
@@ -45,38 +45,38 @@ int main(int argc,char** argv) {
  if (argc!=3 && argc!=4) return 2;
  auto sphere=read(argv[1]),box=read(argv[2]); Point lo,hi; double tol=0.;
  bool positive=certify(box,lo,hi,tol); std::printf("scaled_box=%d tolerance=%.17g\n",positive,tol);
- if (!positive || !om9_axis_box::make_operand(sphere).IsNull()) return 3;
- if (!om9_axis_box::make_operand(BRepPrimAPI_MakeBox(4.,8.,8.).Shape()).IsNull()) return 4;
- if (!om9_axis_box::make_operand(BRepPrimAPI_MakeCylinder(2.,5.).Shape()).IsNull()) return 5;
- if (!om9_axis_box::make_operand(BRepPrimAPI_MakeWedge(4.,8.,6.,2.).Shape()).IsNull()) return 6;
+ if (!positive || !lamynus_axis_box::make_operand(sphere).IsNull()) return 3;
+ if (!lamynus_axis_box::make_operand(BRepPrimAPI_MakeBox(4.,8.,8.).Shape()).IsNull()) return 4;
+ if (!lamynus_axis_box::make_operand(BRepPrimAPI_MakeCylinder(2.,5.).Shape()).IsNull()) return 5;
+ if (!lamynus_axis_box::make_operand(BRepPrimAPI_MakeWedge(4.,8.,6.,2.).Shape()).IsNull()) return 6;
  gp_GTrsf shear; shear.SetValue(1,2,0.2);
  auto sheared=BRepBuilderAPI_GTransform(box,shear,true).Shape();
- if (!om9_axis_box::make_operand(sheared).IsNull()) return 9;
+ if (!lamynus_axis_box::make_operand(sheared).IsNull()) return 9;
  auto wedge=BRepPrimAPI_MakeWedge(4.,8.,6.,2.).Shape();
  auto spline_wedge=BRepBuilderAPI_GTransform(wedge,shear,true).Shape();
- if (!om9_axis_box::make_operand(spline_wedge).IsNull()) return 10;
+ if (!lamynus_axis_box::make_operand(spline_wedge).IsNull()) return 10;
  auto altered=read(argv[2]); TopTools_IndexedMapOfShape altered_faces; TopExp::MapShapes(altered,TopAbs_FACE,altered_faces);
  auto surface=occ::handle<Geom_BSplineSurface>::DownCast(BRep_Tool::Surface(TopoDS::Face(altered_faces(1))));
  if (surface.IsNull()) return 11;
  auto pole=surface->Pole(1,1); pole.SetX(pole.X()+1e-9); surface->SetPole(1,1,pole);
  std::printf("shifted_pole_occt_valid=%d\n",BRepCheck_Analyzer(altered).IsValid());
- if (!om9_axis_box::make_operand(altered).IsNull()) return 12;
+ if (!lamynus_axis_box::make_operand(altered).IsNull()) return 12;
  auto altered_trim=read(argv[2]); TopTools_IndexedMapOfShape trim_faces,trim_edges;
  TopExp::MapShapes(altered_trim,TopAbs_FACE,trim_faces); auto trim_face=TopoDS::Face(trim_faces(1));
  TopExp::MapShapes(trim_face,TopAbs_EDGE,trim_edges); double first=0.,last=0.; bool stored=false;
  auto trim=BRep_Tool::CurveOnSurface(TopoDS::Edge(trim_edges(1)),trim_face,first,last,&stored);
  if (trim.IsNull() || !stored) return 17; trim->Translate(gp_Vec2d(1e-9,0.));
  std::printf("shifted_trim_occt_valid=%d\n",BRepCheck_Analyzer(altered_trim).IsValid());
- if (!om9_axis_box::make_operand(altered_trim).IsNull()) return 18;
+ if (!lamynus_axis_box::make_operand(altered_trim).IsNull()) return 18;
  auto mixed_tolerance=read(argv[2]); TopTools_IndexedMapOfShape mixed_vertices; TopExp::MapShapes(mixed_tolerance,TopAbs_VERTEX,mixed_vertices);
  BRep_Builder change; change.UpdateVertex(TopoDS::Vertex(mixed_vertices(1)),5e-7);
- if (!om9_axis_box::make_operand(mixed_tolerance).IsNull()) return 13;
- auto reversed=read(argv[2]); reversed.Reverse(); if (!om9_axis_box::make_operand(reversed).IsNull()) return 14;
+ if (!lamynus_axis_box::make_operand(mixed_tolerance).IsNull()) return 13;
+ auto reversed=read(argv[2]); reversed.Reverse(); if (!lamynus_axis_box::make_operand(reversed).IsNull()) return 14;
  auto hole_tool=BRepPrimAPI_MakeCylinder(1.,20.).Shape();
  BRepAlgoAPI_Cut cut(box,hole_tool); cut.Build(); if (!cut.IsDone()) return 15;
- if (!om9_axis_box::make_operand(cut.Shape()).IsNull()) return 16;
+ if (!lamynus_axis_box::make_operand(cut.Shape()).IsNull()) return 16;
  std::printf("negative fixtures rejected: analytic box, cylinder, wedge, sheared box, sheared wedge, 1e-9 pole shift, 1e-9 trim shift, mixed tolerances, reversed solid, cut box\n");
- TopoDS_Shape repaired=om9_axis_box::make_operand(box); if (repaired.IsNull()) return 19;
+ TopoDS_Shape repaired=lamynus_axis_box::make_operand(box); if (repaired.IsNull()) return 19;
  TopTools_ListOfShape args,tools; args.Append(sphere);tools.Append(repaired);
  BRepAlgoAPI_Common common;common.SetArguments(args);common.SetTools(tools);common.SetUseOBB(true);common.Build();
  if (!common.IsDone()||common.HasErrors()||common.Shape().IsNull()) return 7;

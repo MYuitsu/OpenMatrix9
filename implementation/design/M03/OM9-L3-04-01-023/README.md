@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-024`
 - Authored script: `! _ArrayLinear`
 - Menu: Transform ▸ Array Linear (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -34,7 +34,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_023`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_023`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: box 1x1x1 at the world origin, count 3, spacing 10 → two copies at x = 10 and x = 20, the source keeps its placement, one Undo entry.

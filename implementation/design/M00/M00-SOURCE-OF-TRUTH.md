@@ -14,7 +14,7 @@ Từ nay chỉ còn **một** đường tính và **ba** loại dữ liệu tác
 
 | Loại | Nơi lưu | Ai ghi | Có được ghi tay? |
 | --- | --- | --- | --- |
-| **Spec** | `OM9_Milestones/M00/**` (`L1/L2/L3/L4.json`) | người, khi đổi kế hoạch | có — nhưng **không** chứa trạng thái thực thi (chỉ `planning_state`) |
+| **Spec** | `Lamynus_Milestones/M00/**` (`L1/L2/L3/L4.json`) | người, khi đổi kế hoạch | có — nhưng **không** chứa trạng thái thực thi (chỉ `planning_state`) |
 | **Computed** | không lưu; tính mỗi lần chạy | `implementation/tools/update_m00_gates.py` | không |
 | **Curated** | `implementation/evidence/M00/gate-notes.json` | người | có — chỉ sự thật đã kiểm, blocker, việc tiếp theo |
 | **Derived** | `G00-INDEX.json`, `G00-0X/STATUS-SUMMARY.md`, `L1.gate_status`, `MILESTONE_DASHBOARD.md` | máy sinh | **không bao giờ** |
@@ -23,7 +23,7 @@ Chiều chảy: `spec + evidence + review records + curated notes → computed �
 
 ## 3. Computed lấy từ đâu
 
-`update_m00_gates.py` **import chính module dashboard** (`tools/om9_milestone_dashboard.py`) và dùng
+`update_m00_gates.py` **import chính module dashboard** (`tools/lamynus_milestone_dashboard.py`) và dùng
 `build()`, `evidence_files`, `l4_evidence_count`, `signed_reviewer`. Vì vậy registry và dashboard **không thể
 lệch nhau**: cùng một engine.
 
@@ -48,7 +48,7 @@ hai số này thì gate sẽ bị báo "đã có bằng chứng" một cách sai
 # 2. ký review khi cần: OM9-M00-L3-....ui-review.json  (reviewer.status + sha256 từng file)
 # 3. nếu có sự thật mới cần người ghi: sửa gate-notes.json
 python implementation/tools/update_m00_gates.py --write   # sinh registry + summary + L1.gate_status
-python tools/om9_milestone_dashboard.py                   # view dẫn xuất
+python tools/lamynus_milestone_dashboard.py                   # view dẫn xuất
 python implementation/tools/audit_milestone_tree.py       # kiểm cấu trúc cây
 ```
 
@@ -82,4 +82,4 @@ Tổng: 7 gate, **1 đóng**, 24/73 L4 có artefact, 18/73 có bằng chứng ng
 - `G00-01` và `G00-06` có L4 cần **người ký** (`human_approval_required` trong gate-notes). Máy không bao
   giờ tự đặt `SIGNED`.
 - `native/` chứa probe/harness của gate (`occt_probe.cpp`, `occt_conformance.cpp`, `occt-rust-proof/`,
-  `gpu-probe/`). M00 **không** có crate sản phẩm; `crates/om9-kernel` thuộc M01-L2-01-05.
+  `gpu-probe/`). M00 **không** có crate sản phẩm; `crates/lamynus-kernel` thuộc M01-L2-01-05.

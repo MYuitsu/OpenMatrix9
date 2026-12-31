@@ -28,7 +28,7 @@
 #include <limits>
 #include <cmath>
 #include <vector>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 static void alignTrimDomain(Handle(Geom2d_Curve)& curve,const ON_Interval& domain,bool reverse){
     auto spline=Handle(Geom2d_BSplineCurve)::DownCast(curve);if(spline.IsNull())throw ExchangeError("Native trim reversal requires the imported NURBS representation");
     // Native reversed proxies may produce a negated NURBS domain. Restore the

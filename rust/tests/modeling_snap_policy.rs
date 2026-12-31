@@ -1,4 +1,4 @@
-use openmatrix9_rust::modeling_exchange::{GeometryKind::*, snap_allowed};
+use lamynus_rust::modeling_exchange::{GeometryKind::*, snap_allowed};
 
 #[test]
 fn mesh_and_cloud_default_snap_reads_zero_points_policy() {
@@ -24,7 +24,7 @@ fn cad_with_render_mesh_remains_cad() {
 
 #[test]
 fn curve_cv_edit_capability_is_scoped_to_native_curve_kind() {
-    use openmatrix9_rust::modeling_exchange::capabilities;
+    use lamynus_rust::modeling_exchange::capabilities;
     assert!(capabilities(CadCurve).curve_edit);
     for kind in [
         CadPoint, CadBrep, Mesh, PointCloud, SubD, Mixed, Retained, Unknown,

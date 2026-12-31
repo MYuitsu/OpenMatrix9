@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix-style **Solid** menu for OM9, as closed meshes:
+//! Matrix-style **Solid** menu for Lamynus, as closed meshes:
 //!
 //! - primitives: Box, Sphere, Ellipsoid, Torus, Cylinder, Tube, Pyramid, Cone, Truncated
 //!   Cone, Pipe, Text;
@@ -9,17 +9,17 @@
 //! - edits: Make Hole, Array Hole, Array Hole Polar, Move Hole, Move Face, Cap Planar Holes,
 //!   Extract Surface, Shell, Fillet Edge.
 //!
-//! Objects from OM9's kernel (BRep) take part through their display mesh; the result is a
+//! Objects from Lamynus's kernel (BRep) take part through their display mesh; the result is a
 //! mesh object.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, OptionToken, Replacement, Reply, Selected, SelectedMesh, Vec3, Want, add,
     dist, dot, fmt, scale, sub,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
-use om9_addon_geom::csg::{self, Op};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::Target;
-use om9_addon_geom::{sdf, shapes};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use lamynus_addon_geom::csg::{self, Op};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::Target;
+use lamynus_addon_geom::{sdf, shapes};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::TAU;
@@ -112,7 +112,7 @@ impl Interactive for Solids {
             MOVE_FACE => move_face(e),
             SHELL => shell(e),
             // The solid's points (mesh vertices, NURBS control points) in the point editor.
-            POINTS_ON => om9_top11::edit_points(e, true, "Solid Points On"),
+            POINTS_ON => lamynus_top11::edit_points(e, true, "Solid Points On"),
             other => return Err(format!("unknown command {other}")),
         })
     }
@@ -151,7 +151,9 @@ fn ask_objects(prompt: String, state: serde_json::Value) -> Reply {
 }
 
 /// Replace `target` by `result` and delete the other inputs.
-fn finish_replace(target: &str, result: Mesh, delete: Vec<String>, msg: String) -> Reply {
+fn finish_replace(target: &str, mut result: Mesh, delete: Vec<String>, msg: String) -> Reply {
+    // Resolve cut seams once after the final cutter, before publication.
+    seams::conform(&mut result);
     let mut r = Reply::finish(Vec::new()).say(msg);
     r.replace.push(Replacement {
         id: target.to_owned(),
@@ -478,7 +480,7 @@ fn triangle_under(m: &SelectedMesh, p: Vec3, normal: Vec3) -> Option<usize> {
     (0..m.triangles.len()).min_by(|&a, &b| {
         let c = |t: usize| {
             let tr = m.triangles[t];
-            let q = om9_addon_geom::sdf::closest_on_triangle(
+            let q = lamynus_addon_geom::sdf::closest_on_triangle(
                 hit,
                 m.vertices[tr[0] as usize],
                 m.vertices[tr[1] as usize],
@@ -681,14 +683,14 @@ fn move_face(e: &Event) -> Reply {
 fn nearest_triangle(m: &SelectedMesh, p: Vec3) -> Option<usize> {
     let closest = |a: Vec3, b: Vec3, c: Vec3| -> f64 {
         // Distance to the triangle: the plane foot if inside, else the nearest edge.
-        let n = om9_addon_abi::session::cross(sub(b, a), sub(c, a));
+        let n = lamynus_addon_abi::session::cross(sub(b, a), sub(c, a));
         let l = dot(n, n).sqrt();
         if l < 1e-300 {
             return f64::MAX;
         }
         let n = scale(n, 1.0 / l);
         let foot = sub(p, scale(n, dot(sub(p, a), n)));
-        let inside = [(a, b), (b, c), (c, a)].iter().all(|(x, y)| dot(om9_addon_abi::session::cross(sub(*y, *x), sub(foot, *x)), n) >= -1e-12);
+        let inside = [(a, b), (b, c), (c, a)].iter().all(|(x, y)| dot(lamynus_addon_abi::session::cross(sub(*y, *x), sub(foot, *x)), n) >= -1e-12);
         if inside {
             return dot(sub(p, a), n).abs();
         }
@@ -896,7 +898,7 @@ fn primitive(e: &Event) -> Reply {
 /// Closed curves grouped into outlines with the curves nested inside them as holes.
 fn outlines_with_holes<'a>(
     cs: &[&'a Selected],
-    plane: &om9_addon_abi::session::Plane,
+    plane: &lamynus_addon_abi::session::Plane,
 ) -> Vec<(&'a Selected, Vec<&'a Selected>)> {
     let closed: Vec<&Selected> = cs
         .iter()
@@ -1012,7 +1014,7 @@ fn extrude(e: &Event) -> Reply {
                     degree: [1, 1],
                     size: [p0.len(), 2],
                     knots: [
-                        om9_addon_geom::clamped_uniform(p0.len(), 1),
+                        lamynus_addon_geom::clamped_uniform(p0.len(), 1),
                         vec![0.0, 0.0, 1.0, 1.0],
                     ],
                     points: pts,
@@ -1071,7 +1073,7 @@ fn text(e: &Event) -> Reply {
         .point("Start point of the text");
     let font_other = e.text("text_font_other", "").trim().to_owned();
     let spec = text::Spec {
-        text: e.text("text_string", "OM9").replace("\\n", "\n"),
+        text: e.text("text_string", "Lamynus").replace("\\n", "\n"),
         font: if font_other.is_empty() { e.text("text_font", "Arial").to_owned() } else { font_other },
         bold: e.flag("text_bold", false),
         italic: e.flag("text_italic", false),
@@ -1230,10 +1232,10 @@ fn holes(e: &Event) -> Reply {
         let base = to_mesh(s.mesh.as_ref().unwrap());
         let moved = |d: Vec3| -> Vec<Vec3> { hole.points.iter().map(|&p| add(p, d)).collect() };
         let rotated = |center: Vec3, a: f64| -> Vec<Vec3> {
-            let m = om9_addon_abi::session::rotation(center, n, a);
+            let m = lamynus_addon_abi::session::rotation(center, n, a);
             hole.points
                 .iter()
-                .map(|&p| om9_addon_abi::session::apply(&m, p))
+                .map(|&p| lamynus_addon_abi::session::apply(&m, p))
                 .collect()
         };
         let mut cutters = Vec::new();
@@ -1259,7 +1261,7 @@ fn holes(e: &Event) -> Reply {
                 }
                 if c.yes(&flow, "Rectangular") {
                     // Square to A, on B's side, keeping B's length.
-                    let side = om9_addon_abi::session::cross(n, scale(a, 1.0 / la));
+                    let side = lamynus_addon_abi::session::cross(n, scale(a, 1.0 / la));
                     let lb = dot(b, b).sqrt();
                     b = scale(side, if dot(b, side) < 0.0 { -lb } else { lb });
                 }
@@ -1349,6 +1351,7 @@ fn base_slab(m: &Mesh) -> Mesh {
 }
 
 mod rhino_tools;
+mod seams;
 pub mod text;
 
 #[cfg(test)]

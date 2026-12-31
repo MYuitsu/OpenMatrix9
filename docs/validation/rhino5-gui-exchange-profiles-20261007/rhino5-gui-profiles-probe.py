@@ -64,7 +64,7 @@ def dump():
     with open(os.path.join(OUTPUT,'rhino5-gui-profile-results.json'),'wb') as stream:
         stream.write(json.dumps(report,ensure_ascii=True,indent=2).encode('ascii'))
 
-print('OM9 Rhino5 GUI exchange acceptance started (opens test documents)')
+print('Lamynus Rhino5 GUI exchange acceptance started (opens test documents)')
 try:
     if Rhino.RhinoDoc.ActiveDoc.Modified:
         raise RuntimeError('Save current Rhino document before running GUI acceptance')
@@ -98,7 +98,7 @@ try:
         passed=first['passed'] and second['passed'] and bad_count==0 and checksum(source)==expected['source_sha256']
         report['cases'].append(dict(fixture=expected['fixture'],source_sha256=expected['source_sha256'],saved_fixture=target,saved_sha256=checksum(target),first_read=first,reread=second,bad_objects=bad_count,passed=bool(passed)))
         dump()
-        print('OM9 GUI profile '+expected['fixture']+': '+str(passed))
+        print('Lamynus GUI profile '+expected['fixture']+': '+str(passed))
     report['ok']=len(report['cases'])==len(oracle['cases']) and all(c['passed'] for c in report['cases'])
 except Exception:
     report['error']=traceback.format_exc()
@@ -107,5 +107,5 @@ finally:
     if not os.path.isdir(OUTPUT):
         os.mkdir(OUTPUT)
     dump()
-    print('OM9 Rhino5 GUI exchange output: '+OUTPUT)
-    print('OM9 Rhino5 GUI exchange acceptance completed: '+str(report['ok']))
+    print('Lamynus Rhino5 GUI exchange output: '+OUTPUT)
+    print('Lamynus Rhino5 GUI exchange acceptance completed: '+str(report['ok']))

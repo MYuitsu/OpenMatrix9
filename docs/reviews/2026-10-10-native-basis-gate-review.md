@@ -98,14 +98,14 @@ panic paths. Release `panic=abort` remains the crate policy, not an error recove
 or whole-process memory-safety guarantee. Existing C++ operation boundaries
 retain responsibility for catching native kernel exceptions.
 
-The selected OM9 native policy is degree at most 25, total poles at most 1e6,
+The selected Lamynus native policy is degree at most 25, total poles at most 1e6,
 distinct knots per axis at most 1e6, logical input bytes at most 64 MiB and
 absolute Euclidean coordinate at most 1e150. It is different from generated
 spline limits; a policy pass does not guarantee every backend operation can
 solve the basis. The 64 MiB guard excludes native source padding/copies,
 container/allocator overhead, converter temporaries and aggregate worker use.
 It cannot be presented as the global 60% memory scheduler or aggregate budget.
-The policy now comes from Rust `om9_basis_native_limits` through the same
+The policy now comes from Rust `lamynus_basis_native_limits` through the same
 asserted by-value `Limits` record, instead of duplicate C++ constants. It returns
 only constants with no native object, allocation or retained state; the C++
 static policy copy does not introduce a native lifetime dependency. Final fresh

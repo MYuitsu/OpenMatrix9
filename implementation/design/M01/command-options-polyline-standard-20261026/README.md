@@ -2,7 +2,7 @@
 
 Ngày 2026-10-26 — **documentation-only; implementation mục tiêu chưa được thực thi bởi bộ tài liệu này**.
 
-Người dùng yêu cầu mô tả thật chi tiết để điều chỉnh tất cả command khác dựa trên Polyline. Bộ này là tài liệu bàn giao trong repository, không tạo chat/agent mới, không đổi model, không sửa skill và không tự phát hành OM9.
+Người dùng yêu cầu mô tả thật chi tiết để điều chỉnh tất cả command khác dựa trên Polyline. Bộ này là tài liệu bàn giao trong repository, không tạo chat/agent mới, không đổi model, không sửa skill và không tự phát hành Lamynus.
 
 ## Đọc hoặc giao việc
 

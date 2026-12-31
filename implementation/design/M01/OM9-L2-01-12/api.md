@@ -1,8 +1,8 @@
 # `OM9-L2-01-12` — Be Native Project Codec / STL Export: API contract
 
-Milestone `M01` · Stage `E02` · Target `standalone Rust OM9`
+Milestone `M01` · Stage `E02` · Target `standalone Rust Lamynus`
 Audited working tree: `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a` (+ untracked crates; see `crosswalk.json`)
-Specification source: `OM9_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export`
+Specification source: `Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project Codec Stl Export`
 Status: **9 active L3 DONE_WITH_EVIDENCE, 1 deferred to M07** (`crosswalk.json`, `l4-matrix.json`).
 
 ## 1. Scope and exclusions
@@ -14,7 +14,7 @@ legacy migration; atomic save with write-failure recovery; validated load that n
 partial document; runtime restoration with unresolved-module diagnostics; and the STL unit/winding
 policy used by the M07 export command.
 
-**Out of scope.** A second 3DM reader (retained 3DM import stays in `om9-exchange`); STEP/IGES;
+**Out of scope.** A second 3DM reader (retained 3DM import stays in `lamynus-exchange`); STEP/IGES;
 OCCT lifetime/ABI (OM9-L2-01-05); the document-to-mesh STL command and tessellation (M07,
 `OM9-L3-01-12-008` is `DEFERRED_TO_M07_NOT_INCLUDED_IN_M01`); the jobbag/project-manager object
 model (M01 L2-03-15; this codec only round-trips an opaque jobbag reference resource); UI.
@@ -23,23 +23,23 @@ model (M01 L2-03-15; this codec only round-trips an opaque jobbag reference reso
 
 | Concept | Owner | Decision |
 | --- | --- | --- |
-| `Document`, `Entity`, `Layer`, `Group`, `Feature`, `Brep`, `Geometry`, `HistoryGraph`, `Resource` | `om9-core/src/model.rs`, `geometry.rs`, `brep.rs`, `history.rs`, `resource.rs` | REUSE_IN_PLACE |
-| Schema-4 container encode/decode | `om9-archive/src/container.rs` | ADD (authored; no upstream copy) |
-| JSON admission before typed decode | `om9-archive/src/json_admission.rs` | ADD |
-| Atomic save and publication | `om9-archive/src/atomic_file.rs` + `om9-native-owner/src/verified_file.rs` | ADD / REUSE |
-| Document snapshot | `om9-archive/src/snapshot.rs` | ADD |
-| Runtime restoration diagnostics | `om9-archive/src/restore.rs` | ADD |
-| STL scale/winding/watertight policy | `om9-exchange/src/stl.rs` | ADD |
-| File lifecycle UI/command wiring | `om9-app/src/session/files.rs` | REUSE (`Archive::save`, `Archive::open_restored`) |
+| `Document`, `Entity`, `Layer`, `Group`, `Feature`, `Brep`, `Geometry`, `HistoryGraph`, `Resource` | `lamynus-core/src/model.rs`, `geometry.rs`, `brep.rs`, `history.rs`, `resource.rs` | REUSE_IN_PLACE |
+| Schema-4 container encode/decode | `lamynus-archive/src/container.rs` | ADD (authored; no upstream copy) |
+| JSON admission before typed decode | `lamynus-archive/src/json_admission.rs` | ADD |
+| Atomic save and publication | `lamynus-archive/src/atomic_file.rs` + `lamynus-native-owner/src/verified_file.rs` | ADD / REUSE |
+| Document snapshot | `lamynus-archive/src/snapshot.rs` | ADD |
+| Runtime restoration diagnostics | `lamynus-archive/src/restore.rs` | ADD |
+| STL scale/winding/watertight policy | `lamynus-exchange/src/stl.rs` | ADD |
+| File lifecycle UI/command wiring | `lamynus-app/src/session/files.rs` | REUSE (`Archive::save`, `Archive::open_restored`) |
 
 The pinned QymCAD paths (`project_file.rs`, `formats.rs`, `model.rs`, `shape/exchange.rs`) were read
 as architecture references only. None of their code, container layout, version policy or error model
-was copied; OM9 owns its own schema and migration decisions.
+was copied; Lamynus owns its own schema and migration decisions.
 
 ## 3. Public API
 
 ```rust
-// om9-archive
+// lamynus-archive
 pub struct Archive;
 impl Archive {
     pub fn encode(document: &Document, limits: &Limits) -> Result<Vec<u8>>;
@@ -57,7 +57,7 @@ pub struct ReplayKey { pub solver: String, pub solver_version: String, pub schem
                        pub command: String, pub command_version: u32 }
 pub struct RestoredDocument { pub document: Document, pub diagnostics: Vec<String> }
 
-// om9-exchange::stl
+// lamynus-exchange::stl
 pub struct TriangleSoup { pub positions: Vec<[f32; 3]>, pub triangles: Vec<[u32; 3]> }
 pub struct StlOptions { pub scale: f64, pub flip_winding: bool, pub strict: bool }
 pub fn open_edges(soup: &TriangleSoup) -> usize;
@@ -93,7 +93,7 @@ Rules enforced on write and read:
 - The document is serialized deterministically for the same document (`encode(decode(bytes)) == bytes`).
 
 `schema 1/2/3` are explicit migration inputs only (`migrate_from_*`, `upgrade_*_in_place`): an
-unknown version is `Unsupported("OM9 schema version; no implicit migration")`, never guessed.
+unknown version is `Unsupported("Lamynus schema version; no implicit migration")`, never guessed.
 
 ## 5. Save pipeline and failure semantics
 
@@ -104,10 +104,10 @@ unknown version is `Unsupported("OM9 schema version; no implicit migration")`, n
 3. `Archive::decode` of that same buffer and compare to the live document **before any file is
    created**. This proves the file a caller is about to write is exactly re-openable.
 4. Reject a symlink/non-file/readonly destination.
-5. Create a unique `.<name>.<uuid>.om9-tmp` staging file with `create_new`, `write_all`, `flush`,
+5. Create a unique `.<name>.<uuid>.lamynus-tmp` staging file with `create_new`, `write_all`, `flush`,
    `sync_all`, then drop the handle.
 6. Re-read the staging file, compare bytes and decoded document again.
-7. Publish atomically: `fs::rename` on non-Windows, `om9_native_owner::VerifiedFile` fingerprint +
+7. Publish atomically: `fs::rename` on non-Windows, `lamynus_native_owner::VerifiedFile` fingerprint +
    rename on Windows.
 8. Cancellation is checked before encoding, before file creation, before publication and inside
    `VerifiedFile`; a failure or cancellation drops the staging name and leaves the destination
@@ -135,7 +135,7 @@ step and a post-rename cleanup error is never treated as a rollback.
 10. final `document.validate(limits)`.
 
 A failed load is a typed error and no document is returned. Integration keeps the currently open
-world untouched while a candidate is read (`om9-app/tests/file_lifecycle.rs:320`, `:425`).
+world untouched while a candidate is read (`lamynus-app/tests/file_lifecycle.rs:320`, `:425`).
 
 ## 7. Restoration semantics
 
@@ -159,7 +159,7 @@ world untouched while a candidate is read (`om9-app/tests/file_lifecycle.rs:320`
   display fingerprint. `validate` rejects a mismatched source/cache, out-of-range or degenerate
   topology, nil or duplicate topology UUIDs, and non-finite points.
 - The display snapshot is never treated as the shape: reopening keeps `Geometry::Brep`; a real
-  `source_volume` measurement still comes from OCCT through `om9-kernel`.
+  `source_volume` measurement still comes from OCCT through `lamynus-kernel`.
 - `Geometry::Mesh` stores vertices, 3/4-gons, optional normals/colors; `Geometry::Cloud` stores
   points/normals/colors/hidden.
 - A definition owns member entities; an occurrence stores `Geometry::Instance(DefinitionId)` plus a
@@ -201,10 +201,10 @@ STL carries neither a unit nor topology, so both are explicit:
 ## 12. Residual risks / review notes
 
 - No external reviewer has signed this record; automated target evidence is complete.
-- `Om9 archive` snapshots are JSON envelopes carrying the container as hex; a future binary envelope
+- `Lamynus archive` snapshots are JSON envelopes carrying the container as hex; a future binary envelope
   needs a version decision, not an implicit change.
 - Real B-Rep volume depends on the OCCT toolchain; the archive-level fixture proves display volume
-  and byte equality, while `om9-app/tests/brep_selection.rs` proves real OCCT volume 6000 mm3.
+  and byte equality, while `lamynus-app/tests/brep_selection.rs` proves real OCCT volume 6000 mm3.
 - M07 STL export still needs tessellation, unit selection UI and file writing; this module only owns
   the policy codec.
 - The jobbag reference in the roundtrip fixture is an opaque embedded resource because the jobbag

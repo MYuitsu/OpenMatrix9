@@ -14,7 +14,7 @@
 #include <cmath>
 #include <sstream>
 #include <iomanip>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using Ref=CurvePyRef;
 // Only value snapshots/identities are retained; no Python reference survives a
@@ -52,18 +52,18 @@ std::optional<unsigned> circleHistoryNativeInput(App::Document& doc,const QStrin
     if(p||direction){
         const auto admission=curveNativeAdmission(doc,"Circle");
         verifyCircleHistoryReferences(doc);const auto [name,sub]=vertexPath(t.mid(direction?10:6));
-        const auto index=om9_curve_preview_count();auto source=capture(doc,name,sub,direction?-1:0,direction?0:index);
+        const auto index=lamynus_curve_preview_count();auto source=capture(doc,name,sub,direction?-1:0,direction?0:index);
         const auto point=source.snapshot.front();
         unsigned effect=0;
         if(direction){
             // Native kind 4 requests the existing Circle orientation transition;
             // the session validates that it is waiting for a direction endpoint.
             effect=acceptCurveNativeInput(doc,admission,"reference",4,point,{0,0,0},{},text,{{source.nativeEvidence,"direction",0,index,index+1}});
-        }else if(om9_circle_reference_mode()==3){
+        }else if(lamynus_circle_reference_mode()==3){
             effect=acceptCurveNativeInput(doc,admission,"reference",5,point,{0,0,0},{},text,{{source.nativeEvidence,"point",index,index,index+1}});
         }else effect=acceptCurveNativeInput(doc,admission,"point",0,point,{0,0,0},{},text,{{source.nativeEvidence,"point",index,index,index+1}});
         if(effect==1||effect==2){
-            if(p){double config[24],picked[3072];const auto count=om9_circle_history_snapshot(config,picked,1024);
+            if(p){double config[24],picked[3072];const auto count=lamynus_circle_history_snapshot(config,picked,1024);
                 if(count==index){
                     if(config[1]==0.&&config[5]==1.){source.role=-1;source.index=0;source.count=0;}
                     else if((config[1]==2.||config[1]==6.)&&config[4]>0.&&index>0){source.role=4;source.index=index-1;source.count=0;}
@@ -74,9 +74,9 @@ std::optional<unsigned> circleHistoryNativeInput(App::Document& doc,const QStrin
             sources.push_back(std::move(source));
         }return effect;
     }
-    if(om9_circle_reference_mode()==4&&(t.compare("Selection",Qt::CaseInsensitive)==0||(t.isEmpty()&&om9_curve_preview_count()==0))){
+    if(lamynus_circle_reference_mode()==4&&(t.compare("Selection",Qt::CaseInsensitive)==0||(t.isEmpty()&&lamynus_curve_preview_count()==0))){
         const auto admission=curveNativeAdmission(doc,"Circle");
-        verifyCircleHistoryReferences(doc);std::vector<CircleHistorySource> picked;std::vector<double> flat;auto offset=om9_curve_preview_count();
+        verifyCircleHistoryReferences(doc);std::vector<CircleHistorySource> picked;std::vector<double> flat;auto offset=lamynus_curve_preview_count();
         for(const auto& sel:Gui::Selection().getSelection(doc.getName())){
             auto source=capture(doc,sel.FeatName,sel.SubName?sel.SubName:"",1,offset);offset+=source.count;for(const auto& point:source.snapshot)flat.insert(flat.end(),point.begin(),point.end());picked.push_back(std::move(source));
         }
@@ -87,13 +87,13 @@ std::optional<unsigned> circleHistoryNativeInput(App::Document& doc,const QStrin
         // Empty input also finishes the fit. Preserve the batch's own context
         // after its source ledger is attached and before the second Rust event.
         captureCircleReferenceContext();
-        if(t.isEmpty())return om9_curve_input("");return effect;
+        if(t.isEmpty())return lamynus_curve_input("");return effect;
     }
     const auto key=t.section('=',0,0).trimmed();
     const bool orientation=key.compare("Orientation",Qt::CaseInsensitive)==0||key.compare("o",Qt::CaseInsensitive)==0;
     const bool radiusOption=key.compare("Radius",Qt::CaseInsensitive)==0||key.compare("r",Qt::CaseInsensitive)==0;
     if(orientation||radiusOption){
-        const auto utf8=text.toUtf8();const auto effect=om9_curve_input(utf8.constData());
+        const auto utf8=text.toUtf8();const auto effect=lamynus_curve_input(utf8.constData());
         if(effect==1||effect==2)sources.erase(std::remove_if(sources.begin(),sources.end(),[&](const auto& source){return source.role==(orientation?-1:4);}),sources.end());
         return effect;
     }
@@ -109,20 +109,20 @@ void verifyCircleHistoryReferences(App::Document& doc){
 void pruneCircleHistoryReferences(unsigned effect){
     if(effect==3){clearCircleHistoryReferences();return;}
     if(effect==2)return; // Creation needs the committed recipe; main clears after commit.
-    const auto count=om9_curve_preview_count();double config[24],points[3072];const auto recorded=om9_circle_history_snapshot(config,points,1024);
+    const auto count=lamynus_curve_preview_count();double config[24],points[3072];const auto recorded=lamynus_circle_history_snapshot(config,points,1024);
     const bool oriented=recorded<=1024&&config[5]==1.,radius=recorded<=1024&&config[4]>0.;
     sources.erase(std::remove_if(sources.begin(),sources.end(),[&](const auto& source){return source.role==-1?!oriented:source.role==4?(!radius||source.index>=count):source.index>=count;}),sources.end());
     for(auto& source:sources)if((source.role==1||source.role==3)&&source.index+source.count>count){source.count=count-source.index;source.role=3;}
 }
 App::DocumentObject* createCircleHistoryForCommand(App::Document& doc,PyObject* shape,const std::map<std::size_t,SolidCurveReference>& tangentRefs,const std::optional<SolidCurveReference>& path){
-    if(!om9_circle_history()||!historyRecordingEnabled(doc))return nullptr;
+    if(!lamynus_circle_history()||!historyRecordingEnabled(doc))return nullptr;
     Base::PyGILStateLocker lock;verifyCircleHistoryReferences(doc);
-    double config[24],flat[3072];const auto count=om9_circle_history_snapshot(config,flat,1024);if(count==0||count>1024)throw std::runtime_error("No valid Circle History recipe");
+    double config[24],flat[3072];const auto count=lamynus_circle_history_snapshot(config,flat,1024);if(count==0||count>1024)throw std::runtime_error("No valid Circle History recipe");
     std::vector<SolidPoint> points;for(std::size_t i=0;i<count;++i)points.push_back({flat[i*3],flat[i*3+1],flat[i*3+2]});
     auto inputs=sources;
     if(int(config[1])==6)for(const auto& [index,ref]:tangentRefs){CircleHistorySource source;source.name=ref.input.name;source.sub=ref.sub;source.role=2;source.index=index;source.count=1;source.identity=doc.getObject(source.name.c_str());inputs.push_back(std::move(source));}
-    double fraction=0.;if(path){double plan[7];if(!om9_curve_circle_plan(plan))throw std::runtime_error("No Circle path plan");fraction=solidCurveFraction(*path,{plan[0],plan[1],plan[2]});}
-    auto* object=doc.addObject("OpenMatrix9Gui::CircleHistory","Circle");if(!object)throw std::runtime_error("Cannot create Circle History");const std::string name=object->getNameInDocument();
+    double fraction=0.;if(path){double plan[7];if(!lamynus_curve_circle_plan(plan))throw std::runtime_error("No Circle path plan");fraction=solidCurveFraction(*path,{plan[0],plan[1],plan[2]});}
+    auto* object=doc.addObject("LamynusGui::CircleHistory","Circle");if(!object)throw std::runtime_error("Cannot create Circle History");const std::string name=object->getNameInDocument();
     try{auto* result=dynamic_cast<CircleHistory*>(object);if(!result)throw std::runtime_error("Circle History type mismatch");result->initializeRecipe(shape,{config,config+24},points,inputs,path,fraction);return result;}catch(...){doc.removeObject(name.c_str());throw;}
 }
 CurvePyRef circleHistoryShape(const double* replay){

@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-001](../../OpenMatrix9_Codex_Spec_v2/specs/04-solid/om9-solid-001-boolean-difference.md) · [OM9-TOP11-005](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-top11-005-explode.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-SOLID-001](../../Lamynus_Codex_Spec_v2/specs/04-solid/lamynus-solid-001-boolean-difference.md) · [OM9-TOP11-005](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-top11-005-explode.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native Edit contract — 2026-10-09
 
@@ -10,7 +10,7 @@ calls perform geometry operations without evaluating command input.
 
 ## Verified source
 
-Re-read `OpenMatrix9_Codex_Spec_v1/matrix8_book_1.pdf` on 2026-10-09 through
+Re-read `Lamynus_Codex_Spec_v1/matrix8_book_1.pdf` on 2026-10-09 through
 each continuation to the next heading: Explode PDF84–85, Join85–86, Trim86–87,
 Union/Difference223, Intersection223–224, Boolean2Objects224. Printed pages
 are ten lower. Ignored local references still exist; `rg --files` alone does
@@ -23,7 +23,7 @@ Extend Lines using imaginary straight extensions; Apparent Intersections using
 view projection for curves, not surfaces. Difference selects targets then
 cutters, with DeleteInput controlling cutters. Boolean2Objects has Union,
 A−B, B−A, Intersection and Inversion Intersection. Defaults, bounds, projection
-and backend choices below are OpenMatrix9 decisions.
+and backend choices below are Lamynus decisions.
 
 ## Supported inputs and outputs
 
@@ -66,7 +66,7 @@ and backend choices below are OpenMatrix9 decisions.
   cases cautioned against in the old manual; this is a host kernel choice.
 
 The manual sends mesh booleans to a same-type Boolean Builder. Direct routing
-in these commands is an explicit OM9 extension. Native Mesh set operations
+in these commands is an explicit Lamynus extension. Native Mesh set operations
 failed independent cube closedness/volume fixtures and are not used. The
 supported route converts triangular facets to sewn shells, reconstructs
 containment parents, subtracts direct inner shells from even-depth outers,
@@ -95,7 +95,7 @@ and an editable native text object. Native arrows and Label graphics use Coin
 primitive line/triangle outlines; curved arrow graphics are tessellated display
 geometry. Angular dimension arcs use the retained analytic native circle,
 not the display polyline. This does not promise exact analytic arrow solids.
-A native OM9CageComponents link list
+A native LamynusCageComponents link list
 provides an explicit current-component adapter. This does not infer arbitrary
 cage deformation history from an anonymous BRep.
 
@@ -155,7 +155,7 @@ the entire document unchanged.
 
 ## Lifecycle, Undo and persistence
 
-Stable OM9 menu/F6 IDs and English CMD names share one controller. Whole-object
+Stable Lamynus menu/F6 IDs and English CMD names share one controller. Whole-object
 preselection and viewport selection use the active document. Enter advances
 selection/accepts preview/completes Trim. Undo removes the last selection or
 Trim removal. All commands open nonmodal preview with OK/Cancel. Trim also
@@ -169,7 +169,7 @@ BRep or complete mesh topology and lossless numeric global-placement snapshots
 are revalidated. One transaction creates outputs/removes intended inputs;
 failure aborts it. Only successful commit records command history.
 
-Metadata includes OM9FeatureId, OM9Command, SourceNames, BooleanMode;
+Metadata includes LamynusFeatureId, LamynusCommand, SourceNames, BooleanMode;
 JoinTolerance; TrimExtendLines, TrimApparentIntersections, TrimProjectionFrame
 (eye/right/up/forward) and TrimPerspectiveProjection where applicable.
 SourceNames are provenance strings, not live History links. Source edits do

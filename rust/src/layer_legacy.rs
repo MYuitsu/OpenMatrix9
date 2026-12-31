@@ -69,7 +69,7 @@ pub fn normalize_native_layers(mut state: LayerSnapshotV1) -> Result<LayerSnapsh
                 return Err(LayerError::LimitExceeded);
             }
             let identity = loop {
-                let value = format!("OM9-legacy-layer-{serial}");
+                let value = format!("Lamynus-legacy-layer-{serial}");
                 serial = serial.checked_add(1).ok_or(LayerError::LimitExceeded)?;
                 if reserved.insert(value.clone()) {
                     break value;

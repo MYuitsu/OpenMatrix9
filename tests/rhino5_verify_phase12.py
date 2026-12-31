@@ -9,9 +9,9 @@ import json
 import time
 import traceback
 
-ROOT = 'H:/FreeCAD-src/build/om9-perf-dev'
-RUNNING = 'OM9_PHASE12_VERIFY_RUNNING'
-LAST_REPORT = 'OM9_PHASE12_VERIFY_LAST_REPORT'
+ROOT = 'H:/FreeCAD-src/build/lamynus-perf-dev'
+RUNNING = 'LAMYNUS_PHASE12_VERIFY_RUNNING'
+LAST_REPORT = 'LAMYNUS_PHASE12_VERIFY_LAST_REPORT'
 
 def main():
     if sc.sticky.get(RUNNING):
@@ -33,7 +33,7 @@ def main():
         result_path = ntpath.join(out, 'phase12-verification.json')
         progress_path = ntpath.join(out, 'progress.json')
         sc.sticky[LAST_REPORT] = result_path
-        Rhino.RhinoApp.WriteLine('Phase 1/2: starting isolated Rhino 5 and optimized OM9 runtime. This full check can take several minutes; it uses the system clipboard.')
+        Rhino.RhinoApp.WriteLine('Phase 1/2: starting isolated Rhino 5 and optimized Lamynus runtime. This full check can take several minutes; it uses the system clipboard.')
         Rhino.RhinoApp.WriteLine('Logs: ' + out)
         info = System.Diagnostics.ProcessStartInfo()
         info.FileName = pwsh
@@ -76,7 +76,7 @@ def main():
         result = json.loads(System.IO.File.ReadAllText(result_path))
         if process.ExitCode != 0 or not result.get('ok'):
             raise RuntimeError(result.get('error', 'Verification process failed with exit ' + str(process.ExitCode)))
-        Rhino.RhinoApp.WriteLine('Phase 1/2 Rhino test: PASS; fixtures=' + str(len(result['phase1']['fixtures']) + len(result['phase2']['fixtures'])) + '; Rhino checks=' + str(result['rhino_checks']) + '; OM9 reports=' + str(result['host_report_count']) + '; OM9 checks=' + str(result['host_checks']) + '; saved reread checks=' + str(result['saved_reread_checks']))
+        Rhino.RhinoApp.WriteLine('Phase 1/2 Rhino test: PASS; fixtures=' + str(len(result['phase1']['fixtures']) + len(result['phase2']['fixtures'])) + '; Rhino checks=' + str(result['rhino_checks']) + '; Lamynus reports=' + str(result['host_report_count']) + '; Lamynus checks=' + str(result['host_checks']) + '; saved reread checks=' + str(result['saved_reread_checks']))
         Rhino.RhinoApp.WriteLine('Report: ' + result_path)
     except:
         error = traceback.format_exc()

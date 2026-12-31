@@ -6,7 +6,7 @@
 #include <vector>
 #include <utility>
 namespace App { class Document; class DocumentObject; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // GUI-thread snapshots; only owned values, never retained document pointers.
 struct CircleLayerSnapshot {
     std::string documentName;
@@ -48,7 +48,7 @@ public:
     static std::vector<std::pair<std::string,QString>> hiddenObjects();
     static bool objectEditable(App::DocumentObject* object,bool requireVisible=true);
     static bool objectLocked(App::DocumentObject* object);
-    // Plain, root OM9 group with a unique validated slot, containing this member.
+    // Plain, root Lamynus group with a unique validated slot, containing this member.
     static bool isLayerOwner(App::DocumentObject* owner,App::DocumentObject& member);
     static bool selectionEditable();
     // Explode retains source ownership instead of relocating placed components.

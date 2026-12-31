@@ -1,7 +1,7 @@
 # OM9-L3-01-01-006 — Active Document Window State (typed API)
 
 Owner module `OM9-L2-01-01`. Implementation owner:
-`standalone/crates/om9-app/src/session/files.rs` (the lifecycle),
+`standalone/crates/lamynus-app/src/session/files.rs` (the lifecycle),
 `src/ui/files.rs` (the title and the modal), `src/startup.rs` (the base title).
 Reuse decision: **ADAPT** QymCAD's title rule; **ADD** the unsaved-work decision
 path QymCAD does not have (see `source_crosswalk.json`).
@@ -30,7 +30,7 @@ pub(super) fn file_ui(&mut self, ctx: &egui::Context);
 pub(super) fn service_window_close(&mut self, ctx: &egui::Context) -> bool;
 
 // The observable title.
-window_title = "OpenMatrix9 — " + (file name, else the document name) + (" *" if dirty)
+window_title = "Lamynus — " + (file name, else the document name) + (" *" if dirty)
 ```
 
 `FileKind = { New, Open, Save, SaveAs }`, `FilePhase =
@@ -42,11 +42,11 @@ SavedAndReplaced, CloseReady, SavedAndCloseReady }`.
 
 | State | Title |
 | --- | --- |
-| launch, no change | `OpenMatrix9 — Untitled` (never empty) |
-| document differs from its file | `OpenMatrix9 — Untitled *` |
-| saved to `part.om9` | `OpenMatrix9 — part.om9` (the marker is gone) |
-| changed again after the save | `OpenMatrix9 — part.om9 *` |
-| another file opened | `OpenMatrix9 — other.om9` (and no marker: a freshly opened document is clean) |
+| launch, no change | `Lamynus — Untitled` (never empty) |
+| document differs from its file | `Lamynus — Untitled *` |
+| saved to `part.lamynus` | `Lamynus — part.lamynus` (the marker is gone) |
+| changed again after the save | `Lamynus — part.lamynus *` |
+| another file opened | `Lamynus — other.lamynus` (and no marker: a freshly opened document is clean) |
 | a very long name | the name is cut at 480 bytes, on a character boundary |
 | only menus moved, collapsed, docked or floated | unchanged: panel placement is interface state, not document state |
 

@@ -16,15 +16,15 @@ Phần còn thiếu về tables/attributes/classes V5 được chốt riêng t�
   1 `Instance`, và **1 definition member BRep**; tổng **30/30 BRep thành `Geometry::Brep`**,
   `breps_opaque=0` (strict mode; nếu một BRep lỗi, import abort).
 - 29/29 root BRep có display mesh khác rỗng; definition member cũng convert thành công.
-- `.om9` 8.566.153 byte; release import **5,37 s**.
+- `.lamynus` 8.566.153 byte; release import **5,37 s**.
 - Export release: 2.182.344 byte 3DM; native `--inspect`: **44 object, 34 layer, 1 definition,
   30 ON_Brep, 0 diagnostic**; export **4,83 s**.
 - Reimport file export: **43 root object** (29 `Brep` + 13 `Curve` + 1 `Instance`), 34 layer, 0 opaque.
-- Test: `om9-exchange`, `om9-archive`, `om9-kernel --features 3dm-brep` xanh; app lib **117/117**.
+- Test: `lamynus-exchange`, `lamynus-archive`, `lamynus-kernel --features 3dm-brep` xanh; app lib **117/117**.
 - Public audit git-public scope: **0 errors**; `--strict` vẫn báo private material.
-- Native artifact: `build/native-exchange/Release/om9-exchange-native.exe`,
+- Native artifact: `build/native-exchange/Release/lamynus-exchange-native.exe`,
   SHA-256 `923caba857b4f738b6641f3dfe1abd68705c33e32c5aab0de3f21e9069b1d1be`.
-- `occt-brep` là **default feature** của `om9-app`; build release không cần `--features`.
+- `occt-brep` là **default feature** của `lamynus-app`; build release không cần `--features`.
   `--no-default-features` chỉ là fallback compile, không display BRep.
 - UI: four-view smoke và face/edge pick smoke tự động pass; manual visual checklist còn mở.
 - Annotation/hatch/light host types **chưa implement**; vẫn retained + count/summary.
@@ -79,7 +79,7 @@ Các kết quả đã đo:
    19 BRep (1 là definition member), 4 NURBS, 2 polycurve, 2 arc, 1 line, 1 instance ref.
 6. Khi cho phép project các object chỉ có userdata opaque:
    - projection đạt 44/44 object;
-   - full import CLI exit 0, `.om9` 7.888.263 byte, 34 layer;
+   - full import CLI exit 0, `.lamynus` 7.888.263 byte, 34 layer;
    - host document: **43 root entity** (29 `NativeBrep` + 13 `Curve` + 1 `Instance`) và **1 definition
      member** nằm trong block definition; tổng 44 native object đều có host binding;
    - native projection output 5.378.318 byte và **1.705.752 JSON node** (vượt native limit 262.144,
@@ -124,9 +124,9 @@ Việc làm:
    - `brep_with_userdata.3dm`: 1 BRep có userdata, không có cached render mesh;
    - `block_instance.3dm`: 1 definition + 1 instance, member có transform;
    - `mixed_jewelry.3dm`: nhiều BRep/curve + 1 block, đủ để vượt budget cũ.
-2. Thêm test native-level (qua `om9-exchange-native --project-source`) và Rust e2e:
-   - `crates/om9-app/tests/three_dm_full_object.rs` (ignored, nhận `OM9_THREE_DM_FIXTURE`);
-   - test DTO/budget ở `crates/om9-exchange/tests/` nếu cần.
+2. Thêm test native-level (qua `lamynus-exchange-native --project-source`) và Rust e2e:
+   - `crates/lamynus-app/tests/three_dm_full_object.rs` (ignored, nhận `LAMYNUS_THREE_DM_FIXTURE`);
+   - test DTO/budget ở `crates/lamynus-exchange/tests/` nếu cần.
 3. Ghi rõ test nào đang RED và lỗi mong đợi.
 
 **Exit:** có ít nhất 4 test RED tương ứng: layer material, userdata object, node budget, empty BRep display.
@@ -177,7 +177,7 @@ Thiết kế:
 3. Vẫn giữ `Geometry.userdata` trong `unsupported_fields` để:
    - `ImportMode::Preserve` tiếp tục giữ object ở `retained_only` (đúng policy);
    - `ImportMode::Geometry` được phép tạo host entity nhưng phải phát loss diagnostic.
-4. Rust `eligible_object` (`crates/om9-exchange/src/imported.rs#L639-L654`) hiện đã cho Geometry mode
+4. Rust `eligible_object` (`crates/lamynus-exchange/src/imported.rs#L639-L654`) hiện đã cho Geometry mode
    bỏ qua `unsupported_fields`; cần siết lại:
    - Geometry mode chỉ bỏ qua **opaque allowlist**;
    - nếu còn unsupported field hình học thì vẫn không tạo entity, hoặc tạo nhưng phải có diagnostic
@@ -241,7 +241,7 @@ Thiết kế:
    (`native_exchange.cpp#L831-L837`) không xử lý `NativeBrep`; thêm nhánh chỉ scale `display`,
    **không** scale payload (payload là archive gốc, dùng cho export). Với file đơn vị mm, scale = 1;
    với file inch, đây là bug cần test riêng.
-4. Rust không đổi schema; `NativeBrep.display` đã có trong `om9-core/src/geometry.rs#L528-L571`.
+4. Rust không đổi schema; `NativeBrep.display` đã có trong `lamynus-core/src/geometry.rs#L528-L571`.
 
 **Test:**
 - fixture `brep_with_userdata.3dm` không cached mesh → display vertices/faces > 0;
@@ -278,10 +278,10 @@ khi đó ghi rõ "import đủ để xem, export block instance chưa xong".
 ### S6 — Acceptance, UI smoke, ledger
 
 1. Automated:
-   - `cargo test -p om9-exchange`, `-p om9-app`, `-p om9-core`, `-p om9-3dm` (theo phạm vi);
+   - `cargo test -p lamynus-exchange`, `-p lamynus-app`, `-p lamynus-core`, `-p lamynus-3dm` (theo phạm vi);
    - `cargo clippy --workspace --all-targets -j 2 -- -D warnings`;
    - build native bằng `tools/build-native-exchange.ps1`, cập nhật SHA/manifest;
-   - chạy e2e ignored với `OM9_THREE_DM_FIXTURE` trỏ file thật.
+   - chạy e2e ignored với `LAMYNUS_THREE_DM_FIXTURE` trỏ file thật.
 2. UI smoke (Windows, app thật):
    - File > Import 3DM chọn file;
    - Layers panel: 34 layer, tên/màu/visible/locked đúng;
@@ -290,7 +290,7 @@ khi đó ghi rõ "import đủ để xem, export block instance chưa xong".
    - không treo, không mất document cũ, Undo một entry.
 3. Evidence/ledger:
    - lưu log lệnh, SHA file, native SHA, số object/layer/node/display;
-   - cập nhật `OM9-L2-01-13` runtime_implementation và `docs/openmatrix9-progress.json`;
+   - cập nhật `OM9-L2-01-13` runtime_implementation và `docs/lamynus-progress.json`;
    - không commit file người dùng; ghi provenance/SHA theo `docs/private-reference-policy.md`.
 
 ## 4. Test matrix
@@ -345,13 +345,13 @@ S1+S2+S3 là điều kiện tối thiểu để **host document có đủ 44 obj
 
 ## 8. Tài liệu tham chiếu
 
-- `OM9_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L2.json`
+- `Lamynus_Milestones/M03 - Geometry 3DM/L2-01-13 - 14-febe-import-rhino-3dm/L2.json`
 - `.../L3-006 - 3dm NURBS Surface And Trimmed B-Rep/l3.json`
 - `.../L3-007 - 3dm Mesh And Instance Blocks/l3.json`
 - `.../L3-008 - 3dm Unsupported Proprietary Object Policy/l3.json`
 - `implementation/design/M01/THREEDM-READINESS.md`
 - `implementation/design/M01/THREE-DM-HOST-ADAPTER.md`
-- `docs/openmatrix9-progress.json` — record `three-dm-native-host-2026-10-19`
+- `docs/lamynus-progress.json` — record `three-dm-native-host-2026-10-19`
 
 ## 9. Trạng thái bằng chứng
 

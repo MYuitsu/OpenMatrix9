@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-08` (units, tolerances, basic parameters; stage `E01`, gate **AUTO_ONLY**).
 Module contract: `implementation/design/M01/OM9-L2-01-08/api.md` §3.
-Implementation owner: `crates/om9-core/src/units.rs`. Legacy decision: **ADAPT**.
+Implementation owner: `crates/lamynus-core/src/units.rs`. Legacy decision: **ADAPT**.
 
 Oracle — positive: *Góc lưu bằng độ; đổi radian chính xác tới 8.9e-16; text radian chuyển tường minh.*
 Negative: *|deg| vượt MAX_ABS_DEGREES bị OutOfRange; radian không đọc lại được thành độ.*
@@ -29,12 +29,12 @@ impl AngleRad { pub fn try_new(rad: f64) -> Result<Self, UnitError>; pub fn rad(
 - `rust/src/units.rs (Dimension/AngleRadians)`
 - `rust/src/core_angle.rs`
 
-Legacy angle handling lives inside the C context (angular_rad) and `core_angle.rs`. OM9 keeps degrees as the stored unit and makes the radian boundary explicit; no native call is needed.
+Legacy angle handling lives inside the C context (angular_rad) and `core_angle.rs`. Lamynus keeps degrees as the stored unit and makes the radian boundary explicit; no native call is needed.
 
 ## 4. Tests that carry the oracle
 
-- `cargo test -p om9-core --test units_parameters l3_002`
-- `cargo test -p om9-core --test l2_01_08_precision`
+- `cargo test -p lamynus-core --test units_parameters l3_002`
+- `cargo test -p lamynus-core --test l2_01_08_precision`
 
 ## 5. Evidence
 

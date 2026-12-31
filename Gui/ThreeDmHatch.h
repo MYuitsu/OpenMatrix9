@@ -1,7 +1,7 @@
 #pragma once
 #include "ThreeDmGeometry.h"
 #include <QJsonObject>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void validateHatch(const ON_Hatch&);
 void validateHatchRhino5Data(const ON_Hatch&);
 QJsonArray hatchLoopInventory(const ON_Hatch&);

@@ -2,14 +2,14 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets,QtGui,QtTest
 from pathlib import Path
 import os,json,traceback,time,ctypes
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'pid':os.getpid(),'attempts':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'pid':os.getpid(),'attempts':[]}
 def run():
     import ctypes
-    import ThreeDmClipboard as clip,OpenMatrix9Gui as native
+    import ThreeDmClipboard as clip,LamynusGui as native
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('ShortcutTarget');doc.UndoMode=1
-        payload=Path('H:/FreeCAD-src/build/om9-perf-dev/build/modeling_clipboard_smoke-1/a545b5066c8e43aab8d182b4587d0f00/copied-current.3dm').read_bytes()
+        payload=Path('H:/FreeCAD-src/build/lamynus-perf-dev/build/modeling_clipboard_smoke-1/a545b5066c8e43aab8d182b4587d0f00/copied-current.3dm').read_bytes()
         original_paste=clip.paste_selection
         def observed_paste():
             report['attempts'][-1]['invoked']=True
@@ -29,9 +29,9 @@ def run():
             viewers=[w for w in Gui.getMainWindow().findChildren(QtWidgets.QWidget) if w.isVisible() and 'view3d' in w.metaObject().className().lower() and w.focusPolicy()!=QtCore.Qt.NoFocus]
             viewer=viewers[0];QtWidgets.QApplication.setActiveWindow(Gui.getMainWindow());viewer.setFocus();Gui.updateGui()
             row['context']=clip.shortcut_context(QtWidgets.QApplication.focusWidget())
-            row['before']=len([o for o in doc.Objects if hasattr(o,'OM9WorkingUUID')])
+            row['before']=len([o for o in doc.Objects if hasattr(o,'LamynusWorkingUUID')])
             QtTest.QTest.keyClick(viewer,QtCore.Qt.Key_V,QtCore.Qt.ControlModifier)
-            row['after']=len([o for o in doc.Objects if hasattr(o,'OM9WorkingUUID')])
+            row['after']=len([o for o in doc.Objects if hasattr(o,'LamynusWorkingUUID')])
             if row['after']!=row['before']+2:raise AssertionError('Ctrl+V creates two working objects')
             doc.undo();Gui.updateGui()
         report.update(ok=True,module=native.__file__)

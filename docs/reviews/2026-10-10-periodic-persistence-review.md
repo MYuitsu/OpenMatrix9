@@ -6,7 +6,7 @@ The reviewer read source and persisted artifacts, compared hashes/raw files, par
 
 ## Literal requirement and scope
 
-The current specification at `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md:233` requires FCStd save/reload of a periodic curve and seam/hole face, comparing type, topology, basis, world bounds and deviation, with evidence beyond shaded images. The plan and earlier reuse audit correctly choose a true periodic curve plus two separate existing faces: a seam face and a hole face. The existing circle remains a rational-NURBS control. The periodic curve is authored directly in the FCStd candidate, so the fixture does not conflate FCStd persistence with a 3DM converter's periodic canonicalization.
+The current specification at `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md:233` requires FCStd save/reload of a periodic curve and seam/hole face, comparing type, topology, basis, world bounds and deviation, with evidence beyond shaded images. The plan and earlier reuse audit correctly choose a true periodic curve plus two separate existing faces: a seam face and a hole face. The existing circle remains a rational-NURBS control. The periodic curve is authored directly in the FCStd candidate, so the fixture does not conflate FCStd persistence with a 3DM converter's periodic canonicalization.
 
 This supports acceptance of the four authored T09 fixtures. It does not prove all-family persistence, full `RCORE-01.T08`, `T11`, T10 parameter mapping or all P0. The older kernel result's explicit limitations remain valid for that older fixture; the new fourth object closes its specific missing periodic-curve FCStd evidence.
 
@@ -14,7 +14,7 @@ The Python exception to Rust-first is appropriate here: the fixture exercises th
 
 ## Source and evidence matching
 
-Both final run folders record the final macro hash and module hash in `merge-native-module.json`. The actual module file at `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` independently hashes to the recorded `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598`.
+Both final run folders record the final macro hash and module hash in `merge-native-module.json`. The actual module file at `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` independently hashes to the recorded `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598`.
 
 Final warm run `3e28cafa09074a9bb4f432e6a100d88d` reports `ok: true` and 204 checks, all true. Final cold run `d350bdd11328495aaca38bf5967dbf65` reports `ok: true` and 102 checks, all true. Cold names the exact warm `PeriodicKernel.FCStd`, whose actual bytes hash to `4854be11ed9531f23c8ae9616a0cd58c2f27b45dcc616628a885876777006456`; its recorded warm baseline hash equals the actual warm results hash. The legacy baseline result/FCStd hashes also match their actual files. Both final periodic runs' full snapshot/inventory trees and every raw BRep equal the previously audited 204/102 pair, independently confirming that the provenance replay did not change the geometric observations.
 
@@ -72,7 +72,7 @@ Two serialization fingerprints must remain distinct. Native `exportBrep(filename
 
 ## Fingerprints
 
-Paths in the first table are relative to `H:/FreeCAD-src/Mod/OpenMatrix9`, except explicitly absolute references.
+Paths in the first table are relative to `H:/FreeCAD-src/Mod/Lamynus`, except explicitly absolute references.
 
 | Source/reference | SHA-256 |
 | --- | --- |
@@ -80,12 +80,12 @@ Paths in the first table are relative to `H:/FreeCAD-src/Mod/OpenMatrix9`, excep
 | `tests/rhino_core_kernel_contract_smoke.FCMacro` | `5032a961fb9870a916e46faec6d7caf95c63d0a349d2a7ac341c4a22ee34e4d9` |
 | `tests/run_menu_smoke.ps1` | `3649ae126bd39306a384e77bd0f46d4a8a3f8f227d5cb3e82161a4baec6bb9bd` |
 | `docs/superpowers/plans/2026-10-10-rhino-core-periodic-persistence.md` | `d9728215c27db77fa141eddf9b08d1284b6573f7882a51e1651b1606b5c57bb8` |
-| `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md` | `54ce8187e013a456e41ebdec3af15a005df3de8156dccb51d94a06256738d143` |
+| `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md` | `54ce8187e013a456e41ebdec3af15a005df3de8156dccb51d94a06256738d143` |
 | `H:/FreeCAD-src/build/p0-next-kernel-reuse.md` | `b18c860e0eb31ddf4fa034eec8a4e4be6a510d2ce5026ea901f6529eab0bc409` |
 | `H:/FreeCAD-src/src/Mod/Part/App/TopoShape.cpp` | `2f7de58f556e3ce2cb0877ebdb1a83536d1e73be2d8a2b9243056083f0619e5e` |
-| `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598` |
+| `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` | `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598` |
 
-Evidence root: `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1`. W = `3e28cafa09074a9bb4f432e6a100d88d`; C = `d350bdd11328495aaca38bf5967dbf65`; LW = `4605d00ec2444a74a2395a3df6143390`; LC = `594892c738464933817651e9fdf53aee`.
+Evidence root: `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1`. W = `3e28cafa09074a9bb4f432e6a100d88d`; C = `d350bdd11328495aaca38bf5967dbf65`; LW = `4605d00ec2444a74a2395a3df6143390`; LC = `594892c738464933817651e9fdf53aee`.
 
 | Artifact | SHA-256 |
 | --- | --- |

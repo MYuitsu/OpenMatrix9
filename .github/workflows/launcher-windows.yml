@@ -34,21 +34,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Release package tests failed' }
           python -m unittest discover -s tools/tests -p test_public_source_audit.py
           if ($LASTEXITCODE -ne 0) { throw 'Public source audit failed' }
-      - name: Package updated bootstrap with verified public native payload
-        run: ./tools/ci/package-launcher-only.ps1
+      - name: Package updated bootstrap when the release includes a FreeCAD launcher
+        id: bootstrap
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/ci/package-launcher-only.ps1 -IfPublished:($env:GITHUB_EVENT_NAME -ne 'workflow_dispatch')
+          if (Test-Path "$env:RUNNER_TEMP/lamynus-launcher-package/launcher-build.json") {
+            'packaged=true' >> $env:GITHUB_OUTPUT
+          }
       - name: Attest launcher archive provenance
-        if: github.event_name != 'pull_request'
+        if: steps.bootstrap.outputs.packaged == 'true' && github.event_name != 'pull_request'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-path: '${{ runner.temp }}/om9-launcher-package/*-Windows-x64.zip'
+          subject-path: '${{ runner.temp }}/lamynus-launcher-package/*-Windows-x64.zip'
       - name: Upload launcher and verification evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: om9-startup-update-launcher
+          name: lamynus-startup-update-launcher
           path: |
-            ${{ runner.temp }}/om9-launcher-package/*-Windows-x64.zip
-            ${{ runner.temp }}/om9-launcher-package/Launcher-SHA256SUMS.txt
-            ${{ runner.temp }}/om9-launcher-package/launcher-build.json
+            ${{ runner.temp }}/lamynus-launcher-package/*-Windows-x64.zip
+            ${{ runner.temp }}/lamynus-launcher-package/Launcher-SHA256SUMS.txt
+            ${{ runner.temp }}/lamynus-launcher-package/launcher-build.json
             ${{ runner.temp }}/launcher-tests/**/results.json
             ${{ runner.temp }}/launcher-update-tests/**/results.json
             ${{ runner.temp }}/launcher-auto-update-tests/**/results.json

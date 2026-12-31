@@ -3,14 +3,14 @@ import os,sys,json,traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore,QtGui,QtWidgets
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[]}
 def check(name,ok):
     report['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)
 def enter(text):
-    console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+    console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
     console.setFocus()
     QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
     QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,0,QtCore.Qt.NoModifier,text))
@@ -18,28 +18,28 @@ def enter(text):
     QtWidgets.QApplication.processEvents()
 def run():
     try:
-        if os.environ.get('OM9_BUILDER_RESTORE_FILE'):
-            check('cold native module absent initially','OpenMatrix9Gui' not in sys.modules)
-            doc=App.openDocument(os.environ['OM9_BUILDER_RESTORE_FILE'])
-            check('cold FCStd loads namespace module','OpenMatrix9Gui' in sys.modules)
-            report['native_module_path']=sys.modules['OpenMatrix9Gui'].__file__
+        if os.environ.get('LAMYNUS_BUILDER_RESTORE_FILE'):
+            check('cold native module absent initially','LamynusGui' not in sys.modules)
+            doc=App.openDocument(os.environ['LAMYNUS_BUILDER_RESTORE_FILE'])
+            check('cold FCStd loads namespace module','LamynusGui' in sys.modules)
+            report['native_module_path']=sys.modules['LamynusGui'].__file__
             rec=doc.getObject('BuilderRecord');child=doc.getObject(rec.OutputNames[0])
             if child is None:
-                import OpenMatrix9Gui as OM
+                import LamynusGui as OM
                 child=OM.restoreBuilderOutputs(rec)[0]
                 check('cold restore explicitly recreates deleted output',child.ParentRecord==rec)
             doc.getObject('Gem').Placement.Base=App.Vector(40,0,0);doc.recompute()
             check('cold restore native recompute',abs(child.Shape.CenterOfGravity.x-45)<1e-7)
             report['ok']=True;return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as OM
         check('native createBuilderRecord API exists',hasattr(OM,'createBuilderRecord'))
         doc=App.newDocument('BuilderHistory');doc.UndoMode=1
         gem=doc.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8)
-        gem.addProperty('App::PropertyString','OM9GemShape');gem.OM9GemShape='round'
+        gem.addProperty('App::PropertyString','LamynusGemShape');gem.LamynusGemShape='round'
         seedframe=doc.addObject('App::Part','SeedFrame');seedframe.Placement.Base=App.Vector(100,0,0)
         seed=doc.addObject('Part::Feature','Seed');seed.Shape=Part.makeBox(1,1,1,App.Vector(-98,0,0));seedframe.addObject(seed)
-        raw=json.dumps({'schema':1,'evaluator':'om9.affine-template','version':1,'settings':{'builder':'bezel','height':1.7,'extra':[True,None]},'scale':[1,1,1],'offset':[0,0,0]})
+        raw=json.dumps({'schema':1,'evaluator':'lamynus.affine-template','version':1,'settings':{'builder':'bezel','height':1.7,'extra':[True,None]},'scale':[1,1,1],'offset':[0,0,0]})
         before={o.Name for o in doc.Objects};rejected=False
         try:OM.createBuilderRecord(gem,'generic builder',raw,[seed])
         except Exception:rejected=True
@@ -51,12 +51,12 @@ def run():
         App.closeDocument(otherdoc.Name);App.setActiveDocument(doc.Name)
         rec=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed],True)
         child=doc.getObject(rec.OutputNames[0]);doc.removeObject(seed.Name);doc.recompute()
-        check('native durable record independent of outputs',rec.TypeId=='OpenMatrix9Gui::BuilderRecord' and rec.SourceGem==gem and rec.Parameters==raw and child.TypeId=='OpenMatrix9Gui::BuilderOutput')
+        check('native durable record independent of outputs',rec.TypeId=='LamynusGui::BuilderRecord' and rec.SourceGem==gem and rec.Parameters==raw and child.TypeId=='LamynusGui::BuilderOutput')
         check('initial independent geometry',abs(child.Shape.CenterOfGravity.x-2.5)<1e-7 and abs(child.Shape.Volume-1)<1e-7)
         gem.Shape=Part.makeBox(4,4,8);gem.Placement.Base=App.Vector(10,0,0);doc.recompute()
         check('dimension/frame native update',abs(child.Shape.CenterOfGravity.x-15)<1e-7 and abs(child.Shape.Volume-2)<1e-7)
-        settings=next((o for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::HistorySettings'),None)
-        if settings is None:settings=doc.addObject('OpenMatrix9Gui::HistorySettings','OM9HistorySettings')
+        settings=next((o for o in doc.Objects if o.TypeId=='LamynusGui::HistorySettings'),None)
+        if settings is None:settings=doc.addObject('LamynusGui::HistorySettings','LamynusHistorySettings')
         settings.BrokenHistoryWarning=False;settings.Update=False
         gem.Placement.Base=App.Vector(20,0,0);doc.recompute()
         check('global Update suspension freezes outputs',abs(child.Shape.CenterOfGravity.x-15)<1e-7)
@@ -122,10 +122,10 @@ def run():
         doc.removeObject(rec2.OutputNames[0]);doc.recompute();slots=OM.restoreBuilderOutputs(rec2)
         check('multioutput slots stable after deletion',len(slots)==2 and slots[1].Name==survivorname and slots[0].TemplateIndex==0 and slots[1].TemplateIndex==1 and abs(slots[1].Shape.CenterOfGravity.x-11.125)<1e-7)
         target=doc.addObject('Part::Feature','Target');target.Shape=Part.makeBox(2,4,8);target.Placement.Base=App.Vector(30,0,0)
-        target.addProperty('App::PropertyString','OM9GemShape');target.OM9GemShape='round'
+        target.addProperty('App::PropertyString','LamynusGemShape');target.LamynusGemShape='round'
         matched=OM.matchBuilderAttributes(gem,[target]);new=doc.getObject(matched[0].OutputNames[0])
         check('match retains all settings/cutters and gem-local geometry',len(matched)==2 and matched[0].Parameters==raw and matched[0].SourceGem==target and abs(new.Shape.CenterOfGravity.x-32.5)<1e-7)
-        bad=doc.addObject('Part::Feature','Bad');bad.Shape=target.Shape;bad.addProperty('App::PropertyString','OM9GemShape');bad.OM9GemShape='oval'
+        bad=doc.addObject('Part::Feature','Bad');bad.Shape=target.Shape;bad.addProperty('App::PropertyString','LamynusGemShape');bad.LamynusGemShape='oval'
         before={o.Name for o in doc.Objects};rejected=False
         try:OM.matchBuilderAttributes(gem,[target,bad])
         except Exception:rejected=True

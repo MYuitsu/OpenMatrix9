@@ -1,4 +1,4 @@
-use openmatrix9_rust::native_input_tree::*;
+use lamynus_rust::native_input_tree::*;
 #[test]
 fn balanced_tree_allows_shared_child_in_separate_branches() {
     let mut g = Gate::new();

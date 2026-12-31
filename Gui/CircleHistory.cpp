@@ -24,10 +24,10 @@
 #include <set>
 #include <stdexcept>
 #include <cstdio>
-extern "C" unsigned om9_circle_history_capability(const double*,std::size_t,unsigned,std::size_t);
-extern "C" unsigned om9_fit_point_valid(unsigned,double,double,double);
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::CircleHistory,Part::Feature)
+extern "C" unsigned lamynus_circle_history_capability(const double*,std::size_t,unsigned,std::size_t);
+extern "C" unsigned lamynus_fit_point_valid(unsigned,double,double,double);
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::CircleHistory,Part::Feature)
 namespace {
 void reportReplayDisposal(const App::Document::PropertyReplayTransaction& replay,bool restored)noexcept{
     if(replay.disposalVerified())return;
@@ -44,7 +44,7 @@ void reportReplayDisposal(const App::Document::PropertyReplayTransaction& replay
 struct Guard {bool& flag;bool old;explicit Guard(bool& b):flag(b),old(b){flag=true;}~Guard(){flag=old;}};
 bool guarded(const CircleHistory* o){return o->isRestoring()||o->isRemoving()||!o->getDocument()||o->getDocument()->testStatus(App::Document::Restoring)||o->getDocument()->isPerformingTransaction();}
 void historyAdmission(const double* config,std::size_t size,std::size_t count,unsigned representation,const std::string& identity){
-    const auto status=om9_circle_history_capability(config,size,representation,count);
+    const auto status=lamynus_circle_history_capability(config,size,representation,count);
     if(status==4)return;
     const char* code=status==101?"UnsupportedRepresentation":status==103?"KernelFailure":status==100?"UnsupportedOperation":"InvalidBasis";
     throw std::runtime_error(std::string(code)+": Circle History input "+identity+": stored request rejected ("+std::to_string(status)+")");
@@ -122,18 +122,18 @@ struct ReplayState{
     std::string result,unitProperty;
     QByteArray master;
     Base::Placement placement;
-    explicit ReplayState(CircleHistory& c):child(c),units(unitContextSnapshot(*c.getDocument())),construction(stringValue(c,"OM9CurveConstruction")),
+    explicit ReplayState(CircleHistory& c):child(c),units(unitContextSnapshot(*c.getDocument())),construction(stringValue(c,"LamynusCurveConstruction")),
         recorded(c.Recorded.getValue()),recipe(c.Recipe.getValues()),parameters(c.SourceParameters.getValues()),points(c.Points.getValues()),roles(c.SourceRoles.getValues()),
         sources(c.Sources.getValues()),subs(c.Sources.getSubValues()),pathSubs(c.SourceCurve.getSubValues()),path(c.SourceCurve.getValue()),fraction(c.PathFraction.getValue()),
-        radius(c.Radius.getValue()),fit(c.FitDeviation.getValue()),approx(c.ApproxDeviation.getValue()),result(stringValue(c,"OM9GeometryResult")),unitProperty(stringValue(c,"OM9UnitContext")),
+        radius(c.Radius.getValue()),fit(c.FitDeviation.getValue()),approx(c.ApproxDeviation.getValue()),result(stringValue(c,"LamynusGeometryResult")),unitProperty(stringValue(c,"LamynusUnitContext")),
         master(c.Shape.getShape().isNull()?QByteArray():preparedCadNativeMasterDigest(c.Shape.getShape().getShape())),placement(c.Placement.getValue()){}
     void verify()const{
-        if(!child.getDocument()||unitContextSnapshot(*child.getDocument())!=units||stringValue(child,"OM9CurveConstruction")!=construction
+        if(!child.getDocument()||unitContextSnapshot(*child.getDocument())!=units||stringValue(child,"LamynusCurveConstruction")!=construction
             ||child.Recorded.getValue()!=recorded||child.Recipe.getValues()!=recipe||child.Points.getValues()!=points||child.SourceRoles.getValues()!=roles
             ||child.SourceParameters.getValues()!=parameters||child.Sources.getValues()!=sources||child.Sources.getSubValues()!=subs
             ||child.SourceCurve.getValue()!=path||child.SourceCurve.getSubValues()!=pathSubs||child.PathFraction.getValue()!=fraction
             ||child.Radius.getValue()!=radius||child.FitDeviation.getValue()!=fit||child.ApproxDeviation.getValue()!=approx
-            ||stringValue(child,"OM9GeometryResult")!=result||stringValue(child,"OM9UnitContext")!=unitProperty||child.Placement.getValue()!=placement
+            ||stringValue(child,"LamynusGeometryResult")!=result||stringValue(child,"LamynusUnitContext")!=unitProperty||child.Placement.getValue()!=placement
             ||(child.Shape.getShape().isNull()?QByteArray():preparedCadNativeMasterDigest(child.Shape.getShape().getShape()))!=master)
             throw std::runtime_error("StaleGeometry: Circle History recipe, units or paired output changed during replay");
     }
@@ -157,7 +157,7 @@ std::string replayResult(CircleHistory& child,PyObject* shape,const std::vector<
         {"resolved_plan",plan},{"recorded_recipe",nativeRecipe},{"recorded_points_world",recordedPoints},{"recorded_source_roles",roles},{"recorded_source_parameters",parameters},
         {"resolved_contact_fractions",config[1]==6.?QJsonValue(contacts):QJsonValue()},
         {"resolved_contact_indexing",config[1]==6.?"current_constraint_points_zero_based":"not_applicable"},
-        {"path_fraction",child.PathFraction.getValue()},{"original_construction",QString::fromStdString(stringValue(child,"OM9CurveConstruction"))},
+        {"path_fraction",child.PathFraction.getValue()},{"original_construction",QString::fromStdString(stringValue(child,"LamynusCurveConstruction"))},
         {"source_refs",evidence.refs},{"source_snapshots",evidence.snapshots},{"source_snapshot_indexing","input_snapshots_zero_based_including_numeric_input"},
         {"output_parent_to_world",QJsonArray{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}},
         {"attribute_role","source_evidence_in_input_snapshots_output_attributes_unavailable"}};
@@ -173,25 +173,25 @@ void setReplayResult(CircleHistory& child,PyObject* shape,const std::string& res
     const auto& native=static_cast<Part::TopoShapePy*>(shape)->getTopoShapePtr()->getShape();state.master=preparedCadNativeMasterDigest(native);
     child.Shape.setPyObject(shape);verify();
     CurvePyRef object(child.getPyObject());state.result=result;persistCurveGeometryResult(object.value,result);verify();
-    if(!PyObject_HasAttrString(object.value,"OM9UnitContext")){CurvePyRef property(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyString","OM9UnitContext","OpenMatrix9"));}
+    if(!PyObject_HasAttrString(object.value,"LamynusUnitContext")){CurvePyRef property(PyObject_CallMethod(object.value,"addProperty","sss","App::PropertyString","LamynusUnitContext","Lamynus"));}
     state.unitProperty=state.units;
-    if(auto* property=child.getPropertyByName<App::PropertyString>("OM9UnitContext"))property->setValue(state.units);
+    if(auto* property=child.getPropertyByName<App::PropertyString>("LamynusUnitContext"))property->setValue(state.units);
     verify();
 }
 }
 CircleHistory::CircleHistory(){
-    ADD_PROPERTY_TYPE(SourceCurve,(nullptr),"OpenMatrix9",App::Prop_ReadOnly,"Recorded native bounded edge");
-    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"World placement dependencies");
-    ADD_PROPERTY_TYPE(PathFraction,(0.),"OpenMatrix9",App::Prop_ReadOnly,"Normalized edge parameter, not arclength");
-    ADD_PROPERTY_TYPE(Radius,(1.),"OpenMatrix9",App::Prop_ReadOnly,"Recorded analytic radius in mm");
-    ADD_PROPERTY_TYPE(Recorded,(false),"OpenMatrix9",App::Prop_None,"Clear to detach and keep current geometry");
-    ADD_PROPERTY_TYPE(Recipe,(std::vector<double>{}),"OpenMatrix9",App::Prop_ReadOnly,"Versioned owned Circle parameter recipe");
-    ADD_PROPERTY_TYPE(Points,(std::vector<Base::Vector3d>{}),"OpenMatrix9",App::Prop_ReadOnly,"Recorded world point snapshots");
-    ADD_PROPERTY_TYPE(Sources,(nullptr),"OpenMatrix9",App::Prop_ReadOnly,"Native point, FitPoints and tangent source links");
-    ADD_PROPERTY_TYPE(SourceRoles,(std::vector<long>{}),"OpenMatrix9",App::Prop_ReadOnly,"Source role, point offset and original point count triples");
-    ADD_PROPERTY_TYPE(SourceParameters,(std::vector<double>{}),"OpenMatrix9",App::Prop_ReadOnly,"Recorded normalized tangent pick parameters");
-    ADD_PROPERTY_TYPE(FitDeviation,(0.),"OpenMatrix9",App::Prop_ReadOnly,"Recomputed maximum spatial fit deviation in mm");
-    ADD_PROPERTY_TYPE(ApproxDeviation,(0.),"OpenMatrix9",App::Prop_ReadOnly,"Recomputed maximum deformable approximation deviation in mm");
+    ADD_PROPERTY_TYPE(SourceCurve,(nullptr),"Lamynus",App::Prop_ReadOnly,"Recorded native bounded edge");
+    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"World placement dependencies");
+    ADD_PROPERTY_TYPE(PathFraction,(0.),"Lamynus",App::Prop_ReadOnly,"Normalized edge parameter, not arclength");
+    ADD_PROPERTY_TYPE(Radius,(1.),"Lamynus",App::Prop_ReadOnly,"Recorded analytic radius in mm");
+    ADD_PROPERTY_TYPE(Recorded,(false),"Lamynus",App::Prop_None,"Clear to detach and keep current geometry");
+    ADD_PROPERTY_TYPE(Recipe,(std::vector<double>{}),"Lamynus",App::Prop_ReadOnly,"Versioned owned Circle parameter recipe");
+    ADD_PROPERTY_TYPE(Points,(std::vector<Base::Vector3d>{}),"Lamynus",App::Prop_ReadOnly,"Recorded world point snapshots");
+    ADD_PROPERTY_TYPE(Sources,(nullptr),"Lamynus",App::Prop_ReadOnly,"Native point, FitPoints and tangent source links");
+    ADD_PROPERTY_TYPE(SourceRoles,(std::vector<long>{}),"Lamynus",App::Prop_ReadOnly,"Source role, point offset and original point count triples");
+    ADD_PROPERTY_TYPE(SourceParameters,(std::vector<double>{}),"Lamynus",App::Prop_ReadOnly,"Recorded normalized tangent pick parameters");
+    ADD_PROPERTY_TYPE(FitDeviation,(0.),"Lamynus",App::Prop_ReadOnly,"Recomputed maximum spatial fit deviation in mm");
+    ADD_PROPERTY_TYPE(ApproxDeviation,(0.),"Lamynus",App::Prop_ReadOnly,"Recomputed maximum deformable approximation deviation in mm");
 }
 CircleHistory::~CircleHistory(){disconnect();}
 void CircleHistory::disconnect(){changed.disconnect();undone.disconnect();redone.disconnect();}
@@ -217,7 +217,7 @@ void CircleHistory::refreshPlacements(){
     if(parents!=PlacementSources.getValues()){Guard g(changing);PlacementSources.setValues(parents);}
 }
 short CircleHistory::mustExecute()const {return Recorded.getValue()&&isTouched()?1:Part::Feature::mustExecute();}
-void CircleHistory::clearShape(){Guard g(changing);Shape.setValue(Part::TopoShape());if(auto* result=getPropertyByName<App::PropertyString>("OM9GeometryResult"))result->setValue("");}
+void CircleHistory::clearShape(){Guard g(changing);Shape.setValue(Part::TopoShape());if(auto* result=getPropertyByName<App::PropertyString>("LamynusGeometryResult"))result->setValue("");}
 App::DocumentObjectExecReturn* CircleHistory::execute(){
     // The command publication already owns and checks the initial constructor
     // result. Do not replace its frozen metadata during that first recompute.
@@ -237,7 +237,7 @@ App::DocumentObjectExecReturn* CircleHistory::execute(){
         if(!replay->rollback())return new App::DocumentObjectExecReturn(std::string("KernelFailure: Circle History checked rollback incomplete: ")+cause,this);
         try{
             clearShape();
-            const auto* result=getPropertyByName<App::PropertyString>("OM9GeometryResult");
+            const auto* result=getPropertyByName<App::PropertyString>("LamynusGeometryResult");
             if(!Shape.getShape().isNull()||(result&&std::string(result->getValue()).size())||!replay->completeErrorState())
                 return new App::DocumentObjectExecReturn("KernelFailure: Circle History protected error cleanup incomplete",this);
             reportReplayDisposal(*replay,true);
@@ -252,7 +252,7 @@ App::DocumentObjectExecReturn* CircleHistory::execute(){
             refreshPlacements();Base::PyGILStateLocker lock;const auto& stored=Recipe.getValues();const auto& storedPoints=Points.getValues();
             historyAdmission(stored.data(),stored.size(),storedPoints.size(),1,std::string(getNameInDocument())+".Recipe");
             const auto evidence=captureReplaySources(*this);
-            for(const auto& p:storedPoints){const auto status=om9_fit_point_valid(1,p.x,p.y,p.z);if(status)throw std::runtime_error(std::string(status==4?"NonFiniteGeometry":status==5?"KernelFailure":"InvalidBasis")+": Circle History input "+getNameInDocument()+".Points: invalid stored world point");}
+            for(const auto& p:storedPoints){const auto status=lamynus_fit_point_valid(1,p.x,p.y,p.z);if(status)throw std::runtime_error(std::string(status==4?"NonFiniteGeometry":status==5?"KernelFailure":"InvalidBasis")+": Circle History input "+getNameInDocument()+".Points: invalid stored world point");}
             auto config=stored;std::vector<SolidPoint> points;points.reserve(storedPoints.size());for(const auto& p:storedPoints)points.push_back({p.x,p.y,p.z});
             const auto& objects=Sources.getValues();const auto& subs=Sources.getSubValues();const auto& roles=SourceRoles.getValues();const auto& parameters=SourceParameters.getValues();
             if(objects.size()!=subs.size()||roles.size()!=objects.size()*3||parameters.size()!=objects.size())throw std::runtime_error("Circle History source was deleted or metadata is corrupt");
@@ -284,7 +284,7 @@ App::DocumentObjectExecReturn* CircleHistory::execute(){
                 std::vector<SolidPoint> rebuilt;std::size_t cursor=0;for(const auto& r:replacements){if(r.index<cursor)throw std::runtime_error("Overlapping Circle History fit source spans");if(r.index-cursor+r.points.size()>1024-rebuilt.size())throw std::runtime_error("Circle History fit point count exceeds 1024");rebuilt.insert(rebuilt.end(),points.begin()+cursor,points.begin()+r.index);rebuilt.insert(rebuilt.end(),r.points.begin(),r.points.end());cursor=r.index+r.count;}if(points.size()-cursor>1024-rebuilt.size())throw std::runtime_error("Circle History fit point count exceeds 1024");rebuilt.insert(rebuilt.end(),points.begin()+cursor,points.end());points=std::move(rebuilt);
             }
             for(const auto& [index,endpoint]:directions){if(index>=points.size())throw std::runtime_error("Circle History direction needs its center");config[5]=1.;for(unsigned j=0;j<3;++j)config[6+j]=endpoint[j]-points[index][j];}
-            for(const auto& [index,endpoint]:radii){if(index>=points.size())throw std::runtime_error("Circle History radius endpoint needs its anchor");config[4]=om9_circle_history_radius(points[index].data(),endpoint.data());}
+            for(const auto& [index,endpoint]:radii){if(index>=points.size())throw std::runtime_error("Circle History radius endpoint needs its anchor");config[4]=lamynus_circle_history_radius(points[index].data(),endpoint.data());}
             historyAdmission(config.data(),config.size(),points.size(),1,getNameInDocument());
             double native[7];const double* nativePlan=nullptr;QJsonArray contacts;
             if(config[1]==4.){
@@ -298,7 +298,7 @@ App::DocumentObjectExecReturn* CircleHistory::execute(){
                 for(std::size_t i=0;i<points.size();++i)contacts.append(tangentRefs.find(i)!=tangentRefs.end()?QJsonValue(fractions[i]):QJsonValue());
             }
             std::vector<double> flat;for(const auto& p:points)flat.insert(flat.end(),p.begin(),p.end());double output[4096];
-            if(!om9_circle_history_replay(config.data(),flat.data(),points.size(),nativePlan,output))throw std::runtime_error("Circle History replay rejected invalid source geometry or parameters");
+            if(!lamynus_circle_history_replay(config.data(),flat.data(),points.size(),nativePlan,output))throw std::runtime_error("Circle History replay rejected invalid source geometry or parameters");
             auto shape=circleHistoryShape(output);const auto result=replayResult(*this,shape.value,config,points,nativePlan,contacts,output,evidence,false,state);
             {Guard g(changing);state.radius=output[6];Radius.setValue(output[6]);state.verify();verifyReplaySources(*getDocument(),evidence);
                 state.fit=output[7];FitDeviation.setValue(output[7]);state.verify();verifyReplaySources(*getDocument(),evidence);
@@ -318,14 +318,14 @@ App::DocumentObjectExecReturn* CircleHistory::execute(){
         auto ref=solidCurveReference(*getDocument(),identity,"Circle History",false,[&](unsigned representation){historyAdmission(legacy.data(),legacy.size(),1,representation,identity);});
         const auto [p,n]=solidOnCurve(ref,{0,0,0},PathFraction.getValue());
         double input[7]={p[0],p[1],p[2],n[0],n[1],n[2],Radius.getValue()},plan[7];
-        if(!om9_circle_validate_plan(input,plan))throw std::runtime_error("Circle History exceeds validated analytic bounds");
+        if(!lamynus_circle_validate_plan(input,plan))throw std::runtime_error("Circle History exceeds validated analytic bounds");
         CurvePyRef app(PyImport_ImportModule("FreeCAD")),part(PyImport_ImportModule("Part"));
         CurvePyRef center(PyObject_CallMethod(app.value,"Vector","ddd",plan[0],plan[1],plan[2])),normal(PyObject_CallMethod(app.value,"Vector","ddd",plan[3],plan[4],plan[5]));
         CurvePyRef edge(PyObject_CallMethod(part.value,"makeCircle","dOO",plan[6],center.value,normal.value)),list(PyList_New(1));PyList_SET_ITEM(list.value,0,Py_NewRef(edge.value));
         CurvePyRef shape(PyObject_CallMethod(part.value,"Wire","O",list.value)),valid(PyObject_CallMethod(shape.value,"isValid",nullptr));if(PyObject_IsTrue(valid.value)!=1)throw std::runtime_error("Circle History created invalid geometry");
         const std::vector<double> config(legacy.begin(),legacy.end());const std::vector<SolidPoint> points{p};
         double replayInput[7]={p[0],p[1],p[2],n[0],n[1],n[2],1e-7},output[4096];
-        if(!om9_circle_history_replay(config.data(),p.data(),1,replayInput,output))throw std::runtime_error("InvalidBasis: Circle legacy History replay failed");
+        if(!lamynus_circle_history_replay(config.data(),p.data(),1,replayInput,output))throw std::runtime_error("InvalidBasis: Circle legacy History replay failed");
         const auto result=replayResult(*this,shape.value,config,points,replayInput,{},output,evidence,true,state);
         {Guard g(changing);setReplayResult(*this,shape.value,result,evidence,state);}
         replay->verify();auto* execution=Part::Feature::execute();
@@ -351,7 +351,7 @@ void CircleHistory::initializeRecipe(PyObject* shape,const std::vector<double>& 
     }
     Sources.setValues(objects,subs);SourceRoles.setValues(roles);SourceParameters.setValues(parameters);
     if(path){auto* source=getDocument()->getObject(path->input.name.c_str());if(!source)throw std::runtime_error("Circle History path was deleted");SourceCurve.setValue(source,std::vector<std::string>{path->sub});PathFraction.setValue(fraction);}
-    double plan[7];if(!om9_curve_circle_plan(plan))throw std::runtime_error("Circle History has no committed plan");Radius.setValue(plan[6]);FitDeviation.setValue(om9_circle_deviation(false));ApproxDeviation.setValue(om9_circle_deviation(true));Shape.setPyObject(shape);Recorded.setValue(true);refreshPlacements();
+    double plan[7];if(!lamynus_curve_circle_plan(plan))throw std::runtime_error("Circle History has no committed plan");Radius.setValue(plan[6]);FitDeviation.setValue(lamynus_circle_deviation(false));ApproxDeviation.setValue(lamynus_circle_deviation(true));Shape.setPyObject(shape);Recorded.setValue(true);refreshPlacements();
 }
 void CircleHistory::detach(){Guard g(changing);Recorded.setValue(false);SourceCurve.setValue(nullptr);Sources.setValues(std::vector<App::DocumentObject*>{},std::vector<std::string>{});PlacementSources.setValues({});}
 void CircleHistory::onBeforeChange(const App::Property* p){
@@ -378,7 +378,7 @@ void CircleHistory::onLostLinkToObject(App::DocumentObject* o){
 }
 void CircleHistory::onDocumentRestored(){Guard g(changing);Part::Feature::onDocumentRestored();refreshPlacements();}
 CircleHistory* createCircleHistory(App::Document& doc,PyObject* shape,const SolidCurveReference& ref,double fraction,double radius){
-    auto* object=doc.addObject("OpenMatrix9Gui::CircleHistory","Circle");if(!object)throw std::runtime_error("Cannot create Circle History");const std::string name=object->getNameInDocument();
+    auto* object=doc.addObject("LamynusGui::CircleHistory","Circle");if(!object)throw std::runtime_error("Cannot create Circle History");const std::string name=object->getNameInDocument();
     try{auto* result=dynamic_cast<CircleHistory*>(object);if(!result)throw std::runtime_error("Circle History type mismatch");result->initialize(shape,ref,fraction,radius);return result;}catch(...){doc.removeObject(name.c_str());throw;}
 }
 }

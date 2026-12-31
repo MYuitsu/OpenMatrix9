@@ -15,27 +15,27 @@
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Join</ActionName>
-          <ActionCommand>OM9_TopIconJoin</ActionCommand>
+          <ActionCommand>LAMYNUS_TopIconJoin</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Explode</ActionName>
-          <ActionCommand>OM9_TopIconExplode</ActionCommand>
+          <ActionCommand>LAMYNUS_TopIconExplode</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Boolean Union</ActionName>
-          <ActionCommand>OM9_SolidUnion</ActionCommand>
+          <ActionCommand>LAMYNUS_SolidUnion</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Boolean Difference</ActionName>
-          <ActionCommand>OM9_SolidDifference</ActionCommand>
+          <ActionCommand>LAMYNUS_SolidDifference</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Boolean Intersection</ActionName>
-          <ActionCommand>OM9_SolidIntersection</ActionCommand>
+          <ActionCommand>LAMYNUS_SolidIntersection</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Boolean Two Objects</ActionName>
-          <ActionCommand>OM9_SolidBooleanTwoObjects</ActionCommand>
+          <ActionCommand>LAMYNUS_SolidBooleanTwoObjects</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Move</ActionName>
@@ -55,7 +55,7 @@
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Trim</ActionName>
-          <ActionCommand>OM9_TopIconTrim</ActionCommand>
+          <ActionCommand>LAMYNUS_TopIconTrim</ActionCommand>
         </ObjectContextMenuItem>
       </MenuItems>
     </ObjectContextMenuGroup>
@@ -100,19 +100,19 @@
       <MenuItems>
         <ObjectContextMenuItem>
           <ActionName>Sweep 1</ActionName>
-          <ActionCommand>OM9_SurfaceSweepSweep1Rail</ActionCommand>
+          <ActionCommand>LAMYNUS_SurfaceSweepSweep1Rail</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Sweep 2</ActionName>
-          <ActionCommand>OM9_SurfaceSweepSweep2Rails</ActionCommand>
+          <ActionCommand>LAMYNUS_SurfaceSweepSweep2Rails</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Loft</ActionName>
-          <ActionCommand>OM9_SurfaceLoft</ActionCommand>
+          <ActionCommand>LAMYNUS_SurfaceLoft</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Join</ActionName>
-          <ActionCommand>OM9_TopIconJoin</ActionCommand>
+          <ActionCommand>LAMYNUS_TopIconJoin</ActionCommand>
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Split</ActionName>
@@ -120,7 +120,7 @@
         </ObjectContextMenuItem>
         <ObjectContextMenuItem>
           <ActionName>Trim</ActionName>
-          <ActionCommand>OM9_TopIconTrim</ActionCommand>
+          <ActionCommand>LAMYNUS_TopIconTrim</ActionCommand>
         </ObjectContextMenuItem>
       </MenuItems>
     </ObjectContextMenuGroup>

@@ -15,13 +15,13 @@ M00: nothing in this module needs OCCT/UI/3DM/Associative/License/Reproducible a
 the point-input state machine, the CMD option grammar, repeat, availability, command events, and
 the real CMD-host state query that `OM9-L3-01-01-002/-003` need.
 
-**Exclusions.** No second command engine (L2 exclusion). `om9_app::session::Controller` remains the
+**Exclusions.** No second command engine (L2 exclusion). `lamynus_app::session::Controller` remains the
 only dispatcher; menu, mouse, F6 and CMD keep calling the same functions. No UI file is edited
 (`ui.rs`, `ui/**`, `dock_layout.rs`, `workbench_regions.rs` belong to a concurrent workflow); the UI
 stub swap is described in `.agents/tasks/m01-l2-01-02-03-backend/stub-integration-note.md`.
 
 **Already done (reuse, do not rewrite).** Atomic transactions, Undo/Redo journal and Cancel live in
-`om9-core::transaction::TransactionCoordinator` and are proved by the tests listed in
+`lamynus-core::transaction::TransactionCoordinator` and are proved by the tests listed in
 `crosswalk.json`. ADR-02-1: the proposed `Document::apply(Command)`, `UndoJournal::undo` and
 `CommandSession::cancel` are realised by `TransactionCoordinator::{prepare, commit, undo, redo}` and
 `Controller::{cancel, undo, redo}`; no wrapper with a second name is added.
@@ -30,25 +30,25 @@ stub swap is described in `.agents/tasks/m01-l2-01-02-03-backend/stub-integratio
 
 | File | Content |
 | --- | --- |
-| `om9-app/src/session/registry.rs` (new, `pub mod registry` in `session.rs`) | `CommandId`, `CommandDescriptor`, `CommandRegistry`, `RegistryError` |
-| `om9-app/src/session/options.rs` (new, `pub mod options`) | descriptor-driven option grammar |
-| `om9-app/src/session/events.rs` (new, `pub mod events`) | `CommandEvent`, `CommandObserver` |
-| `om9-app/src/session/hosts.rs` (new, `pub mod hosts`) | `CommandStep`, `CommandPhase`, `CommandContext`, `CommandHostState`, `Unavailable`, `impl CommandInputHost for Controller` |
-| `om9-app/src/session.rs` (edit) | Controller fields + dispatch through the registry |
-| `om9-app/src/session/files.rs` (edit, small) | carry observers/event sequence across New/Open replacement |
-| `om9-core/src/request.rs` | `OptionDomain` gains `Serialize` (done by L2-01-08) |
+| `lamynus-app/src/session/registry.rs` (new, `pub mod registry` in `session.rs`) | `CommandId`, `CommandDescriptor`, `CommandRegistry`, `RegistryError` |
+| `lamynus-app/src/session/options.rs` (new, `pub mod options`) | descriptor-driven option grammar |
+| `lamynus-app/src/session/events.rs` (new, `pub mod events`) | `CommandEvent`, `CommandObserver` |
+| `lamynus-app/src/session/hosts.rs` (new, `pub mod hosts`) | `CommandStep`, `CommandPhase`, `CommandContext`, `CommandHostState`, `Unavailable`, `impl CommandInputHost for Controller` |
+| `lamynus-app/src/session.rs` (edit) | Controller fields + dispatch through the registry |
+| `lamynus-app/src/session/files.rs` (edit, small) | carry observers/event sequence across New/Open replacement |
+| `lamynus-core/src/request.rs` | `OptionDomain` gains `Serialize` (done by L2-01-08) |
 
 `lib.rs` is NOT edited (all modules hang under `session`).
 
 ## 3. Registry and descriptor (L3-001, L3-002)
 
 ```rust
-// om9-app/src/session/registry.rs
+// lamynus-app/src/session/registry.rs
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 pub struct CommandId(String);          // ^OM9-[A-Z0-9]+(-[A-Z0-9]+)+$, <= 64 bytes; all 607 catalog IDs conform
 impl CommandId { pub fn parse(s: &str) -> Result<Self, RegistryError>; pub fn as_str(&self) -> &str; }
 
-pub const UNDO: &str = "OM9-EDIT-UNDO";  // OM9-owned IDs: Undo/Redo have no catalog ID today.
+pub const UNDO: &str = "OM9-EDIT-UNDO";  // Lamynus-owned IDs: Undo/Redo have no catalog ID today.
 pub const REDO: &str = "OM9-EDIT-REDO";  // CMD names "Undo"/"Redo" are unchanged.
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -61,7 +61,7 @@ pub enum OptionPhase { AnyStep, BeforeFirstPoint }
 pub struct OptionSpec {
     pub name: &'static str,             // "BothSides"
     pub initial: char,                  // 'B' (the underlined initial)
-    pub domain: om9_core::request::OptionDomain,
+    pub domain: lamynus_core::request::OptionDomain,
     pub phase: OptionPhase,             // Line BothSides: AnyStep (current behavior kept)
     pub invalid_value: &'static str,    // "BothSides Yes/No" -> keeps today's message text
 }
@@ -75,7 +75,7 @@ pub struct CommandDescriptor {
     pub kind: CommandKind,
     pub inputs: Vec<InputSpec>,
     pub options: Vec<OptionSpec>,
-    pub output: Option<om9_core::geometry::GeometryKind>,
+    pub output: Option<lamynus_core::geometry::GeometryKind>,
     pub repeatable: bool,               // Line, Point: true; Undo, Redo, File: false
     pub implemented: bool,              // false for every catalog-only entry
 }
@@ -91,7 +91,7 @@ pub enum RegistryError {
     NotImplemented { candidates: Vec<CommandId> },                        // known, none implemented
     Ambiguous { name: String, candidates: Vec<CommandId> },               // >= 2 implemented match
 }
-impl From<RegistryError> for om9_core::Error;
+impl From<RegistryError> for lamynus_core::Error;
 // Unknown and NotImplemented from a TYPED NAME -> Unsupported("unknown/unavailable command") (today's text)
 // Unknown/NotImplemented from an ID       -> Unsupported("command has no accepted standalone operation")
 // Ambiguous -> Invalid("ambiguous command name"); build errors -> Invalid("command registry")
@@ -108,7 +108,7 @@ impl CommandRegistry {
         // ASCII case-insensitive exact match on name, command and aliases (today's matching);
         // one implemented candidate -> it; >= 2 -> Ambiguous; 0 implemented -> NotImplemented; none -> Unknown
     pub fn descriptors(&self) -> impl Iterator<Item = &CommandDescriptor>; // ascending CommandId
-    pub fn to_json(&self) -> om9_core::Result<String>;                     // deterministic
+    pub fn to_json(&self) -> lamynus_core::Result<String>;                     // deterministic
 }
 ```
 
@@ -118,7 +118,7 @@ state, so it is not charged to document `Limits`.
 ## 4. Context, state machine, CMD host (L3-003, L3-004, unblock seam)
 
 ```rust
-// om9-app/src/session/hosts.rs
+// lamynus-app/src/session/hosts.rs
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandStep { AwaitPoint { index: usize, count: usize } }   // Line 0/2 then 1/2; Point 0/1
 #[derive(Debug, Clone, PartialEq)]
@@ -142,7 +142,7 @@ pub struct CommandContext {                     // captured once at dispatch, re
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unavailable { UnknownCommand, NotImplemented, CommandRunning, ModalOwner(ModalOwner),
                        NothingToUndo, NothingToRedo, SceneUnavailable }
-impl From<Unavailable> for om9_core::Error;
+impl From<Unavailable> for lamynus_core::Error;
 // Unknown/NotImplemented -> Unsupported("command has no accepted standalone operation"),
 // CommandRunning/ModalOwner -> Busy, NothingToUndo -> Missing("Undo entry"),
 // NothingToRedo -> Missing("Redo entry"), SceneUnavailable -> Missing("command scene")  (today's texts)
@@ -153,7 +153,7 @@ impl Controller {
     pub fn command_host_state(&self) -> CommandHostState;
     pub fn command_input_ready(&self) -> bool;                            // !Unavailable
     pub fn command_availability(&self, id: &str) -> Result<(), Unavailable>;
-    pub fn availability(feature: &str) -> om9_core::Result<()>;           // EXISTING static, signature kept;
+    pub fn availability(feature: &str) -> lamynus_core::Result<()>;           // EXISTING static, signature kept;
                                                                           // now registry.by_id(..).implemented
 }
 impl crate::workbench_regions::CommandInputHost for Controller {
@@ -180,11 +180,11 @@ their existing `begin_file_intent` checks.
 ## 5. Option grammar (L3-005)
 
 ```rust
-// om9-app/src/session/options.rs
+// lamynus-app/src/session/options.rs
 #[derive(Debug, Clone, PartialEq)]
 pub enum OptionInput { Set { option: usize, value: Value }, Toggle { option: usize } }
 pub fn parse_option(d: &CommandDescriptor, text: &str, unit: Unit, first_point_taken: bool)
-    -> om9_core::Result<Option<OptionInput>>;
+    -> lamynus_core::Result<Option<OptionInput>>;
 ```
 
 1. `NAME`, `NAME=VALUE`, `I`, `I=VALUE` (ASCII case-insensitive; `I` = the option's initial).
@@ -199,7 +199,7 @@ pub fn parse_option(d: &CommandDescriptor, text: &str, unit: Unit, first_point_t
 
 Line keeps exactly one option, `BothSides` (`B`, Boolean, `AnyStep`): `BothSides=Yes|No` behaves as
 today; `B`, `B=Y`, `B=N` follow the approved Line row of
-`skills/openmatrix9-workspace-contract/references/command-and-curve.md`; bare `B` toggles (OM9
+`skills/lamynus-workspace-contract/references/command-and-curve.md`; bare `B` toggles (Lamynus
 reading of that row — report it to the user at the end as a CMD behavior to confirm).
 
 ## 6. Repeat (L3-009)
@@ -212,7 +212,7 @@ p.22 note; matches today's code). Repeat dispatches through the same `dispatch_d
 ## 7. Events and observers (L3-010)
 
 ```rust
-// om9-app/src/session/events.rs
+// lamynus-app/src/session/events.rs
 #[derive(Debug, Clone, PartialEq)]
 pub enum CommandOutcome { Committed { transaction: TransactionId, epoch: u64 }, Completed { epoch: u64 },
                           Canceled }
@@ -233,7 +233,7 @@ pub const MAX_COMMAND_EVENTS: usize = 256;     // ring buffer; oldest dropped
 pub const MAX_COMMAND_OBSERVERS: usize = 16;
 
 impl Controller {
-    pub fn add_command_observer(&mut self, o: Box<dyn CommandObserver>) -> om9_core::Result<ObserverId>; // Budget beyond 16
+    pub fn add_command_observer(&mut self, o: Box<dyn CommandObserver>) -> lamynus_core::Result<ObserverId>; // Budget beyond 16
     pub fn remove_command_observer(&mut self, id: ObserverId) -> bool;
     pub fn command_events(&self) -> impl Iterator<Item = &CommandEvent>;
     pub fn observer_diagnostics(&self) -> &[String];
@@ -248,7 +248,7 @@ lifecycle commands keep their own receipts in M01 and emit no command events (st
 Observers, the event ring and the sequence survive New/Open replacement (`session/files.rs`).
 Event strings and observer slots are added to `Controller::auxiliary_usage` (session/layers.rs:191).
 
-## 8. Test design (RED first; `cargo test -p om9-app --lib session::` and named integration tests)
+## 8. Test design (RED first; `cargo test -p lamynus-app --lib session::` and named integration tests)
 
 | Test | Oracle |
 | --- | --- |
@@ -264,7 +264,7 @@ Event strings and observer slots are added to `Controller::auxiliary_usage` (ses
 
 ## 9. Unverified / out of scope
 
-- `OpenMatrix9_Codex_Spec_v2/` absent; `om9.m01.oracle.v1.5` has no local definition.
-- The meaning of a bare `B` (toggle) is an OM9 reading; confirm with the user after implementation.
+- `Lamynus_Codex_Spec_v2/` absent; `lamynus.m01.oracle.v1.5` has no local definition.
+- The meaning of a bare `B` (toggle) is an Lamynus reading; confirm with the user after implementation.
 - Menu enable state still uses the static `availability`; switching menus to the state-aware
   `command_availability` would change what the user sees (e.g. Undo greyed) and needs user consent.

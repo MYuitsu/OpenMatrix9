@@ -518,7 +518,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "om9-gpu-probe"
+name = "lamynus-gpu-probe"
 version = "0.0.0"
 dependencies = [
  "pollster",

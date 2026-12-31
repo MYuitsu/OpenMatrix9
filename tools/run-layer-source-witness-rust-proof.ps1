@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
-$manifest='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/OpenMatrix9/rust/Cargo.toml'
-$proof='H:/FreeCAD-src/build/om9-layer-edits/docs/validation/layer-session'
+$manifest='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/Lamynus/rust/Cargo.toml'
+$proof='H:/FreeCAD-src/build/lamynus-layer-edits/docs/validation/layer-session'
 & rtk proxy cargo fmt --manifest-path $manifest
 if($LASTEXITCODE -ne 0){throw 'Rust format failed'}
 & rtk proxy cargo test --offline --locked --manifest-path $manifest *> (Join-Path $proof 'layer-source-witness-rust-full.log')

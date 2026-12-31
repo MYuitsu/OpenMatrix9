@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{cage_commands::{Kind,Phase},native_cage_capability::{Request,Stage,Role},geometry_contract::*};
+use lamynus_rust::{cage_commands::{Kind,Phase},native_cage_capability::{Request,Stage,Role},geometry_contract::*};
 fn cap(input:RepresentationKind,r:Request)->Result<OperationCapability,CapabilityError>{
     operation_capability(OperationId::NativeCage,input,OperationOptions::NativeCage(r))
 }
@@ -70,7 +70,7 @@ fn capture_roles_region_and_independent_recompute_use_actual_options(){
 }
 #[test]
 fn existing_sessions_snapshot_only_owned_options_and_reject_incomplete_prepare(){
-    use openmatrix9_rust::cage_commands::{Session,Input};
+    use lamynus_rust::cage_commands::{Session,Input};
     for kind in [Kind::Create,Kind::Capture,Kind::Release]{let mut s=Session::new(kind).unwrap();
         let before=s.capability_request(Stage::Declare,Role::Geometry).unwrap();assert_eq!(before.input_count,0);
         assert!(cap(RepresentationKind::Brep,before).is_ok());assert!(s.validate_commit().is_err());

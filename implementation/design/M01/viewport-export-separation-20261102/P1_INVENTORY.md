@@ -1,6 +1,6 @@
 # P1 — Kiểm kê nguồn, mesh và lệnh
 
-**Ngày:** 2026-11-06. Đây là kiểm kê trên worktree hiện tại, kể cả thay đổi chưa commit; không phải kết quả nghiệm thu đầy đủ hoặc tổng số lệnh OM9. Người dùng ưu tiên core/Curve/Solid trước; Settings, Gem, plugin và lệnh khác giữ trong danh sách để xử lý khi test tới. Các test được nhắc đến có phạm vi fixture riêng.
+**Ngày:** 2026-11-06. Đây là kiểm kê trên worktree hiện tại, kể cả thay đổi chưa commit; không phải kết quả nghiệm thu đầy đủ hoặc tổng số lệnh Lamynus. Người dùng ưu tiên core/Curve/Solid trước; Settings, Gem, plugin và lệnh khác giữ trong danh sách để xử lý khi test tới. Các test được nhắc đến có phạm vi fixture riêng.
 
 ## A0 — Hai lệnh cần phân biệt (ảnh chụp lịch sử 2026-11-10)
 
@@ -14,13 +14,13 @@ Bảng A0 bên dưới giữ nguyên phạm vi tại thời điểm chốt ban �
 ## Quy tắc đếm
 
 - Một mục là một feature ID/lệnh chính trong phạm vi dưới đây; alias, lựa chọn và tên gọi khác của cùng feature không tính thêm. Không suy số lệnh từ số hàm, file hoặc số test.
-- Phạm vi đã liệt kê: **22 feature Solid + 8 Settings + 7 mục kiểm trực tiếp = 37 mục**. Đây là danh sách bắt đầu, không phải danh sách đầy đủ mọi lệnh liên quan trong OM9. Registry Solid còn 5 identifier bổ sung nêu bên dưới, chưa nhập vào tổng 37 vì cần đối chiếu command độc lập với mode/route. Gem, Top11, addon/plugin và lệnh khác chưa được thống kê theo command.
+- Phạm vi đã liệt kê: **22 feature Solid + 8 Settings + 7 mục kiểm trực tiếp = 37 mục**. Đây là danh sách bắt đầu, không phải danh sách đầy đủ mọi lệnh liên quan trong Lamynus. Registry Solid còn 5 identifier bổ sung nêu bên dưới, chưa nhập vào tổng 37 vì cần đối chiếu command độc lập với mode/route. Gem, Top11, addon/plugin và lệnh khác chưa được thống kê theo command.
 - **Có đường nguồn** không đồng nghĩa lệnh đã hoàn tất P1 hoặc mọi input/option chính xác. **Cần quyết định** không mặc định là lỗi: mesh do người dùng chủ động tạo/sửa phải được giữ là mesh. **Chưa kiểm** không đồng nghĩa bị lỗi.
 - Số file dưới đây là file **ứng viên để rà**, không phải số file chắc chắn phải sửa. Một file có nhiều lệnh; một lệnh đi qua nhiều file. Số mục chưa kiểm của toàn ứng dụng và phần trăm hoàn thành P1: **chưa xác định**.
 
 ## 22 Solid: registry đã xác định, chưa nghiệm thu từng lệnh cho P1
 
-Nguồn danh sách: `FEATURES` trong [solid.rs](../../../../crates/om9-app/src/session/solid.rs). Box/Sphere có đường tạo OCCT B-rep; Boolean Union/Difference/Intersection đã có phép so sánh một fixture ở hai deflection, không chứng nhận mọi topology. Các mục khác là **ứng viên rà**, không đánh dấu xong chỉ vì nằm trong registry.
+Nguồn danh sách: `FEATURES` trong [solid.rs](../../../../crates/lamynus-app/src/session/solid.rs). Box/Sphere có đường tạo OCCT B-rep; Boolean Union/Difference/Intersection đã có phép so sánh một fixture ở hai deflection, không chứng nhận mọi topology. Các mục khác là **ứng viên rà**, không đánh dấu xong chỉ vì nằm trong registry.
 
 | ID | Lệnh | Phạm vi bằng chứng P1 |
 |---|---|---|
@@ -51,7 +51,7 @@ Ngoài 22 mã trên, `handles()` còn ghi `SolidBooleanSplit`, `SolidCreateSolid
 
 ## 8 Settings: dữ liệu commit hiện tại
 
-Nguồn: [settings_commands.rs](../../../../crates/om9-app/src/session/settings_commands.rs), đặc biệt `SettingsTool::ALL` và `commit_settings_pending`. Đây là representation quan sát trong mã, chưa đánh giá đầy đủ mọi option hoặc độ chính xác.
+Nguồn: [settings_commands.rs](../../../../crates/lamynus-app/src/session/settings_commands.rs), đặc biệt `SettingsTool::ALL` và `commit_settings_pending`. Đây là representation quan sát trong mã, chưa đánh giá đầy đủ mọi option hoặc độ chính xác.
 
 | Mục | Commit hiện quan sát | Cần làm rõ |
 |---|---|---|
@@ -59,12 +59,12 @@ Nguồn: [settings_commands.rs](../../../../crates/om9-app/src/session/settings_
 | BuilderProngEditor | Thay geometry bằng `Mesh` | Giữ compatibility và lịch sử khi thay nguồn |
 | BuilderProngOnSurface | `Mesh` | Phân biệt mặt nguồn và thân prong |
 | BuilderMetalPiece | `Mesh` | Kiểm cutter/solid, không tự suy hình học gốc |
-| BuilderBeadOnCrv | Các bead là `Mesh` | Hạt cầu mesh: xem [bead.rs](../../../../crates/om9-core/src/settings/bead.rs:241); cần quyết định CAD source |
+| BuilderBeadOnCrv | Các bead là `Mesh` | Hạt cầu mesh: xem [bead.rs](../../../../crates/lamynus-core/src/settings/bead.rs:241); cần quyết định CAD source |
 | BuilderBeadOnSurface | Bead là `Mesh` | Cần quyết định CAD source và placement |
 | BuilderChannelBorderCurve | `Curve` | Không ép đường cong gốc thành B-rep; rà các input |
 | BuilderPullToRail | Rigid sửa placement; Deform sửa `Mesh` | Rà theo từng mode, không giả định là cùng representation |
 
-`SettingsMass` là readout riêng và chưa tính vào 8 icon. Gem có đường chọn B-rep/mesh tại [gem.rs](../../../../crates/om9-app/src/session/gem.rs:757), chưa đếm số lệnh Gem hoặc khẳng định B-rep có mặt cong gốc: adapter ở đây tạo từ biên mesh của gem.
+`SettingsMass` là readout riêng và chưa tính vào 8 icon. Gem có đường chọn B-rep/mesh tại [gem.rs](../../../../crates/lamynus-app/src/session/gem.rs:757), chưa đếm số lệnh Gem hoặc khẳng định B-rep có mặt cong gốc: adapter ở đây tạo từ biên mesh của gem.
 
 ## 7 mục kiểm trực tiếp
 
@@ -75,20 +75,20 @@ Nguồn: [settings_commands.rs](../../../../crates/om9-app/src/session/settings_
 | CenterObject | Dùng world bounds và placement; cùng evidence | Các representation khác và input biên |
 | Export STL | B-rep tessellate từ source; desktop capture/edit/cancel đã kiểm | Native memory, global error/coverage và các oracle P3a |
 | MeshFromNurbs | Hàm `mesh_from_nurbs_selected` tạo `Geometry::Mesh` từ surface; tìm kiếm hiện tại chỉ thấy hàm và test gọi trực tiếp, chưa thấy kết nối CMD/menu | Trước khi coi là chức năng sản phẩm, xác định đường gọi và hợp đồng; hàm hiện lấy mặt nền, chưa dùng trim hay placement nguồn. Mesh do người dùng tạo là dữ liệu riêng |
-| ReduceMesh | Sửa mesh được chọn; [session.rs](../../../../crates/om9-app/src/session.rs:4047) | Không ép sang B-rep; kiểm deviation và topology theo P3d |
-| Mesh / Curve on Mesh | Nhận mesh + điểm và tạo curve; [mesh_curve.rs](../../../../crates/om9-app/src/session/mesh_curve.rs) | Kiểm placement, sai số và tiêu chí người dùng |
+| ReduceMesh | Sửa mesh được chọn; [session.rs](../../../../crates/lamynus-app/src/session.rs:4047) | Không ép sang B-rep; kiểm deviation và topology theo P3d |
+| Mesh / Curve on Mesh | Nhận mesh + điểm và tạo curve; [mesh_curve.rs](../../../../crates/lamynus-app/src/session/mesh_curve.rs) | Kiểm placement, sai số và tiêu chí người dùng |
 
-Surface snap/picking, Undo/Redo, New/Open/Save, GPU và 3DM là **đường dùng chung**, không cộng vào 37 mục lệnh trên. Thực trạng nền: [Brep](../../../../crates/om9-core/src/brep.rs:19) vẫn sở hữu display; [Undo](../../../../crates/om9-core/src/transaction.rs:700) giữ snapshot document; [codec](../../../../crates/om9-archive/src/container.rs:15) vẫn v4; remesh source có worker thử nghiệm nhưng chưa được command/UI thông thường yêu cầu. Các điểm này chặn đóng P1 dù một số lệnh đã được sửa.
+Surface snap/picking, Undo/Redo, New/Open/Save, GPU và 3DM là **đường dùng chung**, không cộng vào 37 mục lệnh trên. Thực trạng nền: [Brep](../../../../crates/lamynus-core/src/brep.rs:19) vẫn sở hữu display; [Undo](../../../../crates/lamynus-core/src/transaction.rs:700) giữ snapshot document; [codec](../../../../crates/lamynus-archive/src/container.rs:15) vẫn v4; remesh source có worker thử nghiệm nhưng chưa được command/UI thông thường yêu cầu. Các điểm này chặn đóng P1 dù một số lệnh đã được sửa.
 
 ## Số file và điểm rà theo tìm kiếm
 
-Tìm literal `Geometry::Brep`, `Geometry::NativeBrep` hoặc `Geometry::Mesh` trong `crates/om9-app/src/session/**/*.rs`, loại file có `test`/`regressions` trong đường dẫn, ra **33 file** dưới đây. Kết quả bao gồm preview, import/export, helper và có thể chứa test inline; bỏ sót alias/type suy luận và không bao gồm `session.rs` ở thư mục cha, UI, core, kernel, scene, archive. Chỉ là ranh giới tìm kiếm để chia việc, không phải 33 file cần sửa:
+Tìm literal `Geometry::Brep`, `Geometry::NativeBrep` hoặc `Geometry::Mesh` trong `crates/lamynus-app/src/session/**/*.rs`, loại file có `test`/`regressions` trong đường dẫn, ra **33 file** dưới đây. Kết quả bao gồm preview, import/export, helper và có thể chứa test inline; bỏ sót alias/type suy luận và không bao gồm `session.rs` ở thư mục cha, UI, core, kernel, scene, archive. Chỉ là ranh giới tìm kiếm để chia việc, không phải 33 file cần sửa:
 
 `addon_command.rs`, `addon_session.rs`, `channel_cutters.rs`, `clipboard.rs`, `dup_border.rs`, `files.rs`, `gem.rs`, `gem_cutters.rs`, `gem_edits.rs`, `head_commands.rs`, `measure.rs`, `measure/extended.rs`, `mesh_curve.rs`, `metal.rs`, `point_input.rs`, `ring_tools.rs`, `settings_commands.rs`, `solid.rs`, `solid_boolean.rs`, `solid_cone.rs`, `solid_geometry.rs`, `solid_pipe.rs`, `solid_text_stages.rs`, `stl.rs`, `stress.rs`, `subobjects.rs`, `surface_commands.rs`, `surface_snap.rs`, `text_input_surface.rs`, `top11.rs`, `topology_remesh.rs`, `transform/cage.rs`, `wireframe.rs`.
 
 Tìm literal `display.deflection_mm` riêng trong 3 owner ứng dụng phát hiện **42 dòng**: `solid.rs` **15**, `top11.rs` **26**, `ring_tools.rs` **1**. Đây là chỗ cần xác định tham số chỉ điều khiển mesh hay còn ảnh hưởng input/output và so sánh hình học; **42 không phải 42 lỗi hoặc 42 lệnh**. Các lệnh có thể truyền cùng một deflection nhiều lần. Tìm literal có giới hạn, không chứng minh các biến đổi gián tiếp đều đã được phát hiện.
 
-**Phân loại bước đầu, 2026-11-11:** Boolean Union/Difference/Intersection trong `editing_bridge.cpp::om9_occt_boolean` đọc hai source, thực hiện phép OCCT rồi mới truyền deflection vào `emit` để tạo snapshot output; bằng chứng hai profile hiện có chỉ bao phủ fixture đã ghi, không chứng nhận mọi input hoặc mọi caller. Shell và Extract Surface nay tách profile witness với profile output. Với scene thô, nắp trụ `Copy=No` số/chọn, chọn hai mặt `Copy=Yes/No` và Shell nắp đã qua; Shell bỏ mặt bên bị OCCT từ chối cả trên source gốc và giữ document/Redo. Witness chọn theo diện tích là heuristic: [evidence](../../../../docs/validation/2026-11-11-extractsurface-reopened-face.md). Các đường còn lại chưa được phân loại bởi kết luận này.
+**Phân loại bước đầu, 2026-11-11:** Boolean Union/Difference/Intersection trong `editing_bridge.cpp::lamynus_occt_boolean` đọc hai source, thực hiện phép OCCT rồi mới truyền deflection vào `emit` để tạo snapshot output; bằng chứng hai profile hiện có chỉ bao phủ fixture đã ghi, không chứng nhận mọi input hoặc mọi caller. Shell và Extract Surface nay tách profile witness với profile output. Với scene thô, nắp trụ `Copy=No` số/chọn, chọn hai mặt `Copy=Yes/No` và Shell nắp đã qua; Shell bỏ mặt bên bị OCCT từ chối cả trên source gốc và giữ document/Redo. Witness chọn theo diện tích là heuristic: [evidence](../../../../docs/validation/2026-11-11-extractsurface-reopened-face.md). Các đường còn lại chưa được phân loại bởi kết luận này.
 
 ## Theo dõi không loop
 

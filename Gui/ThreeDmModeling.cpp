@@ -1,5 +1,5 @@
-extern "C" unsigned om9_geometry_contract_schema();
-extern "C" unsigned om9_geometry_operation(unsigned,unsigned,unsigned,unsigned);
+extern "C" unsigned lamynus_geometry_contract_schema();
+extern "C" unsigned lamynus_geometry_operation(unsigned,unsigned,unsigned,unsigned);
 #include "ThreeDmModeling.h"
 #include "ThreeDmArchive.h"
 #include "ThreeDmStaging.h"
@@ -9,17 +9,17 @@ extern "C" unsigned om9_geometry_operation(unsigned,unsigned,unsigned,unsigned);
 #include <QFile>
 #include <QCryptographicHash>
 #include <QElapsedTimer>
-extern "C" unsigned om9_modeling_capabilities(unsigned kind);
-extern "C" unsigned om9_modeling_worker_target(unsigned available);
-extern "C" unsigned om9_modeling_workers(unsigned available,unsigned tasks,unsigned ramSlots);
-namespace OpenMatrix9Gui::ThreeDm {
+extern "C" unsigned lamynus_modeling_capabilities(unsigned kind);
+extern "C" unsigned lamynus_modeling_worker_target(unsigned available);
+extern "C" unsigned lamynus_modeling_workers(unsigned available,unsigned tasks,unsigned ramSlots);
+namespace LamynusGui::ThreeDm {
 QJsonObject modelingCapabilities(unsigned kind){
-    const auto bits=om9_modeling_capabilities(kind);
+    const auto bits=lamynus_modeling_capabilities(kind);
     QJsonObject result;
     const char* names[]={"select","snap","transform","curve-edit","surface-edit","boolean","export-v5"};
     for(unsigned i=0;i<7;++i){bool allowed=bits&(1u<<i);result[names[i]]=QJsonObject{{"allowed",allowed},{"support",allowed?(i==1||i==5?"scoped":"supported"):"unsupported"},{"reason",allowed?(i==1?"Existing CAD End/Mid/Point snap; bounded queries follow in Phase 2":i==5?"Native Part kernel tools":"Working geometry"):"Not available for this geometry kind in Phase 1"}};}
-    const auto importStatus=om9_geometry_operation(2,kind,5,1),exportStatus=om9_geometry_operation(3,kind,5,1);
-    result["operation_contract"]=QJsonObject{{"schema_version",int(om9_geometry_contract_schema())},
+    const auto importStatus=lamynus_geometry_operation(2,kind,5,1),exportStatus=lamynus_geometry_operation(3,kind,5,1);
+    result["operation_contract"]=QJsonObject{{"schema_version",int(lamynus_geometry_contract_schema())},
         {"import_working_v5",QJsonObject{{"allowed",importStatus<100},{"backend_status",int(importStatus)}}},
         {"export_working_v5",QJsonObject{{"allowed",exportStatus<100},{"backend_status",int(exportStatus)}}},
         {"preservation_guarantees","uninspected"}};
@@ -33,13 +33,13 @@ QJsonObject prepareModelingArchive(const std::filesystem::path& input,const std:
     std::filesystem::copy_file(input,snapshot);
     auto hash=[](const std::filesystem::path& path){QFile file(QString::fromStdWString(path.wstring()));QCryptographicHash digest(QCryptographicHash::Sha256);if(!file.open(QIODevice::ReadOnly)||!digest.addData(&file))throw ExchangeError("Cannot hash modeling source");return digest.result();};
     const auto sourceHash=hash(snapshot);
-    NativeLayerSnapshot sourceLayers;Om9LayerClipboardInfo clipboardInfo{};
+    NativeLayerSnapshot sourceLayers;LamynusLayerClipboardInfo clipboardInfo{};
     if(!layerMetadata.empty()){
         auto readBounded=[](const std::filesystem::path& path,unsigned kind){
             QFile file(QString::fromStdWString(path.wstring()));
             if(!file.open(QIODevice::ReadOnly)||file.size()<0)throw ExchangeError("Cannot read clipboard input snapshot");
             const auto size=static_cast<std::size_t>(file.size());
-            const auto status=om9_layer_clipboard_check_size(kind,size);
+            const auto status=lamynus_layer_clipboard_check_size(kind,size);
             if(status)throw ExchangeError("Clipboard input size rejected: Rust code "+std::to_string(status));
             auto body=file.read(static_cast<qint64>(size)+1);
             if(static_cast<std::size_t>(body.size())!=size||file.size()!=static_cast<qint64>(size)||file.error()!=QFileDevice::NoError)throw ExchangeError("Clipboard snapshot read was incomplete or changed");
@@ -49,8 +49,8 @@ QJsonObject prepareModelingArchive(const std::filesystem::path& input,const std:
         // the SDK sees geometry, and never silently fall back on bad metadata.
         auto metadataSnapshot=staging/"working-layer-metadata.json";
         auto metadata=readBounded(layerMetadata,2),geometry=readBounded(snapshot,1);
-        auto view=[](const QByteArray& body)->Om9LayerByteView{return {reinterpret_cast<const unsigned char*>(body.constData()),static_cast<std::size_t>(body.size())};};
-        std::uint64_t handle=0;const auto error=om9_layer_clipboard_receive(view(geometry),view(metadata),1,&handle,&clipboardInfo);
+        auto view=[](const QByteArray& body)->LamynusLayerByteView{return {reinterpret_cast<const unsigned char*>(body.constData()),static_cast<std::size_t>(body.size())};};
+        std::uint64_t handle=0;const auto error=lamynus_layer_clipboard_receive(view(geometry),view(metadata),1,&handle,&clipboardInfo);
         if(error)throw ExchangeError("Extended clipboard input rejected: Rust code "+std::to_string(error));
         sourceLayers=NativeLayerSnapshot(handle);
         QFile savedMetadata(QString::fromStdWString(metadataSnapshot.wstring()));
@@ -64,9 +64,9 @@ QJsonObject prepareModelingArchive(const std::filesystem::path& input,const std:
     if(sourceLayers.get())applyExtendedLayerOverlay(model,sourceLayers.get());
     if(hash(snapshot)!=sourceHash)throw ExchangeError("Working snapshot changed during SDK preparation");
     timings["sdk_prepare"]=clock.restart()/1000.0;
-    const auto available=availableCpuThreads(),target=om9_modeling_worker_target(available),ramSlots=memoryWorkerSlots();
-    bool valid=false;auto requested=qEnvironmentVariableIntValue("OM9_MODELING_WORKERS",&valid);
-    unsigned effective=om9_modeling_workers(available,static_cast<unsigned>(model.pendingBreps.size()),ramSlots);
+    const auto available=availableCpuThreads(),target=lamynus_modeling_worker_target(available),ramSlots=memoryWorkerSlots();
+    bool valid=false;auto requested=qEnvironmentVariableIntValue("LAMYNUS_MODELING_WORKERS",&valid);
+    unsigned effective=lamynus_modeling_workers(available,static_cast<unsigned>(model.pendingBreps.size()),ramSlots);
     if(valid&&requested>0)effective=std::min(effective,static_cast<unsigned>(requested));
     if(model.pendingBreps.size()<4)effective=std::min(effective,1u);
     auto peak=runNativeJobs(model.pendingBreps.size(),effective,[&](size_t i){cancelled();finishDeferredBrep(model,i);});
@@ -77,7 +77,7 @@ QJsonObject prepareModelingArchive(const std::filesystem::path& input,const std:
         if(std::holds_alternative<ON_PointCloud>(model.items[i].geometry))rows[i]=encodeExchangeItem(model.items[i],base,static_cast<int>(i));
         else jobs.push_back(i);
     }
-    unsigned stagingWorkers=om9_modeling_workers(available,static_cast<unsigned>(jobs.size()),ramSlots);
+    unsigned stagingWorkers=lamynus_modeling_workers(available,static_cast<unsigned>(jobs.size()),ramSlots);
     if(valid&&requested>0)stagingWorkers=std::min(stagingWorkers,static_cast<unsigned>(requested));
     if(jobs.size()<4)stagingWorkers=std::min(stagingWorkers,1u);
     auto stagePeak=runNativeJobs(jobs.size(),stagingWorkers,[&](size_t j){cancelled();auto i=jobs[j];rows[i]=encodeExchangeItem(model.items[i],base,static_cast<int>(i));});
@@ -86,7 +86,7 @@ QJsonObject prepareModelingArchive(const std::filesystem::path& input,const std:
     if(hash(input)!=sourceHash)throw ExchangeError("Source archive changed during modeling preparation");
     QJsonArray items;
     for(auto value:prepared){auto row=value.toObject();unsigned kind=row["geometry_kind"].toInt(9);
-        if(row["capability"]=="retained"||!(om9_modeling_capabilities(kind)&64)||om9_geometry_operation(2,kind,5,1)>=100)throw ExchangeError("Unsupported independent working geometry: "+row["name"].toString().toStdString()+" ["+row["class_name"].toString().toStdString()+"]");
+        if(row["capability"]=="retained"||!(lamynus_modeling_capabilities(kind)&64)||lamynus_geometry_operation(2,kind,5,1)>=100)throw ExchangeError("Unsupported independent working geometry: "+row["name"].toString().toStdString()+" ["+row["class_name"].toString().toStdString()+"]");
         row["working_mode"]=true;items.append(row);
     }
     auto layerSession=encodeExchangeLayers(model,"working-archive",0);

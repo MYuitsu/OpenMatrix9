@@ -7,7 +7,7 @@
 #include <cstddef>
 class QDialog;
 class QLabel;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Permanent native exception: Qt/FreeCAD GUI and document inspection require
 // native APIs. Rust owns independent snapshots, phases, validation and options.
 class CageController final:public QObject {

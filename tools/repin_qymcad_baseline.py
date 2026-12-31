@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Re-pin the QymCAD baseline across the OpenMatrix9 planning packages.
+"""Re-pin the QymCAD baseline across the Lamynus planning packages.
 
 Decision (2026-10-15): the M00 package pinned `746a17f2…`, a *pull-request head*, while the QymCAD
 tree actually used on disk is blob-identical to `746a17f1…`, a commit on `main`. The two differ by 42
@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OLD_SHA = "746a17f127897e921a57118b6caad08968602bf5"
 NEW_SHA = "746a17f127897e921a57118b6caad08968602bf5"
 
-INCLUDE_DIRS = [ROOT / "OM9_Milestones", ROOT / "tools"]
+INCLUDE_DIRS = [ROOT / "Lamynus_Milestones", ROOT / "tools"]
 EXCLUDE_PARTS = {".git", "QymCAD", "vendor-research", "ref", "build", "__pycache__"}
 EXCLUDE_FILES = {
     ROOT / "tools" / "record_m00_l2_01_baseline.py",
@@ -103,7 +103,7 @@ def scan_blob_sha(checkout: Path, new: str, apply: bool) -> int:
     counters = {"checked": 0, "stale": 0, "non_qymcad": 0, "fixed": 0}
     touched: list[Path] = []
 
-    for path in sorted((ROOT / "OM9_Milestones").rglob("*.json")):
+    for path in sorted((ROOT / "Lamynus_Milestones").rglob("*.json")):
         text = path.read_text(encoding="utf-8")
         if "blob_sha" not in text:
             continue

@@ -12,7 +12,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-M07 = ROOT / "OM9_Milestones" / "M07 - Cutters" / "L1.json"
+M07 = ROOT / "Lamynus_Milestones" / "M07 - Cutters" / "L1.json"
 
 data = json.loads(M07.read_text(encoding="utf-8"))
 data.pop("l4_placed_by_milestone", None)

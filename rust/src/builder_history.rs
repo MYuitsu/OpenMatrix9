@@ -18,7 +18,7 @@ mod json_document_tests {
         assert!(parse_document(&nested(65), 1024, 100).is_err());
         let recipe = |value: &str| {
             format!(
-                r#"{{"schema":1,"evaluator":"om9.affine-template","version":1,"settings":{{"nested":{value}}}}}"#,
+                r#"{{"schema":1,"evaluator":"lamynus.affine-template","version":1,"settings":{{"nested":{value}}}}}"#,
             )
         };
         assert!(validate_recipe(&recipe(&nested(30))).is_ok());
@@ -41,7 +41,7 @@ pub fn valid_replay_budget(records: usize, templates: usize, targets: usize) -> 
         && templates.checked_mul(targets).is_some_and(|n| n <= 16384)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_builder_replay_budget(
+pub extern "C" fn lamynus_builder_replay_budget(
     records: usize,
     templates: usize,
     targets: usize,
@@ -64,7 +64,7 @@ pub fn valid_feature_id(id: &str) -> bool {
         && number != "000"
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_builder_feature_id_valid(id: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_builder_feature_id_valid(id: *const c_char) -> bool {
     if id.is_null() {
         return false;
     }
@@ -367,7 +367,7 @@ pub fn validate_recipe(raw: &str) -> Result<Recipe, &'static str> {
     {
         return Err("unsupported schema or evaluator version");
     }
-    if !matches!(m.get("evaluator"),Some(Json::String(s)) if s=="om9.affine-template") {
+    if !matches!(m.get("evaluator"),Some(Json::String(s)) if s=="lamynus.affine-template") {
         return Err("unregistered evaluator");
     }
     if !matches!(m.get("settings"), Some(Json::Object(_))) {
@@ -436,7 +436,7 @@ pub fn compatible_shapes(source: &str, targets: &[&str]) -> Result<(), &'static 
 /// Native supplies readable NUL-terminated UTF-8 and writable 6-double buffer.
 /// No allocations cross this ABI; no native objects or pointers are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_builder_recipe_plan(
+pub unsafe extern "C" fn lamynus_builder_recipe_plan(
     raw: *const c_char,
     initial: *const f64,
     current: *const f64,
@@ -463,7 +463,7 @@ pub unsafe extern "C" fn om9_builder_recipe_plan(
     true
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_builder_shapes_compatible(
+pub unsafe extern "C" fn lamynus_builder_shapes_compatible(
     source: *const c_char,
     target: *const c_char,
 ) -> bool {

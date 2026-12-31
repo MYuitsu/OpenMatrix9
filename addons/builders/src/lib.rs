@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The Matrix-style **Builder** menu for OM9: eternity band, signet, SubD signet, SubD
+//! The Matrix-style **Builder** menu for Lamynus: eternity band, signet, SubD signet, SubD
 //! ring, text on curve, raised band, award ring top, rope, jump ring, knots (grid and
 //! freeform), pattern and nautilus builders, mill work along curves and over areas.
 //!
 //! Rings follow the Matrix habit: the finger rail lies in the Front view (world XZ) around
 //! the origin, the ring axis is world Y and the top of the ring is +Z.
 #![allow(clippy::too_many_arguments)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, Reply, Selected, Vec3, Want, add, fmt, scale, cross, dist, dot, norm, sub, unit,
 };
-use om9_addon_geom::gems::Gem;
-use om9_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::gems::Gem;
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
 
-use om9_addon_geom::shapes;
+use lamynus_addon_geom::shapes;
 mod admin_gem;
 mod body;
 mod extra;
@@ -78,7 +78,7 @@ impl Interactive for Builders {
     fn step(e: &Event) -> Result<Reply, String> {
         let rail_builder = matches!(e.command.as_str(), ETERNITY | SIGNET);
         let rail = rail_builder.then(|| selected_ring_rail(e)).flatten();
-        if rail_builder && rail.is_none() && e.flag("_om9_wait_for_start", false) {
+        if rail_builder && rail.is_none() && e.flag("_lamynus_wait_for_start", false) {
             return Ok(Reply::ask(
                 "Choose a ring size, then click Start",
                 json!({"awaiting_start": true, "can_accept": false, "builder_handles": []}),

@@ -17,7 +17,7 @@ def utc_now():
 class Timing(object):
     def __init__(self,report,fixture,direction,operation,directory=None,clock=None):
         self.report=report;self.fixture=fixture;self.direction=direction;self.operation=operation
-        self.directory=directory or os.environ.get('OM9_PHASE12_TIMING_DIRECTORY');self.clock=clock or monotonic
+        self.directory=directory or os.environ.get('LAMYNUS_PHASE12_TIMING_DIRECTORY');self.clock=clock or monotonic
         self.lock=threading.Lock()
     def call(self,stage,function,*args,**kwargs):
         started=self.clock();utc=utc_now();ok=False;error=None

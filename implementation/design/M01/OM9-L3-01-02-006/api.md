@@ -1,7 +1,7 @@
 # OM9-L3-01-02-006 — Atomic Command Transactions (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/session.rs` with `om9-core/src/transaction.rs`. Reuse decision: **ADAPT the single doorway of `gui.rs`; ADD the prepared/committed transaction** (see
+Implementation owner: `standalone/crates/lamynus-app/src/session.rs` with `lamynus-core/src/transaction.rs`. Reuse decision: **ADAPT the single doorway of `gui.rs`; ADD the prepared/committed transaction** (see
 `source_crosswalk.json`).
 
 Oracle — positive: *One UI action creates one transaction and one revision even with multiple objects.* Negative: *Mid-operation failure rolls back every change and preserves undo journal.*
@@ -9,13 +9,13 @@ Oracle — positive: *One UI action creates one transaction and one revision eve
 ## 1. Typed API
 
 ```rust
-// om9-core/src/transaction.rs — unchanged, the contract this item pins
+// lamynus-core/src/transaction.rs — unchanged, the contract this item pins
 TransactionRequest::new(label, vec![Mutation::Insert { document, entity }])
 coordinator.prepare_with_held_usage(request, held) -> PreparedTransaction
 coordinator.commit(prepared) -> Result<Receipt>       // Receipt { published }
 coordinator.undo() / redo() / undo_len() / redo_len() / epoch()
 
-// om9-app/src/session.rs — one request per FINISHED command
+// lamynus-app/src/session.rs — one request per FINISHED command
 accept_world_point(point) -> Result<()>   // prepare, then commit, then advance the session
 ```
 

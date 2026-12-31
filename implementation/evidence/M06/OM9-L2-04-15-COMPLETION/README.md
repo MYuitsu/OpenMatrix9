@@ -50,6 +50,6 @@ Sinh lại bằng `python tools/record_m06_l2_04_15_evidence.py`.
 
 ## Việc kế tiếp
 
-1. Mở cửa sổ OpenMatrix9, chạy từng icon trên: preview → đổi một option → `Enter` → `Cancel`.
+1. Mở cửa sổ Lamynus, chạy từng icon trên: preview → đổi một option → `Enter` → `Cancel`.
 2. Ký review M06-UI cho từng L3; khi đó dashboard mới chuyển `WIP` → `DONE`.
 3. Không còn style prong nào bị từ chối vì lý do hình học; chỉ còn gate review M06-UI.

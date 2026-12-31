@@ -4,9 +4,9 @@ Feature: `BuilderBezelCutter` · commands: `BuilderBezelCutter`, `gvBezelCutter`
 
 ## Owner
 
-- `crates/om9-core/src/cutters/bezel.rs`
-- `crates/om9-core/src/settings/bezel.rs`
-- `crates/om9-app/src/session/head_commands.rs`
+- `crates/lamynus-core/src/cutters/bezel.rs`
+- `crates/lamynus-core/src/settings/bezel.rs`
+- `crates/lamynus-app/src/session/head_commands.rs`
 
 ## Symbols
 
@@ -39,11 +39,11 @@ Feature: `BuilderBezelCutter` · commands: `BuilderBezelCutter`, `gvBezelCutter`
 
 ## Input contract
 
-The builder reads the gem owner's `om9.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
+The builder reads the gem owner's `lamynus.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
 
 ## Output contract
 
-One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `om9.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
+One `lamynus.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `lamynus.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
 
 ## Refusals
 
@@ -55,11 +55,11 @@ One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_
 
 ## Tests
 
-- `cargo test -p om9-core --lib cutters::bezel`
-- `cargo test -p om9-core --test cutters the_dimensional_bezel_builder_makes_a_closed_block_per_cutter`
-- `cargo test -p om9-core --test cutters the_bezier_profile_still_wins_when_no_dimensional_block_is_asked_for`
-- `cargo test -p om9-app --test gem_cutters the_dimensional_bezel_cutter_options_reach_the_shared_scallop_command`
-- `cargo test -p om9-app --test head_commands`
+- `cargo test -p lamynus-core --lib cutters::bezel`
+- `cargo test -p lamynus-core --test cutters the_dimensional_bezel_builder_makes_a_closed_block_per_cutter`
+- `cargo test -p lamynus-core --test cutters the_bezier_profile_still_wins_when_no_dimensional_block_is_asked_for`
+- `cargo test -p lamynus-app --test gem_cutters the_dimensional_bezel_cutter_options_reach_the_shared_scallop_command`
+- `cargo test -p lamynus-app --test head_commands`
 
 ## Limitations
 

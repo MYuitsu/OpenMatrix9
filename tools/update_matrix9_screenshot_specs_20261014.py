@@ -10,7 +10,7 @@ import re
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 REFERENCE = "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md"
 TITLE = "## Bổ sung ảnh Matrix9 — 2026-10-14"
 FEATURES = {
@@ -85,7 +85,7 @@ def main():
         content = spec.read_text(encoding="utf-8")
         body = (f"{TITLE}\n\nNguồn {', '.join(sources)}; [phân tích và trace](../00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md#{anchor}). "
                 "Yêu cầu bổ sung, chưa là nghiệm thu hoặc backend capability.\n\n"
-                f"{detail}\n\n- [ ] Kiểm các ca `{cases}` trên executable OM9; không chuyển ảnh thành pass.\n\n")
+                f"{detail}\n\n- [ ] Kiểm các ca `{cases}` trên executable Lamynus; không chuyển ảnh thành pass.\n\n")
         if TITLE in content:
             content = replace_block(content, TITLE, body)
         else:
@@ -127,7 +127,7 @@ def main():
     write_json(requirements_path, requirements)
     baseline = read_json(PACKAGE / "SOURCE_READ_AUDIT.json")
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         with path.open("rb") as stream:
             sha = hashlib.file_digest(stream, "sha256").hexdigest()
         assert path.stat().st_size == row["bytes"] and sha == row["sha256"], row["path"]

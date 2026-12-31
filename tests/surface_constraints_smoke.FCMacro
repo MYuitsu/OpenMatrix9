@@ -8,11 +8,11 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0, os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0, os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 from PySide6 import QtCore, QtGui, QtWidgets
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 
@@ -86,10 +86,10 @@ def start(doc, command, refs):
     Gui.runCommand(command)
     events()
     enter()
-    dialog = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9SurfaceOptions')
+    dialog = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusSurfaceOptions')
                    if d.isVisible()), None)
     check('surface options open', dialog is not None)
-    table = dialog.findChild(QtWidgets.QTableWidget, 'OM9SurfaceInputs')
+    table = dialog.findChild(QtWidgets.QTableWidget, 'LamynusSurfaceInputs')
     # Face boundary traversal may oppose the common rail/profile direction.
     # Use the public input Reverse control, preserving the selected directions.
     for i, (obj, sub) in enumerate(refs):
@@ -107,7 +107,7 @@ def buttons(dialog):
     return dialog.findChild(QtWidgets.QDialogButtonBox)
 
 def accept(dialog):
-    status = control(dialog, QtWidgets.QLabel, 'OM9SurfaceStatus')
+    status = control(dialog, QtWidgets.QLabel, 'LamynusSurfaceStatus')
     check('native constraints produce valid preview: ' + status.text(),
           buttons(dialog).button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
     buttons(dialog).button(QtWidgets.QDialogButtonBox.Ok).click()
@@ -118,7 +118,7 @@ def cancel(dialog):
     events()
 
 def outputs(doc):
-    return [o for o in doc.Objects if hasattr(o, 'OM9FeatureId')]
+    return [o for o in doc.Objects if hasattr(o, 'LamynusFeatureId')]
 
 def verify_contact(shape, curves):
     check('all original rails/profiles retained geometrically',
@@ -178,19 +178,19 @@ def sweep_fixture(name, rational=False):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
-        result['native_module'] = OpenMatrix9Gui.__file__
-        if os.environ.get('OM9_TEST_NATIVE_DIR'):
-            check('isolated native module loaded', Path(OpenMatrix9Gui.__file__).parent.resolve()
-                  == Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
+        result['native_module'] = LamynusGui.__file__
+        if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+            check('isolated native module loaded', Path(LamynusGui.__file__).parent.resolve()
+                  == Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         check('native command console', console is not None)
         for order in (1, 2):
             doc, refs = sweep_fixture('ConstrainedSweep'+str(order))
             snapshots = [obj.Shape.exportBrepToString() for obj, _ in refs]
-            d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-            for name in ('OM9ContinuityA', 'OM9ContinuityB'):
+            d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+            for name in ('LamynusContinuityA', 'LamynusContinuityB'):
                 c = control(d, QtWidgets.QComboBox, name)
                 check('surface-edge rail continuity available', c.isEnabled())
                 result['stage'] = 'Sweep order '+str(order)+' '+name
@@ -215,8 +215,8 @@ def run():
         last = edge_at(end_face, App.Vector(0, 10, 3), App.Vector(6, 10, 3))
         refs = [(start_face, first), (middle, ''), (end_face, last)]
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', refs)
-        for name in ('OM9MatchStartTangents', 'OM9MatchEndTangents'):
+        d = start(doc, 'LAMYNUS_SurfaceLoft', refs)
+        for name in ('LamynusMatchStartTangents', 'LamynusMatchEndTangents'):
             c = control(d, QtWidgets.QCheckBox, name)
             check('Loft surface-edge endpoint matching available', c.isEnabled())
             result['stage'] = 'Loft '+name
@@ -232,8 +232,8 @@ def run():
         # Rational profiles are unsupported and cannot silently create an
         # unconstrained output under requested G1/G2. Cancel removes previews.
         doc, refs = sweep_fixture('RationalConstraints', True)
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        c = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        c = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
         check('rational profiles explicitly disable continuity', not c.isEnabled())
         cancel(d)
         check('rational Cancel creates no output', not outputs(doc))
@@ -242,8 +242,8 @@ def run():
         bare = feature(doc, 'BareRail', world(refs[0][0]).getElement(refs[0][1]))
         refs[0] = (bare, '')
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        c = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        c = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
         check('curve-only rail explicitly disables continuity', not c.isEnabled())
         cancel(d)
         check('missing-support Cancel creates no output', not outputs(doc))
@@ -254,8 +254,8 @@ def run():
         doc.getObject('SupportFrame').addObject(shared)
         refs[0] = (shared, shared_edge)
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        c = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        c = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
         check('two-face edge explicitly disables ambiguous continuity', not c.isEnabled())
         cancel(d)
         check('ambiguous-support Cancel creates no output', not outputs(doc))
@@ -267,10 +267,10 @@ def run():
         displaced = feature(doc, 'DisjointBoxRail', Part.makeBox(2, 2, 2))
         refs[0] = (displaced, 'Edge1')
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
         check('disjoint G0 rail rejects preview without crashing or creating output',
               not buttons(d).button(QtWidgets.QDialogButtonBox.Ok).isEnabled() and not outputs(doc))
-        status = control(d, QtWidgets.QLabel, 'OM9SurfaceStatus')
+        status = control(d, QtWidgets.QLabel, 'LamynusSurfaceStatus')
         check('disjoint G0 rail explains original profile contact failure',
               'profile' in status.text().lower() and 'rail' in status.text().lower())
         cancel(d)
@@ -280,8 +280,8 @@ def run():
         lines = [feature(doc, 'Profile'+str(i), Part.makeLine(App.Vector(0, y, 0), App.Vector(6, y, 0)))
                  for i, y in enumerate((0, 5, 10))]
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(line, '') for line in lines])
-        for name in ('OM9MatchStartTangents', 'OM9MatchEndTangents'):
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(line, '') for line in lines])
+        for name in ('LamynusMatchStartTangents', 'LamynusMatchEndTangents'):
             check('curve-only Loft endpoint disables matching: '+name,
                   not control(d, QtWidgets.QCheckBox, name).isEnabled())
         cancel(d)
@@ -293,9 +293,9 @@ def run():
         doc, refs = sweep_fixture('G2Conflict')
         refs[0][0].Shape = support_patch(-2, 0, 0, 10, factor=.05)
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        a = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
-        b = control(d, QtWidgets.QComboBox, 'OM9ContinuityB')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        a = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
+        b = control(d, QtWidgets.QComboBox, 'LamynusContinuityB')
         a.setCurrentIndex(1)
         b.setCurrentIndex(1)
         events()
@@ -313,9 +313,9 @@ def run():
         check('G2 conflict Cancel creates no output', not outputs(doc))
         App.closeDocument(doc.Name)
         doc, refs = sweep_fixture('ConstraintRecovery')
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        a = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
-        b = control(d, QtWidgets.QComboBox, 'OM9ContinuityB')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        a = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
+        b = control(d, QtWidgets.QComboBox, 'LamynusContinuityB')
         a.setCurrentIndex(2)
         b.setCurrentIndex(2)
         events()
@@ -333,9 +333,9 @@ def run():
         cancel(d)
         # Select the incompatible geometry afresh so this still exercises the
         # solver's profile verification, not only the new stale-input guard.
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        a = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
-        b = control(d, QtWidgets.QComboBox, 'OM9ContinuityB')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        a = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
+        b = control(d, QtWidgets.QComboBox, 'LamynusContinuityB')
         a.setCurrentIndex(1)
         b.setCurrentIndex(2)
         events()
@@ -350,9 +350,9 @@ def run():
               not buttons(d).button(QtWidgets.QDialogButtonBox.Ok).isEnabled()
               and not outputs(doc) and doc.UndoCount == undo_before)
         cancel(d)
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', refs)
-        a = control(d, QtWidgets.QComboBox, 'OM9ContinuityA')
-        b = control(d, QtWidgets.QComboBox, 'OM9ContinuityB')
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', refs)
+        a = control(d, QtWidgets.QComboBox, 'LamynusContinuityA')
+        b = control(d, QtWidgets.QComboBox, 'LamynusContinuityB')
         a.setCurrentIndex(2)
         b.setCurrentIndex(2)
         events()

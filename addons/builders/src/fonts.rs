@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! TrueType / OpenType system font outlines & 3D mapped extrusion for Builder text commands.
-use om9_addon_abi::session::Vec3;
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::shapes;
+use lamynus_addon_abi::session::Vec3;
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::shapes;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};

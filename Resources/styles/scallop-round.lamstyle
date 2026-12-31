@@ -1,0 +1,26 @@
+{
+  "metadata": {"container": "Lamynus Style", "payload": "gem_recipes"},
+  "schema": "lamynus.gem_style_file.v1",
+  "version": 1,
+  "styles": [
+    {
+      "schema": "lamynus.gem_style.v1",
+      "version": 2,
+      "name": "Lamynus Round Scallop",
+      "edit": {},
+      "setting": {
+        "kind": "scallop",
+        "shape": "round",
+        "params": {
+          "profile": "Round",
+          "count": 6,
+          "angle_deg": 0.0,
+          "offset_mm": 0.05,
+          "depth_mm": 0.5,
+          "section_points": null,
+          "dims": null
+        }
+      }
+    }
+  ]
+}

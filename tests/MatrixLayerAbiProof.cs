@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
-using OM9LayerTransfer;
+using LamynusLayerTransfer;
 public static class MatrixLayerAbiProof {
     public static int Main(string[] args) {
         try {
@@ -25,5 +25,5 @@ public static class MatrixLayerAbiProof {
             return 0;
         } catch(Exception e) {Console.WriteLine(e);return 1;}
     }
-    static void Expect(uint code,Action run) {try {run();}catch(InvalidOperationException e){if(e.Message=="OM9 Rust layer error "+code)return;throw;}throw new Exception("Expected Rust error "+code);}
+    static void Expect(uint code,Action run) {try {run();}catch(InvalidOperationException e){if(e.Message=="Lamynus Rust layer error "+code)return;throw;}throw new Exception("Expected Rust error "+code);}
 }

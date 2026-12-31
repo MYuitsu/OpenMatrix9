@@ -1,5 +1,5 @@
-use openmatrix9_rust::support_snapshot::*;
-use openmatrix9_rust::nurbs_basis::{Axis,CurveBasis,SurfaceBasis,BasisError};
+use lamynus_rust::support_snapshot::*;
+use lamynus_rust::nurbs_basis::{Axis,CurveBasis,SurfaceBasis,BasisError};
 
 fn axis<'a>(knots:&'a[f64],multiplicities:&'a[usize])->Axis<'a> {
     Axis{degree:1,knots,multiplicities,periodic:false,domain:[0.,1.]}

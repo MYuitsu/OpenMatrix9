@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Builder bodies as OM9 solids: a band, wire or pipe is written as NURBS faces that the host
+//! Builder bodies as Lamynus solids: a band, wire or pipe is written as NURBS faces that the host
 //! sews into one B-Rep solid ([`Geo::Brep`] with `solid: true`), the same kind of object the
 //! Solid menu makes. The triangle mesh the builders already compute stays as the `display`
 //! a build without the B-Rep kernel shows.
@@ -15,10 +15,10 @@
 //! Neighbouring faces are built from the same poles along their shared edge, so the edges
 //! coincide exactly and sewing never has to guess.
 #![allow(clippy::needless_range_loop)]
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, scale, sub};
-use om9_addon_geom::exact::{self, H, Nc};
-use om9_addon_geom::mesh::Frame;
-use om9_addon_geom::{basis, find_span};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, scale, sub};
+use lamynus_addon_geom::exact::{self, H, Nc};
+use lamynus_addon_geom::mesh::Frame;
+use lamynus_addon_geom::{basis, find_span};
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
 fn h(p: Vec3, w: f64) -> H {
@@ -1016,7 +1016,7 @@ fn ring_faces(rows: &[Vec<H>], knots_v: &[f64], qd: usize, sec_knots: &[f64], na
     let us = samples(knots_v, 3);
     let vs = samples(sec_knots, 2);
     let full = exact::surface(rows, [qd, 3], [knots_v.to_vec(), sec_knots.to_vec()]);
-    let srf = om9_addon_geom::nurbs::Srf::of(&full)?;
+    let srf = lamynus_addon_geom::nurbs::Srf::of(&full)?;
     let (nu, nv) = (us.len(), vs.len());
     let verts: Vec<Vec3> = us.iter().flat_map(|&u| vs.iter().map(move |&v| (u, v))).map(|(u, v)| srf.at(u, v)).collect();
     let mut triangles = Vec::with_capacity(2 * nu * nv);
@@ -1028,7 +1028,7 @@ fn ring_faces(rows: &[Vec<H>], knots_v: &[f64], qd: usize, sec_knots: &[f64], na
             triangles.push([p, r, t]);
         }
     }
-    let display = om9_addon_geom::mesh::Mesh { vertices: verts, triangles };
+    let display = lamynus_addon_geom::mesh::Mesh { vertices: verts, triangles };
     Some(Geo::Brep { faces, solid: true, display: Some(Box::new(display.geo(name, None, None))) })
 }
 
@@ -1104,7 +1104,7 @@ pub fn loft_through(targets: &[Vec<Vec3>], edges: &[usize], name: &str) -> Optio
         }
         // Display: the run sampled at its stations and between them.
         let full = exact::surface(&rows, [qd, 3], [knots_u.clone(), sec_knots.clone()]);
-        let srf = om9_addon_geom::nurbs::Srf::of(&full)?;
+        let srf = lamynus_addon_geom::nurbs::Srf::of(&full)?;
         let mut us = Vec::new();
         for w in params[..idx.len()].windows(2) {
             for s in 0..3 {
@@ -1128,6 +1128,6 @@ pub fn loft_through(targets: &[Vec<Vec3>], edges: &[usize], name: &str) -> Optio
             triangles.push([p, r, t]);
         }
     }
-    let display = om9_addon_geom::mesh::Mesh { vertices: verts, triangles };
+    let display = lamynus_addon_geom::mesh::Mesh { vertices: verts, triangles };
     Some(Geo::Brep { faces, solid: true, display: Some(Box::new(display.geo(name, None, None))) })
 }

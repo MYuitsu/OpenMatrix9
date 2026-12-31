@@ -4,12 +4,12 @@
 #include <QByteArray>
 #include <QString>
 #include <functional>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 struct LayerClipboardCapture {
     QByteArray geometry,metadata;
     bool metadataPresent=false;
     std::uint32_t sequence=0;
-    Om9LayerClipboardInfo info{};
+    LamynusLayerClipboardInfo info{};
     NativeLayerSnapshot snapshot;
 };
 QString layerClipboardGeometryMime();
@@ -20,6 +20,6 @@ LayerClipboardCapture captureLayerClipboard();
 // A source snapshot0 explicitly publishes native-only; scope1/2 otherwise.
 // Flush injection is for native failure tests; default invokes real OleFlushClipboard.
 using LayerClipboardFlush=std::function<long()>;
-Om9LayerClipboardInfo publishLayerClipboard(const QByteArray& geometry,
+LamynusLayerClipboardInfo publishLayerClipboard(const QByteArray& geometry,
     std::uint64_t sourceSnapshot,std::uint32_t scope,const LayerClipboardFlush& flush={});
 }

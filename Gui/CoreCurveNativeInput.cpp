@@ -21,9 +21,9 @@
 #include <QJsonDocument>
 #include <Standard_Failure.hxx>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" std::size_t om9_prepared_result_limit();
+extern "C" std::size_t lamynus_prepared_result_limit();
 void thread(){if(!qApp||QThread::currentThread()!=qApp->thread()||!PyGILState_Check())throw std::runtime_error("KernelFailure: Curve native capture requires GUI thread/GIL");}
 QJsonArray matrix(const Base::Matrix4D& m){QJsonArray a;for(unsigned r=0;r<4;++r)for(unsigned c=0;c<4;++c)a.append(m[r][c]);return a;}
 QJsonArray points(const std::vector<SolidPoint>& values){QJsonArray a;for(const auto& p:values)a.append(QJsonArray{p[0],p[1],p[2]});return a;}
@@ -48,7 +48,7 @@ QJsonObject reference(const CurveNativeBinding& binding){
 }
 }
 CurveNativeAdmission curveNativeAdmission(App::Document& doc,const char* command){
-    thread();return {om9_curve_generation(),om9_curve_input_revision(),om9_circle_input_context_key(),command,unitContextSnapshot(doc)};
+    thread();return {lamynus_curve_generation(),lamynus_curve_input_revision(),lamynus_circle_input_context_key(),command,unitContextSnapshot(doc)};
 }
 QJsonObject curveNativeSourceReference(const CurveNativeBinding& binding){return reference(binding);}
 void verifyCurveNativeSource(App::Document& doc,const CurveNativeSource& input,const std::string& command){
@@ -80,7 +80,7 @@ std::shared_ptr<const CurveNativeSource> captureCurveNativeSource(App::Document&
         input.snapshot["native_parent_to_world"]=matrix((App::GeoFeature::getGlobalPlacement(object)*own.inverse()).toMatrix());input.frame="native_local_with_locations";
     }
     input.snapshot["selected_points_world"]=points(selected);
-    if(static_cast<std::size_t>(QJsonDocument(input.snapshot).toJson(QJsonDocument::Compact).size())>om9_prepared_result_limit())throw std::runtime_error("InvalidBasis: "+command+" input "+name+": source byte budget exceeded");
+    if(static_cast<std::size_t>(QJsonDocument(input.snapshot).toJson(QJsonDocument::Compact).size())>lamynus_prepared_result_limit())throw std::runtime_error("InvalidBasis: "+command+" input "+name+": source byte budget exceeded");
     verifyCurveNativeSource(doc,input,command);return std::make_shared<const CurveNativeSource>(std::move(input));
     }catch(const Standard_Failure& error){
         throw std::runtime_error("KernelFailure: "+context+(error.GetMessageString()?error.GetMessageString():"native capture failed"));
@@ -114,9 +114,9 @@ unsigned acceptCurveNativeInput(App::Document& doc,const CurveNativeAdmission& a
         {"source_refs",refs},{"source_snapshots",snapshots}};
     if(sourceCurveFraction)request["source_curve_fraction"]=*sourceCurveFraction;
     const auto bytes=QJsonDocument(request).toJson(QJsonDocument::Compact);
-    if(static_cast<std::size_t>(bytes.size())>om9_prepared_result_limit())throw std::runtime_error("InvalidBasis: "+admission.command+" native input byte budget exceeded");
+    if(static_cast<std::size_t>(bytes.size())>lamynus_prepared_result_limit())throw std::runtime_error("InvalidBasis: "+admission.command+" native input byte budget exceeded");
     for(const auto& binding:bindings)verifyCurveNativeSource(doc,*binding.source,admission.command);
-    return om9_curve_native_input_json(reinterpret_cast<const unsigned char*>(bytes.constData()),bytes.size());
+    return lamynus_curve_native_input_json(reinterpret_cast<const unsigned char*>(bytes.constData()),bytes.size());
 }
 unsigned acceptCircleNativeSolution(App::Document& doc,const CurveNativeAdmission& admission,const std::array<double,7>& plan,const QJsonArray& contacts){
     thread();if(admission.command!="Circle"||unitContextSnapshot(doc)!=admission.units)throw std::runtime_error("StaleGeometry: Circle native solve context changed");
@@ -127,6 +127,6 @@ unsigned acceptCircleNativeSolution(App::Document& doc,const CurveNativeAdmissio
         {"text",QJsonValue()},{"source_refs",QJsonArray()},{"source_snapshots",QJsonArray()},{"solution_radius",plan[6]},
         {"resolved_contact_fractions",contacts},{"resolved_contact_indexing","current_constraint_points_zero_based"}};
     const auto bytes=QJsonDocument(request).toJson(QJsonDocument::Compact);
-    return om9_curve_native_input_json(reinterpret_cast<const unsigned char*>(bytes.constData()),bytes.size());
+    return lamynus_curve_native_input_json(reinterpret_cast<const unsigned char*>(bytes.constData()),bytes.size());
 }
 }

@@ -20,7 +20,7 @@
 #include <memory>
 #include <sstream>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 double number(PyObject* o,const char* attr){Ref value(PyObject_GetAttrString(o,attr));double n=PyFloat_AsDouble(value.value);if(PyErr_Occurred()||!std::isfinite(n))throw std::runtime_error("Invalid native curve data");return n;}
 SolidPoint point(PyObject* o){return {number(o,"x"),number(o,"y"),number(o,"z")};}
@@ -94,7 +94,7 @@ template<class Solver> void collect(const Solver& solver,const std::vector<Const
     }
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 SolidCurveReference solidCurveReference(App::Document& doc,const std::string& path,const char* curveOperation,bool currentSolid,const std::function<void(unsigned)>& independentAdmission){
     const auto pos=path.find('.');const auto name=path.substr(0,pos);const auto sub=pos==std::string::npos?std::string():path.substr(pos+1);
     const NativeShapeAdmission admission{curveOperation,[&](PyObject* original,bool mesh){

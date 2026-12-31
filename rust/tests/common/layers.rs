@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use openmatrix9_rust::layer_state::{ColorSource, LayerRow, LayerSnapshotV1, ObjectLayerRow};
+use lamynus_rust::layer_state::{ColorSource, LayerRow, LayerSnapshotV1, ObjectLayerRow};
 
 pub fn layer(id: &str, parent: Option<&str>, names: &[&str]) -> LayerRow {
     LayerRow {

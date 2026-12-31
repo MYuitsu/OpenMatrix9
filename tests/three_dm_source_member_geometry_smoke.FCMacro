@@ -2,16 +2,16 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, ThreeDmArchiveState as state, Part, Mesh, OpenMatrix9Gui as native
-        doc=App.newDocument('SourceMemberGeometry');source=Path(tempfile.gettempdir())/'om9-mixed-shear-block.3dm';original=source.read_bytes()
-        imported=ThreeDm.import_file(str(source),doc,mode='preserve')[0];old=state._instance_definition(imported,json.loads(imported.OM9SourceRecord))
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, ThreeDmArchiveState as state, Part, Mesh, LamynusGui as native
+        doc=App.newDocument('SourceMemberGeometry');source=Path(tempfile.gettempdir())/'lamynus-mixed-shear-block.3dm';original=source.read_bytes()
+        imported=ThreeDm.import_file(str(source),doc,mode='preserve')[0];old=state._instance_definition(imported,json.loads(imported.LamynusSourceRecord))
         cad=next(o for o in old.Group if o.isDerivedFrom('Part::Feature'));mesh=next(o for o in old.Group if o.isDerivedFrom('Mesh::Feature'))
         originalPoints=list(mesh.Mesh.Topology[0]);old.Placement.Base=App.Vector(7,8,9);doc.recompute()
         definition=ThreeDm.create_definition(doc,[cad,mesh],'Source BRep and mesh');root=ThreeDm.create_instance(definition,App.Placement(App.Vector(20,30,40),App.Rotation()));root.ScaleVector=App.Vector(-2,3,4);doc.recompute();path=out/'source-geometry.3dm'

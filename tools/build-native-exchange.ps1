@@ -45,9 +45,9 @@ $actualLicense = (Get-FileHash $license -Algorithm SHA256).Hash.ToLower()
 if ($actualLicense -ne $expectedLicense) { throw "nlohmann/json license pin mismatch: $actualLicense" }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-$exe = Join-Path $OutDir "om9-exchange-native.exe"
+$exe = Join-Path $OutDir "lamynus-exchange-native.exe"
 $source = Join-Path $root "native/native_exchange.cpp"
-$profileDefine = if ($ProfileMemory) { '/DOM9_NATIVE_MEMORY_PROFILE ' } else { '' }
+$profileDefine = if ($ProfileMemory) { '/DLAMYNUS_NATIVE_MEMORY_PROFILE ' } else { '' }
 $prefix = if ($env:VSCMD_ARG_TGT_ARCH -eq 'x64' -and (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     ''
 } else { 'call "' + $VcVars + '" >nul && ' }
@@ -60,11 +60,11 @@ $command = $prefix + 'cl /nologo /MD /std:c++20 /EHsc /utf-8 /O2 /DNDEBUG ' + $p
 & cmd /c $command
 if ($LASTEXITCODE -ne 0) { throw "native exchange compilation failed: $LASTEXITCODE" }
 $fingerprint = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
-Set-Content -LiteralPath (Join-Path $OutDir "om9-exchange-native.sha256") -Value $fingerprint -Encoding ascii
-@{ executable = "om9-exchange-native.exe"; sha256 = $fingerprint;
+Set-Content -LiteralPath (Join-Path $OutDir "lamynus-exchange-native.sha256") -Value $fingerprint -Encoding ascii
+@{ executable = "lamynus-exchange-native.exe"; sha256 = $fingerprint;
    memory_profile = [bool]$ProfileMemory;
    opennurbs_pin = "3f83e25d9f65bae2bf2a476ad73d7161796f2e6c";
    nlohmann_json_sha256 = $actualHeader } |
-    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir "om9-exchange-native.manifest.json") -Encoding utf8
+    ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir "lamynus-exchange-native.manifest.json") -Encoding utf8
 Write-Output "built $exe"
 Write-Output "sha256 $fingerprint"

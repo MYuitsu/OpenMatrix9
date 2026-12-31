@@ -1,7 +1,7 @@
 # OM9-L3-01-02-008 — Command Cancel Rollback (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/session.rs`. Reuse decision: **ADAPT the abandonable step of `gui.rs`; ADD the rule that a cancel leaves nothing** (see
+Implementation owner: `standalone/crates/lamynus-app/src/session.rs`. Reuse decision: **ADAPT the abandonable step of `gui.rs`; ADD the rule that a cancel leaves nothing** (see
 `source_crosswalk.json`).
 
 Oracle — positive: *Preview geometry canceled with Escape restores document and no undo entry.* Negative: *Cancel after partial state or C++ error must not leave orphan preview entity.*

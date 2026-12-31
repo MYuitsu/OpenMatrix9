@@ -2,15 +2,15 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def run():
     try:
-        import ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         for density in [-1,0,1,3,33]:
             doc=App.newDocument('Density');source=Path('H:/FreeCAD-src/build/cad-density-fixtures')/('density-'+str(density)+'.3dm')
             objects=ThreeDm.import_file(str(source),doc)
-            passed=len(objects)==1 and getattr(objects[0].ViewObject,'OM9IsoCurveDensity',None)==density
+            passed=len(objects)==1 and getattr(objects[0].ViewObject,'LamynusIsoCurveDensity',None)==density
             result['checks'].append(dict(name='default geometry import retains density '+str(density),passed=passed))
             if not passed:raise AssertionError('Geometry density lost: '+str(density))
             App.closeDocument(doc.Name)

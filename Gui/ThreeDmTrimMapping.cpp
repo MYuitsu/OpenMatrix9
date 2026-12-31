@@ -6,7 +6,7 @@
 #include <Standard_Failure.hxx>
 #include <cmath>
 #include <limits>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 NativeTrimParameter nativeTrimParameterAt(const ON_BrepTrim& trim,const ON_BrepEdge& edge,const ON_Surface& surface,ON_Interval domain,double edgeParameter,double tolerance)try{
     if(trim.Edge()!=&edge||!domain.IsIncreasing()||!std::isfinite(domain[0])||!std::isfinite(domain[1])||!trim.Domain().Includes(domain)||!std::isfinite(edgeParameter)||!edge.Domain().Includes(edgeParameter)||!ON_IsValid(tolerance)||tolerance<0)throw ExchangeError("Invalid native trim mapping input");
     const auto point=edge.PointAt(edgeParameter);if(!point.IsValid())throw ExchangeError("Invalid native edge mapping evaluation");

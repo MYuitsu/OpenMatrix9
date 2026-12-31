@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The **TSClay** menu for OM9 (Matrix-style SubD, with T-Splines-style edits). A SubD object is a polygon cage (a mesh
+//! The **TSClay** menu for Lamynus (Matrix-style SubD, with T-Splines-style edits). A SubD object is a polygon cage (a mesh
 //! of quads, written as triangle pairs); `Subdivision Level` smooths it by Catmull–Clark.
 //! Creation commands can output the smooth result directly (`Levels` in the builder).
 //!
-//! Sub-object selection: OM9 selects whole objects, so the add-on keeps a face selection for
+//! Sub-object selection: Lamynus selects whole objects, so the add-on keeps a face selection for
 //! each SubD object (Select Loop, Ring, UV, Paint, Grow, Shrink, Invert, All, None, Naked,
 //! Creased, Coplanar, Selection Sets). Edit commands work on those faces, or on a face picked
 //! on the command line, or on the whole object. The selection is shown while a command runs
 //! and stays valid until the object's cage changes outside these commands.
 #![allow(clippy::too_many_arguments, clippy::type_complexity)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, Replacement, Reply, Selected, Vec3, Want, add, cross, dist,
     dot, fmt, norm, rotation, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
-use om9_addon_geom::mesh::{Frame, Mesh};
-use om9_addon_geom::nurbs::Srf;
-use om9_addon_geom::path::Path;
-use om9_addon_geom::subd::sharp::{self as sharpen, Sharpness};
-use om9_addon_geom::subd::ts::{self, Carry};
-use om9_addon_geom::subd::{self, Edge, Poly, edge};
-use om9_addon_geom::{fit, interpolate};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use lamynus_addon_geom::mesh::{Frame, Mesh};
+use lamynus_addon_geom::nurbs::Srf;
+use lamynus_addon_geom::path::Path;
+use lamynus_addon_geom::subd::sharp::{self as sharpen, Sharpness};
+use lamynus_addon_geom::subd::ts::{self, Carry};
+use lamynus_addon_geom::subd::{self, Edge, Poly, edge};
+use lamynus_addon_geom::{fit, interpolate};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
@@ -176,14 +176,14 @@ impl Interactive for SubD {
         clay_rings::CLAY_SIGNET,
     ];
     fn step(e: &Event) -> Result<Reply, String> {
-        HOST_CAGES.with(|h| h.set(e.flag(om9_addon_abi::session::HOST_CAGES, false)));
+        HOST_CAGES.with(|h| h.set(e.flag(lamynus_addon_abi::session::HOST_CAGES, false)));
         set_host_picks(e);
         OUT_SUB.with(|o| o.borrow_mut().clear());
         let mut r = step_command(e)?;
         if r.done && host_cages() {
             r.sub_select = OUT_SUB.with(|o| std::mem::take(&mut *o.borrow_mut()))
                 .into_iter()
-                .map(|(id, picks)| om9_addon_abi::session::SubSelect { id, picks })
+                .map(|(id, picks)| lamynus_addon_abi::session::SubSelect { id, picks })
                 .collect();
         }
         Ok(r)
@@ -257,7 +257,7 @@ fn step_command(e: &Event) -> Result<Reply, String> {
 struct StoredSharp {
     edges: BTreeMap<[[i64; 3]; 2], f64>,
     verts: BTreeMap<[i64; 3], f64>,
-    /// The same by index, with the cage's signature: used when OM9 itself moved, turned or
+    /// The same by index, with the cage's signature: used when Lamynus itself moved, turned or
     /// scaled the object (its points are no longer where they were, its topology is the same).
     by_index: Option<((usize, usize), Sharpness)>,
 }
@@ -293,7 +293,7 @@ fn signature(p: &Poly) -> (usize, usize) {
 /// The faces selected on this object (empty when its cage changed since).
 pub fn selected_faces(id: &str, p: &Poly) -> BTreeSet<usize> {
     if host_cages() {
-        // OM9 keeps the selection itself (its T-Spline points / edges / faces).
+        // Lamynus keeps the selection itself (its T-Spline points / edges / faces).
         return host_picks(id).faces.into_iter().filter(|&i| i < p.faces.len()).collect();
     }
     with_state(|s| match s.faces.get(id) {
@@ -328,7 +328,7 @@ fn edge_key(p: &Poly, e: &Edge) -> [[i64; 3]; 2] {
 }
 
 fn stored_of(p: &Poly, s: &Sharpness) -> StoredSharp {
-    // The signature OM9 will give back (faces of five or more sides come back split).
+    // The signature Lamynus will give back (faces of five or more sides come back split).
     let sig = if s.is_empty() {
         (0, 0)
     } else if host_cages() || p.faces.iter().all(|f| f.len() <= 4) {
@@ -363,7 +363,7 @@ fn sharp_of(p: &Poly, st: &StoredSharp) -> Sharpness {
             s.verts.insert(i as u32, *k);
         }
     }
-    // Nothing found where it was, but the same cage: OM9 moved the object. Take them by index.
+    // Nothing found where it was, but the same cage: Lamynus moved the object. Take them by index.
     if s.is_empty()
         && let Some((sig, by)) = &st.by_index
         && *sig == signature(p)
@@ -398,15 +398,15 @@ pub fn set_sharpness(id: &str, p: &Poly, s: &Sharpness) {
     });
 }
 
-// ---- cages as OM9 stores them ------------------------------------------------------------------
+// ---- cages as Lamynus stores them ------------------------------------------------------------------
 
 thread_local! {
-    /// The OM9 running this step stores add-on cages as its own T-Spline cages (quads kept,
-    /// creases kept with the object); an older OM9 only takes triangle meshes.
+    /// The Lamynus running this step stores add-on cages as its own T-Spline cages (quads kept,
+    /// creases kept with the object); an older Lamynus only takes triangle meshes.
     static HOST_CAGES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Points, edges and faces of one cage picked in OM9's own T-Spline selection.
+/// Points, edges and faces of one cage picked in Lamynus's own T-Spline selection.
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct HostPicks {
     pub faces: BTreeSet<usize>,
@@ -421,10 +421,10 @@ impl HostPicks {
 }
 
 thread_local! {
-    /// This step's OM9 cage picks, by object id.
+    /// This step's Lamynus cage picks, by object id.
     static HOST_PICKS: std::cell::RefCell<BTreeMap<String, HostPicks>> = const { std::cell::RefCell::new(BTreeMap::new()) };
-    /// Cage picks to show in OM9 once the command finishes, by object id.
-    static OUT_SUB: std::cell::RefCell<BTreeMap<String, Vec<om9_addon_abi::session::SubPick>>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+    /// Cage picks to show in Lamynus once the command finishes, by object id.
+    static OUT_SUB: std::cell::RefCell<BTreeMap<String, Vec<lamynus_addon_abi::session::SubPick>>> = const { std::cell::RefCell::new(BTreeMap::new()) };
 }
 
 fn set_host_picks(e: &Event) {
@@ -449,14 +449,14 @@ fn set_host_picks(e: &Event) {
     HOST_PICKS.with(|p| *p.borrow_mut() = all);
 }
 
-/// What OM9's T-Spline selection holds on this object (empty on an older OM9).
+/// What Lamynus's T-Spline selection holds on this object (empty on an older Lamynus).
 pub fn host_picks(id: &str) -> HostPicks {
     HOST_PICKS.with(|p| p.borrow().get(id).cloned().unwrap_or_default())
 }
 
-/// Show these points, edges and faces selected in OM9 when the command finishes.
+/// Show these points, edges and faces selected in Lamynus when the command finishes.
 pub fn show_picks(id: &str, h: &HostPicks) {
-    use om9_addon_abi::session::SubPick;
+    use lamynus_addon_abi::session::SubPick;
     let mut v: Vec<SubPick> = h.faces.iter().map(|f| SubPick { face: Some(*f), ..Default::default() }).collect();
     v.extend(h.edges.iter().map(|e| SubPick { ends: Some([e.0 as usize, e.1 as usize]), ..Default::default() }));
     v.extend(h.verts.iter().map(|x| SubPick { vertex: Some(*x as usize), ..Default::default() }));
@@ -466,7 +466,7 @@ pub fn show_picks(id: &str, h: &HostPicks) {
 }
 
 thread_local! {
-    /// SubD objects OM9 shows smooth (their cage drawn over the smooth surface).
+    /// SubD objects Lamynus shows smooth (their cage drawn over the smooth surface).
     static SMOOTH_IDS: std::cell::RefCell<BTreeSet<String>> = const { std::cell::RefCell::new(BTreeSet::new()) };
 }
 
@@ -474,9 +474,9 @@ pub fn host_cages() -> bool {
     HOST_CAGES.with(|h| h.get())
 }
 
-pub use om9_addon_geom::subd::sharp::{sharp_from_json, sharp_json};
+pub use lamynus_addon_geom::subd::sharp::{sharp_from_json, sharp_json};
 
-/// The cage of a selected SubD object: OM9's own T-Spline cage when it sends one (its quads,
+/// The cage of a selected SubD object: Lamynus's own T-Spline cage when it sends one (its quads,
 /// and the creases saved with it, which become this object's creases), else its triangles
 /// paired back into quads.
 pub fn poly_of(s: &Selected) -> Option<Poly> {
@@ -497,12 +497,12 @@ pub fn poly_of(s: &Selected) -> Option<Poly> {
         .map(|m| Poly::from_mesh(&Mesh { vertices: m.vertices.clone(), triangles: m.triangles.clone() }))
 }
 
-/// Whether a selected cage is shown smooth (OM9's T-Spline cage with `smooth`).
+/// Whether a selected cage is shown smooth (Lamynus's T-Spline cage with `smooth`).
 pub fn shown_smooth(s: &Selected) -> bool {
     matches!(&s.exact, Some(Geo::Cage { smooth: true, .. }))
 }
 
-/// The object for cage `p` (already finalized): a T-Spline cage on an OM9 that takes them,
+/// The object for cage `p` (already finalized): a T-Spline cage on an Lamynus that takes them,
 /// else its triangles.
 pub fn cage_geo(p: &Poly, s: &Sharpness, name: &str, smooth: bool) -> Geo {
     if host_cages() {
@@ -558,7 +558,7 @@ fn out_geo(p: &Poly, levels: usize, name: &str, creased: &BTreeSet<Edge>) -> Geo
 fn out_geo_sharp(p: &Poly, levels: usize, name: &str, s: &Sharpness) -> Geo {
     let p = finalize(p);
     if host_cages() {
-        // OM9 shows the smooth surface with the cage over it and keeps the cage editable
+        // Lamynus shows the smooth surface with the cage over it and keeps the cage editable
         // (T-Splines smooth mode), so a new object always starts smooth.
         let _ = levels;
         return cage_geo(&p, s, name, true);
@@ -646,7 +646,7 @@ fn commit_sharp(
     with_state(|s| s.smooth.remove(id));
     let mut r = Reply::finish(Vec::new()).say(format!("{label}: {what}"));
     let fin = finalize(p);
-    // The stored selection refers to the new cage as OM9 will give it back (as it is on an OM9
+    // The stored selection refers to the new cage as Lamynus will give it back (as it is on an Lamynus
     // that keeps cages; else faces of five or more sides come back split, then the selection is
     // dropped). A cage shown smooth stays smooth.
     let (geo, back) = if host_cages() {
@@ -764,7 +764,7 @@ pub fn sphere_cage(f: &Frame, r: f64, n: usize) -> Poly {
 // ---- from curves and surfaces ----------------------------------------------------------------
 
 fn resample(points: &[Vec3], closed: bool, n: usize) -> Vec<Vec3> {
-    om9_surfaces::resample(points, closed, n)
+    lamynus_surfaces::resample(points, closed, n)
 }
 
 fn pipe(e: &Event) -> Reply {
@@ -796,7 +796,7 @@ fn pipe(e: &Event) -> Reply {
             .collect();
         let mut p = subd::grid(&rows, cv.closed, true);
         if !cv.closed {
-            // Quad caps round a centre point (Clayoo's Polygonal cap): OM9 cages are quads.
+            // Quad caps round a centre point (Clayoo's Polygonal cap): Lamynus cages are quads.
             let n = sides as u32;
             let last = (rows.len() as u32 - 1) * n;
             let centre = |row: &Vec<Vec3>| {
@@ -871,9 +871,9 @@ fn transpose_rows(rows: &[Vec<Vec3>]) -> Vec<Vec<Vec3>> {
 
 fn from_surface_command(e: &Event) -> Reply {
     let (label, cmd) = match e.command.as_str() {
-        SWEEP1 => ("SubD Sweep 1 Rail", om9_surfaces::SWEEP1),
-        SWEEP2 => ("SubD Sweep 2 Rails", om9_surfaces::SWEEP2),
-        _ => ("SubD Loft", om9_surfaces::LOFT),
+        SWEEP1 => ("SubD Sweep 1 Rail", lamynus_surfaces::SWEEP1),
+        SWEEP2 => ("SubD Sweep 2 Rails", lamynus_surfaces::SWEEP2),
+        _ => ("SubD Loft", lamynus_surfaces::LOFT),
     };
     let stations = e.number("sd_stations", 12.0).round().clamp(2.0, 200.0) as usize;
     let around = e.number("sd_points", 8.0).round().clamp(3.0, 200.0) as usize;
@@ -888,7 +888,7 @@ fn from_surface_command(e: &Event) -> Reply {
         pick: None,
         settings: BTreeMap::new(),
     };
-    let made = <om9_surfaces::Surfaces as Interactive>::step(&ev)
+    let made = <lamynus_surfaces::Surfaces as Interactive>::step(&ev)
         .ok()
         .filter(|r| r.done)
         .and_then(|r| r.create.into_iter().next());
@@ -941,7 +941,7 @@ fn revolve(e: &Event) -> Reply {
             .map(|i| {
                 let m = rotation(o, ax, TAU * i as f64 / sides as f64);
                 prof.iter()
-                    .map(|&q| om9_addon_abi::session::apply(&m, q))
+                    .map(|&q| lamynus_addon_abi::session::apply(&m, q))
                     .collect()
             })
             .collect();
@@ -1333,7 +1333,7 @@ fn work_faces(id: &str, poly: &Poly, pick: Option<Vec3>, e: &Event) -> BTreeSet<
 
 /// Inset, Extrude, Collapse and Extract: on the selected faces, or on a picked face.
 fn face_edit(e: &Event) -> Reply {
-    if e.command == EXTRUDE && let Some(value) = e.settings.get(om9_addon_abi::session::CAGE_DRAG_MM) {
+    if e.command == EXTRUDE && let Some(value) = e.settings.get(lamynus_addon_abi::session::CAGE_DRAG_MM) {
         let refuse = || ask_target("Extrude").refuse("Select faces and drag by a finite distance");
         let Ok(delta) = serde_json::from_value::<Vec3>(value.clone()) else { return refuse() };
         if !matches!(e.input, Input::Enter) || !delta.iter().all(|d| d.is_finite()) || norm(delta) < 1e-12 {
@@ -1497,7 +1497,7 @@ fn item(e: &Event) -> Reply {
                 "Rotate" => {
                     let (u, w) = (sub(a, center), sub(b, center));
                     let ang = dot(cross(u, w), n).atan2(dot(u, w));
-                    om9_addon_abi::session::apply(&rotation(center, n, ang), x)
+                    lamynus_addon_abi::session::apply(&rotation(center, n, ang), x)
                 }
                 _ => add(x, sub(b, a)),
             };
@@ -2183,7 +2183,7 @@ fn wrap(e: &Event) -> Reply {
         };
         let mut q = p.clone();
         for &v in &verts {
-            if let Some(c) = om9_addon_geom::section::closest_on_mesh(m, p.verts[v as usize]) {
+            if let Some(c) = lamynus_addon_geom::section::closest_on_mesh(m, p.verts[v as usize]) {
                 q.verts[v as usize] = c;
             }
         }
@@ -2537,7 +2537,7 @@ fn isocurves(e: &Event) -> Reply {
             .iter()
             .map(|ed| [p.verts[ed.0 as usize], p.verts[ed.1 as usize]])
             .collect();
-        let (pts, closed) = om9_addon_geom::section::chain(&segs, 1e-9)
+        let (pts, closed) = lamynus_addon_geom::section::chain(&segs, 1e-9)
             .into_iter()
             .next()?;
         if smooth {
@@ -2592,11 +2592,11 @@ use tsclay::{
 #[cfg(test)]
 mod tests;
 
-/// A selection command on an OM9 that keeps cages: it reads OM9's own T-Spline selection
-/// (points, edges or faces) and leaves the result selected there, where OM9's manipulator drags
+/// A selection command on an Lamynus that keeps cages: it reads Lamynus's own T-Spline selection
+/// (points, edges or faces) and leaves the result selected there, where Lamynus's manipulator drags
 /// it. It runs at once: nothing to click.
 fn host_select(e: &Event, label: &str, id: &str, p: &Poly) -> Reply {
-    use om9_addon_geom::subd::selection::{self as sel, Component, Operation};
+    use lamynus_addon_geom::subd::selection::{self as sel, Component, Operation};
     let cmd = e.command.as_str();
     let cur = host_picks(id);
     let comps: BTreeSet<Component> = cur

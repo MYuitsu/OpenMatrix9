@@ -23,8 +23,8 @@ import re
 import shutil
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-MILESTONES = ROOT / "OM9_Milestones"
+ROOT = Path(__file__).resolve().parents[1]
+MILESTONES = ROOT / "Lamynus_Milestones"
 
 PACKAGES = {
     "m08": {
@@ -33,7 +33,7 @@ PACKAGES = {
         # explicitly executed in M08 without relocation, so their L4 land in the
         # M03 tree; the M08 tree holds the remaining 51 L3.
         "extra_milestone_dirs": ["M03 - Curve, Surface, Solid and 3DM Exchange"],
-        "incoming": "build/m08-incoming/OpenMatrix9",
+        "incoming": "build/m08-incoming/Lamynus",
         "planning": "planning/M08",
         "manifest": "M08_L4_EXECUTION_MANIFEST.json",
         "manifest_out": "build/m08-merge-manifest.json",
@@ -90,7 +90,7 @@ PACKAGES = {
     },
     "m06": {
         "milestone_dir": "M06 - Settings and Prongs",
-        "incoming": "build/m06-incoming/OpenMatrix9",
+        "incoming": "build/m06-incoming/Lamynus",
         "planning": "planning/M06",
         "manifest": "M06_EXECUTION_MANIFEST.json",
         "manifest_out": "build/m06-merge-manifest.json",
@@ -118,7 +118,7 @@ PACKAGES = {
     },
     "m07": {
         "milestone_dir": "M07 - Cutters and Manufacturing Validation",
-        "incoming": "build/m07-incoming/OpenMatrix9",
+        "incoming": "build/m07-incoming/Lamynus",
         "planning": "planning/M07",
         "manifest": "M07_L4_EXECUTION_MANIFEST.json",
         "manifest_out": "build/m07-merge-manifest.json",
@@ -199,7 +199,7 @@ def main():
     manifest = read(planning / spec["manifest"])
     items = manifest["items"]
     report = {
-        "schema": f"om9.{args.package}.l4_overlay_merge.v1",
+        "schema": f"lamynus.{args.package}.l4_overlay_merge.v1",
         "package": args.package,
         "manifest_declared": {k: v for k, v in manifest.items() if k != "items"},
         "manifest_items": len(items),
@@ -234,7 +234,7 @@ def main():
         raise SystemExit("milestone tree not found or incomplete")
 
     def milestone_rel(path):
-        """Path relative to OM9_Milestones, for reports."""
+        """Path relative to Lamynus_Milestones, for reports."""
         return path.relative_to(MILESTONES).as_posix()
 
     def milestone_code(path):

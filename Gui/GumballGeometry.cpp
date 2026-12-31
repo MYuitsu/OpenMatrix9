@@ -63,7 +63,7 @@
 #include <variant>
 #include <stdexcept>
 #include <charconv>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct GumballNativeItem {
     ObjectSnapshot snapshot;
     std::uint64_t root;
@@ -119,8 +119,8 @@ App::PropertyString* ownedString(App::DocumentObject& object,const char* name,co
     if(!property||property->getContainer()!=&object)throw std::runtime_error("Cannot store occurrence-owned gumball metadata");
     return property;
 }
-Om9GumballSource source(const ObjectSnapshot& s){Om9GumballSource v{};v.document=s.stamp.document;v.object=s.stamp.object;v.generation=s.stamp.generation;v.revision=s.stamp.revision;v.epoch=s.stamp.epoch;std::copy(s.world.begin(),s.world.end(),v.world);return v;}
-struct Session {std::uint64_t id=om9_gumball_create();Session(){if(!id)throw std::runtime_error("Gumball session budget exhausted");Om9GumballEvent e{};e.pressed=1;if(om9_gumball_event(id,&e))throw std::runtime_error("Cannot enable gumball session");}~Session(){om9_gumball_destroy(id);}};
+LamynusGumballSource source(const ObjectSnapshot& s){LamynusGumballSource v{};v.document=s.stamp.document;v.object=s.stamp.object;v.generation=s.stamp.generation;v.revision=s.stamp.revision;v.epoch=s.stamp.epoch;std::copy(s.world.begin(),s.world.end(),v.world);return v;}
+struct Session {std::uint64_t id=lamynus_gumball_create();Session(){if(!id)throw std::runtime_error("Gumball session budget exhausted");LamynusGumballEvent e{};e.pressed=1;if(lamynus_gumball_event(id,&e))throw std::runtime_error("Cannot enable gumball session");}~Session(){lamynus_gumball_destroy(id);}};
 // App::Link couples a uniform ScaleVector back to Scale. During Undo that
 // incidental same-value Scalar write enters the reverse journal; unordered
 // replay can then overwrite an anisotropic vector on Redo. ScaleVector is the
@@ -190,8 +190,8 @@ class GumballPublicationGuard {
         if(!hidden.contains(std::uint64_t(object->getID())))return CoreLayers::objectEditable(object);
         auto* vp=Gui::Application::Instance->getViewProvider(object);
         if(!vp||!vp->isSelectable()||object->Visibility.getValue())return false;
-        if(auto* explicitHidden=object->getPropertyByName<App::PropertyBool>("OM9ObjectHidden"))if(explicitHidden->getValue())return false;
-        if(auto* index=object->getPropertyByName<App::PropertyInteger>("OM9OutputLayerIndex")){const auto state=CoreLayers::state(index->getValue());if(state.locked||!state.visible)return false;}
+        if(auto* explicitHidden=object->getPropertyByName<App::PropertyBool>("LamynusObjectHidden"))if(explicitHidden->getValue())return false;
+        if(auto* index=object->getPropertyByName<App::PropertyInteger>("LamynusOutputLayerIndex")){const auto state=CoreLayers::state(index->getValue());if(state.locked||!state.visible)return false;}
         return true;
     }
 public:
@@ -272,11 +272,11 @@ public:
     void dimensions(App::DocumentObject& object,const GumballParametricScale& plan){auto& keys=dimensionKeys[std::uint64_t(object.getID())];for(const auto& edit:plan.edits){keys.insert(edit.key);if(edit.expression)expressionDimensions[std::uint64_t(object.getID())][edit.key]=edit.value;}}
     void hide(App::DocumentObject& object){start(&object,"Visibility");hidden.insert(std::uint64_t(object.getID()));object.Visibility.setValue(false);finish();}
 };
-std::vector<std::uint64_t> selectedRoots(const std::vector<Om9GumballSource>& list,const CoordinateContext& cp){
-    Session session;Om9GumballBegin b{};b.document=cp.documentOwner;b.view_generation=cp.frameRevision?cp.frameRevision:1;b.unit_generation=1;b.mm_per_unit=1;std::copy(std::begin(identityFrame),std::end(identityFrame),b.frame);std::copy(cp.frame.begin(),cp.frame.end(),b.cplane);b.ray_origin[2]=10;b.ray_direction[2]=-1;
-    if(om9_gumball_begin(session.id,&b,list.data(),list.size()))throw std::runtime_error("Invalid gumball selection ownership");
-    std::size_t count=0;if(om9_gumball_sources(session.id,nullptr,0,&count))throw std::runtime_error("Cannot normalize gumball selection");std::vector<Om9GumballSource> roots(count);
-    if(om9_gumball_sources(session.id,roots.data(),roots.size(),&count))throw std::runtime_error("Cannot capture gumball selection roots");std::vector<std::uint64_t> result;for(const auto& root:roots)result.push_back(root.object);return result;
+std::vector<std::uint64_t> selectedRoots(const std::vector<LamynusGumballSource>& list,const CoordinateContext& cp){
+    Session session;LamynusGumballBegin b{};b.document=cp.documentOwner;b.view_generation=cp.frameRevision?cp.frameRevision:1;b.unit_generation=1;b.mm_per_unit=1;std::copy(std::begin(identityFrame),std::end(identityFrame),b.frame);std::copy(cp.frame.begin(),cp.frame.end(),b.cplane);b.ray_origin[2]=10;b.ray_direction[2]=-1;
+    if(lamynus_gumball_begin(session.id,&b,list.data(),list.size()))throw std::runtime_error("Invalid gumball selection ownership");
+    std::size_t count=0;if(lamynus_gumball_sources(session.id,nullptr,0,&count))throw std::runtime_error("Cannot normalize gumball selection");std::vector<LamynusGumballSource> roots(count);
+    if(lamynus_gumball_sources(session.id,roots.data(),roots.size(),&count))throw std::runtime_error("Cannot capture gumball selection roots");std::vector<std::uint64_t> result;for(const auto& root:roots)result.push_back(root.object);return result;
 }
 void captureDefinition(App::Document& doc,App::DocumentObject& object,GumballInputs& out,std::set<std::uint64_t>& visited,unsigned depth){
     if(object.getDocument()!=&doc)throw std::runtime_error("UnsupportedOwner: external-document Link definitions require a multi-document publication adapter");
@@ -291,7 +291,7 @@ void captureDefinition(App::Document& doc,App::DocumentObject& object,GumballInp
 }
 std::set<App::DocumentObject*> associativeInternals(const App::GroupExtension& group){
     std::set<App::DocumentObject*> internal;
-    for(auto* child:group.Group.getValues())if(child)if(auto* property=child->getDynamicPropertyByName("OM9GumballScaleSource"))
+    for(auto* child:group.Group.getValues())if(child)if(auto* property=child->getDynamicPropertyByName("LamynusGumballScaleSource"))
         if(auto* source=dynamic_cast<App::PropertyLink*>(property))if(auto* definition=source->getValue()){
             internal.insert(definition);auto* scale=child->getLinkedObject(false);
             // Legacy ShapeBinder accepts only Part::Feature references. Its
@@ -427,7 +427,7 @@ PyObject* factsAPI(PyObject*,PyObject* args){
         std::vector<Gui::SelectionObject> selected;for(Py_ssize_t i=0;i<PyList_Size(names);++i){const char* name=PyUnicode_AsUTF8(PyList_GetItem(names,i));if(!name)throw std::runtime_error("Invalid gumball object name");auto* o=doc->getObject(name);if(!o)throw std::runtime_error("Gumball source is missing");selected.emplace_back(o);}
         auto* view=dynamic_cast<Gui::View3DInventor*>(Gui::Application::Instance->activeDocument()?Gui::Application::Instance->activeDocument()->getActiveView():nullptr);
         auto cp=captureCoordinateContext(*doc,view);auto inputs=captureGumballInputs(*doc,selected,cp);Session session;
-        Om9GumballBegin b{};b.document=cp.documentOwner;b.view_generation=cp.frameRevision?cp.frameRevision:1;b.unit_generation=1;b.mm_per_unit=unitInputScale(*doc);b.ray_origin[0]=1;b.ray_origin[1]=1;b.ray_origin[2]=10;b.ray_direction[2]=-1;
+        LamynusGumballBegin b{};b.document=cp.documentOwner;b.view_generation=cp.frameRevision?cp.frameRevision:1;b.unit_generation=1;b.mm_per_unit=unitInputScale(*doc);b.ray_origin[0]=1;b.ray_origin[1]=1;b.ray_origin[2]=10;b.ray_direction[2]=-1;
         std::copy(cp.frame.begin(),cp.frame.end(),b.cplane);
         const std::string align=alignment;unsigned mode=align=="World"?2:align=="Object"?1:align=="CPlane"?0:99;
         if(mode==99)throw std::runtime_error("Invalid gumball alignment");auto frame=captureGumballFrame(inputs,view,mode);if(!frame.unresolved.isEmpty())throw std::runtime_error(frame.unresolved.toStdString());
@@ -436,10 +436,10 @@ PyObject* factsAPI(PyObject*,PyObject* args){
         const std::string key=handle;bool extrude=key=="ExtrudeZ";
         if(key=="MoveX")b.handle=0;else if(key=="MoveY")b.handle=1;else if(key=="MoveZ"||extrude)b.handle=2;else if(key=="ScaleX")b.handle=10;else if(key=="RotateZ")b.handle=9;else throw std::runtime_error("Invalid gumball fixture handle");
         if(extrude)b.ray_direction[1]=-1;
-        if(om9_gumball_begin(session.id,&b,inputs.sources.data(),inputs.sources.size()))throw std::runtime_error("Cannot begin native gumball staging");
-        if(extrude){Om9GumballEvent move{};move.kind=2;std::copy(std::begin(b.ray_origin),std::end(b.ray_origin),move.ray_origin);std::copy(std::begin(b.ray_direction),std::end(b.ray_direction),move.ray_direction);if(om9_gumball_event(session.id,&move))throw std::runtime_error("Cannot observe extrusion motion");Om9GumballEvent ctrl{};ctrl.kind=3;ctrl.key=2;ctrl.pressed=1;if(om9_gumball_event(session.id,&ctrl))throw std::runtime_error("Cannot observe extrusion modifier");}
-        if(om9_gumball_input(session.id,reinterpret_cast<const unsigned char*>(value),std::char_traits<char>::length(value)))throw std::runtime_error("Invalid native gumball numeric input");
-        Om9GumballSnapshot snap{};if(om9_gumball_snapshot(session.id,&snap))throw std::runtime_error("Cannot read gumball staging plan");
+        if(lamynus_gumball_begin(session.id,&b,inputs.sources.data(),inputs.sources.size()))throw std::runtime_error("Cannot begin native gumball staging");
+        if(extrude){LamynusGumballEvent move{};move.kind=2;std::copy(std::begin(b.ray_origin),std::end(b.ray_origin),move.ray_origin);std::copy(std::begin(b.ray_direction),std::end(b.ray_direction),move.ray_direction);if(lamynus_gumball_event(session.id,&move))throw std::runtime_error("Cannot observe extrusion motion");LamynusGumballEvent ctrl{};ctrl.kind=3;ctrl.key=2;ctrl.pressed=1;if(lamynus_gumball_event(session.id,&ctrl))throw std::runtime_error("Cannot observe extrusion modifier");}
+        if(lamynus_gumball_input(session.id,reinterpret_cast<const unsigned char*>(value),std::char_traits<char>::length(value)))throw std::runtime_error("Invalid native gumball numeric input");
+        LamynusGumballSnapshot snap{};if(lamynus_gumball_snapshot(session.id,&snap))throw std::runtime_error("Cannot read gumball staging plan");
         auto staged=stageGumballBatch(inputs,snap);verifyGumballInputs(*doc,inputs);QJsonArray observedFrame;for(double v:frame.frame)observedFrame.append(v);staged.facts["frame"]=observedFrame;auto json=QJsonDocument(staged.facts).toJson(QJsonDocument::Compact);
         PyObject* module=PyImport_ImportModule("json");if(!module)return nullptr;PyObject* result=PyObject_CallMethod(module,"loads","s",json.constData());Py_DECREF(module);return result;
     }catch(const Base::Exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());}catch(const Standard_Failure& e){PyErr_SetString(PyExc_RuntimeError,e.GetMessageString());}catch(const std::exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());}return nullptr;
@@ -469,16 +469,16 @@ void verifyGumballInputs(App::Document& doc,const GumballInputs& inputs){guiThre
 bool settleGumballInputs(App::Document& doc,const GumballInputs& inputs){
     guiThread();
     auto allowed=[&]{
-#if defined(OM9_STOCK_FREECAD)
-        const bool transaction=doc.hasPendingTransaction()||om9BookedTransaction(doc)||om9GlobalTransaction();
-        const bool readOnly=om9ReadOnlyFile(doc);
+#if defined(LAMYNUS_STOCK_FREECAD)
+        const bool transaction=doc.hasPendingTransaction()||lamynusBookedTransaction(doc)||lamynusGlobalTransaction();
+        const bool readOnly=lamynusReadOnlyFile(doc);
 #else
         const bool transaction=doc.hasPendingTransaction()||doc.getBookedTransactionID()||App::GetApplication().getGlobalTransaction();
         const bool readOnly=doc.isReadOnlyFile();
 #endif
         if(transaction||readOnly||doc.isPerformingTransaction()||
            doc.testStatus(App::Document::Recomputing)||doc.testStatus(App::Document::Restoring)||
-           doc.testStatus(App::Document::PartialDoc)||doc.testStatus(App::Document::SkipRecompute)||!om9AlterDocument(&doc))
+           doc.testStatus(App::Document::PartialDoc)||doc.testStatus(App::Document::SkipRecompute)||!lamynusAlterDocument(&doc))
             throw std::runtime_error("Gumball inputs require a writable, stable document with recompute enabled");
     };
     allowed();verifyGumballInputs(doc,inputs);
@@ -547,7 +547,7 @@ bool settleGumballInputs(App::Document& doc,const GumballInputs& inputs){
     }
     return true;
 }
-GumballStagedBatch stageGumballBatch(const GumballInputs& inputs,const Om9GumballSnapshot& plan){
+GumballStagedBatch stageGumballBatch(const GumballInputs& inputs,const LamynusGumballSnapshot& plan){
     guiThread();if(!inputs.native||plan.phase<2||plan.phase>5)throw std::runtime_error("No active gumball geometry plan");auto data=std::make_shared<GumballNativeData>(*inputs.native);const auto affine=matrix(plan.matrix);QJsonArray rows;
     for(auto& item:data->items){
         if(auto* shape=std::get_if<Part::TopoShape>(&item.geometry)){
@@ -602,11 +602,11 @@ std::vector<std::vector<Base::Vector3d>> gumballPreviewLines(const GumballStaged
         else {const auto& data=std::get<GumballFramePayload>(item.geometry);lines.insert(lines.end(),data.lines.begin(),data.lines.end());}
     }return lines;
 }
-std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInputs& inputs,const Om9GumballSnapshot& plan,GumballStagedBatch&& batch){
-    guiThread();verifyGumballInputs(doc,inputs);if(plan.phase!=5||!batch.native||batch.report.empty()||!om9AlterDocument(&doc))throw std::runtime_error("Gumball publication is not allowed");
+std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInputs& inputs,const LamynusGumballSnapshot& plan,GumballStagedBatch&& batch){
+    guiThread();verifyGumballInputs(doc,inputs);if(plan.phase!=5||!batch.native||batch.report.empty()||!lamynusAlterDocument(&doc))throw std::runtime_error("Gumball publication is not allowed");
     // Shape assignment is durable only for plain native geometry owners. Rigid
     // Placement edits preserve parametric owners and individual Link occurrences.
-    struct PropertyScale {Om9GumballOwnerScale value{};unsigned kind=0;std::optional<GumballParametricScale> parametric;};
+    struct PropertyScale {LamynusGumballOwnerScale value{};unsigned kind=0;std::optional<GumballParametricScale> parametric;};
     std::map<std::string,PropertyScale> propertyScales;
     std::map<std::string,std::map<std::string,std::string>> expectedBindings;
     std::map<std::string,GumballAssociativeScalePlan> associativePlans;
@@ -643,7 +643,7 @@ std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInp
         const auto world=App::GeoFeature::getGlobalPlacement(object).toMatrix();double packed[16];for(unsigned r=0;r<4;++r)for(unsigned c=0;c<4;++c)packed[4*r+c]=world[r][c];
         PropertyScale scale;scale.kind=kind;
         bool admitted=true;
-        if(kind==3)admitted=object->ExpressionEngine.getExpressions().empty()&&!om9_gumball_owner_scale(plan.matrix,packed,oldScale,kind,&scale.value);
+        if(kind==3)admitted=object->ExpressionEngine.getExpressions().empty()&&!lamynus_gumball_owner_scale(plan.matrix,packed,oldScale,kind,&scale.value);
         else {scale.parametric=isGumballFrameObject(*object)?planGumballFrameScale(*object,plan.matrix,packed):planGumballParametricScale(*object,plan.matrix,packed);admitted=bool(scale.parametric);if(admitted){scale.value=scale.parametric->owner;scale.kind=1;}}
         if(!admitted){associativePlans.emplace(item.snapshot.objectName,planGumballAssociativeScale(*object,plan.matrix,plan.frame,plan.copy!=0,retainedDefinitions));continue;}
         propertyScales[item.snapshot.objectName]=scale;
@@ -665,7 +665,7 @@ std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInp
         if(owner!=key.first||!owner||owner->getID()!=identity.second)throw std::runtime_error("Gumball incoming dependency owner was replaced");
         auto* property=owner->getPropertyByName(key.second.c_str());if(!property||!sameGumballIncomingValue(*property,expected))throw std::runtime_error("Gumball incoming dependency changed during publication: "+identity.first+"."+key.second);
     }};
-    om9OpenTransaction(doc,plan.operation==3?"Gumball Extrude":plan.copy?"Gumball Copy":"Gumball Transform");
+    lamynusOpenTransaction(doc,plan.operation==3?"Gumball Extrude":plan.copy?"Gumball Copy":"Gumball Transform");
     try{
         if(plan.copy&&plan.operation!=3){
             std::vector<App::DocumentObject*> originals;for(const auto& witness:inputs.witnesses)originals.push_back(doc.getObject(witness.objectName.c_str()));
@@ -676,11 +676,11 @@ std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInp
             for(auto* original:originals)if(original->isDerivedFrom(Base::Type::fromName("PartDesign::Body"))){
                 const auto copy=doc.copyObject({original},true,false);guard.check();if(copy.size()!=1)throw std::runtime_error("Gumball Body copy ownership mismatch");
                 outputs[original->getNameInDocument()]=copy.front();CoreLayers::inheritLayer(*copy.front(),*original);
-                ownedString(*copy.front(),"OM9GumballIdentity")->setValue(QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8().constData());
+                ownedString(*copy.front(),"LamynusGumballIdentity")->setValue(QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8().constData());
             }
             std::erase_if(originals,[&](auto* object){return outputs.contains(object->getNameInDocument());});
             const auto copied=doc.copyObject(originals,false,false);guard.check();if(copied.size()!=originals.size())throw std::runtime_error("Gumball copy ownership mismatch");
-            for(unsigned i=0;i<copied.size();++i){outputs[originals[i]->getNameInDocument()]=copied[i];auto* id=ownedString(*copied[i],"OM9GumballIdentity");id->setValue(QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8().constData());}
+            for(unsigned i=0;i<copied.size();++i){outputs[originals[i]->getNameInDocument()]=copied[i];auto* id=ownedString(*copied[i],"LamynusGumballIdentity");id->setValue(QUuid::createUuid().toString(QUuid::WithoutBraces).toUtf8().constData());}
             // A copied group is wired only once all derived Scale results
             // exist. Its native membership must never retain source children.
             for(auto* copy:copied)if(!copy->isDerivedFrom(Part::Feature::getClassTypeId()))if(auto* group=copy->getExtension<App::GroupExtension>())group->Group.setValues({});
@@ -775,7 +775,7 @@ std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInp
                 associativeShapes.emplace(feature,feature->Shape.getValue());
         }
         for(const auto& [name,scale]:propertyScales)if(scale.parametric){auto* output=plan.copy?outputs.at(name):doc.getObject(name.c_str());for(const auto& edit:scale.parametric->edits){auto* p=output->getPropertyByName<App::PropertyFloat>(edit.key.c_str());if(!p||std::abs(p->getValue()-edit.value)>1e-10*std::max(1.,std::abs(edit.value)))throw std::runtime_error("Gumball expression dimension changed during recompute");}}
-        for(const auto& root:inputs.roots){auto* output=outputs.contains(root.objectName)?outputs.at(root.objectName):doc.getObject(root.objectName.c_str());guard.start(output,"OM9GumballReport");auto* report=ownedString(*output,"OM9GumballReport","Owned Rust transform/input provenance",App::Prop_ReadOnly);report->setValue(batch.report.c_str());guard.finish();guard.start(output,"OM9UnitContext");if(!inputs.coordinates.unitContext.empty())ownedString(*output,"OM9UnitContext","Input units/tolerances snapshot",App::Prop_ReadOnly);addUnitContextProvenance(*output,inputs.coordinates.unitContext);guard.finish();}
+        for(const auto& root:inputs.roots){auto* output=outputs.contains(root.objectName)?outputs.at(root.objectName):doc.getObject(root.objectName.c_str());guard.start(output,"LamynusGumballReport");auto* report=ownedString(*output,"LamynusGumballReport","Owned Rust transform/input provenance",App::Prop_ReadOnly);report->setValue(batch.report.c_str());guard.finish();guard.start(output,"LamynusUnitContext");if(!inputs.coordinates.unitContext.empty())ownedString(*output,"LamynusUnitContext","Input units/tolerances snapshot",App::Prop_ReadOnly);addUnitContextProvenance(*output,inputs.coordinates.unitContext);guard.finish();}
         for(const auto& item:inputs.native->items)if(sourceAttributes(*doc.getObject(item.snapshot.objectName.c_str()),item.snapshot)!=item.attributes)throw std::runtime_error("Gumball source attributes changed during publication");guard.check();
         if(batch.beforeCommit)batch.beforeCommit();
         // Parametric setters execute native Shape regeneration synchronously.
@@ -839,9 +839,9 @@ std::vector<std::string> publishGumballBatch(App::Document& doc,const GumballInp
             if(actual!=expected)throw std::runtime_error("Gumball expression bindings changed before commit");
         }
         for(const auto& item:inputs.native->items){auto expected=item.attributes;if(associativePlans.contains(item.snapshot.objectName)&&!plan.copy)expected["visibility"]=false;if(sourceAttributes(*doc.getObject(item.snapshot.objectName.c_str()),item.snapshot)!=expected)throw std::runtime_error("Gumball source attributes changed while presenting result");}
-        om9CommitTransaction(doc);
+        lamynusCommitTransaction(doc);
         std::vector<std::string> selected;for(const auto& root:inputs.roots)selected.push_back(outputs.contains(root.objectName)?outputs.at(root.objectName)->getNameInDocument():root.objectName);return selected;
-    }catch(...){if(guard.live())om9AbortTransaction(doc);throw;}
+    }catch(...){if(guard.live())lamynusAbortTransaction(doc);throw;}
 }
 QJsonObject gumballObjectFrameFacts(const GumballInputs& inputs){
     if(inputs.roots.size()!=1||inputs.ambiguousComponents)throw std::runtime_error("UnsupportedFrame: Object alignment requires one unambiguous object or component frame");
@@ -858,8 +858,8 @@ QJsonObject gumballObjectFrameFacts(const GumballInputs& inputs){
     }else if(!root.subelement.empty()){
         const auto* mesh=std::get_if<Mesh::MeshObject>(&inputs.native->items.front().geometry);
         const auto& name=root.subelement;std::size_t index=0;
-        if(mesh&&(name.starts_with("OM9MeshVertex:")||name.starts_with("OM9MeshEdge:"))){
-            const bool vertex=name.starts_with("OM9MeshVertex:");const std::size_t prefix=vertex?14:12;std::uint32_t first=0,second=0;
+        if(mesh&&(name.starts_with("LamynusMeshVertex:")||name.starts_with("LamynusMeshEdge:"))){
+            const bool vertex=name.starts_with("LamynusMeshVertex:");const std::size_t prefix=vertex?14:12;std::uint32_t first=0,second=0;
             const auto* begin=name.data()+prefix;const auto* end=name.data()+name.size();const auto parsed=std::from_chars(begin,end,first);
             if(parsed.ec!=std::errc()||(vertex?parsed.ptr!=end:parsed.ptr==end||*parsed.ptr!=':'))throw std::runtime_error("UnsupportedFrame: malformed Mesh component identity");
             if(!vertex){auto next=std::from_chars(parsed.ptr+1,end,second);if(next.ec!=std::errc()||next.ptr!=end||first>=second)throw std::runtime_error("UnsupportedFrame: malformed Mesh edge identity");}
@@ -867,7 +867,7 @@ QJsonObject gumballObjectFrameFacts(const GumballInputs& inputs){
             std::vector<std::array<double,3>> points;std::vector<std::array<std::uint32_t,3>> triangles;points.reserve(kernel.CountPoints());triangles.reserve(kernel.CountFacets());
             for(unsigned long i=0;i<kernel.CountPoints();++i){auto p=mesh->getPoint(i);points.push_back({p.x,p.y,p.z});}
             for(const auto& facet:kernel.GetFacets())triangles.push_back({std::uint32_t(facet._aulPoints[0]),std::uint32_t(facet._aulPoints[1]),std::uint32_t(facet._aulPoints[2])});
-            double frame[12];if(om9_gumball_component_frame(reinterpret_cast<const double(*)[3]>(points.data()),points.size(),reinterpret_cast<const std::uint32_t(*)[3]>(triangles.data()),triangles.size(),vertex?0u:1u,first,second,frame))throw std::runtime_error("UnsupportedFrame: Mesh component is missing, degenerate or ambiguously oriented");
+            double frame[12];if(lamynus_gumball_component_frame(reinterpret_cast<const double(*)[3]>(points.data()),points.size(),reinterpret_cast<const std::uint32_t(*)[3]>(triangles.data()),triangles.size(),vertex?0u:1u,first,second,frame))throw std::runtime_error("UnsupportedFrame: Mesh component is missing, degenerate or ambiguously oriented");
             return {{"origin",QJsonArray{frame[0],frame[1],frame[2]}},{"x",QJsonArray{frame[3],frame[4],frame[5]}},{"normal",QJsonArray{frame[9],frame[10],frame[11]}}};
         }
         if(!mesh||!name.starts_with("Segment"))throw std::runtime_error("UnsupportedFrame: selected component has no native Mesh segment frame; use whole-object, CPlane or World alignment");
@@ -883,7 +883,7 @@ QJsonObject gumballObjectFrameFacts(const GumballInputs& inputs){
             for(auto point:face._aulPoints){if(point>=kernel.CountPoints())throw std::runtime_error("UnsupportedFrame: Mesh facet references a missing vertex");auto p=mesh->getPoint(point);points.push_back({p.x,p.y,p.z});}
         }
         double directions[6];
-        if(om9_gumball_mesh_directions(reinterpret_cast<const double(*)[3]>(points.data()),points.size(),directions))throw std::runtime_error("UnsupportedFrame: Mesh segment is degenerate, nonplanar or inconsistently oriented");
+        if(lamynus_gumball_mesh_directions(reinterpret_cast<const double(*)[3]>(points.data()),points.size(),directions))throw std::runtime_error("UnsupportedFrame: Mesh segment is degenerate, nonplanar or inconsistently oriented");
         x=Base::Vector3d(directions[0],directions[1],directions[2]);normal=Base::Vector3d(directions[3],directions[4],directions[5]);
     }
     return {{"x",QJsonArray{x.x,x.y,x.z}},{"normal",QJsonArray{normal.x,normal.y,normal.z}}};
@@ -892,7 +892,7 @@ void addGumballGeometryMethods(PyObject* module){static PyMethodDef methods[]={{
 std::optional<GumballMeshComponentPick> gumballComponentHighlight(const GumballInputs& inputs){
     if(inputs.roots.size()!=1||inputs.ambiguousComponents||inputs.native->items.size()!=1)return {};
     const auto* mesh=std::get_if<Mesh::MeshObject>(&inputs.native->items.front().geometry);if(!mesh)return {};
-    const auto& root=inputs.roots.front();const auto& name=root.subelement;const bool vertex=name.starts_with("OM9MeshVertex:");if(!vertex&&!name.starts_with("OM9MeshEdge:"))return {};
+    const auto& root=inputs.roots.front();const auto& name=root.subelement;const bool vertex=name.starts_with("LamynusMeshVertex:");if(!vertex&&!name.starts_with("LamynusMeshEdge:"))return {};
     GumballMeshComponentPick pick;auto* doc=App::GetApplication().getActiveDocument();if(!doc)return {};pick.documentName=doc->getName();pick.objectName=root.objectName;pick.subelement=name;pick.kind=vertex?GumballMeshComponentKind::Vertex:GumballMeshComponentKind::Edge;
     const auto* end=name.data()+name.size();const auto first=std::from_chars(name.data()+(vertex?14:12),end,pick.first);if(first.ec!=std::errc()||pick.first>=mesh->countPoints())return {};
     if(!vertex){if(first.ptr==end||*first.ptr!=':')return {};auto next=std::from_chars(first.ptr+1,end,pick.second);if(next.ec!=std::errc()||next.ptr!=end||pick.second>=mesh->countPoints())return {};}

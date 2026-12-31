@@ -17,18 +17,18 @@ Read for this revision (2026-10-16, 14:24 local):
 - `design-review.json` / `design-review.md` (second review: CHANGES_REQUESTED, 0 HIGH, 6 MEDIUM, 8 NIT; the first
   review's 3 HIGH / 4 MEDIUM / 5 NIT are answered in §17.1).
 - `.agents/tasks/m01-l3-002-docking/left-dock-measurements.md` (FEAT-001 and FEAT-002 sections) and
-  `standalone/crates/om9-app/tests/left_stack_layers.rs`, `tests/common/mod.rs` (FEAT-002).
+  `standalone/crates/lamynus-app/tests/left_stack_layers.rs`, `tests/common/mod.rs` (FEAT-002).
 - `.agents/tasks/m01-l3-003-panels/user-decisions.md` (all four sections), `requirements.md` (G1-G8, D1-D5).
 - `docs/analysis/matrix9-main-window-layout.md`, steering `.kiro/steering/matrix9-main-window-layout.md`.
 - The concurrent task `.agents/tasks/m01-l3-002-docking/task-m01-l3-002-left-dock-icons/` (`task.json`,
   FEAT-001..003) and its plan `.agents/tasks/m01-l3-002-docking/plan.md`.
-- Working tree of `standalone/crates/om9-app` (`dock_layout.rs`, `workbench_regions.rs`, `ui.rs`, `ui/chrome.rs`,
+- Working tree of `standalone/crates/lamynus-app` (`dock_layout.rs`, `workbench_regions.rs`, `ui.rs`, `ui/chrome.rs`,
   `ui/command.rs`, `tests/*.rs`), `tools/validate_m01_l3_002_ui_matrix.py`, L3-002 and L3-003 fixtures,
-  `skills/openmatrix9-workspace-contract/references/command-and-curve.md`, egui 0.36.2 `containers/panel.rs`.
+  `skills/lamynus-workspace-contract/references/command-and-curve.md`, egui 0.36.2 `containers/panel.rs`.
 
 **Tree observed while writing revision 4** (14:24 local). The concurrent L3-002 task keeps editing the same files, so
 these values are informative only. **The binding baseline is re-captured at P0** (§2.1): L4-03 records `HEAD`, the
-SHA-256 of `git diff -- standalone/crates/om9-app implementation/fixtures/M01 tools/validate_m01_l3_002_ui_matrix.py`
+SHA-256 of `git diff -- standalone/crates/lamynus-app implementation/fixtures/M01 tools/validate_m01_l3_002_ui_matrix.py`
 and the per-file SHA-256 of every file in §6 in its diffstat note before the first edit.
 
 | Item | Observed value |
@@ -36,7 +36,7 @@ and the per-file SHA-256 of every file in §6 in its diffstat note before the fi
 | `HEAD` | `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a` |
 | `dock_layout.rs` / `ui.rs` / `ui/chrome.rs` file SHA-256 | `5E15FD51…D510` / `6F924EA0…3597` / `51D7B4C0…8957` |
 | `tests/left_stack_layers.rs` (new, FEAT-002) SHA-256 | `621BD7D0…EB75` |
-| `tools/validate_m01_l3_002_ui_matrix.py` (untracked) SHA-256 | `8D97D7AC…E06D` (still sets `OM9_UI_AUDIT_RIGHT_DOCK=1`, no `--mode`; FEAT-003 rewrites it) |
+| `tools/validate_m01_l3_002_ui_matrix.py` (untracked) SHA-256 | `8D97D7AC…E06D` (still sets `LAMYNUS_UI_AUDIT_RIGHT_DOCK=1`, no `--mode`; FEAT-003 rewrites it) |
 | `task-m01-l3-002-left-dock-icons` | `task.json` `pending`; FEAT-001 `completed` (production code: constants, audit modes, `dock_receipt`, drop zone, outer rail width); FEAT-002 `completed` (test migration to `dock_right_fixture`, `tests/left_stack_layers.rs`, `left_rail_max_justification_table`); FEAT-003 (validator `--mode`, `--self-test`) `pending`; `left-dock-measurements.md` present (FEAT-001 and FEAT-002 sections) |
 
 Precedence when sources disagree: the newest explicit user decision first (steering, then `user-decisions.md`),
@@ -48,7 +48,7 @@ then the screenshot analysis, then the step brief, then the first-run artifacts.
   proportions at that capture size only". A 1024x608 Matrix 9.0 main window is below any practical working size, so
   the image is very likely downscaled. 214 px is therefore **not used** as a logical width. This stays an assumption
   (A1) until a second capture exists.
-- The Matrix8 manual (book 1 p.13, `OM9_Milestones/M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell
+- The Matrix8 manual (book 1 p.13, `Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-01 - Febe Application Shell
   Docking/reference/text/m8book1__p11-13__a-tour-of-the-interface.md`, lines 104-108) says a menu dragged to the far
   right of the screen docks in a 300-pixel-wide menu that "mirrors its counterpart" on the left. That sentence is
   about the **right** column. The left value of 300 is **inferred** from "mirrors its counterpart", not stated.
@@ -59,7 +59,7 @@ then the screenshot analysis, then the step brief, then the first-run artifacts.
   `user-decisions.md` §4 confirms that the steering is authoritative.
 
 **Decision:** 300 logical points by default, never proportional to the window, scaled only by DPI, user-widenable.
-The final report lists the widenable column and the user-docked right dock as **OM9 additions the user decided**,
+The final report lists the widenable column and the user-docked right dock as **Lamynus additions the user decided**,
 quoted as above, and does not ask again. The manual sentence also shows that drag-to-the-far-right docking is
 documented Matrix behaviour, which supports keeping the right-dock code.
 
@@ -69,7 +69,7 @@ logical plus 1366x768 capped by the work area; no proportional compression.
 
 ## 1. Overview
 
-One change set, two parts, one crate (`om9-app`), safe Rust, egui/eframe 0.36.2.
+One change set, two parts, one crate (`lamynus-app`), safe Rust, egui/eframe 0.36.2.
 
 Part A, **main-window parity**, makes the existing window match the Matrix9 capture where it still differs. Region
 stacking is already right: menu bar, a full-height left column, and a right workspace holding the green command box at
@@ -108,8 +108,8 @@ Already right, and kept:
   with `rail_icon_edge(outer)` (rounded, clamped) and `column_icon_edge` used by `icon()` in the sidebar and right
   dock only, `RIGHT_DOCK_FIXTURE = SectionId::Snaps`, `RIGHT_DROP_ZONE_WIDTH = 28` with `compute_right_drop_zone` /
   `right_drop_zone_ui` and the release branch in `settle_section_drag` (plus "Right dock needs a window at least 1200
-  points wide" below 1200), `AuditLayoutMode` / `OM9_UI_AUDIT_LAYOUT_MODE=default|user-docked-right` (the old
-  `OM9_UI_AUDIT_RIGHT_DOCK` now fails the launch), `OM9_UI_AUDIT_RAIL_WIDTH` (bounded by `LEFT_RAIL_MIN..=MAX`), and
+  points wide" below 1200), `AuditLayoutMode` / `LAMYNUS_UI_AUDIT_LAYOUT_MODE=default|user-docked-right` (the old
+  `LAMYNUS_UI_AUDIT_RIGHT_DOCK` now fails the launch), `LAMYNUS_UI_AUDIT_RAIL_WIDTH` (bounded by `LEFT_RAIL_MIN..=MAX`), and
   `dock_receipt()` (`left_sections`, `right_sections`, `right_dock_visible`, `right_dock_sections`,
   `left_rail_outer_px`, `left_rail_inner_px`, `left_icon_edge_px`, `left_icon_rects_in_sidebar`,
   `left_stack_content_px`, `sidebar_scroll_offset`, `section_title_bars_px`, `layers_rect_px`, …).
@@ -156,7 +156,7 @@ appends and expands, recovery only on resize, no drag cancel, no permitted-panel
 | --- | --- | --- |
 | Outer rail width storage, `LEFT_RAIL_MAX` 460, `LEFT_RAIL_CHROME_PX`, `rail_icon_edge` + `ICON_*_EDGE`, `column_icon_edge` | L3-002 left-dock task | consume only |
 | `RIGHT_DOCK_FIXTURE`, `tests/common/mod.rs::dock_right_fixture`, migration of every **Layers**-right test fixture, `tests/left_stack_layers.rs` | L3-002 left-dock task (FEAT-002, completed) | verify only (§10.1 rows marked L3-002); S20/S29 edit two `left_stack_layers.rs` / `workbench_regions_sizes.rs` rows because of `LEFT_RAIL_MIN` 300 |
-| `OM9_UI_AUDIT_LAYOUT_MODE`, `OM9_UI_AUDIT_RAIL_WIDTH`, `dock_receipt()` | L3-002 left-dock task | add new keys in a separate `layout_parity` / `panels` object; never rename or remove `dock` keys |
+| `LAMYNUS_UI_AUDIT_LAYOUT_MODE`, `LAMYNUS_UI_AUDIT_RAIL_WIDTH`, `dock_receipt()` | L3-002 left-dock task | add new keys in a separate `layout_parity` / `panels` object; never rename or remove `dock` keys |
 | `RIGHT_DROP_ZONE_WIDTH` 28 and its "no zone below 1200 pt" rule, `compute_right_drop_zone`, `right_drop_zone_ui` | L3-002 left-dock task | feed into `DropZones` (§5.4); `settle_section_drag` is replaced by the resolver with the same zone width and the same below-1200 message |
 | `tools/validate_m01_l3_002_ui_matrix.py` (`--mode`, `--self-test`, cases) | L3-002 left-dock task | call it as a subprocess (§10.4); one case removal (S21) after P0 |
 | `LEFT_RAIL_MIN` | shared constant | **L3-003 changes 240 → 300** after P0 (decision below) |
@@ -187,7 +187,7 @@ too. L3-003 does not copy the PENDING status.
 
 ## 3. Technology stack (locked)
 
-- Rust 2024 crate `standalone/crates/om9-app`, `#![forbid(unsafe_code)]`, egui/eframe **0.36.2** (wgpu), `serde` /
+- Rust 2024 crate `standalone/crates/lamynus-app`, `#![forbid(unsafe_code)]`, egui/eframe **0.36.2** (wgpu), `serde` /
   `serde_json`. No new crate or feature.
 - New modules: `src/panel_ops.rs` (pure, egui-free, IO-free) and `src/ui/panel_audit.rs` (audit-only pointer replay,
   same pattern as `ui/viewport_audit.rs`).
@@ -229,7 +229,7 @@ last.
   non-finite size keeps today's reset-to-default path. The diagnostic reaches status and CMD history through
   `note_dock_diagnostics`. `set_size` keeps clamping silently (model primitive; its only UI caller is
   `sync_panel_size`, which egui already bounds by `min_size`).
-- `parse_audit_rail_width` keeps reading `LEFT_RAIL_MIN..=LEFT_RAIL_MAX`, so `OM9_UI_AUDIT_RAIL_WIDTH=240` becomes a
+- `parse_audit_rail_width` keeps reading `LEFT_RAIL_MIN..=LEFT_RAIL_MAX`, so `LAMYNUS_UI_AUDIT_RAIL_WIDTH=240` becomes a
   launch error (unit-tested, S21).
 - `800 >= LEFT_RAIL_MAX + CANVAS_MIN_WIDTH = 780` still holds, so `resolve` never narrows the rail;
   `RegionNote::LeftRailShrunk` stays an unreachable, tested dead note.
@@ -259,7 +259,7 @@ right column's `selectable_label`, so both columns draw the same bar:
   minus the close box. No `+`/`−` glyph. Snaps and Layers keep their closed-bar controls (`section_bar_controls`).
 - Close box (the seven menus only; the BUILDERS bar has **no** close box, because the slot is not a menu and has no
   close semantics): 10x10 rect centred at `right_center − (8, 0)`, stroke and `×` glyph `from_gray(150)`, its own
-  `ui.interact(close_rect, Id::new(("om9-bar-close", key)), Sense::click())`, hover
+  `ui.interact(close_rect, Id::new(("lamynus-bar-close", key)), Sense::click())`, hover
   `"Closing a menu is not available yet; click the title to roll it up"`. A click runs `PanelOp::Close { section }`,
   which always returns `Err(CloseUnsupported)` (A5). `section_bar` draws it only when `id.is_movable()`.
 - Bar sense: `Sense::click_and_drag()` when `id.is_movable()`, else `Sense::click()`. A bar click inside `close_rect` is
@@ -362,9 +362,9 @@ CMD history, focus back to CMD, no layout or workspace change. Same hover text.
   `"Right menu column closed; {n} menus docked left"` (Info) and returns `n`. `toggle_right_dock` stays public for its
   existing test caller; the menu no longer calls it.
 - The yield below 1200 matters only for a user-docked column on capped high-DPI screens. Unchanged.
-- Audit: `OM9_UI_AUDIT_LAYOUT_MODE=user-docked-right` (L3-002 task) docks `RIGHT_DOCK_FIXTURE` (Snaps). L3-003 adds
+- Audit: `LAMYNUS_UI_AUDIT_LAYOUT_MODE=user-docked-right` (L3-002 task) docks `RIGHT_DOCK_FIXTURE` (Snaps). L3-003 adds
   `receipt["layout_parity"]["fixture"]` = `"default"`, `"user-docked-right:snaps"`, or
-  `"scenario:<name>"` for `OM9_UI_AUDIT_PANELS` runs (the `dock-right` scenario docks Snaps by a replayed drag, label
+  `"scenario:<name>"` for `LAMYNUS_UI_AUDIT_PANELS` runs (the `dock-right` scenario docks Snaps by a replayed drag, label
   `"scenario:dock-right (user-docked snaps)"`), so no such screenshot is presented as the Matrix9 default.
 
 ### 4.5 Minimum window
@@ -381,7 +381,7 @@ No new code. Supported range: ≥ 1280x720, plus 1366x768 capped by the work are
 | `+` viewport tab | view-tab strip | weak look; click → warning, no change |
 | BUILDERS slot | bottom of left column | unchanged reserved slot (L3-008) |
 
-Panels missing from OM9: none. Not added (§15): menu-bar `Rhino 5.0`, `Blend`, `Clayoo` (A7); Icon History
+Panels missing from Lamynus: none. Not added (§15): menu-bar `Rhino 5.0`, `Blend`, `Clayoo` (A7); Icon History
 previous/next arrows (A9); a `Shaded` Display dropdown (A8).
 
 ## 5. L3-003 mechanics (Part B)
@@ -550,14 +550,14 @@ allowlisted setters.
     other than 300/460.
   - **L3 Restore.** Dock-back without a home (◀, Dock left, closing a floating window, `close_right_menu_column`)
     inserts Layers directly below Info & Settings.
-  - **L4 User moves** are allowed and are session state. OM9 never moves Layers by itself. A saved store is not
+  - **L4 User moves** are allowed and are session state. Lamynus never moves Layers by itself. A saved store is not
     rewritten. Reset Menus restores L1.
   - **L5 Audit and fixtures** dock Snaps (`RIGHT_DOCK_FIXTURE`), never Layers.
   - **L6 Roll-up and short columns.** Rolling up Layers or Info & Settings changes only `collapsed`; the order slot is
     kept. When the column is shorter than the stack, no section has priority: every section keeps its full body
     height and the stack scrolls/clips.
   - **L7 Hidden neighbour.** If Info & Settings is hidden (stored user state), it keeps its slot; Layers is drawn
-    directly below the previous visible section and returns below Info & Settings when it is shown again. OM9 never
+    directly below the previous visible section and returns below Info & Settings when it is shown again. Lamynus never
     hides Info & Settings itself; the close box does not hide sections (A5).
 
 ### 5.4 Drop resolution, preview, cancel
@@ -584,7 +584,7 @@ Index rule: the position, among the column's other sections, of the first whose 
 none → column length. Works for drops on a body and for bars scrolled out of view.
 
 Preview: `drop_preview: Option<DropPreview { section, target, indicator }>` painted on
-`LayerId::new(Order::Foreground, Id::new("om9-section-drop-preview"))`, colour `rgb(150, 55, 55)`. `Place` → a 3 px
+`LayerId::new(Order::Foreground, Id::new("lamynus-section-drop-preview"))`, colour `rgb(150, 55, 55)`. `Place` → a 3 px
 insertion line; float → the exact `work.clamp(float_drop_rect(p))` rect with a 2 px stroke and 20% fill. The right
 drop zone keeps the L3-002 task's own paint (`right_drop_zone_ui`). Cursor `Grabbing`, or `NoDrop` for a `Cancel`. On
 release the target previewed on the last pressed frame is applied through `drop_op` → `apply_panel_op`.
@@ -629,12 +629,12 @@ The `dock` object from `dock_receipt()` (L3-002 task) is not changed. L3-003 add
   `command_capture_estimate_px: 42` (constant label for the final-report comparison, A15), `toolbar_tabs_overflow`, `view_tabs: ["Perspective","Through Finger","Side View","Looking Down","+"]`. Right
   dock state is read from `dock.right_dock_visible` / `dock.right_dock_sections`, not duplicated.
 
-`OM9_UI_AUDIT_PANELS=<scenario>` replays real pointer events: `rollup`, `reorder`, `dock-right` (Snaps dragged into the
+`LAMYNUS_UI_AUDIT_PANELS=<scenario>` replays real pointer events: `rollup`, `reorder`, `dock-right` (Snaps dragged into the
 right drop zone), `float`, `float-offscreen`, `shrink` (to the effective minimum), `refuse-builders`, `escape-cancel`,
 `scroll-column` (wheel over the column; receipt shows `dock.sidebar_scroll_offset > 0` with the Builders bar visible).
-Scenarios run in layout mode `default`; setting both `OM9_UI_AUDIT_PANELS` and
-`OM9_UI_AUDIT_LAYOUT_MODE=user-docked-right` is a launch error. An unknown scenario is a launch error with non-zero
-exit, like `OM9_UI_AUDIT_ZOOM`.
+Scenarios run in layout mode `default`; setting both `LAMYNUS_UI_AUDIT_PANELS` and
+`LAMYNUS_UI_AUDIT_LAYOUT_MODE=user-docked-right` is a launch error. An unknown scenario is a launch error with non-zero
+exit, like `LAMYNUS_UI_AUDIT_ZOOM`.
 
 ## 6. File-by-file change map
 
@@ -646,10 +646,10 @@ All edits to existing files happen in L4-03 after P0 (§2.1).
 | `src/lib.rs` | `pub mod panel_ops;` |
 | `src/dock_layout.rs` | `LEFT_RAIL_MIN = 300`; `COMMAND_DEFAULT = C`, `COMMAND_MIN = min(58, C)`; `ColumnSide`, `SectionHome`, `SectionState.home`; `SectionId::is_movable`; `documented_index`, `place_section` (new body of `dock_section`, drops `collapsed = false`); `float_section` records `home`; `clamp_floats` on `WorkArea`; `normalize` LeftRail diagnostic before the generic clamp; `apply_panel_op`; Projects-right unit tests → `RIGHT_DOCK_FIXTURE` (S3, S4). Not touched: `rail_icon_edge`, `ICON_*_EDGE`, `RIGHT_DOCK_FIXTURE`, `RIGHT_DROP_ZONE_WIDTH`, `LEFT_RAIL_MAX`, `LEFT_RAIL_CHROME_PX` |
 | `src/workbench_regions.rs` | Logic unchanged. Module doc: "optional right properties dock" → "optional user-docked right menu column (hidden by default; Matrix9 shows none)". Helper `layout_with_right_dock` docks `RIGHT_DOCK_FIXTURE` (S5). Hard-coded command-dependent rects → §10.1 S23 |
-| `src/ui.rs` | Command panel: unconditional outer-height sync after `show` (§4.3). `panel_message` helper and `focus_cmd = true` after history appends, also in `note_dock_diagnostics` (§5.5). Escape-chain first branch (D5). Drag lifecycle and resolver after `float_menu_windows`. `apply_panel_op` + delegations. `close_right_menu_column`. `request_sidebar_scroll -> bool`, `sidebar_scroll`, `command_history_rows`. Fields `pending_sidebar_scroll`, `section_bar_sides`, `section_blocks`, `drop_preview`, `work_area`, `last_panel_op`, `float_resync`, `float_chrome`, `closed_bar_controls`, `toolbar_tab_rects`, `toolbar_tabs_overflow`, `toolbar_tab_scroll_to`; `section_drag` widened. `OM9_UI_AUDIT_PANELS` parsing (and its conflict with user-docked-right). Receipt `panels` and `layout_parity`. F6 window `.constrain_to`. Audit-mode code and `dock_receipt` unchanged |
+| `src/ui.rs` | Command panel: unconditional outer-height sync after `show` (§4.3). `panel_message` helper and `focus_cmd = true` after history appends, also in `note_dock_diagnostics` (§5.5). Escape-chain first branch (D5). Drag lifecycle and resolver after `float_menu_windows`. `apply_panel_op` + delegations. `close_right_menu_column`. `request_sidebar_scroll -> bool`, `sidebar_scroll`, `command_history_rows`. Fields `pending_sidebar_scroll`, `section_bar_sides`, `section_blocks`, `drop_preview`, `work_area`, `last_panel_op`, `float_resync`, `float_chrome`, `closed_bar_controls`, `toolbar_tab_rects`, `toolbar_tabs_overflow`, `toolbar_tab_scroll_to`; `section_drag` widened. `LAMYNUS_UI_AUDIT_PANELS` parsing (and its conflict with user-docked-right). Receipt `panels` and `layout_parity`. F6 window `.constrain_to`. Audit-mode code and `dock_receipt` unchanged |
 | `src/ui/command.rs` | Record `command_history_height` and `command_font_row` for `command_history_rows`; no layout change |
 | `src/ui/chrome.rs` | `section_bar` replaces `section`; `right_dock_ui` uses `section_bar`; `clipped_row`, Main Menu `Reset`, Snaps chip row; `sidebar_ui` scroll fix (G9); `toolbars_ui` `>>` and `+`; View-menu right-column item; `float_menu_windows` per D1/D3 (buttons → `apply_panel_op`); build `DropZones` from `compute_right_drop_zone` and the narrow band; delete `settle_section_drag`, `float_section_at`. `icon()`, `compute_right_drop_zone`, `right_drop_zone_ui` unchanged |
-| `src/ui/panel_audit.rs` (new) | `OM9_UI_AUDIT_PANELS` replay through `raw_input_hook` |
+| `src/ui/panel_audit.rs` (new) | `LAMYNUS_UI_AUDIT_PANELS` replay through `raw_input_hook` |
 | `src/startup.rs` | No change |
 | `tests/panels_reorder_collapse_float.rs` (new) | frame tests (§10.3) |
 | `tests/main_window_parity.rs` (new) | layout parity frame tests (§10.3) |
@@ -658,8 +658,8 @@ All edits to existing files happen in L4-03 after P0 (§2.1).
 | `tools/validate_m01_l3_003_panels.py` (new, **required**) | §10.4 launcher with `--self-test` |
 | L3-003 `api.md`, `positive.json`, `negative.json`, `source_crosswalk.json` | §12 |
 
-Not touched: `om9-core`, `om9-scene`, `om9-archive`, `om9-exchange`, `om9-native-owner`;
-`implementation/*/M01/OM9-L2-01-0{8,2,3}*`; `.agents/tasks/m01-l2-01-02-03-backend/`; `OM9_Milestones/`; `skills/`;
+Not touched: `lamynus-core`, `lamynus-scene`, `lamynus-archive`, `lamynus-exchange`, `lamynus-native-owner`;
+`implementation/*/M01/OM9-L2-01-0{8,2,3}*`; `.agents/tasks/m01-l2-01-02-03-backend/`; `Lamynus_Milestones/`; `skills/`;
 `QymCAD/`; `vendor-research/`; `ref/`; `src/ui/layers.rs` (L2-03-14). Seams `CommandInputHost`,
 `ViewportSceneHost`, `AttachedCmdFrame::command_input_ready` unchanged.
 
@@ -678,8 +678,8 @@ and in CMD history (§5.5). No file log. api.md §6 tables are kept. Additions:
 | `normalize` left width | finite `< 300` | widened to 300 + diagnostic (before the clamp) | Warning + history |
 | `normalize` left width | non-finite | default 300 (existing path) | existing diagnostic |
 | `close_right_menu_column` | no right sections | `0`, no change | item disabled, unreachable from the UI |
-| `OM9_UI_AUDIT_PANELS` | unknown value, or combined with `user-docked-right` | launch error, non-zero exit | stderr + startup failure receipt |
-| `OM9_UI_AUDIT_RAIL_WIDTH` | `< 300` (now) or `> 460` | launch error (existing parser) | stderr |
+| `LAMYNUS_UI_AUDIT_PANELS` | unknown value, or combined with `user-docked-right` | launch error, non-zero exit | stderr + startup failure receipt |
+| `LAMYNUS_UI_AUDIT_RAIL_WIDTH` | `< 300` (now) or `> 460` | launch error (existing parser) | stderr |
 | `command_default_matches_font_metrics` | font row height changed | test failure | CI |
 
 ## 8. Invariants and owners
@@ -733,14 +733,14 @@ Owner column: **L3-002** = done or planned by `task-m01-l3-002-left-dock-icons`,
 | S4 | `src/dock_layout.rs` · `round_trip_persists_menu_identity_visibility_and_order` (~1135) | Projects right | `RIGHT_DOCK_FIXTURE` right **and** collapsed; Info & Settings hidden unchanged; add `home` round-trip | neutral fixture; proves D3 field | L3-003 |
 | S5 | `src/workbench_regions.rs` · helper `layout_with_right_dock` (~606) | Main Menu right | `RIGHT_DOCK_FIXTURE`; expected rects unchanged except S23 | neutral fixture | L3-003 |
 | S6 | `tests/workbench_regions.rs` · four tests docking Layers right (~374, ~406, ~433, ~486) | Layers right | `dock_right_fixture` | steering | L3-002 |
-| S7 | `tests/workbench_regions_sizes.rs` · `settle(.., dock)`, `dock_threshold_sweep_1150_to_1250`, `pure_plan`, the `OM9_SWEEP` line | Layers right | `dock_right_fixture` | steering | L3-002 |
+| S7 | `tests/workbench_regions_sizes.rs` · `settle(.., dock)`, `dock_threshold_sweep_1150_to_1250`, `pure_plan`, the `LAMYNUS_SWEEP` line | Layers right | `dock_right_fixture` | steering | L3-002 |
 | S8 | `tests/status_bar_overlap.rs` · `settle` | Layers right | `dock_right_fixture` | steering | L3-002 |
 | S9 | `tests/shell_docking.rs` · `narrow_window_yields_the_right_column_and_keeps_command_line_and_canvas` | Layers right | `dock_right_fixture` | steering | L3-002 |
 | S10 | `tests/shell_docking.rs` · `menus_dock_to_the_right_mirror_column_and_back` | comment "Re-docking appends the menu" | comment → "Re-docking restores the menu's home position"; add `assert_eq!(left, DOCUMENTED_LEFT)` | D3 | L3-003 |
 | S11 | `tests/shell_docking.rs` · `the_left_rail_and_command_line_keep_their_documented_bounds` | `LEFT_RAIL_MIN` = 240, `COMMAND_MIN` = 58 | same symbolic assertions (now 300 and `min(58, C)`); add `assert_eq!(LEFT_RAIL_MIN, LEFT_RAIL_DEFAULT)` | G11, G16 | L3-003 |
 | S12 | `src/ui/chrome.rs` · `sidebar_wrapping_and_toolbar_scrolling_keep_a_240px_allocation` | runs at 240 | code unchanged; doc: "240 is below the 300 minimum: proves clipped rows never escape a narrower allocation" | G12 | L3-003 |
 | S13 | L3-002 `positive.json` · `left-rail-four-views-right-dock-1600x1000` | `dock_right: ["main-menu"]` | `["snaps"]`, `"label": "user-docked case (not the Matrix9 default)"`; rects per S23 | neutral fixture | L3-003 |
-| S14 | `src/ui.rs` · audit hook | replaced by `OM9_UI_AUDIT_LAYOUT_MODE` (done) | verify only | steering | L3-002 |
+| S14 | `src/ui.rs` · audit hook | replaced by `LAMYNUS_UI_AUDIT_LAYOUT_MODE` (done) | verify only | steering | L3-002 |
 | S15 | `tools/validate_m01_l3_002_ui_matrix.py` comment ~39-42 "with Layers docked right" | (FEAT-003 rewrites it) | verify; if still present, "with Snaps docked right (user-docked case)" | steering | L3-002 |
 | S16 | `tests/shell_docking.rs` · `reset_and_reload_menus_follow_the_documented_commands` (~275) | Projects right, asserts `right_sections() == [Projects]` | `RIGHT_DOCK_FIXTURE`, assert `== [Snaps]` | neutral fixture | L3-003 |
 | S17 | L3-002 `negative.json` · `narrow-800x600-with-right-dock-yields-and-keeps-command-input` | `dock_right: ["main-menu"]` | `["snaps"]`, `"label": "plan-only, below the supported range (user-docked case)"`; rects per S23 | neutral fixture; 800x600 < 1280x720 | L3-003 |
@@ -757,12 +757,12 @@ Owner column: **L3-002** = done or planned by `task-m01-l3-002-left-dock-icons`,
 | S28 | L3-003 `negative.json` N5 precondition strip `[1552, 178, 48, 802]` | 48-wide strip, y 178 | `[1572, 88 + C, 28, 892 − C]`: the last 28 pt of the **union of `view_rects`** (`compute_right_drop_zone`), not the whole canvas/window (1600x1000) | `RIGHT_DROP_ZONE_WIDTH`, G16 | L3-003 |
 | S29 | `tests/workbench_regions_sizes.rs` · `left_rail_max_justification_table` (L3-002 FEAT-002) | loop `for rail in [240., 300., 460.]`; doc "the rail at 240 / 300 / 460" | loop `[LEFT_RAIL_MIN, LEFT_RAIL_MAX]` (300, 460); doc "the rail at 300 / 460 (the minimum is the Matrix default)"; regenerate `left-dock-layouts.json/.log` together with S24 | `LEFT_RAIL_MIN` 300 (a 240 row would silently be clamped to 300 and mislabel the evidence) | L3-003 |
 | S30 | `src/ui/chrome.rs` in-crate tests `dragging_a_menu_to_the_right_edge_docks_it_and_shows_the_hidden_dock`, `a_window_under_1200_points_offers_no_drop_strip_and_docks_nothing` (L3-002 FEAT-001) | `app.section_drag = Some(RIGHT_DOCK_FIXTURE)` | `app.section_drag = Some(SectionDrag::new(RIGHT_DOCK_FIXTURE))` (field widened, §5.4); pointers already come from the live `view_rects`, so no coordinate changes with `C`; every assertion kept (the narrow test's `"1200"` status text is the `RightDockTooNarrow` text) | §5.4 drag state | L3-003 |
-| S31 | L3-003 `positive.json` `derived_geometry_1600x1000_no_right_dock`, `real_window_matrix`; `negative.json` N5 SideView, N31, N32 | 90-based rects, `OM9_UI_AUDIT_RIGHT_DOCK`, old receipt keys | per §12 | G16, §5.6 | L3-003 |
+| S31 | L3-003 `positive.json` `derived_geometry_1600x1000_no_right_dock`, `real_window_matrix`; `negative.json` N5 SideView, N31, N32 | 90-based rects, `LAMYNUS_UI_AUDIT_RIGHT_DOCK`, old receipt keys | per §12 | G16, §5.6 | L3-003 |
 
 **Re-grep before L4-03, required** (paths include L3-003's own fixtures, the whole crate `src/` with its in-crate
 tests, and the L3-002 validator, which after FEAT-003 holds case geometry):
-`rg -n "DockSide::Right|dock_right|right-dock-|section_drag" standalone/crates/om9-app implementation/fixtures/M01 tools/validate_m01_l3_002_ui_matrix.py` and
-`rg -n "\b(58|90|111|178|240|580|802)\b|LEFT_RAIL_MIN|COMMAND_(MIN|DEFAULT)" standalone/crates/om9-app/src standalone/crates/om9-app/tests implementation/fixtures/M01/OM9-L3-01-01-002 implementation/fixtures/M01/OM9-L3-01-01-003 tools/validate_m01_l3_002_ui_matrix.py`.
+`rg -n "DockSide::Right|dock_right|right-dock-|section_drag" standalone/crates/lamynus-app implementation/fixtures/M01 tools/validate_m01_l3_002_ui_matrix.py` and
+`rg -n "\b(58|90|111|178|240|580|802)\b|LEFT_RAIL_MIN|COMMAND_(MIN|DEFAULT)" standalone/crates/lamynus-app/src standalone/crates/lamynus-app/tests implementation/fixtures/M01/OM9-L3-01-01-002 implementation/fixtures/M01/OM9-L3-01-01-003 tools/validate_m01_l3_002_ui_matrix.py`.
 Every right-dock hit must use Snaps / `RIGHT_DOCK_FIXTURE` / `dock_right_fixture` or be a row above; every numeric or
 symbolic hit must be command/rail-independent or a row above. Any other hit is added as a new S-row in the diffstat
 note before editing.
@@ -784,7 +784,7 @@ smaller `COMMAND_MIN`), `window_minimum.rs`, the `startup.rs` tests, `hidden_rig
   JSON without `home` loads with no diagnostic; L6 (`ToggleCollapsed` on Layers / Info & Settings leaves
   `left_sections()` unchanged); L7 (Info & Settings hidden → visible order `…, Snaps, Layers, Projects, …`; shown
   again → Layers at 5); `COMMAND_MIN <= COMMAND_DEFAULT`.
-- `ui`: `parse_audit_rail_width` 240 → `None`, 300 → `Some(300.)` (S21); `OM9_UI_AUDIT_PANELS` parser (known names,
+- `ui`: `parse_audit_rail_width` 240 → `None`, 300 → `Some(300.)` (S21); `LAMYNUS_UI_AUDIT_PANELS` parser (known names,
   unknown → error, combined with user-docked-right → error).
 
 ### 10.3 New frame tests (real `MatrixApp::show`, synthetic events)
@@ -793,7 +793,7 @@ smaller `COMMAND_MIN`), `window_minimum.rs`, the `startup.rs` tests, `hidden_rig
 code outside `apply_panel_op` mutates sections, D6 L3 and L5) with L5 expecting **Snaps** in the right column and the
 sizes below.
 
-`tests/main_window_parity.rs` (new). Default layout, `OM9_UI_LAYOUT` unset. Sizes `{1280x720, 1366x768, 1440x900,
+`tests/main_window_parity.rs` (new). Default layout, `LAMYNUS_UI_LAYOUT` unset. Sizes `{1280x720, 1366x768, 1440x900,
 1600x1000, 1920x1080, 2560x1440}` at zoom 1.0, capped `{1280x688, 1076.8x534.4, 894.67x432}`, and SIMULATED zoom 1.5
 for physical 1920x1080 and 2560x1440 (`startup_scaled` helper from `workbench_regions_sizes.rs`). Each size asserts:
 
@@ -803,7 +803,7 @@ for physical 1920x1080 and 2560x1440 (`startup_scaled` helper from `workbench_re
 3. Layers visibility per D6 L2: at **every** size in the list above, **capped sizes included**, and at rail 300 and
    rail 460 (set before the first frame, as `left_stack_layers.rs::fresh` does), with `sidebar_scroll() == 0`: the
    Layers bar rect is fully inside `sidebar_rect` (`sidebar_rect.contains_rect(bar)` with 0.5 tolerance). The test
-   prints `OM9_SWEEP layers_bar size=… rail=… y=…..… sidebar=…..…` for every case; L4-02 records the RED values
+   prints `LAMYNUS_SWEEP layers_bar size=… rail=… y=…..… sidebar=…..…` for every case; L4-02 records the RED values
    (before G12, expected 337..351 / 397..411) and L4-03 the GREEN values. Fallback per D6 L2 if a case fails after
    L4-03: report the measured y, assert order + adjacency + reachability for that case only, change no constant,
    order or collapse state. Reachability-by-scroll is checked separately, only for user-changed layouts (Layers
@@ -815,7 +815,7 @@ for physical 1920x1080 and 2560x1440 (`startup_scaled` helper from `workbench_re
 5. Command box: `command_history_rows()` (`floor((history_height + 0.5) / (r + 2))`, §4.3) `== 2` at zoom 1.0
    default height; `>= 2` at 1.25 and 1.5; the stored `CommandLine.size` equals the outer command panel height
    (`command_panel.response.rect.height()`) within 0.5 at every size; `command_default_matches_font_metrics`; the
-   printed line `OM9_SWEEP command C=… r=… history=… capture_estimate=42` feeds the final-report comparison (A15).
+   printed line `LAMYNUS_SWEEP command C=… r=… history=… capture_estimate=42` feeds the final-report comparison (A15).
 6. View-tab labels end with `+`. `toolbar_tabs_overflow == (measured content width > visible strip width)`, both
    printed; the `>>` button is present exactly when true. No fixed true/false per size is assumed.
 7. A wheel event over the column gives `sidebar_scroll() > 0`, still > 0 on the next frame (G9 regression).
@@ -831,13 +831,13 @@ for physical 1920x1080 and 2560x1440 (`startup_scaled` helper from `workbench_re
                                       // current_layer, page_unit
        undo_len: usize, redo_len: usize,          // app.controller.coordinator()
        draft: String,                              // transcript draft
-       workspace: om9_scene::Workspace,            // app.controller.workspace.clone(); Clone + PartialEq
+       workspace: lamynus_scene::Workspace,            // app.controller.workspace.clone(); Clone + PartialEq
    }
    ```
-   om9-core exposes no undo-label getter and is backend-owned (not edited), so "undo top label" is covered by the
+   lamynus-core exposes no undo-label getter and is backend-owned (not edited), so "undo top label" is covered by the
    unchanged document value plus unchanged `undo_len`/`redo_len`; recorded as a limit.
 10. A close-box click warns and `to_json()` is unchanged; a `+` click warns and the workspace is unchanged; Main Menu
-    `Reset` is disabled; the BUILDERS bar has no close-box rect (no `"om9-bar-close"` interaction for its key).
+    `Reset` is disabled; the BUILDERS bar has no close-box rect (no `"lamynus-bar-close"` interaction for its key).
 11. **No keystroke lost after a panel message** (§5.5): (a) close-box click on Snaps (history append), then
     `Event::Text("L")` in the **same** raw-input batch as the click and, in a separate run, in the **next** frame; the
     CMD draft equals `"L"` in both runs. The same-frame case works because the sidebar is drawn before the command
@@ -858,15 +858,15 @@ Steps:
 1. Run `python tools/validate_m01_l3_002_ui_matrix.py --mode default --output <out>/l3-002-default` as a subprocess
    (reuses its cases and checks, no import). Require exit 0. Then apply the L3-003 PASS conditions below to every
    receipt it wrote.
-2. Run the L3-003 cases (each with its own `OM9_UI_LAYOUT` in a temp profile, layout mode `default`):
+2. Run the L3-003 cases (each with its own `LAMYNUS_UI_LAYOUT` in a temp profile, layout mode `default`):
 
    | Case | Window (physical) | Env |
    | --- | --- | --- |
    | `big-1920x1080` | 1920x1080 | — |
    | `big-2560x1440` | 2560x1440 | — |
-   | `dpi150-1280x720` | 1920x1080 | `OM9_UI_AUDIT_ZOOM=1.5` (SIMULATED) |
-   | `widened-460-1280x720` | 1280x720 | `OM9_UI_AUDIT_RAIL_WIDTH=460` |
-   | `scenario-<name>-1280x720` for each §5.6 scenario | 1280x720 | `OM9_UI_AUDIT_PANELS=<name>` |
+   | `dpi150-1280x720` | 1920x1080 | `LAMYNUS_UI_AUDIT_ZOOM=1.5` (SIMULATED) |
+   | `widened-460-1280x720` | 1280x720 | `LAMYNUS_UI_AUDIT_RAIL_WIDTH=460` |
+   | `scenario-<name>-1280x720` for each §5.6 scenario | 1280x720 | `LAMYNUS_UI_AUDIT_PANELS=<name>` |
 
    SIMULATED 150% real-window evidence is also `lap150-1366x700` from step 1.
 3. Case result ∈ {`PASS`, `FAIL`, `CLAMPED_FRAME_TEST_ONLY`}. A receipt whose `regions.window` is smaller than the
@@ -901,7 +901,7 @@ green command box above the toolbar, `+` tab, and `>>` when shown.
 
 ### 10.5 Regression gates
 
-As `requirements.md` AC-11…AC-17: targeted tests, `cargo test -p om9-app`, `cargo test --workspace` (`-j 1` if os
+As `requirements.md` AC-11…AC-17: targeted tests, `cargo test -p lamynus-app`, `cargo test --workspace` (`-j 1` if os
 error 1455 returns), `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo fmt --all -- --check`, `cargo tree --workspace | grep -i qymcad` empty, `python tools/validate_m01_l3_003_panels.py
 --self-test`, and `tools/public_source_audit.py`. The full audit's real exit code is recorded (1 expected from private
@@ -921,7 +921,7 @@ trees, never reported as passed); the scoped mirror must exit 0 and its control 
   **Snaps**. §1: Part A scope incl. the command box. §3: `PanelOp::Close`, `PanelOpError::CloseUnsupported`,
   `CancelReason::RightDockTooNarrow`, `DropZones.right_drop_zone` / `right_too_narrow_band`, `ColumnSide` /
   `SectionHome` in `dock_layout.rs`; remove `RIGHT_DROP_STRIP` and `MENU_ICON_*`. §5: drop precedence of §5.4. §7:
-  `panels` and `layout_parity` objects of §5.6, `OM9_UI_AUDIT_LAYOUT_MODE` instead of `OM9_UI_AUDIT_RIGHT_DOCK`, the
+  `panels` and `layout_parity` objects of §5.6, `LAMYNUS_UI_AUDIT_LAYOUT_MODE` instead of `LAMYNUS_UI_AUDIT_RIGHT_DOCK`, the
   `scroll-column` scenario, §10.3 sizes. §10: sizes and §10.1 table. §11 "Narrow window": reword for capped screens.
 - `positive.json`: header text "right drop strip 48" → "right drop zone 28 (`RIGHT_DROP_ZONE_WIDTH`)"; P11 sweep →
   §10.3 sizes (drop `widths [800, 1024, …]`, `heights [400, …]`); add P14 `scroll-column`, P15
@@ -931,18 +931,18 @@ trees, never reported as passed); the scoped mirror must exit 0 and its control 
   `resize_to` capped `1076.8x534.4`, expect `RightDockYielded`, Snaps still right, `dock_left` restores index 3; add
   N35 `close-box-refused`, N36 `plus-view-tab-refused`, N37 `left-width-below-300-normalized-with-diagnostic`, N38
   `release-in-narrow-band-below-1200-cancels`, N39 `audit-rail-width-240-rejected`.
-- `source_crosswalk.json`: OM9 REUSE-IN-PLACE rows for `Panel::left` + `ScrollArea`, `toolbars_ui`, the L3-002
+- `source_crosswalk.json`: Lamynus REUSE-IN-PLACE rows for `Panel::left` + `ScrollArea`, `toolbars_ui`, the L3-002
   audit-mode hook, `compute_right_drop_zone`, `rail_icon_edge`; G9-G14 and G16; `legal_reuse_status` =
   `HUMAN_APPROVED_2026-10-16 (user: "M00 duyệt")` (QymCAD reuse only); `m00_gate` stays `NOT_PASS` for the
   unapproved M00 parts.
 
 ## 13. Environment and spec findings
 
-- `OpenMatrix9_Codex_Spec_v2/` is **absent** in this checkout, so RCORE-00, CODE_GUIDE, BACKEND_POLICY and
-  MATRIX9_UI_CONTRACT could not be read. Binding sources are the local `OM9_Milestones` l3/l4 JSON (read only), the
+- `Lamynus_Codex_Spec_v2/` is **absent** in this checkout, so RCORE-00, CODE_GUIDE, BACKEND_POLICY and
+  MATRIX9_UI_CONTRACT could not be read. Binding sources are the local `Lamynus_Milestones` l3/l4 JSON (read only), the
   screenshot analysis, the steering and the approved skill references.
 - `tools/validate_m01_spec.py` and other `test_commands_preview` tools are absent ("absent, not run").
-  `om9.m01.oracle.v1.5` has no local definition.
+  `lamynus.m01.oracle.v1.5` has no local definition.
 - QymCAD: `vendor-research/QymCAD` HEAD `746a17f127897e921a57118b6caad08968602bf5`; notices exist; nothing copied.
 - The left stack order is owned by OM9-L3-03-07-001 (L2-03-07); L3-003 keeps it on every restore.
 
@@ -966,7 +966,7 @@ trees, never reported as passed); the scoped mirror must exit 0 and its control 
 | BR14 | Floating menu window | collapsible egui window | not collapsible; roll-up flag kept for re-dock |
 | BR15 | Command box height | default 90 (≈ 4 history rows), min 58 | two history rows + one input row from font metrics (`C`), min `min(58, C)`; brings code in line with the already approved `command-and-curve.md` rule, so no new skill text for this row |
 
-Proposed text for `skills/openmatrix9-workspace-contract/SKILL.md`, new section "Bảng menu và bố cục cửa sổ chính
+Proposed text for `skills/lamynus-workspace-contract/SKILL.md`, new section "Bảng menu và bố cục cửa sổ chính
 (OM9-L3-01-01-003)", shown in the final report and added only after the user agrees:
 
 - Cột trái rộng mặc định 300 điểm logic (không co theo cửa sổ, chỉ theo DPI), tối thiểu 300, người dùng kéo rộng tới 460; icon menu lớn theo cột (22 đến 34).
@@ -1010,12 +1010,12 @@ edit.
 
 Spot check against the tree (14:01): `LEFT_RAIL_MIN 240`, `LEFT_RAIL_MAX 460`, `LEFT_RAIL_CHROME_PX 5`,
 `ICON_BASE/MIN/MAX_EDGE 22/18/34`, `RIGHT_DOCK_FIXTURE Snaps`, `RIGHT_DROP_ZONE_WIDTH 28`, `COMMAND_MIN 58`,
-`COMMAND_DEFAULT 90`, `OM9_UI_AUDIT_RIGHT_DOCK` rejected at launch, G9 still present (`chrome.rs` ~538-561), the L3-002
-validator still on `OM9_UI_AUDIT_RIGHT_DOCK=1`. L4-03 repeats this after P0.
+`COMMAND_DEFAULT 90`, `LAMYNUS_UI_AUDIT_RIGHT_DOCK` rejected at launch, G9 still present (`chrome.rs` ~538-561), the L3-002
+validator still on `LAMYNUS_UI_AUDIT_RIGHT_DOCK=1`. L4-03 repeats this after P0.
 
 | # | Finding | Response |
 | --- | --- | --- |
-| 1 HIGH | Baseline changed; overlapping L3-002 task | Addressed: §0 baseline table, §2.1 ownership split + P0 sequencing, consume `LEFT_RAIL_MAX` 460 / `rail_icon_edge` / `LEFT_RAIL_CHROME_PX` / `RIGHT_DOCK_FIXTURE` / `RIGHT_DROP_ZONE_WIDTH` / `OM9_UI_AUDIT_LAYOUT_MODE` / `dock_receipt`; deleted `MENU_ICON_*`, `menu_icon_size`, `RIGHT_DROP_STRIP`, `apply_audit_right_dock`; `LEFT_RAIL_MIN` option (b) 300 with S20-S22; M00 status conflict flagged to the orchestrator |
+| 1 HIGH | Baseline changed; overlapping L3-002 task | Addressed: §0 baseline table, §2.1 ownership split + P0 sequencing, consume `LEFT_RAIL_MAX` 460 / `rail_icon_edge` / `LEFT_RAIL_CHROME_PX` / `RIGHT_DOCK_FIXTURE` / `RIGHT_DROP_ZONE_WIDTH` / `LAMYNUS_UI_AUDIT_LAYOUT_MODE` / `dock_receipt`; deleted `MENU_ICON_*`, `menu_icon_size`, `RIGHT_DROP_STRIP`, `apply_audit_right_dock`; `LEFT_RAIL_MIN` option (b) 300 with S20-S22; M00 status conflict flagged to the orchestrator |
 | 2 HIGH | No default-mode matrix producer | Addressed: §10.4 required `validate_m01_l3_003_panels.py`, reusing the L3-002 validator `--mode default` by subprocess, own case table, result classes, PASS conditions, self-test, named PNGs |
 | 3 HIGH | Command box height vs two-line rule | Addressed: §4.3 font-metric `C`, `COMMAND_MIN = min(58, C)`, outer sync if drift, guard test, S19/S23-S27; A6 rewritten; removed from §16 |
 | 4 MEDIUM | Superseded list incomplete/stale | Addressed: S1/S2/S14 marked done (verify), S16-S18 added, Owner column, required re-grep |

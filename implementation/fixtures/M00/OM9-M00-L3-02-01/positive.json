@@ -1,5 +1,5 @@
 {
-  "schema": "om9.fixture.v1",
+  "schema": "lamynus.fixture.v1",
   "l3_id": "OM9-M00-L3-02-01",
   "kernel": { "name": "opencascade", "version": "8.0.1", "pin": "native/occt/pin.json" },
   "cases": [

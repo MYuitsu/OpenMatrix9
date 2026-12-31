@@ -29,7 +29,7 @@
 #include <QJsonDocument>
 #include <iostream>
 #include <fstream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool v,const char* text){if(!v)throw ExchangeError(text);}
 static double mass(const TopoDS_Shape& s,bool volume){GProp_GProps m;if(volume)BRepGProp::VolumeProperties(s,m,1e-13);else BRepGProp::SurfaceProperties(s,m,1e-13);return m.Mass();}
 static TopoDS_Shell shell(const TopoDS_Shape& s){TopExp_Explorer it(s,TopAbs_SHELL);require(it.More(),"Fixture shell");return TopoDS::Shell(it.Current());}
@@ -65,7 +65,7 @@ static void pcurves(const TopoDS_Shape& s){for(TopExp_Explorer f(s,TopAbs_FACE);
 }}
 int main(int argc,char** argv){try{
     if(argc==2){std::ifstream stream(argv[1]);TopoDS_Shape shape;BRep_Builder builder;BRepTools::Read(shape,stream,builder);require(!shape.IsNull(),"Readable native measurement shape");GProp_GProps fast;BRepGProp::SurfaceProperties(shape,fast);auto converted=integrationFaces(shape);std::cout.precision(17);std::cout<<"{\"area\":"<<mass(shape,false)<<",\"area_nurbs\":"<<mass(converted,false)<<",\"area_default\":"<<fast.Mass()<<",\"volume\":"<<mass(shape,true)<<",\"volume_nurbs\":"<<mass(converted,true)<<",\"faces\":"<<count(shape,TopAbs_FACE)<<",\"bounds\":"<<QJsonDocument(bounds(shape)).toJson(QJsonDocument::Compact).constData()<<"}\n";return 0;}
-    ON::Begin();QDir folder(QStringLiteral(OM9_BREP_FIXTURES));require(QDir().mkpath(folder.path()),"Fixture folder");QJsonArray rows;
+    ON::Begin();QDir folder(QStringLiteral(LAMYNUS_BREP_FIXTURES));require(QDir().mkpath(folder.path()),"Fixture folder");QJsonArray rows;
     double pi=std::acos(-1.);const char* names[]={"cylinder-seam","sphere-poles","torus","cavity","open-cylinder-face","planar-hole","edited-cylinder-knots","open-cylinder-shell"};
     for(int k=0;k<8;++k){TopoDS_Shape original;double area=0,volume=0;bool closed=k<4||k==6;
         if(k==0){original=BRepPrimAPI_MakeCylinder(3,7).Shape();area=60*pi;volume=63*pi;}

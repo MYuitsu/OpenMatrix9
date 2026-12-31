@@ -12,7 +12,7 @@ use crate::exact::{Nc, euclid};
 #[cfg(test)]
 use crate::exact::H;
 use crate::network::{Srf, conform_v};
-use om9_addon_abi::session::{Geo, Vec3, add, dist, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, dist, norm, scale, sub, unit};
 
 pub(crate) fn of_geo(g: &Geo) -> Option<Srf> {
     let Geo::Surface { degree, size, points, weights, knots } = g else { return None };

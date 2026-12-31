@@ -6,7 +6,7 @@
 #include <limits>
 #include <functional>
 #include <QRegularExpression>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 QString uuid(ON_UUID id){char text[37]{};ON_UuidToString(id,text);return QString::fromLatin1(text);}
 struct Unavailable:ExchangeError{using ExchangeError::ExchangeError;};

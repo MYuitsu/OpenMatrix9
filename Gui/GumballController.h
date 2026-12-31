@@ -10,7 +10,7 @@
 #include <fastsignals/signal.h>
 class QMenu;class QLineEdit;class QWidget;class QEvent;
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class GumballOverlay;
 class GumballController final:public QObject {
 public:
@@ -24,14 +24,14 @@ public:
     void addMethods(_object*);
 private:
     GumballController();
-    bool applyCommand(unsigned,unsigned);bool event(const Om9GumballEvent&);
+    bool applyCommand(unsigned,unsigned);bool event(const LamynusGumballEvent&);
     void alignmentMenu();void message(const QString&);void persist();
     void widgetMenu(const QPoint&);
     void syncViews();void clearOverlays();void clearPreviews();
-    void loadSettings();bool applySettings(const Om9GumballSettings&);void settingsDialog();void orbitAroundPivot();
+    void loadSettings();bool applySettings(const LamynusGumballSettings&);void settingsDialog();void orbitAroundPivot();
     GumballOverlay* overlayFor(Gui::View3DInventor*)const;
     void updateOverlay();void updatePreview();void finishGesture();void releaseMouse();
-    Om9GumballSnapshot snapshot()const;
+    LamynusGumballSnapshot snapshot()const;
     std::uint64_t session=0;bool workbench=false,relocated=false,publishing=false;
     std::optional<GumballInputs> inputs;
     QString error,selectionKey,documentName;

@@ -14,9 +14,9 @@ for old,new in replacements.items():
     assert old in s,old
     s=s.replace(old,new)
 old='    commands += [("workspace",'
-new='''    unit_focused = [("om9-app", "layer_replay_guards", "ui::layer_dialog_audit::tests", 4),
-                    ("om9-app", "file_native_error_ui", "ui::files::tests", 1),
-                    ("om9-native-owner", "file_native_adapter", "file_dialog::tests", 3)]
+new='''    unit_focused = [("lamynus-app", "layer_replay_guards", "ui::layer_dialog_audit::tests", 4),
+                    ("lamynus-app", "file_native_error_ui", "ui::files::tests", 1),
+                    ("lamynus-native-owner", "file_native_adapter", "file_dialog::tests", 3)]
     commands += [(name, ["cargo", "test", "--locked", "-j", "2", "-p", package, "--lib", pattern, "--", "--nocapture"])
                  for package,name,pattern,_ in unit_focused]
     commands += [("workspace",'''

@@ -12,7 +12,7 @@
 //! * `L4-02-03-04` the viability decision, summarised from the checks above.
 //!
 //! Feasibility only: the harness lives under `native/`, M00 owns no product code.
-use om9_occt_rust_proof::{
+use lamynus_occt_rust_proof::{
     box_measures, cylinder_measures, degenerate, fillet_volume, offset_volume, sphere_measures,
     sphere_mesh,
 };
@@ -175,7 +175,7 @@ fn main() {
     let decision = if failures == 0 { "VIABLE" } else { "NOT_VIABLE" };
     println!(
         "{{\"occt_version\": \"{}\", \"checks\": [{}], \"degenerate\": [{}], \"mesh\": [{}], \"failures\": {}, \"decision\": \"{}\"}}",
-        om9_occt_rust_proof::version(),
+        lamynus_occt_rust_proof::version(),
         checks.join(", "),
         degenerate_reports.join(", "),
         mesh_reports.join(", "),

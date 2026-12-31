@@ -1,6 +1,6 @@
 # Smart Flow Break
 
-Ngắt liên kết Smart Flow (OM9 không giữ lịch sử Smart Flow nên vật đã độc lập).
+Ngắt liên kết Smart Flow (Lamynus không giữ lịch sử Smart Flow nên vật đã độc lập).
 
 - **Mã lệnh:** `gvSmartFlowBreak`
 - **Vị trí:** menu Transform, ô số 13

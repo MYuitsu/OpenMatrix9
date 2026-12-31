@@ -9,7 +9,7 @@
 #include <stdexcept>
 class QDialog;class QLabel;class QDialogButtonBox;class QTableWidget;class SoSeparator;
 namespace App { class Document; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class SurfaceController final:public QObject {
 public:
     static SurfaceController& instance();

@@ -8,11 +8,11 @@ import traceback
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 
@@ -47,7 +47,7 @@ def start(doc, command, objects):
     Gui.runCommand(command)
     events()
     enter()
-    d = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9SurfaceOptions')
+    d = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusSurfaceOptions')
               if d.isVisible()), None)
     check(command + ': options open', d is not None)
     result.setdefault('dialog_sizes',[]).append({'command':command,'size':[d.width(),d.height()],'screen':[d.screen().availableGeometry().width(),d.screen().availableGeometry().height()]})
@@ -60,13 +60,13 @@ def control(d, cls, name):
 
 def accept(d):
     buttons = d.findChild(QtWidgets.QDialogButtonBox)
-    status = d.findChild(QtWidgets.QLabel, 'OM9SurfaceStatus')
+    status = d.findChild(QtWidgets.QLabel, 'LamynusSurfaceStatus')
     check('valid preview: ' + status.text(), buttons.button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
     buttons.button(QtWidgets.QDialogButtonBox.Ok).click()
     events()
 
 def output(doc):
-    matches = [o for o in doc.Objects if hasattr(o, 'OM9FeatureId')]
+    matches = [o for o in doc.Objects if hasattr(o, 'LamynusFeatureId')]
     check('one valid native output', len(matches) == 1 and matches[0].Shape.isValid()
           and bool(matches[0].Shape.Faces) and not matches[0].Shape.Solids)
     return matches[0]
@@ -93,11 +93,11 @@ def persistence(doc, obj, label):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__
-        check('isolated native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
+        result['native_module']=LamynusGui.__file__
+        check('isolated native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         doc=App.newDocument('SurfaceRefit')
         doc.UndoMode=1
         sections=[]
@@ -107,12 +107,12 @@ def run():
             sections.append(feature(doc,'Source',curve.toShape()))
         doc.recompute()
         original=[o.Shape.exportBrepToString() for o in sections]
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        mode=control(d,QtWidgets.QComboBox,'OM9SectionMode')
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        mode=control(d,QtWidgets.QComboBox,'LamynusSectionMode')
         index=mode.findText('Refit')
         check('Refit is available',index>=0)
         mode.setCurrentIndex(index)
-        tolerance=control(d,QtWidgets.QDoubleSpinBox,'OM9RefitTolerance')
+        tolerance=control(d,QtWidgets.QDoubleSpinBox,'LamynusRefitTolerance')
         tolerance.setValue(.03);events()
         accept(d);obj=output(doc)
         check('Refit options persisted','sectionMode=2' in obj.SurfaceOptions and 'tolerance=' in obj.SurfaceOptions)
@@ -123,9 +123,9 @@ def run():
         doc=App.newDocument('RefitClosed')
         sections=[feature(doc,'Circle',Part.makeCircle(3,App.Vector(0,0,z))) for z in (0,5)]
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        mode=control(d,QtWidgets.QComboBox,'OM9SectionMode');mode.setCurrentIndex(mode.findText('Refit'))
-        control(d,QtWidgets.QDoubleSpinBox,'OM9RefitTolerance').setValue(.01);events();accept(d)
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        mode=control(d,QtWidgets.QComboBox,'LamynusSectionMode');mode.setCurrentIndex(mode.findText('Refit'))
+        control(d,QtWidgets.QDoubleSpinBox,'LamynusRefitTolerance').setValue(.01);events();accept(d)
         obj=output(doc)
         check('Refit periodic original circle contact',all(Part.Vertex(p).distToShape(obj.Shape)[0]<=.01
               for s in sections for p in s.Shape.discretize(257)))
@@ -136,9 +136,9 @@ def run():
         b=feature(doc,'RailB',Part.makeLine(App.Vector(5,0,0),App.Vector(5,0,10)))
         profile=feature(doc,'Arch',Part.Arc(App.Vector(0,0,0),App.Vector(2.5,2,0),App.Vector(5,0,0)).toShape())
         doc.recompute()
-        d=start(doc,'OM9_SurfaceSweepSweep2Rails',[a,b,profile])
+        d=start(doc,'LAMYNUS_SurfaceSweepSweep2Rails',[a,b,profile])
         enter('AddSlash=0.25,0.65')
-        table=control(d,QtWidgets.QTableWidget,'OM9SlashInputs')
+        table=control(d,QtWidgets.QTableWidget,'LamynusSlashInputs')
         check('CMD Add Slash stores a paired rail point',table.rowCount()==1)
         enter('AddSlash=0.5,0.4')
         check('crossing Slash rejected without losing valid pair',table.rowCount()==1)
@@ -161,11 +161,11 @@ def run():
         profile=feature(doc,'Arch',Part.Arc(App.Vector(0,0,0),App.Vector(2.5,2,0),App.Vector(5,0,0)).toShape())
         doc.recompute()
         area=Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-        front=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==3)
+        front=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==3)
         area.setActiveSubWindow(front);events()
         view=Gui.activeDocument().activeView();view.fitAll();events()
-        d=start(doc,'OM9_SurfaceSweepSweep2Rails',[a,b,profile])
-        control(d,QtWidgets.QPushButton,'OM9AddSlash').click();events()
+        d=start(doc,'LAMYNUS_SurfaceSweepSweep2Rails',[a,b,profile])
+        control(d,QtWidgets.QPushButton,'LamynusAddSlash').click();events()
         viewer=next(w for w in Gui.getMainWindow().findChild(QtWidgets.QMdiArea).activeSubWindow().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer' and w.isVisible())
         viewport=viewer.viewport();ratio=viewer.devicePixelRatioF()
         result['mouse_probe']=[]
@@ -173,18 +173,18 @@ def run():
             x,y=view.getPointOnScreen(p)
             result['mouse_probe'].append({'world':list(p),'pixel':[x,y],'viewport':[viewport.width(),viewport.height()],'info':view.getObjectInfo((x,y)),'camera':view.getCamera()})
             QtTest.QTest.mouseClick(viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,QtCore.QPoint(round(x/ratio),round((viewport.height()*ratio-1-y)/ratio)));events()
-        table=control(d,QtWidgets.QTableWidget,'OM9SlashInputs')
+        table=control(d,QtWidgets.QTableWidget,'LamynusSlashInputs')
         check('viewport Add Slash stores paired picks',table.rowCount()==1)
         check('viewport Add Slash uses picked arc positions',abs(float(table.item(0,0).text())-.25)<.015 and abs(float(table.item(0,1).text())-.65)<.015)
-        enter();check('Enter finishes Slash picking without committing',d.isVisible() and not any(hasattr(o,'OM9FeatureId') for o in doc.Objects))
-        table.selectRow(0);control(d,QtWidgets.QPushButton,'OM9RemoveSlash').click();events()
+        enter();check('Enter finishes Slash picking without committing',d.isVisible() and not any(hasattr(o,'LamynusFeatureId') for o in doc.Objects))
+        table.selectRow(0);control(d,QtWidgets.QPushButton,'LamynusRemoveSlash').click();events()
         check('selected Slash removed',table.rowCount()==0)
         d.reject();events();App.closeDocument(doc.Name)
         doc=App.newDocument('HistoryCheckbox');doc.UndoMode=1
         sections=[feature(doc,'Section',Part.makeLine(App.Vector(0,0,z),App.Vector(3,0,z))) for z in (0,5)]
-        doc.recompute();d=start(doc,'OM9_SurfaceLoft',sections)
-        control(d,QtWidgets.QCheckBox,'OM9SurfaceHistory').setChecked(True);accept(d);obj=output(doc)
-        check('Loft checkbox creates native associative history',obj.TypeId=='OpenMatrix9Gui::SurfaceHistory' and obj.HistoryEnabled)
+        doc.recompute();d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        control(d,QtWidgets.QCheckBox,'LamynusSurfaceHistory').setChecked(True);accept(d);obj=output(doc)
+        check('Loft checkbox creates native associative history',obj.TypeId=='LamynusGui::SurfaceHistory' and obj.HistoryEnabled)
         sections[1].Shape=Part.makeLine(App.Vector(0,0,8),App.Vector(3,0,8));doc.recompute()
         check('UI History recomputes from changed profile',abs(obj.Shape.Area-24)<1e-5)
         # Production commit, Undo/Redo, and restore keep native links alive.
@@ -199,13 +199,13 @@ def run():
             doc.recompute();Gui.Selection.clearSelection()
             for source in objects:Gui.Selection.addSelection(doc.Name,source.Name)
             enter(alias);enter()
-            d=next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9SurfaceOptions') if d.isVisible()),None)
+            d=next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if d.isVisible()),None)
             check(alias+': CMD alias opens options',d is not None)
-            history=control(d,QtWidgets.QCheckBox,'OM9SurfaceHistory')
+            history=control(d,QtWidgets.QCheckBox,'LamynusSurfaceHistory')
             check(alias+': History forced on',history.isChecked() and not history.isEnabled())
-            if alias=='gvSweep2History':check(alias+': single-profile Maintain Height defaults Yes',control(d,QtWidgets.QCheckBox,'OM9MaintainHeight').isChecked())
+            if alias=='gvSweep2History':check(alias+': single-profile Maintain Height defaults Yes',control(d,QtWidgets.QCheckBox,'LamynusMaintainHeight').isChecked())
             accept(d);obj=output(doc)
-            check(alias+': exact history feature ID',obj.OM9FeatureId==feature_id and obj.TypeId=='OpenMatrix9Gui::SurfaceHistory')
+            check(alias+': exact history feature ID',obj.LamynusFeatureId==feature_id and obj.TypeId=='LamynusGui::SurfaceHistory')
             profile.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(5,2,0)) if alias=='gvSweepHistory' else Part.Arc(App.Vector(0,0,0),App.Vector(2.5,2,0),App.Vector(5,0,0)).toShape()
             doc.recompute();check(alias+': changed section recomputes',obj.isValid() and not obj.Shape.isNull() and obj.Shape.Area>50.1)
             persistence(doc,obj,alias)
@@ -225,8 +225,8 @@ def run():
             doc.recompute();Gui.Selection.clearSelection()
             for source in objects:Gui.Selection.addSelection(doc.Name,source.Name)
             enter(alias);enter()
-            d=next(d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9SurfaceOptions') if d.isVisible())
-            closed=control(d,QtWidgets.QCheckBox,'OM9ClosedSweep')
+            d=next(d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if d.isVisible())
+            closed=control(d,QtWidgets.QCheckBox,'LamynusClosedSweep')
             check(alias+': Closed defaults Yes with closed rail and two profiles',closed.isEnabled() and closed.isChecked())
             accept(d);obj=output(doc)
             target=4*math.pi**2*5 if kind==1 else math.pi*(9**2-5**2)
@@ -235,11 +235,11 @@ def run():
             persistence(doc,obj,'ClosedHistory'+str(kind))
         doc=App.newDocument('RefitLargeWorld')
         sections=[feature(doc,'Circle',Part.makeCircle(3,App.Vector(1e8,0,z))) for z in (0,5)]
-        doc.recompute();d=start(doc,'OM9_SurfaceLoft',sections)
-        control(d,QtWidgets.QComboBox,'OM9SectionMode').setCurrentIndex(2)
-        control(d,QtWidgets.QDoubleSpinBox,'OM9RefitTolerance').setValue(1e-7);events()
-        check('Refit rejects tolerance below large-world numerical resolution',not d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled() and not any(hasattr(o,'OM9FeatureId') for o in doc.Objects))
-        control(d,QtWidgets.QDoubleSpinBox,'OM9RefitTolerance').setValue(.01);events()
+        doc.recompute();d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        control(d,QtWidgets.QComboBox,'LamynusSectionMode').setCurrentIndex(2)
+        control(d,QtWidgets.QDoubleSpinBox,'LamynusRefitTolerance').setValue(1e-7);events()
+        check('Refit rejects tolerance below large-world numerical resolution',not d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled() and not any(hasattr(o,'LamynusFeatureId') for o in doc.Objects))
+        control(d,QtWidgets.QDoubleSpinBox,'LamynusRefitTolerance').setValue(.01);events()
         check('Refit recovers with resolvable large-world tolerance',d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
         d.reject();events();App.closeDocument(doc.Name)
         result['ok']=True
@@ -247,7 +247,7 @@ def run():
         result['ok']=False
         result['error']=traceback.format_exc()
         if 'console' in globals():
-            result['prompt']=str(console.property('om9Prompt'))
+            result['prompt']=str(console.property('lamynusPrompt'))
             result['transcript']=console.toPlainText()[-5000:]
     finally:
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

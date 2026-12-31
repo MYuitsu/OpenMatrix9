@@ -30,14 +30,14 @@ def main():
         ["rtk", "proxy", "cargo", "clippy", "--manifest-path", "Cargo.toml", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
     ]
     tests = [
-        ["-p", "om9-core", "--test", "layer_transactions"],
-        ["-p", "om9-core", "--test", "layer_state"],
-        ["-p", "om9-core", "--test", "retained_imports", "layers_assignment"],
-        ["-p", "om9-archive", "--test", "layer_schema"],
-        ["-p", "om9-scene", "--test", "layer_colors"],
-        ["-p", "om9-exchange", "--test", "layer_wire"],
-        ["-p", "om9-exchange", "--lib", "diagnostics_reserve"],
-        ["-p", "om9-app", "--test", "cold_layers"],
+        ["-p", "lamynus-core", "--test", "layer_transactions"],
+        ["-p", "lamynus-core", "--test", "layer_state"],
+        ["-p", "lamynus-core", "--test", "retained_imports", "layers_assignment"],
+        ["-p", "lamynus-archive", "--test", "layer_schema"],
+        ["-p", "lamynus-scene", "--test", "layer_colors"],
+        ["-p", "lamynus-exchange", "--test", "layer_wire"],
+        ["-p", "lamynus-exchange", "--lib", "diagnostics_reserve"],
+        ["-p", "lamynus-app", "--test", "cold_layers"],
         ["--workspace"],
     ]
     commands += [["rtk", "proxy", "cargo", "test", "--locked", "--manifest-path", "Cargo.toml", *args, "--", "--nocapture"] for args in tests]
@@ -59,8 +59,8 @@ def main():
         runs.append(run)
         if n == 9:
             for line in output.splitlines():
-                if "OM9_LAYER_RECEIPT " in line:
-                    cold.append(json.loads(line.split("OM9_LAYER_RECEIPT ", 1)[1]))
+                if "LAMYNUS_LAYER_RECEIPT " in line:
+                    cold.append(json.loads(line.split("LAMYNUS_LAYER_RECEIPT ", 1)[1]))
         print(json.dumps({"step": n, "passed": run["passed"], "ignored": run["ignored"]}), flush=True)
     assert [r["passed"] for r in runs[2:10]] == [12, 7, 1, 6, 2, 2, 1, 3], runs
     assert len(cold) == 4 and {r["case"] for r in cold} == {
@@ -78,7 +78,7 @@ def main():
                "goal_complete": False, "full_layers_acceptance": False, "archive_schema": 4,
                "runs": runs, "workspace_passed": runs[10]["passed"], "workspace_ignored": runs[10]["ignored"],
                "focused_tests": sum(r["passed"] for r in runs[2:10]), "focused_checks_are_workspace_subset": True,
-               "cold_fixtures": cold, "cold_om9_processes": 4,
+               "cold_fixtures": cold, "cold_lamynus_processes": 4,
                "binary": {"path": binary.relative_to(ROOT).as_posix(), "sha256": digest(binary)},
                "native_export_receipt": {"path": native_path.relative_to(ROOT).as_posix(), "sha256": digest(native_path), "tests": 8, "jobs": 18},
                "source_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in sorted(before.items())},
@@ -91,7 +91,7 @@ def main():
     path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": receipt["status"], "workspace_passed": receipt["workspace_passed"],
                       "workspace_ignored": receipt["workspace_ignored"], "focused_subset": receipt["focused_tests"],
-                      "cold_om9_processes": 4, "native_jobs": 18, "goal_complete": False}))
+                      "cold_lamynus_processes": 4, "native_jobs": 18, "goal_complete": False}))
 
 
 if __name__ == "__main__":

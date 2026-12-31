@@ -1,4 +1,4 @@
-use openmatrix9_rust::{layer_source_payload::*, layer_state::LayerError};
+use lamynus_rust::{layer_source_payload::*, layer_state::LayerError};
 use sha2::{Digest, Sha256};
 fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))

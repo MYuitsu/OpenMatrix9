@@ -1,25 +1,25 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-INFO-021](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-info-021-gumball-alignment.md) · [OM9-INFO-022](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-info-022-relocate-gumball.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-INFO-021](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-021-gumball-alignment.md) · [OM9-INFO-022](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-022-relocate-gumball.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-INFO-022 — Relocate Gumball
 
-Current 2026-10-12: `implemented` / `validated_supported_slice`; approved OM9 scope complete. [Tests run locally](../validation/2026-10-12-local-tests-ci-build-only.md); the exact commit's [GitHub Action](https://github.com/MYuitsu/OpenMatrix9/actions/workflows/release-windows.yml) records build/package status only.
+Current 2026-10-12: `implemented` / `validated_supported_slice`; approved Lamynus scope complete. [Tests run locally](../validation/2026-10-12-local-tests-ci-build-only.md); the exact commit's [GitHub Action](https://github.com/MYuitsu/Lamynus/actions/workflows/release-windows.yml) records build/package status only.
 [Final native evidence](../validation/2026-10-12-gumball-core-completion.md).
 The dated 2026-10-11 implementation/evidence below is the validated baseline.
 
 Ngày 2026-10-11; `partially_implemented` / `validated_supported_slice`.
-Command `RelocateGumball`, alias `GumballRelocate`, `OM9_RelocateGumball`,
-legacy `OM9_InfoSettingsRelocateGumball`.
-[Spec](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-022-relocate-gumball.md).
+Command `RelocateGumball`, alias `GumballRelocate`, `LAMYNUS_RelocateGumball`,
+legacy `LAMYNUS_InfoSettingsRelocateGumball`.
+[Spec](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-022-relocate-gumball.md).
 
 Nguồn: Matrix 8 Book 1 PDF 45–47 / trang in 35–37; PDF 48 bắt đầu History.
 CMD nhận origin rồi X point; Enter tạo frame theo CPlane nếu đủ hướng.
 Ctrl có từ press rồi thả Ctrl và kéo chỉnh widget, không dịch object.
 
-OM9 dùng coordinate parser hiện hữu (document units, CPlane hoặc `w` world),
+Lamynus dùng coordinate parser hiện hữu (document units, CPlane hoặc `w` world),
 native CoreSnaps pointer pick; optional Y point giải frame khi X song song
 CPlane normal. Rust Gram-Schmidt chuẩn hóa frame; zero/collinear/nonfinite
-reject, giữ phase/frame trước. Optional Y là lựa chọn OM9/Rhino được duyệt.
+reject, giữ phase/frame trước. Optional Y là lựa chọn Lamynus/Rhino được duyệt.
 Nếu native snap tắt hoặc không có candidate, Rust giao world ray với captured
 CPlane; ray song song bị từ chối, không dùng một điểm chiếu tùy ý.
 Ctrl numeric Move/Rotate/Scale chỉ đổi pivot/basis, không scale geometry.

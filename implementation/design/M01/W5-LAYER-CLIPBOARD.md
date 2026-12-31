@@ -38,7 +38,7 @@ Ba quyết định thiết kế (đều bám invariant sẵn có của target, k
 
 ## Test (10)
 
-`crates/om9-core/tests/layer_ops.rs`:
+`crates/lamynus-core/tests/layer_ops.rs`:
 
 - copy gom đúng layer + sublayer + entity của chúng (không lấy layer không liên quan), thứ tự theo id;
 - copy layer không tồn tại → `Missing("layer")`; copy layer rỗng vẫn tạo payload hợp lệ;

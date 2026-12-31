@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-016`
 - Authored script: `! _OrientOnCrv _Pause _Pause _Pause _Copy=_Yes _Perpendicular`
 - Menu: Transform ▸ Orient Perpendicular to Curve (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -47,7 +47,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_016_orient_perpendicular_to_curve_stands_the_object_on_the_path`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the station helpers and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_016_orient_perpendicular_to_curve_stands_the_object_on_the_path`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the station helpers and scalar rules)
 
 The golden case: box centred at (1,1,0) on a path from (0,0,0) to (10,0,0), point (5,2,0) → the object stands at (5,0,0) with its normal along +X, the path does not move, one Undo entry.

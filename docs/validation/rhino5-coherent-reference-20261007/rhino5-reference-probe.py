@@ -16,7 +16,7 @@ def checksum(path):
 
 
 report = {'ok': False, 'read_only': True, 'cases': [], 'rhino_version': str(Rhino.RhinoApp.Version)}
-print('OM9 Rhino5 native reference probe started (read-only)')
+print('Lamynus Rhino5 native reference probe started (read-only)')
 try:
     for name in ('shape-0-edge-0-trim-0-segment-0-consistent-1.3dm',
                  'shape-1-edge-1-trim-1-segment-1-consistent-1.3dm'):
@@ -50,5 +50,5 @@ except Exception:
     report['error'] = traceback.format_exc()
 with open(OUTPUT, 'wb') as stream:
     stream.write(json.dumps(report, ensure_ascii=True, indent=2).encode('ascii'))
-print('OM9 Rhino5 native reference probe output: ' + OUTPUT)
-print('OM9 Rhino5 native reference probe completed: ' + str(report['ok']))
+print('Lamynus Rhino5 native reference probe output: ' + OUTPUT)
+print('Lamynus Rhino5 native reference probe completed: ' + str(report['ok']))

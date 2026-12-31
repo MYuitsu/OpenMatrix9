@@ -4,7 +4,7 @@
 #include <QJsonObject>
 #include <QByteArray>
 #include <string>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Bounded native master digest of private topology with root Location factored
 // out and Checked cache normalized. Callers compare numerical frame/orientation.
 QByteArray preparedCadNativeMasterDigest(const TopoDS_Shape&);

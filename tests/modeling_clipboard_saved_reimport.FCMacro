@@ -3,19 +3,19 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,hashlib,traceback,tempfile,struct,shutil
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);proof_path=Path(os.environ['OM9_RHINO_CLIPBOARD_REPORT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);proof_path=Path(os.environ['LAMYNUS_RHINO_CLIPBOARD_REPORT'])
 report={'checks':[],'cases':[],'rhino_report':str(proof_path)}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-helper=Path('H:/FreeCAD-src/build/om9-phase3-dev/tests/modeling_rhino5_saved_reimport.FCMacro').read_text()
+helper=Path('H:/FreeCAD-src/build/lamynus-phase3-dev/tests/modeling_rhino5_saved_reimport.FCMacro').read_text()
 helpers=dict(App=App,Gui=Gui,Path=Path,os=os,json=json,hashlib=hashlib,tempfile=tempfile,struct=struct,check=check)
 exec(helper[helper.index('def measurements('):helper.index('\ndef run(')],helpers)
 def run():
     try:
-        import ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         proof=json.loads(proof_path.read_text())
         check('completed actual Rhino clipboard matrix',proof['ok'] and len(proof['cases'])==11)
         check('same candidate binary',digest(native.__file__)==proof['module_sha256'])

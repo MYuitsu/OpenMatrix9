@@ -12,19 +12,19 @@
 #include <vector>
 
 // Rust owns schema/validation/conversion. This adapter owns only FreeCAD state.
-struct OM9UnitContext {
+struct LamynusUnitContext {
     std::uint64_t revision;
     double model_mm, page_mm, absolute_mm, relative_ratio, angular_rad;
 };
-extern "C" bool om9_units_validate(const OM9UnitContext*);
-extern "C" bool om9_units_decode(const char*, OM9UnitContext*);
-extern "C" std::size_t om9_units_encode(const OM9UnitContext*, char*, std::size_t);
-extern "C" bool om9_units_change_scale(const OM9UnitContext*, const OM9UnitContext*, unsigned, double*);
+extern "C" bool lamynus_units_validate(const LamynusUnitContext*);
+extern "C" bool lamynus_units_decode(const char*, LamynusUnitContext*);
+extern "C" std::size_t lamynus_units_encode(const LamynusUnitContext*, char*, std::size_t);
+extern "C" bool lamynus_units_change_scale(const LamynusUnitContext*, const LamynusUnitContext*, unsigned, double*);
 
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::UnitSettings, App::DocumentObject)
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::UnitSettings, App::DocumentObject)
 UnitSettings::UnitSettings() {
-    ADD_PROPERTY_TYPE(Context, (""), "OpenMatrix9", App::Prop_ReadOnly,
+    ADD_PROPERTY_TYPE(Context, (""), "Lamynus", App::Prop_ReadOnly,
         "Versioned explicit units/tolerance context; use setUnitContext for transactional changes");
 }
 void initializeUnitTypes() { UnitSettings::init(); }
@@ -32,14 +32,14 @@ namespace {
 UnitSettings* settings(const App::Document& doc) {
     UnitSettings* result=nullptr;
     for (auto* object:doc.getObjects()) if (auto* value=dynamic_cast<UnitSettings*>(object)) {
-        if (result) throw std::runtime_error("Duplicate OpenMatrix9 unit contexts");
+        if (result) throw std::runtime_error("Duplicate Lamynus unit contexts");
         result=value;
     }
     return result;
 }
-OM9UnitContext decode(const std::string& raw) {
-    OM9UnitContext result{};
-    if (!om9_units_decode(raw.c_str(), &result)) throw std::runtime_error("Invalid or unsupported document unit context");
+LamynusUnitContext decode(const std::string& raw) {
+    LamynusUnitContext result{};
+    if (!lamynus_units_decode(raw.c_str(), &result)) throw std::runtime_error("Invalid or unsupported document unit context");
     return result;
 }
 App::Document& document(const char* name) {
@@ -69,12 +69,12 @@ PyObject* getAPI(PyObject*,PyObject* args) {
     return api([&] {return asDict(unitContextSnapshot(document(name)));});
 }
 PyObject* setAPI(PyObject*,PyObject* args) {
-    const char* name=nullptr; OM9UnitContext next{}; unsigned mode=0;
+    const char* name=nullptr; LamynusUnitContext next{}; unsigned mode=0;
     if (!PyArg_ParseTuple(args,"sddddd|I",&name,&next.model_mm,&next.page_mm,&next.absolute_mm,
         &next.relative_ratio,&next.angular_rad,&mode)) return nullptr;
     return api([&]() -> PyObject* {
         auto& doc=document(name);
-        if (!om9AlterDocument(&doc) || doc.hasPendingTransaction())
+        if (!lamynusAlterDocument(&doc) || doc.hasPendingTransaction())
             throw std::runtime_error("Unit changes require an editable document without an active transaction");
         const auto previous=unitContextSnapshot(doc);
         next.revision=previous.empty()?1:decode(previous).revision;
@@ -82,30 +82,30 @@ PyObject* setAPI(PyObject*,PyObject* args) {
             if (next.revision==std::numeric_limits<std::uint64_t>::max()) throw std::runtime_error("Unit revision exhausted");
             ++next.revision;
         }
-        if (!om9_units_validate(&next) || mode>1) throw std::runtime_error("Invalid unit/tolerance context or scale mode");
+        if (!lamynus_units_validate(&next) || mode>1) throw std::runtime_error("Invalid unit/tolerance context or scale mode");
         double scale=1;
         if (mode==1) {
             if (previous.empty()) throw std::runtime_error("Declare the source units before preserving declared numbers");
             auto old=decode(previous);
-            if (!om9_units_change_scale(&old,&next,mode,&scale)) throw std::runtime_error("Invalid unit change plan");
+            if (!lamynus_units_change_scale(&old,&next,mode,&scale)) throw std::runtime_error("Invalid unit change plan");
             // Unknown dimensions cannot safely be scaled by property-name guesses.
             if (scale!=1) for (auto* object:doc.getObjects()) if (!dynamic_cast<UnitSettings*>(object))
                 throw std::runtime_error(std::string("Unit scaling has no dimensional adapter for object: ")+object->getNameInDocument());
         }
-        const auto count=om9_units_encode(&next,nullptr,0);
+        const auto count=lamynus_units_encode(&next,nullptr,0);
         if (!count || count>1024) throw std::runtime_error("Invalid encoded unit context");
         std::vector<char> buffer(count);
-        if (om9_units_encode(&next,buffer.data(),buffer.size())!=count) throw std::runtime_error("Cannot encode unit context");
+        if (lamynus_units_encode(&next,buffer.data(),buffer.size())!=count) throw std::runtime_error("Cannot encode unit context");
         const std::string raw(buffer.data());
         decode(raw); // Serialization must be readable before any document mutation.
-        om9OpenTransaction(doc,"OpenMatrix9 document units");
+        lamynusOpenTransaction(doc,"Lamynus document units");
         try {
             auto* target=settings(doc);
-            if (!target) target=dynamic_cast<UnitSettings*>(doc.addObject("OpenMatrix9Gui::UnitSettings","OM9Units"));
+            if (!target) target=dynamic_cast<UnitSettings*>(doc.addObject("LamynusGui::UnitSettings","LamynusUnits"));
             if (!target) throw std::runtime_error("Cannot create document unit context");
             target->Context.setValue(raw);
-            om9CommitTransaction(doc);
-        } catch(...) { om9AbortTransaction(doc); throw; }
+            lamynusCommitTransaction(doc);
+        } catch(...) { lamynusAbortTransaction(doc); throw; }
         return asDict(raw);
     });
 }
@@ -123,8 +123,8 @@ double unitInputScale(const App::Document& doc) {
 }
 void addUnitContextProvenance(App::DocumentObject& object,const std::string& raw) {
     if (raw.empty()) return;
-    auto* property=dynamic_cast<App::PropertyString*>(object.getPropertyByName("OM9UnitContext"));
-    if (!property) property=dynamic_cast<App::PropertyString*>(object.addDynamicProperty("App::PropertyString","OM9UnitContext","OpenMatrix9","Input units/tolerances snapshot; solver thresholds remain per operation",App::Prop_ReadOnly));
+    auto* property=dynamic_cast<App::PropertyString*>(object.getPropertyByName("LamynusUnitContext"));
+    if (!property) property=dynamic_cast<App::PropertyString*>(object.addDynamicProperty("App::PropertyString","LamynusUnitContext","Lamynus","Input units/tolerances snapshot; solver thresholds remain per operation",App::Prop_ReadOnly));
     if (!property) throw std::runtime_error("Cannot store unit context provenance");
     property->setValue(raw);
 }

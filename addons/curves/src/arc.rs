@@ -16,12 +16,12 @@
 //! The Matrix item "Arc Start End Direction" opens straight at `StartPoint` with the direction
 //! asked after the end.
 use crate::{load, number_of, on_plane, save, yes};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, Want, add, cross, dist, dot, fmt, norm,
     parse_number, parse_point, scale, sub, unit,
 };
-use om9_addon_geom as g;
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_geom as g;
+use lamynus_addon_geom::pick::CurveRef;
 use serde::{Deserialize, Serialize};
 use std::f64::consts::TAU;
 

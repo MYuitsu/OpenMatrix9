@@ -116,7 +116,7 @@ def live_audit(binary: Path, model: Path, profile: Path, environment: dict[str, 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/om9.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/lamynus.exe")
     parser.add_argument("--output", type=Path, default=ROOT / "docs/validation/2026-10-13-standalone-process.json")
     arguments = parser.parse_args()
     binary = arguments.binary.resolve(strict=True)
@@ -124,12 +124,12 @@ def main() -> None:
     scratch=ROOT / "build/standalone-validation"
     scratch.mkdir(parents=True,exist_ok=True)
     environment.update(TEMP=str(scratch),TMP=str(scratch))
-    with tempfile.TemporaryDirectory(prefix="om9-standalone-profile-",dir=scratch) as temporary:
+    with tempfile.TemporaryDirectory(prefix="lamynus-standalone-profile-",dir=scratch) as temporary:
         profile = Path(temporary)
-        model = profile / "authored-fixture.om9"
+        model = profile / "authored-fixture.lamx"
         created = run(binary, ["--create-fixture", str(model)], profile, environment)
         reopened = run(binary, ["--inspect", str(model)], profile, environment)
-        if created != reopened or reopened["target"] != "OM9Standalone" or reopened["restoration"] != "ready":
+        if created != reopened or reopened["target"] != "LamynusStandalone" or reopened["restoration"] != "ready":
             raise AssertionError("Cold process changed authored semantic document")
         objects = {row["label"]: row for row in reopened["objects"]}
         if set(objects) != {"Point", "Circle", "Mesh", "Cloud"}:
@@ -154,7 +154,7 @@ def main() -> None:
         for path in sorted((ROOT / "standalone").rglob("*")):
             if path.is_file() and "target" not in path.parts and path.suffix in {".rs", ".toml", ".lock", ".json"}:
                 sources.append({"path": path.relative_to(ROOT).as_posix(), "sha256": sha256(path)})
-        receipt = {"schema_version": 1, "target": "OM9Standalone",
+        receipt = {"schema_version": 1, "target": "LamynusStandalone",
                    "timestamp": dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).isoformat(timespec="seconds"),
                    "status": "validated_supported_headless_slice", "binary": {"path": binary.relative_to(ROOT).as_posix(), "sha256": sha256(binary)},
                    "sources": sources, "fixture": {"sha256": sha256(model), "objects": 4, "cold_process_semantic_equal": True},

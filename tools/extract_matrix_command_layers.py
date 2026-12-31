@@ -362,7 +362,7 @@ def write_json(path: Path, rows_in: list[Row]) -> None:
             }
         )
     payload = {
-        "schema": "om9.matrix-command-layers.v1",
+        "schema": "lamynus.matrix-command-layers.v1",
         "source": [
             "ref/matrix/vb6-lite/Matrix90/modMillC_Defaults.bas",
             "ref/matrix/vb6-lite/Matrix90/modTopMenu.bas",

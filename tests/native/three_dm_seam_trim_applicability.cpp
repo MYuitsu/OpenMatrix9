@@ -9,11 +9,11 @@
 #include <QJsonDocument>
 #include <QUuid>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static int checks=0;
 static void require(bool v,const char* message){++checks;if(!v)throw ExchangeError(message);}
 static QByteArray bytes(QString path){QFile f(path);require(f.open(QIODevice::ReadOnly),"Read immutable seam/trim fixture");return f.readAll();}
-int main(){try{ON::Begin();QDir dir(QStringLiteral(OM9_SEAM_TRIM_DIR));require(QDir().mkpath(dir.path()),"Owned seam/trim evidence");QJsonArray cases;
+int main(){try{ON::Begin();QDir dir(QStringLiteral(LAMYNUS_SEAM_TRIM_DIR));require(QDir().mkpath(dir.path()),"Owned seam/trim evidence");QJsonArray cases;
     for(int kind=0;kind<2;++kind){
         std::unique_ptr<ON_Brep> brep(kind?ON_BrepCylinder(ON_Cylinder(ON_Circle(ON_xy_plane,3),7),true,true):ON_BrepSphere(ON_Sphere(ON_3dPoint::Origin,3)));
         require(brep&&brep->IsValid()&&brep->IsSolid(),"Independent valid closed analytic BRep");

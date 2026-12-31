@@ -1,12 +1,12 @@
 """RCORE-09/10 focused host regressions; run in a fresh matching FreeCAD build.
-Set OM9_RCORE_HISTORY_RESTORE_FILE for cold restore without activating OM9 first.
+Set LAMYNUS_RCORE_HISTORY_RESTORE_FILE for cold restore without activating Lamynus first.
 """
 import json, os, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide import QtCore
 
-output = Path(os.environ['OM9_SMOKE_OUTPUT'])
+output = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 output.mkdir(parents=True, exist_ok=True)
 report = {'checks': []}
 
@@ -16,32 +16,32 @@ def check(name, condition):
         raise AssertionError(name)
 
 import sys
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 
 def run():
     doc = None
     try:
-        restore = os.environ.get('OM9_RCORE_HISTORY_RESTORE_FILE')
+        restore = os.environ.get('LAMYNUS_RCORE_HISTORY_RESTORE_FILE')
         if restore:
             doc = App.openDocument(restore)
             child,settings = doc.getObject('Join'),doc.getObject('Policy')
-            check('cold FCStd restores native History without activating OM9', child.TypeId=='OpenMatrix9Gui::HistoryJoin' and child.HistoryDirty and not settings.Update)
+            check('cold FCStd restores native History without activating Lamynus', child.TypeId=='LamynusGui::HistoryJoin' and child.HistoryDirty and not settings.Update)
             settings.Update = True
             doc.recompute()
             check('cold restored stale History recomputes with Record Off', not settings.Record and not child.HistoryDirty and abs(child.Shape.Length-20)<1e-7)
             report['ok'] = True
             return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as OM
         doc = App.newDocument('RCoreHistoryIO')
         doc.UndoMode = 1
-        settings = doc.addObject('OpenMatrix9Gui::HistorySettings', 'Policy')
+        settings = doc.addObject('LamynusGui::HistorySettings', 'Policy')
         settings.BrokenHistoryWarning = False
         a = doc.addObject('Part::Feature', 'A')
         b = doc.addObject('Part::Feature', 'B')
         a.Shape = Part.makeLine(App.Vector(), App.Vector(5,0,0))
         b.Shape = Part.makeLine(App.Vector(5,0,0), App.Vector(10,0,0))
-        child = doc.addObject('OpenMatrix9Gui::HistoryJoin', 'Join')
+        child = doc.addObject('LamynusGui::HistoryJoin', 'Join')
         child.Parents = [a,b]
         child.Recorded = True
         doc.recompute()
@@ -65,7 +65,7 @@ def run():
         settings.Update = True
         doc.recompute()
         check('Update resumes while Record remains Off', abs(child.Shape.Length-20)<1e-7 and not child.HistoryDirty)
-        invalid = doc.addObject('OpenMatrix9Gui::HistoryJoin', 'MissingParents')
+        invalid = doc.addObject('LamynusGui::HistoryJoin', 'MissingParents')
         invalid.Shape = Part.makeLine(App.Vector(), App.Vector(1,0,0))
         invalid.Recorded = True
         doc.recompute()

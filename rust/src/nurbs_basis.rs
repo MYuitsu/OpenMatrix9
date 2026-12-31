@@ -1,6 +1,6 @@
 //! Shared, allocation-free validation of native distinct-knot NURBS bases.
 //!
-//! Limits are an explicit OM9 caller policy, not the generated spline limits or
+//! Limits are an explicit Lamynus caller policy, not the generated spline limits or
 //! a guarantee that a backend supports every structurally valid basis. Native
 //! adapters must still enforce their integer ranges and kernel validity.
 

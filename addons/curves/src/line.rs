@@ -18,15 +18,15 @@
 //! - `Extension`: select a curve; the line continues its nearest end.
 //!
 //! Curves and surfaces are taken from the selection (select, or have them selected before).
-//! Where Matrix uses the pick location on the curve, OM9 asks for one more pick near the
+//! Where Matrix uses the pick location on the curve, Lamynus asks for one more pick near the
 //! wanted point. A typed number is the line's length.
 use crate::pick::{CurveRef, SurfRef};
 use crate::{load, number_of, on_plane, save, yes};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, Want, add, cross, dist, dot, fmt, norm,
     parse_number, scale, sub, unit,
 };
-use om9_addon_geom as g;
+use lamynus_addon_geom as g;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Default)]
@@ -571,7 +571,7 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::{Plane, Selected};
+    use lamynus_addon_abi::session::{Plane, Selected};
 
     fn ev(input: Input, state: &serde_json::Value, sel: Vec<Selected>) -> Event {
         Event {

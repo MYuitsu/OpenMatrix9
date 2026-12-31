@@ -1,5 +1,5 @@
-use openmatrix9_rust::geometry_contract::*;
-use openmatrix9_rust::native_rebuild_capability::{Request,Stage};
+use lamynus_rust::geometry_contract::*;
+use lamynus_rust::native_rebuild_capability::{Request,Stage};
 
 fn request()->Request{Request{stage:Stage::Construct,input_count:1,point_count:8,degree:3,
     delete_input:true,current_layer:false,preview:false,closed:false}}
@@ -64,6 +64,6 @@ fn previous_inspection_exchange_edit_and_surface_policies_remain_available(){
     assert!(operation_capability(OperationId::NativeEdit,RepresentationKind::Curve,
         OperationOptions::NativeEdit{kind:1,flags:4,mode:0}).is_ok());
     assert!(operation_capability(OperationId::EditSurface,RepresentationKind::Curve,
-        OperationOptions::NativeSurface(openmatrix9_rust::native_surface_capability::Request::new(
-            openmatrix9_rust::surface::Kind::Loft,Stage::Construct,2))).is_ok());
+        OperationOptions::NativeSurface(lamynus_rust::native_surface_capability::Request::new(
+            lamynus_rust::surface::Kind::Loft,Stage::Construct,2))).is_ok());
 }

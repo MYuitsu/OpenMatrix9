@@ -17,13 +17,13 @@
 #include <ostream>
 #include <streambuf>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 struct Summary {std::uint32_t status,reserved;std::size_t needed;};
 static_assert(sizeof(Summary)==16&&alignof(Summary)==8);
-extern "C" Summary om9_prepared_result_json(const std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
-extern "C" std::size_t om9_prepared_master_limit();
-extern "C" unsigned om9_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" Summary lamynus_prepared_result_json(const std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
+extern "C" std::size_t lamynus_prepared_master_limit();
+extern "C" unsigned lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
 class BoundedBuffer final:public std::streambuf {
     std::string bytes;
     std::size_t limit;
@@ -42,7 +42,7 @@ public:
     const std::string& value()const{return bytes;}
 };
 QString nativeMaster(const TopoDS_Shape& shape){
-    BoundedBuffer buffer(om9_prepared_master_limit());std::ostream stream(&buffer);
+    BoundedBuffer buffer(lamynus_prepared_master_limit());std::ostream stream(&buffer);
     stream.imbue(std::locale::classic());stream.exceptions(std::ios::badbit|std::ios::failbit);
     // Existing OCCT serializer retains the complete native CAD tree. Mesh cache
     // and normals are intentionally excluded; this is not a 3DM conversion.
@@ -61,7 +61,7 @@ QByteArray preparedCadNativeMasterDigest(const TopoDS_Shape& shape){
     // only in privately copied topology; shared curve/surface data are read-only.
     const auto summary=ThreeDm::InputTree::validate(shape);
     if(summary.nodes>std::numeric_limits<std::size_t>::max()/2||summary.bytes>std::numeric_limits<std::size_t>::max()/2
-        ||om9_prepared_cad_budget(0,0,summary.nodes*2,summary.bytes*2))throw std::runtime_error("InvalidBasis: native CAD master normalization budget");
+        ||lamynus_prepared_cad_budget(0,0,summary.nodes*2,summary.bytes*2))throw std::runtime_error("InvalidBasis: native CAD master normalization budget");
     // Strip root Location on a value wrapper before copying. OCCT Copy expands
     // cumulative locations; stripping afterwards retains datum-chain identity
     // from the old root in descendant locations despite equal numeric frames.
@@ -107,10 +107,10 @@ QJsonObject preparedGeometryResult(QJsonObject snapshot,const QJsonObject& valid
     QJsonObject request{{"snapshot",snapshot},{"input_identity",identity},{"validation",validation}};
     if(!operationContext.isEmpty())request["operation_context"]=operationContext;
     const auto raw=QJsonDocument(request).toJson(QJsonDocument::Compact);
-    const auto query=om9_prepared_result_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size(),nullptr,0);
+    const auto query=lamynus_prepared_result_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size(),nullptr,0);
     if(query.status||query.reserved||!query.needed)throw PreparedCadFailure(query.status?query.status:7,operation.constData(),identity,"Rust rejected owned prepared CAD snapshot");
     QByteArray output(static_cast<qsizetype>(query.needed),'\0');
-    const auto copied=om9_prepared_result_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size(),reinterpret_cast<std::uint8_t*>(output.data()),output.size());
+    const auto copied=lamynus_prepared_result_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size(),reinterpret_cast<std::uint8_t*>(output.data()),output.size());
     if(copied.status||copied.reserved||copied.needed!=query.needed)throw PreparedCadFailure(copied.status?copied.status:7,operation.constData(),identity,"Rust rejected prepared result output buffer");
     QJsonParseError error;const auto parsed=QJsonDocument::fromJson(output,&error);
     if(error.error!=QJsonParseError::NoError||!parsed.isObject())throw PreparedCadFailure(7,operation.constData(),identity,"Invalid Rust prepared result JSON");

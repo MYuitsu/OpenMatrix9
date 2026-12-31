@@ -6,7 +6,7 @@
 #include <variant>
 #include <string>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 // transferObjectId is an untrusted native fact. Only an exact extended payload
 // binding may consume it; regular/native-only imports retain physical UUID IDs.
 struct ExchangeItem {std::string name,layer,sourceUuid,sourceClass,sourceRootUuid,representationIssue,transferObjectId;std::array<int,3> color{180,180,180};int wireDensity=1;double conversionSeconds=0;bool visible=true,locked=false,retained=false;std::variant<TopoDS_Shape,MeshData,ON_PointCloud> geometry;std::optional<NativeObjectLayerRow> ownState;QJsonObject conversionReport;};

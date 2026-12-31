@@ -8,10 +8,10 @@ import traceback
 import datetime
 
 ROOT = 'H:/FreeCAD-src/build'
-PROBE = ROOT + '/om9-dev/tests/rhino5_modeling_exchange.py'
-MANUAL = ROOT + '/om9-dev/tests/rhino5_modeling_manual.py'
-MODULE = ROOT + '/om9-modeling-sdk/bin/OpenMatrix9Gui.pyd'
-DOCUMENT_HELPER = ROOT + '/om9-dev/tests/rhino5_modeling_document.py'
+PROBE = ROOT + '/lamynus-dev/tests/rhino5_modeling_exchange.py'
+MANUAL = ROOT + '/lamynus-dev/tests/rhino5_modeling_manual.py'
+MODULE = ROOT + '/lamynus-modeling-sdk/bin/LamynusGui.pyd'
+DOCUMENT_HELPER = ROOT + '/lamynus-dev/tests/rhino5_modeling_document.py'
 
 
 def digest(path):
@@ -20,7 +20,7 @@ def digest(path):
 
 
 def verified_directory(suite):
-    base = ROOT + '/om9-dev/build/' + suite + '-1'
+    base = ROOT + '/lamynus-dev/build/' + suite + '-1'
     candidates = []
     for name in os.listdir(base):
         report_path = os.path.join(base, name, 'results.json')
@@ -75,7 +75,7 @@ def run(only_names=None, include_acceptance=False):
     import Rhino
     import System
     output = None
-    previous_output = os.environ.get('OM9_RHINO5_OUTPUT')
+    previous_output = os.environ.get('LAMYNUS_RHINO5_OUTPUT')
     launch = {'launch_mode': 'manual-user-started', 'ok': False,
               'utc': datetime.datetime.utcnow().isoformat() + 'Z'}
     try:
@@ -103,8 +103,8 @@ def run(only_names=None, include_acceptance=False):
             json.dump(config, stream, indent=2)
         with open(os.path.join(output, 'owned-pid.txt'), 'w') as stream:
             stream.write(str(pid))
-        Rhino.RhinoApp.WriteLine('OpenMatrix9 Rhino5 test output: ' + output)
-        os.environ['OM9_RHINO5_OUTPUT'] = output
+        Rhino.RhinoApp.WriteLine('Lamynus Rhino5 test output: ' + output)
+        os.environ['LAMYNUS_RHINO5_OUTPUT'] = output
         scope = {'__name__': '__main__', '__file__': PROBE}
         execfile(PROBE, scope, scope)
         report_path = os.path.join(output, 'rhino5-results.json')
@@ -123,9 +123,9 @@ def run(only_names=None, include_acceptance=False):
         Rhino.RhinoApp.WriteLine(launch['error'])
     finally:
         if previous_output is None:
-            os.environ.pop('OM9_RHINO5_OUTPUT', None)
+            os.environ.pop('LAMYNUS_RHINO5_OUTPUT', None)
         else:
-            os.environ['OM9_RHINO5_OUTPUT'] = previous_output
+            os.environ['LAMYNUS_RHINO5_OUTPUT'] = previous_output
         if output:
             with open(os.path.join(output, 'manual-launch.json'), 'w') as stream:
                 json.dump(launch, stream, indent=2)

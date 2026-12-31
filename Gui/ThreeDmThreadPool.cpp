@@ -9,7 +9,7 @@
 #ifdef _WIN32
 #include <Windows.h>
 #endif
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 std::recursive_mutex& sdkArchiveMutex(){static std::recursive_mutex mutex;return mutex;}
 unsigned availableCpuThreads(){
     auto count=QThread::idealThreadCount();unsigned n=count>0?count:1;

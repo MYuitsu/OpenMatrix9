@@ -1,9 +1,9 @@
 """Concrete Compound contents must satisfy the existing curve-only reader."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'module':OpenMatrix9Gui.__file__,'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'module':LamynusGui.__file__,'diagnostics':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def enter(text):
     console.setFocus()
@@ -24,8 +24,8 @@ def rejection(name,shape,code):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents()
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         rejection('CompoundFace',Part.makeCompound([Part.makePlane(2,3)]),'UnsupportedRepresentation')
         rejection('Disconnected',Part.makeCompound([
             Part.makeLine(App.Vector(0,0,0),App.Vector(1,0,0)),
@@ -34,11 +34,11 @@ def run():
         source=doc.addObject('Part::Feature','ConnectedCompound')
         source.Shape=Part.makeCompound([Part.makePolygon([App.Vector(0,0,0),App.Vector(1,1,0),App.Vector(3,1,0)])]);doc.recompute()
         before=source.Shape.exportBrepToString();Gui.Selection.clearSelection();Gui.Selection.addSelection(source);enter('Rebuild')
-        dialog=Gui.getMainWindow().findChild(QtWidgets.QDialog,'OM9RebuildDialog')
+        dialog=Gui.getMainWindow().findChild(QtWidgets.QDialog,'LamynusRebuildDialog')
         check('connected Compound remains a supported concrete source',dialog is not None and dialog.isVisible())
         if dialog is None:raise RuntimeError('Connected Compound failed to open existing Rebuild')
-        dialog.findChild(QtWidgets.QCheckBox,'OM9RebuildDeleteInput').setChecked(False)
-        dialog.findChild(QtWidgets.QPushButton,'OM9RebuildOK').click();QtWidgets.QApplication.processEvents()
+        dialog.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput').setChecked(False)
+        dialog.findChild(QtWidgets.QPushButton,'LamynusRebuildOK').click();QtWidgets.QApplication.processEvents()
         check('connected Compound rebuild uses existing native solver and preserves source',len(doc.Objects)==2 and source.Shape.exportBrepToString()==before and doc.Objects[-1].Shape.isValid())
         report['ok']=all(c['passed'] for c in report['checks'])
     except Exception:report['ok']=False;report['error']=traceback.format_exc()

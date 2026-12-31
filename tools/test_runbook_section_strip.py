@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import apply_matrix_ref_supplements as A  # noqa: E402
 import matrix_ref_crosswalk as cw  # noqa: E402
@@ -21,7 +21,7 @@ SAMPLE = (
     "## 7. Nghiệm thu và dừng\n\nnội dung cũ\n\n"
     f"{A.RUNBOOK_HEADING}\n\nphần tham chiếu phải bị thay\n\n"
     "## Code mẫu / thuật toán mẫu (sketch, không phải bằng chứng)\n\n"
-    "```rust\nfn om9_x() {}\n```\n"
+    "```rust\nfn lamynus_x() {}\n```\n"
 )
 
 checks = []

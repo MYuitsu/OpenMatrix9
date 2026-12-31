@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-MILESTONES = ROOT / "OM9_Milestones"
+MILESTONES = ROOT / "Lamynus_Milestones"
 CATALOG_PATH = ROOT / "docs/analysis/matrix-command-layers.json"
 REPORT_PATH = ROOT / "docs/analysis/matrix-l4-parameter-coverage.md"
 MILESTONE_DIRS = ["M03", "M04", "M05", "M06", "M07"]
@@ -213,7 +213,7 @@ def relative(path: Path) -> str:
 
 
 def milestone_relative(path: Path) -> str:
-    return relative(path).removeprefix("OM9_Milestones/")
+    return relative(path).removeprefix("Lamynus_Milestones/")
 
 
 def match_l3(title: str) -> tuple[str, str, str | None] | None:
@@ -450,7 +450,7 @@ def next_l4(host: dict[str, Any], menu: str, command: str) -> tuple[int, str, st
             seq = int(match.group(1)) if match else 0
             if child_file.is_absolute():
                 folder = child_file.parent
-            elif child_file.parts and child_file.parts[0] == "OM9_Milestones":
+            elif child_file.parts and child_file.parts[0] == "Lamynus_Milestones":
                 folder = (ROOT / child_file).parent
             else:
                 folder = (MILESTONES / child_file).parent
@@ -501,7 +501,7 @@ def build_contract(l3: dict[str, Any], l4s: list[dict[str, Any]], l3_path: Path,
     else:
         inline_mode = "DOMAIN_COMMAND_INLINE"
     interaction = {
-        "schema": "om9.command_inline.v1",
+        "schema": "lamynus.command_inline.v1",
         "mode": inline_mode,
         "handler": "Controller::submit",
         "prompt_source": "owner_current_value_snapshot",
@@ -516,7 +516,7 @@ def build_contract(l3: dict[str, Any], l4s: list[dict[str, Any]], l3_path: Path,
         "option_count": len(records),
     }
     return {
-        "schema": "om9.parameter_contract.v1",
+        "schema": "lamynus.parameter_contract.v1",
         "status": status,
         "interaction": interaction,
         "catalog": None
@@ -541,7 +541,7 @@ def build_ref(contract: dict[str, Any], l3_path: Path) -> dict[str, Any]:
     catalog = contract.get("catalog") or {}
     interaction = contract.get("interaction") or {}
     return {
-        "schema": "om9.parameter_contract.ref.v1",
+        "schema": "lamynus.parameter_contract.ref.v1",
         "status": contract["status"],
         "interaction": {
             "mode": interaction.get("mode", "COMMAND_INLINE"),
@@ -608,7 +608,7 @@ def make_l4(host: dict[str, Any], l4_id: str, title: str, contract: dict[str, An
         "preconditions": {
             "milestone": f"{l3.get('milestone', 'M03')} prior gates and existing menu-binding L4 verified",
             "required_l4_verified_ids": [child_id for child_id in child_ids if child_id != l4_id],
-            "technical_environment": "Real OpenMatrix9 fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
+            "technical_environment": "Real Lamynus fork, pinned QymCAD audit checkout, Rust/OCCT toolchain, test fixtures",
             "owners": ((template or {}).get("preconditions") or {}).get("owners", [])
             if isinstance((template or {}).get("preconditions"), dict)
             else [],
@@ -640,7 +640,7 @@ def make_l4(host: dict[str, Any], l4_id: str, title: str, contract: dict[str, An
                 "One shared CommandOptionInterface/formatter serves menu, CMD, inline keyboard and click paths.",
                 "Shortcut resolution is full name first, then a unique already-advertised stage accelerator; conflicts do not get a fabricated initial.",
             ],
-            "suggested_commands": ["git rev-parse HEAD", "cargo test -p om9-app --test curve_menu"],
+            "suggested_commands": ["git rev-parse HEAD", "cargo test -p lamynus-app --test curve_menu"],
             "commands_not_executed": True,
         },
         "acceptance": {
@@ -743,7 +743,7 @@ def make_m04_l4(host: dict[str, Any], l4_id: str, title: str, contract: dict[str
                 ],
                 "task_specific_acceptance": task_acceptance,
                 "test_hint": l4_id.lower().replace("-", "_"),
-                "commands_not_run": ["git rev-parse HEAD", "cargo test -p om9-app"],
+                "commands_not_run": ["git rev-parse HEAD", "cargo test -p lamynus-app"],
                 "commands_recommendation": "Owner tests must be identified locally before execution.",
             },
         }
@@ -751,7 +751,7 @@ def make_m04_l4(host: dict[str, Any], l4_id: str, title: str, contract: dict[str
     data.pop("implementation_sample_guide", None)
     if "implementation_samples" in data:
         data["implementation_samples"] = {
-            "schema": "om9.l4.implementation_samples.v1",
+            "schema": "lamynus.l4.implementation_samples.v1",
             "status": "author_skeleton_untrusted",
             "samples": [],
         }

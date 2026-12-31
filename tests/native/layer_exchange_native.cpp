@@ -3,7 +3,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <filesystem>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static int checks=0;
 static void check(bool value,const char* message){++checks;if(!value)throw std::runtime_error(message);}
 static const NativeLayerRow& at(const NativeLayerTable& table,const std::string& path){
@@ -30,7 +30,7 @@ int main(){try{
     a.m_uuid=ON_nil_uuid;a.m_name=L"ByObject locked point";a.m_color=ON_Color(77,88,99);
     a.SetColorSource(ON::color_from_object);a.SetMode(ON::locked_object);
     check(!source.AddModelGeometryComponent(&geometry,&a).IsEmpty(),"ByObject native geometry");
-    const auto directory=std::filesystem::path(OM9_LAYER_FIXTURES);std::filesystem::create_directories(directory);
+    const auto directory=std::filesystem::path(LAMYNUS_LAYER_FIXTURES);std::filesystem::create_directories(directory);
     auto original=directory/"native-source.3dm";check(source.Write(original.c_str(),5,nullptr),"native source v5 write");
     ONX_Model read;check(read.Read(original.c_str(),nullptr),"native source v5 read");
     auto table=readNativeLayerTable(read);auto objects=readNativeObjectLayers(read,true);
@@ -40,18 +40,18 @@ int main(){try{
     check(at(table,"Slot 31").rgb==std::array<unsigned char,3>{41,131,179},"empty palette RGB preserved");
     check(table.activeId==at(table,"Slot 2").id,"native current layer retained");
     auto rust=createNativeLayerSnapshot(table,objects,"native-source",0);
-    Om9LayerEffective effective{};
-    auto id=Om9LayerByteView{reinterpret_cast<const unsigned char*>(objects[0].id.data()),objects[0].id.size()};
-    check(om9_layer_snapshot_effective(rust.get(),id,&effective)==0,"native facts validate in Rust");
+    LamynusLayerEffective effective{};
+    auto id=LamynusLayerByteView{reinterpret_cast<const unsigned char*>(objects[0].id.data()),objects[0].id.size()};
+    check(lamynus_layer_snapshot_effective(rust.get(),id,&effective)==0,"native facts validate in Rust");
     check(effective.locked&&effective.rgb[0]==44,"effective parent lock and child color");
     check(!objects[0].locked&&objects[1].locked,"object own locks stay distinct");
     check(objects[1].colorSource==2&&objects[1].rgb==std::array<unsigned char,3>{77,88,99},"ByObject source preserved");
     auto json=nativeLayerSnapshotJson(rust.get());
     check(json.find("vertices")==std::string::npos&&json.find("brep")==std::string::npos,"metadata codec does not serialize geometry");
-    auto decoded=nativeLayerSnapshotFromJson(json);Om9LayerCounts counts{};
-    check(om9_layer_snapshot_counts(decoded.get(),&counts)==0&&counts.layer_count==33&&counts.object_count==2,"native Rust JSON keeps full palette and object records");
-    Om9LayerEffective decodedEffective{};
-    check(om9_layer_snapshot_effective(decoded.get(),id,&decodedEffective)==0&&decodedEffective.locked&&decodedEffective.rgb[0]==44,"native JSON roundtrip keeps local/effective separation");
+    auto decoded=nativeLayerSnapshotFromJson(json);LamynusLayerCounts counts{};
+    check(lamynus_layer_snapshot_counts(decoded.get(),&counts)==0&&counts.layer_count==33&&counts.object_count==2,"native Rust JSON keeps full palette and object records");
+    LamynusLayerEffective decodedEffective{};
+    check(lamynus_layer_snapshot_effective(decoded.get(),id,&decodedEffective)==0&&decodedEffective.locked&&decodedEffective.rgb[0]==44,"native JSON roundtrip keeps local/effective separation");
     bool truncated=false;try{auto broken=nativeLayerSnapshotFromJson(json.substr(0,json.size()-1));}catch(const std::exception&){truncated=true;}
     check(truncated,"native JSON truncated metadata rejected before commit");
     ONX_Model palette;palette.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
@@ -63,7 +63,7 @@ int main(){try{
     check(again.rows.size()==33,"palette-only keeps empty slots");
     check(at(again,"Slot 0").locked&&!at(again,"Slot 0::Detail").locked,"local nested state roundtrip");
     check(at(again,"Slot 31").rgb==at(table,"Slot 31").rgb,"empty palette exact color roundtrip");
-    // Getters do not expose unset presence; OM9's versioned per-layer witness
+    // Getters do not expose unset presence; Lamynus's versioned per-layer witness
     // keeps exact presence on unchanged native roundtrips, never stale state.
     {auto exact=table;exact.rows[0].persistentLocked=true;
     auto childRow=std::find_if(exact.rows.begin(),exact.rows.end(),[](const auto& row){return row.path=="Slot 0::Detail";});
@@ -78,7 +78,7 @@ int main(){try{
     auto edited=const_cast<ON_Layer*>(ON_Layer::Cast(reference.ModelComponent()));edited->SetLocked(true);
     auto editedRead=readNativeLayerTable(witnessRead);
     check(at(editedRead,"Slot 0::Detail").locked&&at(editedRead,"Slot 0::Detail").persistentLocked==std::optional<bool>(true),"native layer edit overrides old presence witness");
-    edited->SetUserString(L"OpenMatrix9.LayerPersistent.v1",L"malformed");bool corrupt=false;
+    edited->SetUserString(L"Lamynus.LayerPersistent.v1",L"malformed");bool corrupt=false;
     try{readNativeLayerTable(witnessRead);}catch(const std::exception&){corrupt=true;}
     check(corrupt,"malformed supplied presence witness is rejected");}
     auto invalid=table;invalid.rows.back().parentId="nonexistent-parent";

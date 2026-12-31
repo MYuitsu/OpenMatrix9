@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // These fixtures catch wrong frame composition, gesture timing and atomic errors.
-use openmatrix9_rust::gumball::*;
-use openmatrix9_rust::{core_objects::Stamp, geometry_frame::IDENTITY};
+use lamynus_rust::gumball::*;
+use lamynus_rust::{core_objects::Stamp, geometry_frame::IDENTITY};
 
 fn begin(handle: Handle) -> BeginContext {
     BeginContext {
@@ -402,11 +402,11 @@ fn both_relocate_aliases_share_one_command() {
         "RelocateGumball",
         "GumballRelocate",
         "_GumballRelocate",
-        "OM9_RelocateGumball",
+        "LAMYNUS_RelocateGumball",
     ] {
         assert_eq!(kind(n), Some(CommandKind::Relocate));
     }
-    assert_eq!(command("InfoSettingsGumballON"), Some("OM9_Gumball"));
+    assert_eq!(command("InfoSettingsGumballON"), Some("LAMYNUS_Gumball"));
 }
 #[test]
 fn relocate_auto_axes_follow_captured_cplane() {

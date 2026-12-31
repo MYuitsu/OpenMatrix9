@@ -10,13 +10,14 @@ Nối chuyển tiếp chỉnh được (Rhino BlendCrv): chọn hai đầu, ch�
 
 ## Cách dùng
 
-1. Chọn gần hai đầu đường cần nối.
-2. Kéo tay nắm, giữ Shift để chỉnh hai phía cùng lúc hoặc Alt để đổi hướng tiếp tuyến. Nhấn Enter hoặc nhấp phải để tạo đường nối.
+1. Nhấp gần đầu cần nối trên mỗi đường. Chọn Edges để nhấp cạnh, Point để đặt điểm hoặc Curves để trở lại chọn đường.
+2. Kéo tay nắm màu vàng để chỉnh độ phình. Giữ Shift để chỉnh cả hai đầu hoặc Alt để đổi hướng. Nhấp phải hoặc nhấn Enter để tạo đường nối.
 
 ## Tuỳ chọn (lệnh phụ)
 
-- Continuity1/Continuity2=Position/Tangency/Curvature/G3/G4 (mặc định Curvature).
-- Flip1/Flip2: đảo hướng ở đầu đó.
-- Bulge1/Bulge2: độ phình, cũng có thể kéo tay nắm.
-- Join: nối đường nối với hai đường cong.
-- Ctrl+Shift và nhấp để chọn cạnh BRep. Khi nối có cạnh, Join tạo đường mới và giữ nguyên khối.
+- Continuity1 và Continuity2 nhận Position, Tangency, Curvature, G3 hoặc G4. Đầu chỉ có vị trí không có tay nắm tiếp tuyến.
+- Flip1 và Flip2 đổi sang đầu kia của đường hở. Reset đặt lại độ phình và hướng đã kéo.
+- Bulge1 và Bulge2 đặt độ phình bằng số. ShowCurvature bật đồ thị độ cong khi xem trước.
+- Trim cắt đường hở tại vị trí đã nhấp. Chọn trước cả đường sẽ dùng đầu mút.
+- Join ghép đường nối và đường nguồn. Khi chọn cạnh BRep, Join tạo đường mới và giữ nguyên khối.
+- Bật Record History để đường nối riêng cập nhật khi di chuyển đường nguồn có hình học chính xác. Liên kết này cần hai đường độc lập.

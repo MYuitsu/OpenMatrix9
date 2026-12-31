@@ -1,4 +1,4 @@
-use openmatrix9_rust::core_mouse::{Action, action, moved, selection_hit};
+use lamynus_rust::core_mouse::{Action, action, moved, selection_hit};
 
 #[test]
 fn rhino_navigation_and_matrix_override_keep_selection_clicks() {

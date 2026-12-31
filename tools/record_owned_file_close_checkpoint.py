@@ -28,7 +28,7 @@ def main():
         assert digest(ROOT / row["binary"]["path"]) == row["binary"]["sha256"]
     baseline = json.loads((PACKAGE / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and digest(path) == row["sha256"]
     passed, focused = receipt["workspace_passed"], receipt["focused_tests"]
     meta = {
@@ -41,7 +41,7 @@ def main():
         "native_close_replay_checks": 11, "native_close_os_requests": 2,
         "native_close_replay_real_picker_cancels": 4,
         "native_file_regression_checks": 8, "native_regression_checks": [10, 13, 6],
-        "cold_om9_processes": receipt["cold_om9_processes"],
+        "cold_lamynus_processes": receipt["cold_lamynus_processes"],
         "native_successful_save_shutdown_verified": False,
         "native_discard_widget_shutdown_verified": False,
         "full_feature_acceptance": False, "new_sdk_geometry_jobs": 0,
@@ -61,7 +61,7 @@ implicitly cancel that other operation or queue a new shutdown decision.
 
 Discard approves shutdown without replacing the document, clearing its draft,
 changing geometry/selection/views or publishing Undo. Save approves only after
-the supported `.om9` archive is accepted; first Save uses the native chooser,
+the supported `.lamynus` archive is accepted; first Save uses the native chooser,
 known-path Save retains the path. Failed output and canceled chooser keep the
 window and prior state. `CloseReady` retains the captured operation token until
 native shutdown and is revalidated before every Close command/close event.
@@ -103,7 +103,7 @@ synthetic input. Fresh passing evidence retains its own source/binary hashes.
 
 Format, warning-strict all-target Clippy, workspace, release build and five
 native replays pass sequentially with Cargo `-j2`. Layers regressions pass
-10 modal plus13 other checks, viewport-menu6 checks; seven bounded cold OM9
+10 modal plus13 other checks, viewport-menu6 checks; seven bounded cold Lamynus
 children exit with zero active processes. Receipt hashes bind source, executable
 and immutable per-replay screenshots. Independent read-only review found no
 Important/Critical defect in the product close flow; reviewers ran no build,
@@ -132,7 +132,7 @@ count remains unknown; all unclosed packages are retained.
         data = json.loads(path.read_text(encoding="utf-8"))
         for fid in IDS:
             feature = next(row for row in data if row["id"] == fid) if isinstance(data, list) else data[fid]
-            assert feature["implementation_status"] == "not_implemented_on_standalone_om9"
+            assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
             feature["standalone_file_close_evidence"] = meta
             if name == "FEATURES.json": specs.append(feature["spec_path"])
         write(path, data)
@@ -146,7 +146,7 @@ count remains unknown; all unclosed packages are retained.
     append(ROOT / "README.en.md", note.replace("../../../" + REPORT, REPORT))
     append(ROOT / "docs/standalone-foundation.md", note.replace("../../../" + REPORT, "../" + REPORT))
     append(ROOT / "README.md", MARKER + f"\n\nĐã nối [luồng đóng cửa sổ khi chưa lưu]({REPORT}) qua Save/Discard/Cancel, kể cả nhánh thu nhỏ cửa sổ. {passed} test workspace;2 yêu cầu WM_CLOSE thật và4 dialog Windows hủy sạch trong replay mới. Lưu lỗi hoặc hủy giữ tài liệu/bản nháp/cửa sổ. Goal đầy đủ vẫn đang thực hiện; chọn/lưu/mở thành công qua OS, startup, teardown/budgets/persistence/.3dm và các gate đầy đủ còn mở.")
-    path = ROOT / "docs/openmatrix9-progress.json"
+    path = ROOT / "docs/lamynus-progress.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     item = next(row for row in data["items"] if row.get("key") == "rcore00-standalone-foundation")

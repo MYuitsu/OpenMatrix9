@@ -6,8 +6,8 @@
   "oracle": "Chuyển mode không thay đổi document dirty/undo journal",
   "expected": "No document mutation, no invented gem material, no disabled category hiding model geometry, and a safe schema fallback.",
   "evidence": [
-    "om9-app display_modes: 3 passed",
-    "om9-app viewport_title_menu: 18 passed"
+    "lamynus-app display_modes: 3 passed",
+    "lamynus-app viewport_title_menu: 18 passed"
   ],
   "status": "PASS"
 }

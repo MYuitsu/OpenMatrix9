@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus Layers Contract"
+  short_description: "Approved layer gestures, visibility and ownership rules"
+  default_prompt: "Use $lamynus-layers-contract to implement the approved Layers gestures in standalone Lamynus using milestone contracts and the Matrix9 UI contract."

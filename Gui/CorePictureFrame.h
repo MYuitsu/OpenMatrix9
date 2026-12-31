@@ -8,7 +8,7 @@
 #include <cstddef>
 namespace App {class Document;}
 class SoSeparator;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CorePictureFrame final:public QObject {
 public:
     static CorePictureFrame& instance();

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 using Point=std::array<double,3>;
 double number(PyObject* o,const char* key){Ref v(PyObject_GetAttrString(o,key));double d=PyFloat_AsDouble(v.value);if(PyErr_Occurred()||!std::isfinite(d))throw std::runtime_error("Invalid curve coordinate");return d;}
@@ -37,7 +37,7 @@ Projected projected(const EditShape& edge,std::size_t source,const EditProjectio
     return {edge,bs,curve,flat,source,{number(edge->value,"FirstParameter"),number(edge->value,"LastParameter")}};
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 EditShape joinEditCurves(PyObject* list,double tolerance){
     Ref part(PyImport_ImportModule("Part"));EditShapes edges;std::vector<Point> ends;
     for(Py_ssize_t i=0;i<PySequence_Size(list);++i){auto e=owned(PySequence_GetItem(list,i));Ref c(PyObject_GetAttrString(e->value,"Curve"));auto a=value(c.value,number(e->value,"FirstParameter")),b=value(c.value,number(e->value,"LastParameter"));edges.push_back(e);ends.push_back(point(a.value));ends.push_back(point(b.value));}

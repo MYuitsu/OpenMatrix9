@@ -1,14 +1,14 @@
 # Associative history contract (G00-05)
 
-## 1. Cái đã có trong OM9
+## 1. Cái đã có trong Lamynus
 
-`om9-core::history` (Tolerance, Recipe, HistoryGraph, EvaluationState) và `history_ops`
+`lamynus-core::history` (Tolerance, Recipe, HistoryGraph, EvaluationState) và `history_ops`
 (`stale_recipes`, `mark_stale`, `plan_recompute`, `mark_clean`, `mark_failed`, `detach`, `freeze`,
 `state_counts`). `EvaluationState` phân biệt `Clean/Dirty/Pending/Unresolved/Failed/Detached`.
 
 ## 2. Mapping QymCAD ↔ Matrix Builder
 
-| QymCAD | OM9 | Ghi chú |
+| QymCAD | Lamynus | Ghi chú |
 | --- | --- | --- |
 | operation timeline (`qymcad-part`, `regenerate`) | `HistoryGraph` + `Recipe` | mỗi recipe là một bước, thứ tự tất định |
 | naming bridge 4 quy tắc (`naming.rs`) | cần port sang `history_ops`/naming service | mảnh split đặt theo face cha; seam theo hàng xóm; còn lại theo vị trí; cạnh theo cặp face |

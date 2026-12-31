@@ -5,10 +5,10 @@ the opt-in host API is absent. It is recorded, never treated as opt-in evidence.
 """
 import json, os, traceback
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, OpenMatrix9Gui as OM
+import FreeCAD as App, FreeCADGui as Gui, LamynusGui as OM
 from PySide6 import QtCore
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'module': OM.__file__, 'checks': [], 'observations': []}
 owned_documents = []
 

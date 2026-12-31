@@ -2,7 +2,7 @@
 #include <cmath>
 #include <memory>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 // A detached clone must not implicitly resolve private references, clone opaque
 // dependency-bearing userdata or exceed the native editor's resource limits.

@@ -1,0 +1,300 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-15",
+  "milestone": "M06",
+  "title": "02-febe-prong-channel-metal-and-bead-settings",
+  "planning_state": "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN",
+  "scope": "Prong/Channel/Metal Piece/Bead settings",
+  "source_original_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-15",
+    "milestone_id": "M06",
+    "module_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/15-febe-prong-channel-metal-and-bead-settings/",
+    "scope": "Prong/Channel/Metal Piece/Bead settings",
+    "exclude": "Phải dùng chung input gems và output geometry.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          468,
+          497
+        ],
+        "pdf_pages_1based": [
+          242,
+          271
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-04-10",
+      "OM9-L2-04-14"
+    ],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M06-UI",
+    "l3_count": 10,
+    "l3_catalog_path": "specs/06-ms06-settings-and-prongs/02-febe-prong-channel-metal-and-bead-settings/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-15-001",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-001 - Prong Builder Gem Line/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-002",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-002 - Prong Editor Selected/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-003",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-003 - Prong On Surface/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-004",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-004 - Metal Piece From Gems/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-005",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-005 - Channel Border Curve/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-006",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-006 - Bead On Curve Milgrain/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-007",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-007 - Bead On Surface/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-008",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-008 - Pull Object To Rail Setting/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-009",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-009 - Setting Row End Modes And Prong Spacing/l3.json",
+      "target_implementation_milestone": "M06"
+    },
+    {
+      "id": "OM9-L3-04-15-010",
+      "file": "M06 - Settings and Prongs/L2-04-15 - 02-febe-prong-channel-metal-and-bead/L3-010 - Settings Associative Edit And Mass/l3.json",
+      "target_implementation_milestone": "M06"
+    }
+  ],
+  "l4_status": "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING",
+  "planned_l4_count_m06": 40,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-15",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M06",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Audit Rust service và evidence đúng L3; phần có xuất public adapter, phần thiếu triển khai shared service + SDK theo Gems/Settings/Cutters/Advanced Jewelry cùng lượt.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-15-001",
+      "OM9-L3-04-15-002",
+      "OM9-L3-04-15-003",
+      "OM9-L3-04-15-004",
+      "OM9-L3-04-15-005",
+      "OM9-L3-04-15-006",
+      "OM9-L3-04-15-007",
+      "OM9-L3-04-15-008",
+      "OM9-L3-04-15-009",
+      "OM9-L3-04-15-010"
+    ]
+  },
+  "implementation": {
+    "schema": "lamynus.l2_implementation.v1",
+    "recorded_at": "2026-10-27",
+    "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_OPEN",
+    "scope": "10 L3 command adapters over one shared settings domain: prongs, prong editor, surface prong, metal piece, channel border, bead on curve, bead on surface, pull to rail, row end modes and the settings mass read-out.",
+    "shared_input": "settings::gems::GemRow built from the gem owner's lamynus.gem records",
+    "shared_output": "prong/bead/metal bodies with the lamynus.settings.prong payload; mass through metal_weight",
+    "features": [
+      {
+        "l3": "OM9-L3-04-15-001",
+        "feature": "BuilderProngAdder",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-001/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-001/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-001/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-001/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-001/OM9-L4-15-001-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-002",
+        "feature": "BuilderProngEditor",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-002/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-002/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-002/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-002/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-002/OM9-L4-15-002-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-002/OM9-L4-15-002-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-003",
+        "feature": "BuilderProngOnSurface",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-003/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-003/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-003/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-003/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-003/OM9-L4-15-003-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-003/OM9-L4-15-003-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-004",
+        "feature": "BuilderMetalPiece",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-004/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-004/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-004/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-004/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-004/OM9-L4-15-004-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-004/OM9-L4-15-004-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-005",
+        "feature": "BuilderChannelBorderCurve",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-005/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-005/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-005/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-005/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-005/OM9-L4-15-005-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-005/OM9-L4-15-005-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-006",
+        "feature": "BuilderBeadOnCrv",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-006/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-006/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-006/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-006/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-006/OM9-L4-15-006-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-006/OM9-L4-15-006-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-007",
+        "feature": "BuilderBeadOnSurface",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-007/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-007/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-007/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-007/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-007/OM9-L4-15-007-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-007/OM9-L4-15-007-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-008",
+        "feature": "BuilderPullToRail",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-008/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-008/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-008/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-008/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-008/OM9-L4-15-008-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-008/OM9-L4-15-008-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-009",
+        "feature": null,
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-009/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-009/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-009/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-009/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-009/OM9-L4-15-009-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-009/OM9-L4-15-009-04.json"
+        ]
+      },
+      {
+        "l3": "OM9-L3-04-15-010",
+        "feature": "SettingsMass",
+        "evidence": [
+          "implementation/design/M06/OM9-L3-04-15-010/source_crosswalk.json",
+          "implementation/design/M06/OM9-L3-04-15-010/api.md",
+          "implementation/fixtures/M06/OM9-L3-04-15-010/positive.json",
+          "implementation/fixtures/M06/OM9-L3-04-15-010/negative.json",
+          "implementation/evidence/M06/OM9-L3-04-15-010/OM9-L4-15-010-03.json",
+          "implementation/evidence/M06/OM9-L3-04-15-010/OM9-L4-15-010-04.json"
+        ]
+      }
+    ],
+    "automated_evidence": {
+      "cargo check -p lamynus-core -j 2": 0,
+      "cargo check -p lamynus-app -j 2": 0,
+      "cargo test -p lamynus-core --lib settings:: -j 2": "90 passed",
+      "cargo test -p lamynus-core --test settings_family -j 2": "14 passed",
+      "cargo test -p lamynus-app --test settings_commands -j 2": "24 passed",
+      "cargo test -p lamynus-core -j 2": "781 passed across 70 suites",
+      "summary": "implementation/evidence/M06/OM9-L3-04-15-001/summary.json"
+    },
+    "manual_gate": {
+      "required": true,
+      "gate": "M06-UI",
+      "signed": false,
+      "note": "no human UI review is claimed; the dashboard keeps the 10 L3 at WIP until a reviewer signs"
+    },
+    "limitations": [
+      "4 Prongs Close builds the sheet's closer pair: both North-side prongs sit inside the 4 Prongs 0 spacing and stay two distinct prongs.",
+      "A selection without gem objects is refused: the builder consumes the shared gem row instead of guessing.",
+      "A tight row can put the facing prongs of two stones on one point; the builder merges that pair into one shared prong and reports merged_prongs rather than refusing the style.",
+      "Border=On consumes the last committed channel border; the app never re-derives a border from the row.",
+      "Corner smoothing is the documented 0..1 angle; the exact Matrix corner radius law is not verified.",
+      "Count and Spacing are alternatives: setting one clears the other, and the last bead sits on the end fraction.",
+      "Curve mode needs a curve: it follows the picked curve, or the committed channel border with Border=On; with neither it is a typed Missing('metal piece curve'), never a row-offset body.",
+      "Cutter features are committed as bodies but never weighed; the report counts them under excluded_cutters.",
+      "Drop is negative-up per the sheet wording; the UI still has to confirm the sign on the preview.",
+      "F4 direction falls back to world +Z at the world centre.",
+      "Only a selected circle rail is accepted; an arc or line rail returns a typed refusal.",
+      "SettingsMass is a text command without a toolbar slot; mass covers settings features committed in this session.",
+      "The base bead diameter is 1.0 mm (Lamynus engineering default); the sheet only gives the scale.",
+      "The editor rebuilds from the lamynus.settings.prong payload; a body without it is refused rather than re-derived.",
+      "These are command options, not a toolbar icon; the record says so instead of inventing an icon id."
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""Real Mesh component pointer picks in every native OM9 view."""
+"""Real Mesh component pointer picks in every native Lamynus view."""
 import json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Mesh
@@ -7,7 +7,7 @@ from pivy import coin
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'feature_ids': ['OM9-INFO-021']}
 
 def check(name, value):
@@ -21,9 +21,9 @@ def close(a, b):
 def run():
     doc = ui = None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module'] = native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('GumballMeshComponentPointer')
         doc.UndoMode = 1
         obj = doc.addObject('Mesh::Feature', 'NativeTriangle')
@@ -38,9 +38,9 @@ def run():
         ui.command('GumballAlignment World')
         ui.settle()
         area = window.findChild(QtWidgets.QMdiArea)
-        subs = {int(s.widget().property('om9ViewSlot')):s for s in area.subWindowList()
-                if s.widget().property('om9ViewSlot') is not None and
-                s.widget().property('om9DocumentName')==doc.Name}
+        subs = {int(s.widget().property('lamynusViewSlot')):s for s in area.subWindowList()
+                if s.widget().property('lamynusViewSlot') is not None and
+                s.widget().property('lamynusDocumentName')==doc.Name}
         check('four native Mesh pointer viewports exist', sorted(subs)==[0,1,2,3])
         view = Gui.activeDocument().activeView()
         # IDs are observed from the stored native topology, not presumed from
@@ -56,8 +56,8 @@ def run():
             if sub is None:
                 state = native.gumballState()
                 sub = next(s for s in area.subWindowList() if
-                           s.widget().property('om9ViewSlot')==state['source_slot'] and
-                           s.widget().property('om9DocumentName')==doc.Name)
+                           s.widget().property('lamynusViewSlot')==state['source_slot'] and
+                           s.widget().property('lamynusDocumentName')==doc.Name)
             return next(w for w in sub.widget().findChildren(QtWidgets.QGraphicsView)
                         if 'InventorViewer' in w.metaObject().className()).viewport()
         port = current_viewport()
@@ -67,7 +67,7 @@ def run():
 
         def highlight(count, expected):
             search = coin.SoSearchAction()
-            search.setName('OM9MeshComponentHighlight')
+            search.setName('LamynusMeshComponentHighlight')
             search.setInterest(coin.SoSearchAction.ALL)
             search.apply(view.getSceneGraph())
             roots = [p.getTail() for p in search.getPaths()]
@@ -174,9 +174,9 @@ def run():
                     if receiver==port and event.type()==QtCore.QEvent.MouseButtonPress:
                         diagnostic['qt_press']={'modifiers':event.modifiers().value,
                             'position':[event.position().x(),event.position().y()],
-                            'viewport_marker':bool(port.property('om9GumballViewport'))}
+                            'viewport_marker':bool(port.property('lamynusGumballViewport'))}
                     return False
-            # Focus reinstalls OM9's global mouse filter, which Qt moves first.
+            # Focus reinstalls Lamynus's global mouse filter, which Qt moves first.
             # Settle that transition before installing our independent observer
             # so it records the press before the native controller consumes it.
             port.setFocus()
@@ -200,7 +200,7 @@ def run():
                        press.get('modifiers')==modifiers and
                        diagnostic['state_after']['source_slot']==slot)
             # FreeCAD's default OldStyleElement resolution has no stock Mesh
-            # Edge/Vertex element names and drops the explicit OM9 identity.
+            # Edge/Vertex element names and drops the explicit Lamynus identity.
             # Observe native stored selection as the controller does.
             resolved_selected = Gui.Selection.getSelectionEx()
             diagnostic['resolved_selection'] = [(s.ObjectName,list(s.SubElementNames)) for s in resolved_selected]
@@ -236,7 +236,7 @@ def run():
             toward = center-world[ids[0]]
             toward.normalize()
             names = pointer(world[ids[0]] + toward*(pixel*1.5))
-            check_view('Ctrl Shift vertex click yields native point identity', names == ['OM9MeshVertex:%d'%ids[0]])
+            check_view('Ctrl Shift vertex click yields native point identity', names == ['LamynusMeshVertex:%d'%ids[0]])
             ui.command('GumballAlignment Object')
             state = native.gumballState()
             check_view('vertex origin is the actual placed Mesh point', state['alignment']==1 and
@@ -250,7 +250,7 @@ def run():
             inward = center-midpoint
             inward.normalize()
             names = pointer(midpoint + inward*(pixel*1.5))
-            check_view('Ctrl Shift edge click yields canonical endpoint identities', names == ['OM9MeshEdge:%d:%d'%(a,b)])
+            check_view('Ctrl Shift edge click yields canonical endpoint identities', names == ['LamynusMeshEdge:%d:%d'%(a,b)])
             ui.command('GumballAlignment Object')
             state = native.gumballState()
             check_view('edge frame uses placed midpoint and lower to higher native point IDs',

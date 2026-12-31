@@ -22,7 +22,7 @@ def digest(path):
 
 
 def main():
-    binary = digest(ROOT / "build/standalone-native/Release/om9-exchange-native.exe")
+    binary = digest(ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe")
     cpp = digest(ROOT / "native/native_exchange.cpp")
     header = digest(ROOT / "native/retained_merge.hpp")
     selected = json.loads((ROOT / "build/standalone-native" / BATCHES[0][-1]).read_text())

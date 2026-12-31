@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 struct _object;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct RetainedArchiveRecord {
     std::filesystem::path file;
     std::string sourceUuid,sourceClass,importNamespace;

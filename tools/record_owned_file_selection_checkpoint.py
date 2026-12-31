@@ -29,7 +29,7 @@ def main():
             if row.get(key): assert digest(ROOT / row[key]["path"]) == row[key]["sha256"]
     baseline = json.loads((PACKAGE / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and digest(path) == row["sha256"]
     passed, focused = receipt["workspace_passed"], receipt["focused_tests"]
     meta = {
@@ -43,7 +43,7 @@ def main():
         "original_and_seed_preservation_sha256_verified": True,
         "native_missing_replay_startup_verified": False,
         "native_regression_checks": [11, 8, 10, 13, 6],
-        "cold_job_owned_om9_processes": receipt["cold_om9_processes"],
+        "cold_job_owned_lamynus_processes": receipt["cold_lamynus_processes"],
         "additional_bounded_inspect_children": 2,
         "full_feature_acceptance": False, "new_sdk_geometry_jobs": 0,
     }
@@ -71,11 +71,11 @@ See Microsoft [SetFileName](https://learn.microsoft.com/en-us/windows/win32/api/
 and [GetResult](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifiledialog-getresult).
 
 The actual native replay authors a Point, invokes Save through CMD and obtains
-`selected.om9` through the real Windows dialog. Its archive equals the owned
-document. The audit makes an exact owned copy as existing `alternate.om9`, then
+`selected.lamynus` through the real Windows dialog. Its archive equals the owned
+document. The audit makes an exact owned copy as existing `alternate.lamynus`, then
 authors another Point and invokes SaveAs. Native dialog acceptance returns the
 alternate path but leaves both files and the active path unchanged until the
-owned OM9 Replace button is clicked. SHA256 captures require both copies equal
+owned Lamynus Replace button is clicked. SHA256 captures require both copies equal
 and non-null at seeding, both unchanged before Replace, original unchanged
 afterward/finally, and replaced alternate bytes different from the seed.
 Replace adopts alternate path after archive acceptance without adding geometry
@@ -140,7 +140,7 @@ unknown; all unclosed packages are retained.
         data = json.loads(path.read_text(encoding="utf-8"))
         for fid in IDS:
             feature = next(row for row in data if row["id"] == fid) if isinstance(data, list) else data[fid]
-            assert feature["implementation_status"] == "not_implemented_on_standalone_om9"
+            assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
             feature["standalone_file_selection_evidence"] = meta
             if name == "FEATURES.json": specs.append(feature["spec_path"])
         write(path, data)
@@ -151,7 +151,7 @@ unknown; all unclosed packages are retained.
     append(ROOT / "README.en.md", note.replace("../../../" + REPORT, REPORT))
     append(ROOT / "docs/standalone-foundation.md", note.replace("../../../" + REPORT, "../" + REPORT))
     append(ROOT / "README.md", MARKER + f"\n\nĐã kiểm chứng [chọn/lưu/mở tệp qua Windows thật]({REPORT}): {passed} test workspace,3 đường dẫn được Show/GetResult trả về, SaveAs sang tệp khác chỉ nhận đường dẫn sau Replace và giữ nguyên SHA256 tệp gốc. Tiến trình mới chạy --ui path giữ đúng dữ liệu/đường dẫn/tiêu đề và bốn viewport. Goal đầy đủ tiếp tục: persistence hoàn chỉnh/.3dm, missing-module startup, teardown/budgets/async và các gate đầy đủ còn mở.")
-    path = ROOT / "docs/openmatrix9-progress.json"
+    path = ROOT / "docs/lamynus-progress.json"
     data = json.loads(path.read_text(encoding="utf-8")); data["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     item = next(row for row in data["items"] if row.get("key") == "rcore00-standalone-foundation")
     for output in [RECEIPT, REPORT]:

@@ -1,6 +1,6 @@
 """Record the M00-M04 L4 reference-supplement crosswalk in the live ledger.
 
-Adds one requirements-only entry to docs/openmatrix9-progress.json
+Adds one requirements-only entry to docs/lamynus-progress.json
 (reference_updates) and documents the crosswalk in docs/validation.
 
 No implementation status is promoted and no private reference content is copied.
@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROGRESS = ROOT / "docs" / "openmatrix9-progress.json"
+PROGRESS = ROOT / "docs" / "lamynus-progress.json"
 REPORT = ROOT / "docs" / "validation" / "2026-10-15-l4-reference-supplements.md"
 ENTRY_ID = "m00-m07-l4-matrix9-rhino5-reference-supplements-2026-10-15"
 SUPERSEDED = {
@@ -58,7 +58,7 @@ runtime evidence:
   control and procedure identifiers plus export provenance - located through
   `ref/matrix` (private archive; `docs/private-reference-policy.md`).
 - `manual_reference_sheets`: the authored reference sheets already shipped inside
-  `OM9_Milestones/**/reference/text/*.md`. Each sheet transcribes one Matrix
+  `Lamynus_Milestones/**/reference/text/*.md`. Each sheet transcribes one Matrix
   manual section with its command path, option list and stated defaults, so this
   is where a Matrix command/option/default question is actually answered.
 
@@ -89,15 +89,15 @@ re-proves every overlay body (M05 126/126, M06 76/76) against its manifest.
 ## Locator caveat (read before using an anchor)
 
 `CORE_REFERENCE_INDEX.json` addresses its companion specs as
-`../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/*.md` and
+`../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/*.md` and
 `.../CAPABILITY_LOOKUP.json`. On 2026-10-15 this checkout has neither package:
-the v1 directory is deleted in the working tree and `OpenMatrix9_Codex_Spec_v2`
-is not present, so `docs/AGENTS.md`'s `../OpenMatrix9_Codex_Spec_v2` router
+the v1 directory is deleted in the working tree and `Lamynus_Codex_Spec_v2`
+is not present, so `docs/AGENTS.md`'s `../Lamynus_Codex_Spec_v2` router
 cannot be resolved locally. The Guide PDF ranges, official Help URLs and the
 capability/fixture id sets live inside the index itself, which is why the
 records cite `ref/rhino5/CORE_REFERENCE_INDEX.json` rather than the absent
 chapter markdown. Resolve the chapter spec through the reference registry
-(`docs/openmatrix9-reference-locations.json`) before implementing.
+(`docs/lamynus-reference-locations.json`) before implementing.
 
 `ref/matrix` is `.gitignore`d and holds the private Matrix9 exports; a record's
 `root` + `path` locator is workspace-local and must not be published.
@@ -164,12 +164,12 @@ def main():
         "matrix9_reference_anchors": 114,
         "manual_reference_sheets": 337,
         "rhino5_core_chapters": 12,
-        "merged_packages": ["OpenMatrix9_M04_Only.zip", "OpenMatrix9_M03_Execution_Hardened_Patch.zip", "OpenMatrix9_M05_L4_Overlay (1).zip", "OpenMatrix9_M06_L4_Patch.zip", "OpenMatrix9_v013_M07_L4_Patch.zip"],
+        "merged_packages": ["Lamynus_M04_Only.zip", "Lamynus_M03_Execution_Hardened_Patch.zip", "Lamynus_M05_L4_Overlay (1).zip", "Lamynus_M06_L4_Patch.zip", "Lamynus_v013_M07_L4_Patch.zip"],
         "crosswalk": "tools/matrix_ref_crosswalk.py",
         "reference_roots": [
             "ref/rhino5/CORE_REFERENCE_INDEX.json",
             "ref/matrix",
-            "OM9_Milestones/**/reference/text/*.md",
+            "Lamynus_Milestones/**/reference/text/*.md",
         ],
         "validation_command": "python tools/validate_matrix_ref_crosswalk.py && python tools/validate_matrix_ref_supplements_applied.py && python tools/verify_merge.py m03 && python tools/verify_merge.py m04 && python tools/verify_l4_overlay_merge.py m05 && python tools/verify_l4_overlay_merge.py m06 && python tools/verify_l4_overlay_merge.py m07",
         "evidence_report": "docs/validation/2026-10-15-l4-reference-supplements.md",

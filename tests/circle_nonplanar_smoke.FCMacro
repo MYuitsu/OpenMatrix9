@@ -3,10 +3,10 @@ import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)});(out/'progress.json').write_text(json.dumps(result,indent=2))
     if not ok:raise AssertionError(name)
@@ -39,8 +39,8 @@ def exact(o,r=5.,center=App.Vector(),normal=App.Vector(0,0,1)):
 def run():
     global doc,field,curves
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__;check('Selected native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui
+        result['native_module']=LamynusGui.__file__;check('Selected native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         window=Gui.getMainWindow();field=command_input(window);doc=App.newDocument('CircleNonplanar');doc.UndoMode=1;settle()
         curves=[]
         for i in range(3):
@@ -59,7 +59,7 @@ def run():
         for c in curves:c.Placement=place
         doc.recompute();o=circle('Tangent','Vertical=Yes',seed(0),seed(1),seed(2));check('Placed nonplanar curves support vertical spatial circle',exact(o,5,place.Base,place.Rotation.multVec(App.Vector(0,0,1))))
         for c in curves:c.Placement=App.Placement()
-        doc.recompute();settings=doc.addObject('OpenMatrix9Gui::HistorySettings','HistorySettings');settings.BrokenHistoryWarning=False
+        doc.recompute();settings=doc.addObject('LamynusGui::HistorySettings','HistorySettings');settings.BrokenHistoryWarning=False
         h=circle('Tangent','History=Yes',seed(0,.5),seed(1,.5),seed(2,.5));check('Spatial Tangent History stores all curve inputs',h.Recorded and len(h.Sources)==3 and exact(h))
         for i,c in enumerate(curves):c.Shape=shape(i,7.)
         doc.recompute();check('Spatial History recomputes changed NURBS contacts',exact(h,7))

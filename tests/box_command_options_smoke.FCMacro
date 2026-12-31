@@ -1,21 +1,21 @@
 import os,sys,json
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import *
 
 def start():
-    Gui.runCommand('OM9_SolidBoxCornertoCornerHeight');settle()
+    Gui.runCommand('LAMYNUS_SolidBoxCornertoCornerHeight');settle()
 def run():
     doc=App.newDocument('BoxMatrixOptions');doc.UndoMode=1
     start()
     check('Matrix Box default first corner text',prompt()=='First corner of base ( Diagonal 3Point Vertical Center ): ')
-    check('Box uses common feature schema',field().property('om9OptionFeatureId')=='OM9-SOLID-012')
+    check('Box uses common feature schema',field().property('lamynusOptionFeatureId')=='OM9-SOLID-012')
     marks=field().extraSelections()
-    character=QtGui.QTextCursor(field().document());character.setPosition(int(field().property('om9InputStart'))-len(prompt()));character.setPosition(character.position()+1,QtGui.QTextCursor.KeepAnchor)
-    report['question_render']={'text':character.selectedText(),'font_weight':character.charFormat().fontWeight(),'input_start':field().property('om9InputStart'),'cursor':field().textCursor().position()}
+    character=QtGui.QTextCursor(field().document());character.setPosition(int(field().property('lamynusInputStart'))-len(prompt()));character.setPosition(character.position()+1,QtGui.QTextCursor.KeepAnchor)
+    report['question_render']={'text':character.selectedText(),'font_weight':character.charFormat().fontWeight(),'input_start':field().property('lamynusInputStart'),'cursor':field().textCursor().position()}
     check('Matrix question is bold',character.charFormat().fontWeight()==QtGui.QFont.Bold and any(s.format.fontWeight()==QtGui.QFont.Bold and s.cursor.selectedText()=='First corner of base' for s in marks))
     check('only single shortcut characters are underlined',all(any(s.format.fontUnderline() and s.cursor.selectedText()==letter for s in marks) for letter in ('D','3','V','C')) and not any(s.format.fontUnderline() and len(s.cursor.selectedText())>1 for s in marks))
     check('menu invocation recorded once',field().toPlainText().count('Command: _Box')==1)
-    history=field().findChild(QtWidgets.QPlainTextEdit,'OM9CommandHistoryPane')
+    history=field().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandHistoryPane')
     check('history and live CMD share Matrix green',history.palette().color(QtGui.QPalette.Base)==field().palette().color(QtGui.QPalette.Base))
     pixels=history.viewport().grab().toImage();dark=sum(1 for y in range(pixels.height()) for x in range(min(300,pixels.width())) if max(pixels.pixelColor(x,y).red(),pixels.pixelColor(x,y).green(),pixels.pixelColor(x,y).blue())<100)
     rectangle=history.cursorRect(QtGui.QTextCursor(history.document().lastBlock()));report['history_render']={'cursor_last_rect':[rectangle.x(),rectangle.y(),rectangle.width(),rectangle.height()],'scroll':[history.verticalScrollBar().value(),history.verticalScrollBar().maximum()],'blocks':history.document().blockCount(),'viewport_height':history.viewport().height()}
@@ -37,7 +37,7 @@ def run():
     key(QtCore.Qt.Key_Escape);check('Esc cancels native command and draft',draft()=='' and len(doc.Objects)==3)
     command('_Box');check('typed Box invocation already recorded once',field().toPlainText().count('Command: _Box')==5)
     command('d');command('0,0');command('2,3');command('4');check('lowercase mnemonic same native geometry',abs(doc.Objects[-1].Shape.Volume-24)<1e-6)
-    report['source_sha256']['rust/src/solid.rs']=hashlib.sha256((Path('H:/FreeCAD-src/Mod/OpenMatrix9')/'rust/src/solid.rs').read_bytes()).hexdigest()
+    report['source_sha256']['rust/src/solid.rs']=hashlib.sha256((Path('H:/FreeCAD-src/Mod/Lamynus')/'rust/src/solid.rs').read_bytes()).hexdigest()
     start();field().grab().save(str(out/'matrix-box-prompt.png'));Gui.getMainWindow().grab().save(str(out/'matrix-box-native.png'))
     key(QtCore.Qt.Key_Escape)
 

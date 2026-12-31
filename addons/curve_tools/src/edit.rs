@@ -16,12 +16,12 @@
 //! - MeanCrv: `Select first curve ( AdjustCurveDirections=Yes )`, `Select second curve`: the
 //!   curve halfway between them. Same structure: the mean of the control points (exact);
 //!   otherwise matched by length and fitted within 0.001 with as few points as it takes.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Replacement, Reply, Vec3, Want, add, dist, dot, fmt, scale, sub,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
-use om9_addon_geom::interp;
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use lamynus_addon_geom::interp;
+use lamynus_addon_geom::pick::CurveRef;
 use serde::{Deserialize, Serialize};
 
 /// Arc-length table of a curve: (parameter, length so far).
@@ -60,6 +60,12 @@ fn even(c: &CurveRef, n: usize) -> Vec<Vec3> {
 
 /// Largest distance from the original's samples to the candidate.
 fn deviation(c: &CurveRef, g: &Geo) -> f64 {
+    deviation_sample(c, g).0
+}
+
+/// Keep the original sample that produced the displayed distance so that
+/// the preview point and the reported value agree, even for multiple curves.
+fn deviation_sample(c: &CurveRef, g: &Geo) -> (f64, Vec3) {
     let fit = CurveRef {
         exact: Some(g.clone()),
         ..c.clone()
@@ -67,9 +73,10 @@ fn deviation(c: &CurveRef, g: &Geo) -> f64 {
     (0..=200)
         .map(|i| {
             let p = c.at(i as f64 / 200.0);
-            dist(fit.closest(p).1, p)
+            (dist(fit.closest(p).1, p), p)
         })
-        .fold(0.0, f64::max)
+        .max_by(|a,b| a.0.total_cmp(&b.0))
+        .expect("201 deviation samples")
 }
 
 fn replace_or_add(
@@ -94,6 +101,23 @@ fn replace_or_add(
 }
 
 // ---- Rebuild, FitCrv -------------------------------------------------------------------------
+
+/// Keep each output aligned with its source, including multi-layer selections.
+fn fitted_outputs(
+    label: &str, delete: bool, current: bool, made: Vec<(String, Geo)>, note: String,
+) -> Result<Reply, String> {
+    if made.is_empty() || (delete && !current) {
+        return replace_or_add(label, delete, made, note);
+    }
+    let (ids, geometry): (Vec<_>, Vec<_>) = made.into_iter().unzip();
+    let mut r = Reply::finish(geometry).say(note);
+    if delete {
+        r.delete = ids;
+    } else if !current {
+        r.state = serde_json::json!({"input_layer_sources":ids});
+    }
+    Ok(r)
+}
 
 fn rebuilt(c: &CurveRef, count: usize, degree: usize, tangents: bool) -> Option<Geo> {
     let samples = even(c, 400);
@@ -139,7 +163,7 @@ pub(crate) fn rebuild(e: &Event) -> Reply {
     {
         w.picking = true;
         w.before = e.selection.iter().map(|s| s.id.clone()).collect();
-        return Reply::ask("Select master curve", save(&w)).want(om9_addon_abi::session::Want::Objects);
+        return Reply::ask("Select master curve", save(&w)).want(lamynus_addon_abi::session::Want::Objects);
     }
     if w.picking {
         let master = match e.pick {
@@ -147,7 +171,7 @@ pub(crate) fn rebuild(e: &Event) -> Reply {
             None => CurveRef::all(e).into_iter().find(|c| !w.before.contains(&c.id)),
         };
         let Some(master) = master else {
-            return Reply::ask("Select master curve", save(&w)).want(om9_addon_abi::session::Want::Objects);
+            return Reply::ask("Select master curve", save(&w)).want(lamynus_addon_abi::session::Want::Objects);
         };
         let (count, degree) = match master.geo() {
             Geo::Nurbs { degree, points, .. } => (points.len(), degree),
@@ -155,7 +179,7 @@ pub(crate) fn rebuild(e: &Event) -> Reply {
             Geo::Line { .. } => (2, 1),
             _ => {
                 return Reply::ask("Select master curve", save(&w))
-                    .want(om9_addon_abi::session::Want::Objects)
+                    .want(lamynus_addon_abi::session::Want::Objects)
                     .refuse("The master curve must be a NURBS curve or a polyline");
             }
         };
@@ -176,13 +200,14 @@ pub(crate) fn rebuild(e: &Event) -> Reply {
         inner.selection.retain(|s| &s.id != m);
     }
     let mut r = rebuild_flow(&inner);
+    if r.done {
+        return r;
+    }
     w.flow = r.state.clone();
     r.state = save(&w);
-    if !r.done {
-        r.options.push(om9_addon_abi::session::OptionToken::action("SelectMasterCurve"));
-        if w.master.is_some() {
-            r.notes.push(("SelectMasterCurve".into(), "✓".into()));
-        }
+    r.options.push(lamynus_addon_abi::session::OptionToken::action("SelectMasterCurve"));
+    if w.master.is_some() {
+        r.notes.push(("SelectMasterCurve".into(), "✓".into()));
     }
     r
 }
@@ -197,9 +222,13 @@ fn rebuild_flow(e: &Event) -> Reply {
         .toggle("CurrentLayer", false)
         .toggle("PreserveTangents", false)
         .toggle("Preview", true);
-    let make = |c: &Collected| -> Result<(Vec<(String, Geo)>, f64), String> {
-        let count = c.num(&flow, "PointCount").round() as usize;
-        let degree = c.num(&flow, "Degree").round() as usize;
+    let make = |c: &Collected| -> Result<(Vec<(String, Geo)>, (f64, Vec3)), String> {
+        let count = c.num(&flow, "PointCount");
+        let degree = c.num(&flow, "Degree");
+        if count.fract() != 0. || degree.fract() != 0. {
+            return Err("PointCount and Degree must be whole numbers".into());
+        }
+        let (count,degree) = (count as usize,degree as usize);
         if !(1..=11).contains(&degree) {
             return Err("Degree is a whole number from 1 to 11".into());
         }
@@ -209,15 +238,23 @@ fn rebuild_flow(e: &Event) -> Reply {
                 degree + 1
             ));
         }
-        let mut worst: f64 = 0.0;
+        let mut worst: Option<(f64,Vec3)> = None;
         let mut out = Vec::new();
         for cv in CurveRef::all(e) {
+            // The least-squares system has one row per sample. More poles
+            // cannot be determined and would allocate an unbounded matrix.
+            if count > 400 + usize::from(!cv.closed) {
+                return Err("PointCount exceeds the number of fit samples".into());
+            }
             let g = rebuilt(&cv, count, degree, c.yes(&flow, "PreserveTangents"))
                 .ok_or("Rebuild failed")?;
-            worst = worst.max(deviation(&cv, &g));
+            let sample = deviation_sample(&cv, &g);
+            if worst.is_none_or(|w| sample.0 > w.0) {
+                worst = Some(sample);
+            }
             out.push((cv.id.clone(), g));
         }
-        Ok((out, worst))
+        Ok((out, worst.ok_or("Rebuild: select curves")?))
     };
     // Rhino's dialog shows each value's current one, "Point count: (2) [5]", and the
     // maximum deviation of the preview: here in the prompt above OK.
@@ -225,22 +262,21 @@ fn rebuild_flow(e: &Event) -> Reply {
     let mut r = flow.step(
         e,
         &|c, _| {
-            let m = make(c);
-            worst_seen.set(m.as_ref().ok().map(|m| m.1));
-            Show { geo: m.map(|m| m.0.into_iter().map(|x| x.1).collect()).unwrap_or_default(), ..Default::default() }
+            if !c.yes(&flow, "Preview") {
+                return Show::default();
+            }
+            let Ok((made, (worst, point))) = make(c) else {
+                return Show::default();
+            };
+            worst_seen.set(Some(worst));
+            let mut geo: Vec<_> = made.into_iter().map(|(_, g)| g).collect();
+            geo.push(Geo::Point { point });
+            Show { geo, ..Default::default() }
         },
         &|c| {
-            let (made, worst) = make(c)?;
+            let (made, (worst, _)) = make(c)?;
             let note = format!("Rebuild: maximum deviation {}", crate::fmt_len(worst));
-            let delete = c.yes(&flow, "DeleteInput");
-            if delete && c.yes(&flow, "CurrentLayer") {
-                // Rhino "Create new object on current layer": the input goes, the new curve is
-                // made on the current layer (a replacement would keep the input's layer).
-                let mut r = Reply::finish(made.iter().map(|m| m.1.clone()).collect()).say(note);
-                r.delete = made.into_iter().map(|m| m.0).collect();
-                return Ok(r);
-            }
-            replace_or_add("Rebuild", delete, made, note)
+            fitted_outputs("Rebuild", c.yes(&flow, "DeleteInput"), c.yes(&flow, "CurrentLayer"), made, note)
         },
     );
     if !r.done && matches!(r.want, Want::Nothing) {
@@ -282,11 +318,42 @@ fn rebuild_flow(e: &Event) -> Reply {
     r
 }
 
+fn fit_within(cv: &CurveRef, degree: usize, tol: f64, limit: usize) -> Option<Geo> {
+    let samples = even(cv, 600);
+    let mut count = degree + 1 + usize::from(cv.closed) * degree;
+    while count <= limit {
+        if let Some(g) = interp::fit(&samples, count, degree, cv.closed)
+            && deviation(cv, &g) <= tol
+        {
+            return Some(g);
+        }
+        if count == limit {
+            break;
+        }
+        count = (count + (count / 4).max(1)).min(limit);
+    }
+    None
+}
+
+#[test]
+fn refit_never_returns_the_last_out_of_tolerance_candidate() {
+    let mut cv = CurveRef {
+        id: "bent".into(),
+        pts: vec![[-5.,0.,0.],[0.,5.,0.],[5.,0.,0.]],
+        closed: false,
+        exact: None,
+    };
+    cv.exact = Some(cv.geo());
+    assert!(fit_within(&cv, 1, 0.01, 2).is_none());
+    let fit = fit_within(&cv, 1, 0.01, 3).unwrap();
+    assert!(deviation(&cv, &fit) < 0.01);
+}
+
 pub(crate) fn fit_curve(e: &Event) -> Reply {
     if let Input::Text { text } = &e.input
         && e.flag("_curve_interactive", false)
         && load::<Collected>(e).pending.is_none()
-        && om9_addon_abi::session::parse_number(text).is_some()
+        && lamynus_addon_abi::session::parse_number(text).is_some()
     {
         let mut next = e.clone();
         next.input = Input::Option {
@@ -305,33 +372,24 @@ pub(crate) fn fit_curve(e: &Event) -> Reply {
         .select_prompt("Select curves to fit")
         .confirm("Fit. Press Enter when done")
         .toggle("DeleteInput", true)
+        .choice("OutputLayer", &["Input", "Current"], "Input")
         .num("Degree", 3.0)
         .num("FittingTolerance", 0.001);
     let make = |c: &Collected| -> Result<Vec<(String, Geo)>, String> {
-        let degree = c.num(&flow, "Degree").round() as usize;
-        if !(1..=11).contains(&degree) {
+        let degree = c.num(&flow, "Degree");
+        if degree.fract() != 0. || !(1.0..=11.0).contains(&degree) {
             return Err("Degree is a whole number from 1 to 11".into());
         }
+        let degree = degree as usize;
         let tol = c.num(&flow, "FittingTolerance");
         if tol <= 0.0 {
             return Err("FittingTolerance must be more than 0".into());
         }
         let mut out = Vec::new();
         for cv in CurveRef::all(e) {
-            let samples = even(&cv, 600);
-            let mut count = degree + 1 + usize::from(cv.closed) * degree;
-            let mut best = None;
-            while count <= 600 {
-                if let Some(g) = interp::fit(&samples, count, degree, cv.closed) {
-                    let ok = deviation(&cv, &g) <= tol;
-                    best = Some(g);
-                    if ok {
-                        break;
-                    }
-                }
-                count += (count / 4).max(1);
-            }
-            out.push((cv.id.clone(), best.ok_or("FitCrv failed")?));
+            let fit = fit_within(&cv, degree, tol, 600)
+                .ok_or("FitCrv: no fit within FittingTolerance")?;
+            out.push((cv.id, fit));
         }
         Ok(out)
     };
@@ -346,9 +404,10 @@ pub(crate) fn fit_curve(e: &Event) -> Reply {
         &|c| {
             let made = make(c)?;
             let n = made.len();
-            replace_or_add(
+            fitted_outputs(
                 "FitCrv",
                 c.yes(&flow, "DeleteInput"),
+                c.opt(&flow, "OutputLayer").eq_ignore_ascii_case("Current"),
                 made,
                 format!("FitCrv: {n} curves"),
             )
@@ -416,10 +475,6 @@ fn division(c: &CurveRef, count: Option<usize>, length: Option<f64>, reverse: bo
 
 pub(crate) fn divide(e: &Event) -> Reply {
     let mut st: DivideState = load(e);
-    if st.stage == 0 && !e.selection.is_empty() && matches!(e.input, Input::Start | Input::Enter) {
-        st.stage = 1;
-        st.mark_ends = true;
-    }
     let ask = |st: &DivideState| -> Reply {
         let mut options = Vec::new();
         let (prompt, want) = match st.stage {
@@ -454,6 +509,13 @@ pub(crate) fn divide(e: &Event) -> Reply {
         }
         Reply::ask(prompt, state).with_options(options).want(want)
     };
+    // A postselection Enter accepts the curves only. The next Enter can
+    // accept the default segment count, just as it can after preselection.
+    if st.stage == 0 && !e.selection.is_empty() && matches!(e.input, Input::Start | Input::Enter) {
+        st.stage = 1;
+        st.mark_ends = true;
+        return ask(&st);
+    }
     let finish = |st: &DivideState, count: Option<usize>, length: Option<f64>| -> Reply {
         let cs = CurveRef::all(e);
         if cs.is_empty() {
@@ -523,7 +585,7 @@ pub(crate) fn divide(e: &Event) -> Reply {
             match name.to_ascii_lowercase().as_str() {
                 "length" if st.stage > 0 => match value
                     .as_deref()
-                    .and_then(om9_addon_abi::session::parse_number)
+                    .and_then(lamynus_addon_abi::session::parse_number)
                 {
                     Some(l) if l > 0.0 => return finish(&st, None, Some(l)),
                     _ => st.stage = 2,
@@ -534,7 +596,7 @@ pub(crate) fn divide(e: &Event) -> Reply {
             }
             ask(&st)
         }
-        Input::Text { text } if st.stage > 0 => match om9_addon_abi::session::parse_number(text) {
+        Input::Text { text } if st.stage > 0 => match lamynus_addon_abi::session::parse_number(text) {
             Some(v) if st.stage == 1 && v >= 1.0 => {
                 st.count = Some(v);
                 finish(&st, Some(v.round() as usize), None)
@@ -572,7 +634,7 @@ fn convert_pieces(
     let m = (a + b) / 2.0;
     let mid = c.at(m);
     let piece = if arcs {
-        om9_addon_geom::arc_3_points(p, mid, q).or(Some(Geo::Line { start: p, end: q }))
+        lamynus_addon_geom::arc_3_points(p, mid, q).or(Some(Geo::Line { start: p, end: q }))
     } else {
         Some(Geo::Line { start: p, end: q })
     };
@@ -680,7 +742,7 @@ pub(crate) fn convert(e: &Event) -> Reply {
                 made.push((cv.id.clone(), joined));
                 continue;
             }
-            let joined = om9_addon_geom::join::join(&pieces, 1e-7)
+            let joined = lamynus_addon_geom::join::join(&pieces, 1e-7)
                 .ok_or("Convert: the pieces do not join")?;
             made.push((cv.id.clone(), joined));
         }
@@ -720,7 +782,7 @@ pub(crate) fn tween(e: &Event) -> Reply {
         // Run the same way: the start curve's start pairs with the nearer end.
         let reversed = !a.closed && dist(a.at(0.0), b.at(0.0)) > dist(a.at(0.0), b.at(1.0));
         if reversed != c.yes(&flow, "Flip") {
-            b.exact = om9_addon_geom::join::reverse(&b.geo());
+            b.exact = lamynus_addon_geom::join::reverse(&b.geo());
             b.pts.reverse();
         }
         let tween_at = |t: f64| -> Option<Geo> {
@@ -785,7 +847,7 @@ pub(crate) fn tween(e: &Event) -> Reply {
                 if refit {
                     interp::fit(&pts, 16.min(pts.len() - 1), 3, a.closed)
                 } else {
-                    om9_addon_geom::interpolate(&pts, 3, a.closed)
+                    lamynus_addon_geom::interpolate(&pts, 3, a.closed)
                 }
             })
         };
@@ -830,7 +892,7 @@ pub(crate) fn mean_of(a: &CurveRef, b: &CurveRef, adjust: bool) -> Result<(Geo, 
                 > dist(a.at(0.0), b.at(1.0)) + dist(a.at(1.0), b.at(0.0))
         };
         if flip {
-            b.exact = om9_addon_geom::join::reverse(&b.geo());
+            b.exact = lamynus_addon_geom::join::reverse(&b.geo());
             b.pts.reverse();
         }
     }
@@ -857,7 +919,7 @@ pub(crate) fn mean_of(a: &CurveRef, b: &CurveRef, adjust: bool) -> Result<(Geo, 
     let n = 400;
     let (pa, pb) = (even(a, n), even(&b, n));
     let mid: Vec<Vec3> = pa.iter().zip(&pb).map(|(p, q)| scale(add(*p, *q), 0.5)).collect();
-    let target = CurveRef { exact: om9_addon_geom::interpolate(&mid, 3, a.closed), ..a.clone() };
+    let target = CurveRef { exact: lamynus_addon_geom::interpolate(&mid, 3, a.closed), ..a.clone() };
     let poles = |c: &CurveRef| match c.geo() {
         Geo::Nurbs { points, .. } => points.len(),
         Geo::Polyline { points, .. } => points.len(),

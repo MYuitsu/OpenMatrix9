@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! ABI ownership/header checks; opaque CAD bytes are schema fixtures, not kernel proof.
-use openmatrix9_rust::curve::CurveSession;
+use lamynus_rust::curve::CurveSession;
 use std::ffi::{c_char,CString};
 #[repr(C)]struct Summary{status:u32,reserved:u32,needed:usize,generation:u64}
 unsafe extern "C"{
- fn om9_curve_start(text:*const c_char)->bool;
- fn om9_curve_cancel();
- fn om9_curve_generation()->u64;
- fn om9_curve_input_revision()->u64;
- fn om9_curve_native_input_json(input:*const u8,length:usize)->u32;
- fn om9_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->Summary;
+ fn lamynus_curve_start(text:*const c_char)->bool;
+ fn lamynus_curve_cancel();
+ fn lamynus_curve_generation()->u64;
+ fn lamynus_curve_input_revision()->u64;
+ fn lamynus_curve_native_input_json(input:*const u8,length:usize)->u32;
+ fn lamynus_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->Summary;
 }
 fn envelope(generation:u64,revision:u64,index:usize,x:f64)->String{
  let end=index+1;
@@ -23,21 +23,21 @@ fn request(generation:u64,revision:u64,index:usize,x:f64)->String{
 }
 #[test]
 fn native_json_ffi_rejects_bad_headers_and_stale_sessions_and_retains_owned_values(){unsafe{
- let name=CString::new("Line").unwrap();assert!(om9_curve_start(name.as_ptr()));let generation=om9_curve_generation();assert!(generation>0);
- assert_eq!(om9_curve_native_input_json(std::ptr::null(),1),0);
- assert_eq!(om9_curve_native_input_json(usize::MAX as *const u8,2),0);
- assert_eq!(om9_curve_native_input_json(std::ptr::null(),16*1024*1024+1),0);
- assert_eq!(om9_curve_native_input_json([0xff].as_ptr(),1),0);
- let bad=request(generation+1,om9_curve_input_revision(),0,0.);assert_eq!(om9_curve_native_input_json(bad.as_ptr(),bad.len()),0);
+ let name=CString::new("Line").unwrap();assert!(lamynus_curve_start(name.as_ptr()));let generation=lamynus_curve_generation();assert!(generation>0);
+ assert_eq!(lamynus_curve_native_input_json(std::ptr::null(),1),0);
+ assert_eq!(lamynus_curve_native_input_json(usize::MAX as *const u8,2),0);
+ assert_eq!(lamynus_curve_native_input_json(std::ptr::null(),16*1024*1024+1),0);
+ assert_eq!(lamynus_curve_native_input_json([0xff].as_ptr(),1),0);
+ let bad=request(generation+1,lamynus_curve_input_revision(),0,0.);assert_eq!(lamynus_curve_native_input_json(bad.as_ptr(),bad.len()),0);
  let mut direct=CurveSession::default();direct.start("Line").unwrap();direct.point([0.,0.,0.]).unwrap();direct.point([10.,0.,0.]).unwrap();
- let stale=request(generation,om9_curve_input_revision(),1,10.);
- let first=request(generation,om9_curve_input_revision(),0,0.);assert_eq!(om9_curve_native_input_json(first.as_ptr(),first.len()),1);
- assert_eq!(om9_curve_native_input_json(stale.as_ptr(),stale.len()),0);
- let second=request(generation,om9_curve_input_revision(),1,10.);assert_eq!(om9_curve_native_input_json(second.as_ptr(),second.len()),2);
- let query=om9_curve_construction_json(0,std::ptr::null_mut(),0);assert_eq!(query.status,0);assert_eq!(query.generation,generation);assert_eq!(query.reserved,0);
- let mut bytes=vec![0;query.needed];let copied=om9_curve_construction_json(generation,bytes.as_mut_ptr(),bytes.len());assert_eq!(copied.status,0);
+ let stale=request(generation,lamynus_curve_input_revision(),1,10.);
+ let first=request(generation,lamynus_curve_input_revision(),0,0.);assert_eq!(lamynus_curve_native_input_json(first.as_ptr(),first.len()),1);
+ assert_eq!(lamynus_curve_native_input_json(stale.as_ptr(),stale.len()),0);
+ let second=request(generation,lamynus_curve_input_revision(),1,10.);assert_eq!(lamynus_curve_native_input_json(second.as_ptr(),second.len()),2);
+ let query=lamynus_curve_construction_json(0,std::ptr::null_mut(),0);assert_eq!(query.status,0);assert_eq!(query.generation,generation);assert_eq!(query.reserved,0);
+ let mut bytes=vec![0;query.needed];let copied=lamynus_curve_construction_json(generation,bytes.as_mut_ptr(),bytes.len());assert_eq!(copied.status,0);
  let raw=String::from_utf8(bytes).unwrap();assert!(raw.contains("Owned ABI source")&&raw.contains("Point=Source.Vertex1")&&raw.contains("18446744073709551615"));
  assert!(raw.contains("\"normalized_points\":[[0,0,0],[10,0,0]]"));assert_eq!(direct.points(),&[[0.,0.,0.],[10.,0.,0.]]);
- om9_curve_cancel();let raw=request(generation,om9_curve_input_revision(),2,20.);assert_eq!(om9_curve_native_input_json(raw.as_ptr(),raw.len()),0);
- assert!(om9_curve_start(name.as_ptr()));assert!(om9_curve_generation()>generation);assert_eq!(om9_curve_native_input_json(raw.as_ptr(),raw.len()),0);om9_curve_cancel();
+ lamynus_curve_cancel();let raw=request(generation,lamynus_curve_input_revision(),2,20.);assert_eq!(lamynus_curve_native_input_json(raw.as_ptr(),raw.len()),0);
+ assert!(lamynus_curve_start(name.as_ptr()));assert!(lamynus_curve_generation()>generation);assert_eq!(lamynus_curve_native_input_json(raw.as_ptr(),raw.len()),0);lamynus_curve_cancel();
 }}

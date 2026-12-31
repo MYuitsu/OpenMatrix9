@@ -2,15 +2,15 @@ import os,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 def run():
     result={'checks':[]}
     try:
-        saved=App.ParamGet('User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Osnap').GetInt('State',-1)
-        expected=int(os.environ.get('OM9_EXPECTED_SNAP_STATE','1'))
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        saved=App.ParamGet('User parameter:BaseApp/Preferences/Mod/Lamynus/Osnap').GetInt('State',-1)
+        expected=int(os.environ.get('LAMYNUS_EXPECTED_SNAP_STATE','1'))
+        Gui.activateWorkbench('LamynusWorkbench')
         window=Gui.getMainWindow()
-        master=window.findChild(QtWidgets.QToolButton,'OM9OsnapMaster')
+        master=window.findChild(QtWidgets.QToolButton,'LamynusOsnapMaster')
         end=window.findChild(QtGui.QAction,'Osnap E')
         mid=window.findChild(QtGui.QAction,'Osnap M')
         point=window.findChild(QtGui.QAction,'Osnap P')

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::{Plane, SelectedMesh};
+use lamynus_addon_abi::session::{Plane, SelectedMesh};
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -89,7 +89,7 @@ fn primitives_make_closed_cages_and_smooth_shapes() {
     let c = cage_of(&r.create[0]);
     assert!(c.faces.iter().all(|f| f.len() == 4), "quad sphere");
     assert!(c.to_mesh().is_closed());
-    let r = run(SPHERE, vec![], json!({"csp_mode": "polygonal", "csp_sides": 8, "csp_seg_z": 4, om9_addon_abi::session::HOST_CAGES: true}), vec![Input::Enter]);
+    let r = run(SPHERE, vec![], json!({"csp_mode": "polygonal", "csp_sides": 8, "csp_seg_z": 4, lamynus_addon_abi::session::HOST_CAGES: true}), vec![Input::Enter]);
     let c = cage_of(&r.create[0]);
     assert_eq!(c.faces.iter().filter(|f| f.len() == 3).count(), 16, "three-sided faces at the poles");
     assert!(c.to_mesh().is_closed());
@@ -495,7 +495,7 @@ fn opt(name: &str, value: &str) -> Input {
     }
 }
 
-/// The object as OM9 hands it back after a replacement.
+/// The object as Lamynus hands it back after a replacement.
 fn back(id: &str, r: &Reply) -> (Selected, Poly) {
     let g = &r.replace.iter().find(|x| x.id == id).expect("replaced").geo;
     let p = cage_of(g);
@@ -527,7 +527,7 @@ fn thick_plate(id: &str, crease_edges: bool) -> (f64, f64, Poly) {
 #[test]
 fn thicken_rim_round_without_crease_edges_and_square_with_them() {
     // The user's T-Splines habit: Thicken without CreaseEdges gives soft rounded rims, with
-    // CreaseEdges the rims stay square. The creases have to survive OM9 storing the cage and
+    // CreaseEdges the rims stay square. The creases have to survive Lamynus storing the cage and
     // giving it back to Subdivision Level.
     let (top, side, _) = thick_plate("thick-round", false);
     assert!(top < 3.6, "round: the flat top stops inside the border ({top})");
@@ -652,7 +652,7 @@ fn merge_flatten_uniform_extrude_along_weight_smooth_toggle() {
     let zs: Vec<f64> = q.verts.iter().map(|v| v[2]).collect();
     let spread = zs.iter().cloned().fold(f64::MIN, f64::max) - zs.iter().cloned().fold(f64::MAX, f64::min);
     assert!(spread < 0.2, "flattened ({spread})");
-    let (c, n) = om9_addon_geom::subd::ts::best_plane(&q.verts).unwrap();
+    let (c, n) = lamynus_addon_geom::subd::ts::best_plane(&q.verts).unwrap();
     assert!(q.verts.iter().all(|v| dot(sub(*v, c), n).abs() < 1e-9));
 
     // Smooth (Blender) pulls a bump back toward its neighbours, also along the normal.
@@ -748,7 +748,7 @@ fn qa_round_one_fixes() {
     assert_eq!(cr.len(), 2, "crease and its mirror");
     assert!(cr.iter().any(|e| q.verts[e.0 as usize][0] < -0.1));
 
-    // OM9 moves the object itself: the creases follow by index.
+    // Lamynus moves the object itself: the creases follow by index.
     let (s, p) = cube("qa-moved");
     run(CREASE, vec![s], json!({}), vec![pt([0.5, -1.0, 1.0])]);
     let n = creases("qa-moved", &p).len();
@@ -805,7 +805,7 @@ fn qa_round_one_fixes() {
     let r = SubD::step(&e).unwrap();
     assert!(!r.done && r.error.as_deref().unwrap_or("").contains("nothing opens"), "{:?}", r.error);
 
-    // Smooth Toggle after OM9 moved the smooth object: the cage comes back where it is now.
+    // Smooth Toggle after Lamynus moved the smooth object: the cage comes back where it is now.
     let (s, p) = cube("qa-st");
     let r = run(SMOOTH_TOGGLE, vec![s], json!({}), vec![]);
     let (_, mut smooth) = back("qa-st", &r);
@@ -900,7 +900,7 @@ fn hub_runs_the_picked_tool_and_restarts_when_the_tool_changes() {
     }
 }
 
-/// A SubD object as an OM9 that keeps cages hands it over: its quads (exact) and its triangles.
+/// A SubD object as an Lamynus that keeps cages hands it over: its quads (exact) and its triangles.
 fn cage_obj(id: &str, g: &Geo) -> Selected {
     let p = cage_of(g);
     let mut s = obj(id, &p);
@@ -909,19 +909,19 @@ fn cage_obj(id: &str, g: &Geo) -> Selected {
 }
 
 #[test]
-fn on_an_om9_that_keeps_cages_the_cage_stays_quads_with_its_creases() {
-    let host = json!({ om9_addon_abi::session::HOST_CAGES: true });
+fn on_an_lamynus_that_keeps_cages_the_cage_stays_quads_with_its_creases() {
+    let host = json!({ lamynus_addon_abi::session::HOST_CAGES: true });
     // Box: a cage of quads, not triangle pairs.
-    let r = run(BOX, vec![], json!({ om9_addon_abi::session::HOST_CAGES: true, "cbx_size_z": 4.0 }), vec![Input::Enter]);
+    let r = run(BOX, vec![], json!({ lamynus_addon_abi::session::HOST_CAGES: true, "cbx_size_z": 4.0 }), vec![Input::Enter]);
     let g = r.create[0].clone();
     let Geo::Cage { faces, smooth, sharpness: sh, .. } = &g else { panic!("{g:?}") };
     assert!(faces.iter().all(|f| f.len() == 4), "{faces:?}");
     assert_eq!(faces.len(), 24, "2 × 2 quads on each of 6 sides");
-    assert!(*smooth && sh.is_none(), "OM9 shows a new cage smooth, the cage stays editable");
+    assert!(*smooth && sh.is_none(), "Lamynus shows a new cage smooth, the cage stays editable");
     // Levels > 0 at creation: the same cage, shown smooth (still editable).
-    let r = run(BOX, vec![], json!({ om9_addon_abi::session::HOST_CAGES: true, "sd_levels": 2 }), vec![Input::Enter]);
+    let r = run(BOX, vec![], json!({ lamynus_addon_abi::session::HOST_CAGES: true, "sd_levels": 2 }), vec![Input::Enter]);
     assert!(matches!(&r.create[0], Geo::Cage { smooth: true, faces, .. } if faces.len() == 24));
-    // A crease is saved with the object, and comes back from OM9's copy after a restart.
+    // A crease is saved with the object, and comes back from Lamynus's copy after a restart.
     let s = cage_obj("kc", &g);
     let r = run(CREASE, vec![s], host.clone(), vec![pt([0.0, 2.0, 4.0])]);
     let creased = r.replace[0].geo.clone();
@@ -929,16 +929,16 @@ fn on_an_om9_that_keeps_cages_the_cage_stays_quads_with_its_creases() {
     assert!(faces.iter().all(|f| f.len() == 4));
     let n = sv["edges"].as_array().unwrap().len();
     assert!(n >= 1, "{sv}");
-    with_state(|st| st.creases.clear()); // OM9 restarted: the add-on forgot
+    with_state(|st| st.creases.clear()); // Lamynus restarted: the add-on forgot
     let s = cage_obj("kc", &creased);
     let p = poly_of(&s).unwrap();
-    assert_eq!(sharpness("kc", &p).edges.len(), n, "creases read back from OM9's copy");
+    assert_eq!(sharpness("kc", &p).edges.len(), n, "creases read back from Lamynus's copy");
     // Thicken keeps quads and the creases it makes.
     let (pl, _) = plate("kt");
     let r = run(THICKEN, vec![pl], host.clone(), vec![opt("CreaseEdges", "Yes"), num(1.0)]);
     let Geo::Cage { faces, sharpness: Some(_), .. } = &r.replace[0].geo else { panic!() };
     assert!(faces.iter().all(|f| f.len() == 4));
-    // Editing keeps it smooth; Smooth Toggle only flips how OM9 shows it, and back.
+    // Editing keeps it smooth; Smooth Toggle only flips how Lamynus shows it, and back.
     let sm = creased.clone();
     assert!(matches!(&sm, Geo::Cage { smooth: true, faces, .. } if faces.len() == 24));
     let r = run(EDIT_POINTS, vec![cage_obj("kc", &sm)], host.clone(), vec![pt([0.0, 0.0, 0.0]), pt([-1.0, 0.0, 0.0])]);
@@ -948,7 +948,7 @@ fn on_an_om9_that_keeps_cages_the_cage_stays_quads_with_its_creases() {
     assert!(matches!(&boxed, Geo::Cage { smooth: false, faces, .. } if faces.len() == 24));
     let r = run(SMOOTH_TOGGLE, vec![cage_obj("kc", &boxed)], host.clone(), vec![]);
     assert!(matches!(&r.replace[0].geo, Geo::Cage { smooth: true, .. }));
-    // An older OM9 (no flag) still gets triangles.
+    // An older Lamynus (no flag) still gets triangles.
     let r = run(BOX, vec![], json!({}), vec![Input::Enter]);
     assert!(matches!(&r.create[0], Geo::Mesh { .. }));
 }
@@ -958,7 +958,7 @@ fn on_an_om9_that_keeps_cages_the_cage_stays_quads_with_its_creases() {
 #[test]
 fn clayoo_ring_cage_has_clayoos_points() {
     let clayoo: &[[f64; 3]] = &[[0.000,2.000,8.675],[0.000,2.000,9.525],[3.645,2.000,8.800],[3.320,2.000,8.015],[0.000,2.000,10.375],[3.970,2.000,9.585],[0.000,0.667,10.375],[3.970,0.667,9.585],[0.000,-0.667,10.375],[3.970,-0.667,9.585],[0.000,-2.000,10.375],[3.970,-2.000,9.585],[0.000,-2.000,9.525],[3.645,-2.000,8.800],[0.000,-2.000,8.675],[3.320,-2.000,8.015],[0.000,-0.667,8.675],[3.320,-0.667,8.015],[0.000,0.667,8.675],[3.320,0.667,8.015],[6.735,2.000,6.735],[6.134,2.000,6.134],[7.336,2.000,7.336],[7.336,0.667,7.336],[7.336,-0.667,7.336],[7.336,-2.000,7.336],[6.735,-2.000,6.735],[6.134,-2.000,6.134],[6.134,-0.667,6.134],[6.134,0.667,6.134],[8.800,2.000,3.645],[8.015,2.000,3.320],[9.585,2.000,3.970],[9.585,0.667,3.970],[9.585,-0.667,3.970],[9.585,-2.000,3.970],[8.800,-2.000,3.645],[8.015,-2.000,3.320],[8.015,-0.667,3.320],[8.015,0.667,3.320],[9.525,2.000,0.000],[8.675,2.000,0.000],[10.375,2.000,0.000],[10.375,0.667,0.000],[10.375,-0.667,0.000],[10.375,-2.000,0.000],[9.525,-2.000,0.000],[8.675,-2.000,0.000],[8.675,-0.667,0.000],[8.675,0.667,0.000],[8.800,2.000,-3.645],[8.015,2.000,-3.320],[9.585,2.000,-3.970],[9.585,0.667,-3.970],[9.585,-0.667,-3.970],[9.585,-2.000,-3.970],[8.800,-2.000,-3.645],[8.015,-2.000,-3.320],[8.015,-0.667,-3.320],[8.015,0.667,-3.320],[6.735,2.000,-6.735],[6.134,2.000,-6.134],[7.336,2.000,-7.336],[7.336,0.667,-7.336],[7.336,-0.667,-7.336],[7.336,-2.000,-7.336],[6.735,-2.000,-6.735],[6.134,-2.000,-6.134],[6.134,-0.667,-6.134],[6.134,0.667,-6.134],[3.645,2.000,-8.800],[3.320,2.000,-8.015],[3.970,2.000,-9.585],[3.970,0.667,-9.585],[3.970,-0.667,-9.585],[3.970,-2.000,-9.585],[3.645,-2.000,-8.800],[3.320,-2.000,-8.015],[3.320,-0.667,-8.015],[3.320,0.667,-8.015],[0.000,2.000,-9.525],[0.000,2.000,-8.675],[0.000,2.000,-10.375],[0.000,0.667,-10.375],[0.000,-0.667,-10.375],[0.000,-2.000,-10.375],[0.000,-2.000,-9.525],[0.000,-2.000,-8.675],[0.000,-0.667,-8.675],[0.000,0.667,-8.675],[-3.645,2.000,-8.800],[-3.320,2.000,-8.015],[-3.970,2.000,-9.585],[-3.970,0.667,-9.585],[-3.970,-0.667,-9.585],[-3.970,-2.000,-9.585],[-3.645,-2.000,-8.800],[-3.320,-2.000,-8.015],[-3.320,-0.667,-8.015],[-3.320,0.667,-8.015],[-6.735,2.000,-6.735],[-6.134,2.000,-6.134],[-7.336,2.000,-7.336],[-7.336,0.667,-7.336],[-7.336,-0.667,-7.336],[-7.336,-2.000,-7.336],[-6.735,-2.000,-6.735],[-6.134,-2.000,-6.134],[-6.134,-0.667,-6.134],[-6.134,0.667,-6.134],[-8.800,2.000,-3.645],[-8.015,2.000,-3.320],[-9.585,2.000,-3.970],[-9.585,0.667,-3.970],[-9.585,-0.667,-3.970],[-9.585,-2.000,-3.970],[-8.800,-2.000,-3.645],[-8.015,-2.000,-3.320],[-8.015,-0.667,-3.320],[-8.015,0.667,-3.320],[-9.525,2.000,0.000],[-8.675,2.000,0.000],[-10.375,2.000,0.000],[-10.375,0.667,0.000],[-10.375,-0.667,0.000],[-10.375,-2.000,0.000],[-9.525,-2.000,0.000],[-8.675,-2.000,0.000],[-8.675,-0.667,0.000],[-8.675,0.667,0.000],[-8.800,2.000,3.645],[-8.015,2.000,3.320],[-9.585,2.000,3.970],[-9.585,0.667,3.970],[-9.585,-0.667,3.970],[-9.585,-2.000,3.970],[-8.800,-2.000,3.645],[-8.015,-2.000,3.320],[-8.015,-0.667,3.320],[-8.015,0.667,3.320],[-6.735,2.000,6.735],[-6.134,2.000,6.134],[-7.336,2.000,7.336],[-7.336,0.667,7.336],[-7.336,-0.667,7.336],[-7.336,-2.000,7.336],[-6.735,-2.000,6.735],[-6.134,-2.000,6.134],[-6.134,-0.667,6.134],[-6.134,0.667,6.134],[-3.645,2.000,8.800],[-3.320,2.000,8.015],[-3.970,2.000,9.585],[-3.970,0.667,9.585],[-3.970,-0.667,9.585],[-3.970,-2.000,9.585],[-3.645,-2.000,8.800],[-3.320,-2.000,8.015],[-3.320,-0.667,8.015],[-3.320,0.667,8.015],];
-    let host = json!({ om9_addon_abi::session::HOST_CAGES: true });
+    let host = json!({ lamynus_addon_abi::session::HOST_CAGES: true });
     let r = run(clay_rings::CLAY_RING, vec![], host, vec![Input::Enter]);
     let Geo::Cage { vertices, faces, smooth, .. } = &r.create[0] else { panic!("{:?}", r.create[0]) };
     assert!(*smooth, "shown smooth, the cage stays editable");
@@ -975,7 +975,7 @@ fn clayoo_ring_cage_has_clayoos_points() {
 
 #[test]
 fn clayoo_signet_ring_is_a_closed_quad_cage_with_a_flat_seal() {
-    let host = json!({ om9_addon_abi::session::HOST_CAGES: true });
+    let host = json!({ lamynus_addon_abi::session::HOST_CAGES: true });
     let r = run(clay_rings::CLAY_SIGNET, vec![], host, vec![Input::Enter]);
     let Geo::Cage { vertices, faces, .. } = &r.create[0] else { panic!() };
     assert_eq!(faces.len(), 16 * 12);
@@ -997,11 +997,11 @@ fn clayoo_signet_ring_is_a_closed_quad_cage_with_a_flat_seal() {
     assert!(!r.done && !r.preview.is_empty());
 }
 
-/// `OM9_CLAY_OBJ=<dir>`: writes the default Clayoo Ring / Signet cages and their smooth
+/// `LAMYNUS_CLAY_OBJ=<dir>`: writes the default Clayoo Ring / Signet cages and their smooth
 /// surfaces as .obj files (for looking at them).
 #[test]
 fn clayoo_rings_to_obj() {
-    let Some(dir) = std::env::var_os("OM9_CLAY_OBJ") else { return };
+    let Some(dir) = std::env::var_os("LAMYNUS_CLAY_OBJ") else { return };
     let dir = std::path::PathBuf::from(dir);
     for (name, cmd, set) in [
         ("ring", clay_rings::CLAY_RING, json!({})),
@@ -1037,7 +1037,7 @@ fn tsclay_ring_commands_take_the_explicit_rail_in_world_mm() {
         ..Default::default()
     };
     for code in [clay_rings::CLAY_RING, clay_rings::CLAY_SIGNET] {
-        let settings = json!({ "_om9_host_cages": true });
+        let settings = json!({ "_lamynus_host_cages": true });
         let result = run(code, vec![rail.clone()], settings.clone(), vec![Input::Enter]);
         let Geo::Cage { vertices, .. } = &result.create[0] else { panic!("expected a cage") };
         let inner = vertices.iter().map(|p| (p[0]-center[0]).hypot(p[2]-center[2])).fold(f64::INFINITY, f64::min);

@@ -6,8 +6,8 @@
   "oracle": "Shift+right drag Perspective pan target mà không thay đổi rotation",
   "expected": "The documented camera motion with the world/document unchanged where required.",
   "evidence": [
-    "om9-app navigation_drag: 3 passed",
-    "om9-app navigation_lifecycle: 8 passed"
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed"
   ],
   "status": "PASS"
 }

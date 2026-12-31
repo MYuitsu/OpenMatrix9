@@ -1,9 +1,9 @@
 # OS-mouse acceptance for Gumball Snappy on the real GPU window.
-# Launches om9 --ui-audit with OM9_GUMBALL_OS_AUDIT, reads the ready receipt, drags the
+# Launches lamynus --ui-audit with LAMYNUS_GUMBALL_OS_AUDIT, reads the ready receipt, drags the
 # gumball with Win32 mouse input, then checks the committed line placement and screenshot.
 param(
     [string]$OutDir = "build\gumball-os-audit",
-    [string]$Exe = (Join-Path $PSScriptRoot '../target/debug/om9.exe')
+    [string]$Exe = (Join-Path $PSScriptRoot '../target/debug/lamynus.exe')
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,9 +47,9 @@ public static class OsMouse {
 "@
 [void][OsMouse]::SetProcessDPIAware()
 
-$env:OM9_GUMBALL_OS_AUDIT = $out
-$project = Join-Path $out "project.om9"
-& python (Join-Path $root "tools\om9_blank_project.py") $project
+$env:LAMYNUS_GUMBALL_OS_AUDIT = $out
+$project = Join-Path $out "project.lamx"
+& python (Join-Path $root "tools\lamynus_blank_project.py") $project
 $deadline = (Get-Date).AddSeconds(10)
 while (-not (Test-Path $project)) {
     if ((Get-Date) -gt $deadline) { throw "project fixture was not created" }
@@ -160,7 +160,7 @@ while (-not (Test-Path $donePath)) {
 }
 
 if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
-Remove-Item Env:OM9_GUMBALL_OS_AUDIT
+Remove-Item Env:LAMYNUS_GUMBALL_OS_AUDIT
 
 $summary = [ordered]@{
     ready = $ready

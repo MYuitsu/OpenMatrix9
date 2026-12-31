@@ -6,7 +6,7 @@ record the generating command and the user parameters for each result.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: FeatureProvenance, RecordedInput, ReopenFeature, feature_provenance, reopen_feature, replay_environment`
+- `crates/lamynus-core/src/associative.rs: FeatureProvenance, RecordedInput, ReopenFeature, feature_provenance, reopen_feature, replay_environment`
 
 ## Positive oracle
 
@@ -18,7 +18,7 @@ record the generating command and the user parameters for each result.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `provenance_reopens_the_exact_command_parameters_inputs_and_unit`
 - `provenance_refuses_a_bare_number_a_missing_input_id_and_a_duplicate_role`

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.fixture.positive.v1",
+  "schema": "lamynus.fixture.positive.v1",
   "l3": "OM9-L3-04-17-001",
   "recorded_at": "2026-10-28",
   "feature": "BuilderChannelBuilder",
@@ -17,7 +17,7 @@
     {
       "case": "the committed record",
       "input": "Enter",
-      "expect": "one Channel Builder body with om9.cutter kind=channel_cutter and row=[Gem 0, Gem 1, Gem 2]"
+      "expect": "one Channel Builder body with lamynus.cutter kind=channel_cutter and row=[Gem 0, Gem 1, Gem 2]"
     }
   ]
 }

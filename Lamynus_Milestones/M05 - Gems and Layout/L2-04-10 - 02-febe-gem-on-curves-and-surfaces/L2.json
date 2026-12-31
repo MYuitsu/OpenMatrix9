@@ -1,0 +1,219 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-10",
+  "milestone": "M05",
+  "title": "02-febe-gem-on-curves-and-surfaces",
+  "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
+  "scope": "Gems on Curve/Surface, spacing, orientation, history",
+  "source_original_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-10",
+    "milestone_id": "M05",
+    "module_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/10-febe-gem-on-curves-and-surfaces/",
+    "scope": "Gems on Curve/Surface, spacing, orientation, history",
+    "exclude": "Dùng arc-length / surface evaluator chung.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          403,
+          434
+        ],
+        "pdf_pages_1based": [
+          177,
+          208
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-04-09",
+      "OM9-L2-02-04",
+      "OM9-L2-02-05",
+      "OM9-L2-01-04"
+    ],
+    "downstream_contracts": [
+      "gem-placement-curves-surfaces"
+    ],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M05-UI",
+    "l3_count": 11,
+    "l3_catalog_path": "specs/05-ms05-gems-and-layout/02-febe-gem-on-curves-and-surfaces/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-10-001",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-001 - Gem On Curve Basic/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-002",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-002 - Gem On Curve Advanced/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-003",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-003 - Gem Count On Curve/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-004",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-004 - Gem List On Curve/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-005",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-005 - Gem On Curve Multi/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-006",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-006 - Gem Profile Curve And Guides/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-007",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-007 - Gem On Surface/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-008",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-008 - Gem Follow Underlying Curve/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-009",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-009 - Gem Flow Placement/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-010",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-010 - Gem Splop On Surface/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-10-011",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L3-011 - Gem To Curve Surface History Links/l3.json",
+      "target_implementation_milestone": "M05"
+    }
+  ],
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "planned_l4_count_m05": 33,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-10",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M05",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Audit Rust service và evidence đúng L3; phần có xuất public adapter, phần thiếu triển khai shared service + SDK theo Gems/Settings/Cutters/Advanced Jewelry cùng lượt.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-10-001",
+      "OM9-L3-04-10-002",
+      "OM9-L3-04-10-003",
+      "OM9-L3-04-10-004",
+      "OM9-L3-04-10-005",
+      "OM9-L3-04-10-006",
+      "OM9-L3-04-10-007",
+      "OM9-L3-04-10-008",
+      "OM9-L3-04-10-009",
+      "OM9-L3-04-10-010",
+      "OM9-L3-04-10-011"
+    ]
+  },
+  "runtime_implementation": {
+    "date": "2026-10-27",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=H:/Lamynus/cargo-target; -j 2; app tests need the OCCT bin and VC runtime on PATH",
+    "scope": "Typed gem placement owner: arc-length rows with start/end/spacing, taper, count fit, heterogeneous lists, atomic multi-curve runs, profile/girdle/guides, surface UV frames, follow/flow/splop and the persisted lamynus.gem.placement link",
+    "owner": {
+      "crates": [
+        "lamynus-core",
+        "lamynus-app"
+      ],
+      "tests": [
+        "crates/lamynus-core/tests/gem_placement.rs",
+        "crates/lamynus-app/tests/gem_placement.rs"
+      ]
+    },
+    "evidence": [
+      "implementation/evidence/M05/OM9-L2-04-10/observed.json",
+      "implementation/evidence/M05/OM9-L2-04-10/README.md",
+      "implementation/evidence/M05/OM9-L2-04-10/core-gem-placement.log",
+      "implementation/evidence/M05/OM9-L2-04-10/app-gem-placement.log",
+      "implementation/evidence/M05/OM9-L2-04-10/workspace-check.log"
+    ],
+    "notes": "Placement trả dữ liệu thuần; apply là một transaction. Link lamynus.gem.placement lưu source/arc/station/uv/revision và có trạng thái ACTIVE/CONFLICT. Không copy asset Matrix. 11 L3 đều còn gate M05-UI.",
+    "l3_coverage": {
+      "OM9-L3-04-10-001": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-002": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-003": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-004": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-005": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-006": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-007": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-008": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-009": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-010": "automated_verified_manual_gate_open",
+      "OM9-L3-04-10-011": "automated_verified_manual_gate_open"
+    },
+    "l4": {
+      "planned": 33,
+      "artifacts": 33,
+      "receipts": [
+        "OM9-L4-10-001-03",
+        "OM9-L4-10-002-03",
+        "OM9-L4-10-003-03",
+        "OM9-L4-10-004-03",
+        "OM9-L4-10-005-03",
+        "OM9-L4-10-006-03",
+        "OM9-L4-10-007-03",
+        "OM9-L4-10-008-03",
+        "OM9-L4-10-009-03",
+        "OM9-L4-10-010-03",
+        "OM9-L4-10-011-03"
+      ]
+    },
+    "tests": [
+      "core gem_placement: exit 0",
+      "app gem_placement: exit 0",
+      "workspace check: exit 0",
+      "clippy: exit 0"
+    ],
+    "human_approval": null,
+    "manual_gate": "M05-UI",
+    "remaining": [
+      "All eleven L3 keep the M05-UI manual gate open: no human has reviewed the placement commands on screen and no reviewer signature is claimed.",
+      "Only Windows x64 was exercised in this run.",
+      "The app test binaries link OCCT, so the run needs the OCCT bin and VC runtime directories on PATH; that environment requirement is recorded, not hidden.",
+      "CARGO_TARGET_DIR is H:/Lamynus/cargo-target because this sandbox denies writes to the L:/lamynus-target directory named in AGENTS.md.",
+      "The clippy gate is scoped to the files this task owns: the shared checkout also contains concurrent in-flight work (for example the settings module and the head_commands tests), so its warnings are listed in clippy_foreign_warnings and left to that owner instead of failing this batch.",
+      "The crate-wide `cargo test -p lamynus-app --lib` reports 188 passed and 4 `ui::layer_dialog_audit` failures in this non-interactive session: those tests create fixtures under build/standalone-validation with a restricted token and fail with `os error 5` before reaching any placement code. The failures are environmental and recorded in app-lib-os-restriction.log, not hidden.",
+      "The placement preview is session data; painting it as a shaded viewport proxy remains a separate UI task."
+    ]
+  }
+}

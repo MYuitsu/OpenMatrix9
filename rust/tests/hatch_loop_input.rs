@@ -1,4 +1,4 @@
-use openmatrix9_rust::hatch_loop_input::{MAX_JSON_BYTES, om9_hatch_loop_input, preflight_loops};
+use lamynus_rust::hatch_loop_input::{MAX_JSON_BYTES, lamynus_hatch_loop_input, preflight_loops};
 fn nurbs(rational: bool, cvs: &str, knots: &str, domain: &str) -> String {
     format!(
         r#"{{"class_name":"ON_NurbsCurve","dimension":2,"source_index":null,"domain":{domain},"order":2,"rational":{rational},"cvs":{cvs},"knots":{knots}}}"#
@@ -119,10 +119,10 @@ fn native_supported_curve_depth_retains_json_headroom() {
 #[test]
 fn native_byte_abi_rejects_before_invalid_slice() {
     unsafe {
-        assert_eq!(om9_hatch_loop_input(std::ptr::null(), 1), 1);
-        assert_eq!(om9_hatch_loop_input(1usize as *const u8, usize::MAX), 1);
-        assert_eq!(om9_hatch_loop_input(b"".as_ptr(), 0), 1);
-        assert_eq!(om9_hatch_loop_input([255u8].as_ptr(), 1), 1);
+        assert_eq!(lamynus_hatch_loop_input(std::ptr::null(), 1), 1);
+        assert_eq!(lamynus_hatch_loop_input(1usize as *const u8, usize::MAX), 1);
+        assert_eq!(lamynus_hatch_loop_input(b"".as_ptr(), 0), 1);
+        assert_eq!(lamynus_hatch_loop_input([255u8].as_ptr(), 1), 1);
     }
 }
 #[test]
@@ -130,7 +130,7 @@ fn native_byte_abi_returns_basis_error_and_success() {
     let good = valid();
     let bad = good.replace("[10,10]", "[null,10]");
     unsafe {
-        assert_eq!(om9_hatch_loop_input(good.as_ptr(), good.len()), 0);
-        assert_ne!(om9_hatch_loop_input(bad.as_ptr(), bad.len()), 0);
+        assert_eq!(lamynus_hatch_loop_input(good.as_ptr(), good.len()), 0);
+        assert_ne!(lamynus_hatch_loop_input(bad.as_ptr(), bad.len()), 0);
     }
 }

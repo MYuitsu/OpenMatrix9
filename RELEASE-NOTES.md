@@ -1,11 +1,11 @@
-# OpenMatrix9 0.3.6-202610211407 — Standalone Windows x64
+# Lamynus 0.3.6-202610211407 — Standalone Windows x64
 
 Phát hành ứng dụng standalone Rust với viewport GPU, điều hướng orbit/pan/zoom
 và adapter OCCT/openNURBS đã pin. Gói portable chứa runtime DLL, adapter 3DM,
 manifest SHA256, giấy phép và nguồn/bản vá OCCT TKG3d đi kèm.
 
-Tải `OpenMatrix9-0.3.6-202610211407-Standalone-Windows-x64.zip` trong Assets,
-giải nén toàn bộ thư mục rồi chạy `Start-OM9.cmd` hoặc `om9.exe`. Giữ các DLL,
+Tải `Lamynus-0.3.6-202610211407-Standalone-Windows-x64.zip` trong Assets,
+giải nén toàn bộ thư mục rồi chạy `Start-Lamynus.cmd` hoặc `lamynus.exe`. Giữ các DLL,
 adapter 3DM và tệp digest cạnh executable. Ứng dụng cần GPU tương thích wgpu.
 Kiểm tra gói bằng `SHA256SUMS.txt` của cùng release.
 
@@ -17,7 +17,7 @@ riêng. Đây là pre-release. Giữ aa/bb ở 0/3, tăng patch 5→6; timestamp
 
 ---
 
-# OpenMatrix9 0.3.5-202610121520 — Gumball chọn nhiều object (lịch sử)
+# Lamynus 0.3.5-202610121520 — Gumball chọn nhiều object (lịch sử)
 
 Sửa lỗi Gumball biến mất khi chọn nhiều object ở **Object Alignment**.
 Giữ **Shift** rồi click thêm object, hoặc kéo khung chọn; cả selection dùng
@@ -31,18 +31,18 @@ của cả selection. Frame của một object và các guard component vẫn đ
 ## Cài đặt
 
 1. Dùng [FreeCAD1.1.4 Windows x64](https://github.com/FreeCAD/FreeCAD/releases/tag/1.1.4).
-2. Lưu dự án và đóng FreeCAD. Tải **OpenMatrix9-0.3.5-202610121520-SetupLauncher-Windows-x64.zip** ở Assets, giải nén.
-3. Chạy **Start-OM9.cmd** rồi dùng icon **OpenMatrix9** trên Desktop.
+2. Lưu dự án và đóng FreeCAD. Tải **Lamynus-0.3.5-202610121520-SetupLauncher-Windows-x64.zip** ở Assets, giải nén.
+3. Chạy **Start-Lamynus.cmd** rồi dùng icon **Lamynus** trên Desktop.
 
-Giữ OpenMatrix9, launcher-manifest.json và các file Start-OM9 cùng nhau.
+Giữ Lamynus, launcher-manifest.json và các file Start-Lamynus cùng nhau.
 ZIP FreeCAD-1.1.4 dành cho cài thủ công; SHA256SUMS.txt kiểm tra cả hai ZIP.
-[Hướng dẫn tiếng Việt](https://github.com/MYuitsu/OpenMatrix9/blob/main/INSTALL.vi.md).
+[Hướng dẫn tiếng Việt](https://github.com/MYuitsu/Lamynus/blob/main/INSTALL.vi.md).
 
 ## Kiểm tra
 
 Tại máy: **848 Rust tests**, **31 tiến trình native/1.099 kiểm tra**, gồm
 **143 kiểm tra mới** cho chọn nhiều object, MSR ở từng view, Undo/Redo,
-Relocate, Esc và component rejection. [Bằng chứng và giới hạn](https://github.com/MYuitsu/OpenMatrix9/blob/main/docs/validation/2026-10-12-gumball-multi-selection.md).
+Relocate, Esc và component rejection. [Bằng chứng và giới hạn](https://github.com/MYuitsu/Lamynus/blob/main/docs/validation/2026-10-12-gumball-multi-selection.md).
 GitHub Actions **chỉ build và đóng gói**; gói ghi commit/SHA256,
 `validation_kind: build_only`, `tests_executed: false`.
 

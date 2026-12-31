@@ -8,7 +8,7 @@
 //!   distance (a linear Bézier piece of the same degree appended at the edge).
 #![allow(clippy::needless_range_loop, clippy::type_complexity)]
 use crate::exact::{H, Nc, euclid};
-use om9_addon_abi::session::{Geo, Vec3, dist, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, dist, norm, scale, sub, unit};
 
 /// The curves of a surface running in direction `dir` (0: along u), one per pole of the
 /// other direction.
@@ -115,7 +115,7 @@ fn line_end(c: &Nc, len: f64) -> Nc {
     let w = end[3];
     let mut points = c.points.clone();
     for k in 1..=p {
-        let q = om9_addon_abi::session::add(e, scale(tan, len * k as f64 / p as f64));
+        let q = lamynus_addon_abi::session::add(e, scale(tan, len * k as f64 / p as f64));
         points.push([q[0] * w, q[1] * w, q[2] * w, w]);
     }
     let mut knots = c.knots[..c.knots.len() - 1].to_vec();

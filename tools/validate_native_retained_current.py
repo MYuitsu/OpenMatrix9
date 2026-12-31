@@ -21,15 +21,15 @@ def build_fixture():
     project = ROOT / "build/native-retained-current-fixture-project"
     project.mkdir(parents=True, exist_ok=True)
     (project / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.25)
-project(OM9RetainedCurrentFixture LANGUAGES CXX)
+project(LamynusRetainedCurrentFixture LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-add_executable(om9-retained-current-fixture "{ROOT.as_posix()}/native/retained_current_fixture.cpp")
-target_include_directories(om9-retained-current-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs" "{ROOT.as_posix()}/build/standalone-deps/nlohmann-json-3.11.3")
-target_compile_definitions(om9-retained-current-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
-target_compile_options(om9-retained-current-fixture PRIVATE /W4 /WX /utf-8 /EHsc)
-target_link_libraries(om9-retained-current-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-native/opennurbs/Release/opennurbsStatic.lib" Shlwapi Usp10 Bcrypt "{ROOT.as_posix()}/build/standalone-native/opennurbs/zlib/Release/zlib.lib")
-target_link_options(om9-retained-current-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
+add_executable(lamynus-retained-current-fixture "{ROOT.as_posix()}/native/retained_current_fixture.cpp")
+target_include_directories(lamynus-retained-current-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs" "{ROOT.as_posix()}/build/standalone-deps/nlohmann-json-3.11.3")
+target_compile_definitions(lamynus-retained-current-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
+target_compile_options(lamynus-retained-current-fixture PRIVATE /W4 /WX /utf-8 /EHsc)
+target_link_libraries(lamynus-retained-current-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-native/opennurbs/Release/opennurbsStatic.lib" Shlwapi Usp10 Bcrypt "{ROOT.as_posix()}/build/standalone-native/opennurbs/zlib/Release/zlib.lib")
+target_link_options(lamynus-retained-current-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
 ''', encoding="utf-8")
     directory = ROOT / "build/native-retained-current-fixture"
     for args in [["-S", str(project), "-B", str(directory), "-G", "Visual Studio 17 2022", "-A", "x64"],
@@ -54,7 +54,7 @@ def baseline():
     point = {"id": uid(10), "label": "Current point", "geometry": {"Point": [25.4, 50.8, 0]},
              "placement": IDENTITY, "attributes": {"layer_index": 0, "visible": True,
              "selectable": True, "locked": False, "color": None}, "definition_member": False}
-    return {"schema_version": 4, "writer_policy": "om9-retained-current-v1",
+    return {"schema_version": 4, "writer_policy": "lamynus-retained-current-v1",
             "metadata_policy": "new_mm", "bounds_policy": "cold_leaf_hull_v1",
             "primary_namespace": None, "model_mm_per_unit": 1,
             "document": {"id": uid(1000), "name": "Authored retained current", "page_unit": "Inch",
@@ -116,12 +116,12 @@ def cache_scale_packet(translated=False):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/om9-exchange-native.exe")
-    p.add_argument("--runner", type=Path, default=ROOT / "target/release/om9-native-runner.exe")
+    p.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe")
+    p.add_argument("--runner", type=Path, default=ROOT / "target/release/lamynus-native-runner.exe")
     p.add_argument("--receipt", type=Path, default=ROOT / "build/standalone-native/native-retained-current-validation.json")
-    p.add_argument("--fixture", type=Path, default=ROOT / "build/native-source-fixture/Release/om9-source-fixture.exe")
-    p.add_argument("--retained-fixture", type=Path, default=ROOT / "build/native-retained-source-fixture/Release/om9-retained-source-fixture.exe")
-    p.add_argument("--cache-fixture", type=Path, default=ROOT / "build/native-retained-current-fixture/Release/om9-retained-current-fixture.exe")
+    p.add_argument("--fixture", type=Path, default=ROOT / "build/native-source-fixture/Release/lamynus-source-fixture.exe")
+    p.add_argument("--retained-fixture", type=Path, default=ROOT / "build/native-retained-source-fixture/Release/lamynus-retained-source-fixture.exe")
+    p.add_argument("--cache-fixture", type=Path, default=ROOT / "build/native-retained-current-fixture/Release/lamynus-retained-current-fixture.exe")
     p.add_argument("--build-fixture", action="store_true")
     p.add_argument("--red", action="store_true")
     p.add_argument("--cache-tolerance-red", action="store_true")

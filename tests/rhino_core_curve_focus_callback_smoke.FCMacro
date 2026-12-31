@@ -2,9 +2,9 @@
 """Callbacks on either auxiliary focus must roll back the whole Ellipse booking."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
  console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -19,7 +19,7 @@ def snapshot(doc):
 class Observer:
  def __init__(self,doc,target,action):self.doc=doc.Name;self.target=target;self.action=action;self.calls=0;self.armed=True;self.events=[]
  def slotChangedObject(self,obj,prop):
-  if not self.armed or obj.Document.Name!=self.doc or obj.Name!=self.target or prop!='OM9GeometryResult'or not getattr(obj,prop,''):return
+  if not self.armed or obj.Document.Name!=self.doc or obj.Name!=self.target or prop!='LamynusGeometryResult'or not getattr(obj,prop,''):return
   self.armed=False;self.calls+=1;doc=App.getDocument(self.doc)
   if self.action in ['commit','abort','commit-reopen','abort-reopen']:
    try:
@@ -35,11 +35,11 @@ class Observer:
    if current:current.Shape=Part.Vertex(App.Vector(100,200,300))
   elif self.action=='shape':obj.Shape=Part.Vertex(App.Vector(100,200,300))
   elif self.action=='placement':obj.Placement.Base=App.Vector(50,60,70)
-  elif self.action=='construction':obj.OM9CurveConstruction='tampered construction'
-  elif self.action=='result':obj.OM9GeometryResult='tampered result'
-  elif self.action=='units':obj.OM9UnitContext='tampered units'
-  elif self.action=='role':obj.OM9Role='Focus99'
-  elif self.action=='feature-id':obj.OM9FeatureId='OM9-CURVE-001'
+  elif self.action=='construction':obj.LamynusCurveConstruction='tampered construction'
+  elif self.action=='result':obj.LamynusGeometryResult='tampered result'
+  elif self.action=='units':obj.LamynusUnitContext='tampered units'
+  elif self.action=='role':obj.LamynusRole='Focus99'
+  elif self.action=='feature-id':obj.LamynusFeatureId='OM9-CURVE-001'
   elif self.action=='parent':doc.getObject('Parent').addObject(obj)
   elif self.action=='main':doc.getObject('Ellipse').Shape=Part.makeLine(App.Vector(),App.Vector(7,0,0))
 def case(console,target,action):
@@ -65,7 +65,7 @@ def case(console,target,action):
   enter(console,'Cancel');App.closeDocument(doc.Name)
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   for target in ['EllipseFocus1','EllipseFocus2']:
    for action in ['shape','placement','construction','result','units','role','feature-id','parent','main','commit','abort','commit-reopen','abort-reopen']:case(console,target,action)
   report['ok']=all(c['passed']for c in report['checks'])

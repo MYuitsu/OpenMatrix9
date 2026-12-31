@@ -16,8 +16,8 @@
 #include <cmath>
 #include <iostream>
 #include <filesystem>
-using namespace OpenMatrix9Gui::ThreeDm;
-using namespace OpenMatrix9Gui::ThreeDm::Polycurve;
+using namespace LamynusGui::ThreeDm;
+using namespace LamynusGui::ThreeDm::Polycurve;
 namespace {
 QJsonArray checks,cases;
 constexpr Options bounds{1e-7,1e-12};
@@ -100,7 +100,7 @@ void run(const std::filesystem::path& root){
  rejected([&]{writeArchive5(invalid,destination);},"branch export rejects before output file write");{QFile f(QString::fromStdWString(destination.wstring()));check(f.open(QIODevice::ReadOnly) && f.readAll()=="existing destination bytes","rejected branch export leaves destination bytes unchanged");}
 }
 }
-int main(int argc,char** argv){ON::Begin();QString error;auto root=argc>1?std::filesystem::path(argv[1]).parent_path()/"polycurve-fixtures":std::filesystem::temp_directory_path()/"om9-polycurve-test";try{run(root);}catch(const Standard_Failure& e){error=e.GetMessageString();}catch(const std::exception& e){error=e.what();}
+int main(int argc,char** argv){ON::Begin();QString error;auto root=argc>1?std::filesystem::path(argv[1]).parent_path()/"polycurve-fixtures":std::filesystem::temp_directory_path()/"lamynus-polycurve-test";try{run(root);}catch(const Standard_Failure& e){error=e.GetMessageString();}catch(const std::exception& e){error=e.what();}
  QJsonObject report{{"schema",1},{"fixture_length_unit","mm"},{"checks",checks},{"cases",cases},{"error",error}};
  if(argc>1){QFile f(QString::fromLocal8Bit(argv[1]));if(!f.open(QIODevice::WriteOnly))return 2;f.write(QJsonDocument(report).toJson());}
  std::cout<<checks.size()<<" checks; "<<(error.isEmpty()?"PASS":error.toStdString())<<"\n";return error.isEmpty()?0:1;

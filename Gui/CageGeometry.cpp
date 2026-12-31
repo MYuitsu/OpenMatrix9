@@ -27,7 +27,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 struct Unsupported:std::runtime_error {using std::runtime_error::runtime_error;};
 void valid(const TopoDS_Shape& s,const char* message){

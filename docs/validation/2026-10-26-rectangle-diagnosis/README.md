@@ -10,7 +10,7 @@ Phạm vi: chẩn đoán standalone Rust OM9 trên Windows x64, lệnh `OM9-CURV
 
 Khoảng 1–3,9 giây: điểm đầu nằm phía trên trái; con trỏ kéo xuống nhưng khung preview phát triển lên trên. Hình sau khi chốt vẫn ở phía trên góc đầu. Hình học thực được tạo sai vị trí.
 
-`crates/om9-app/src/session/rect.rs:346–347` lấy `.abs()` của cả hai thành phần CPlane, sau đó dòng 373 dựng từ góc đầu với hai trục dương. Preview lặp lại lỗi tại dòng 514–515 và 530–553. Vì thế mất dấu X/Y, và mọi hướng đều bị đưa về phía +X/+Y của CPlane.
+`crates/lamynus-app/src/session/rect.rs:346–347` lấy `.abs()` của cả hai thành phần CPlane, sau đó dòng 373 dựng từ góc đầu với hai trục dương. Preview lặp lại lỗi tại dòng 514–515 và 530–553. Vì thế mất dấu X/Y, và mọi hướng đều bị đưa về phía +X/+Y của CPlane.
 
 Oracle độc lập: với góc đầu A=(3,7,0), góc thứ hai B bất kỳ trong bốn góc phần tư phải là một đỉnh của hình chữ nhật khi Corners mặc định không có ràng buộc. Bốn cạnh phải chứa cả A và B. Test kiểm tra cả preview và các đoạn Line trong Polycurve canonical sau commit.
 
@@ -41,7 +41,7 @@ Khoảng 4,0 giây khung biến mất thoáng qua rồi hiện lại ở khoản
 - Suite có sẵn `rect`: **16 passed**, không có regression về góc phần tư âm trong các phép kiểm Corners hiện có. Log nằm trong [lần chạy phát hiện lỗi nhập điểm](cargo-test-initial-harness.log). Lần đó harness dừng ở lỗi nhập điểm; sau đó harness được tách để đo đủ tám case.
 - `tools/public_source_audit.py`: PASS, 12.576 source files / 511 bindings / 510 SVG / 0 errors. JSON kết quả, ledger và milestone đọc lại hợp lệ; `git diff --check` trên ba tài liệu tiến độ đã sửa PASS. Đã chạy prune: 0 run bị xóa; các run cũ còn được dẫn chiếu được giữ theo policy.
 - Thử developer fallback `--no-default-features` không chạy được: compile fail ở 10 tham chiếu Box/Sphere không liên quan Rectangle. Xem [log fallback](cargo-test-no-default-features.log). Không sửa các lỗi ngoài phạm vi.
-- [Nguồn test](rectangle_quadrants_diagnostic.rs) được chép tạm sang `crates/om9-app/tests/rectangle_quadrants_diagnostic.rs` để Cargo phát hiện rồi xóa sau chạy. Không để test cố ý đỏ trong test suite thường trực. Chạy lại bằng cách chép nguồn, chạy lệnh bên dưới rồi xóa bản chép.
+- [Nguồn test](rectangle_quadrants_diagnostic.rs) được chép tạm sang `crates/lamynus-app/tests/rectangle_quadrants_diagnostic.rs` để Cargo phát hiện rồi xóa sau chạy. Không để test cố ý đỏ trong test suite thường trực. Chạy lại bằng cách chép nguồn, chạy lệnh bên dưới rồi xóa bản chép.
 
 ```text
 cargo test -p om9-app --test rectangle_quadrants_diagnostic -j 2 -- --nocapture --test-threads=1

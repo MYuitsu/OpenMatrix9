@@ -5,28 +5,28 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 from pivy import coin
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballSnappy');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(12,8,6)
         target=doc.addObject('Part::Feature','SnapTarget');target.Shape=Part.makeLine(App.Vector(20,4,3),App.Vector(20,10,3));doc.recompute()
         ui=GumballUI(native);ui.settle();area=Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-        area.setActiveSubWindow(next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0 and s.widget().property('om9DocumentName')==doc.Name))
+        area.setActiveSubWindow(next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0 and s.widget().property('lamynusDocumentName')==doc.Name))
         ui.select(box);ui.command('Gumball On');ui.command('GumballAlignment World');ui.command('Osnap Only End')
         def configure(snappy,strength=100):
             pos=ui.target('MenuBall');QtTest.QTest.mouseClick(ui.viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,pos);ui.settle()
-            menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'OM9GumballWidgetMenu')
+            menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'LamynusGumballWidgetMenu')
             next(a for a in menu.actions() if a.text()==('Snappy dragging' if snappy else 'Smooth dragging')).trigger();menu.close();ui.settle()
             pos=ui.target('MenuBall');QtTest.QTest.mouseClick(ui.viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,pos);ui.settle()
-            menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'OM9GumballWidgetMenu');next(a for a in menu.actions() if a.text()=='Settings…').trigger();menu.close();ui.settle()
-            dialog=Gui.getMainWindow().findChild(QtWidgets.QDialog,'OM9GumballSettings');dialog.findChild(QtWidgets.QDoubleSpinBox,'DragStrength').setValue(strength)
+            menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'LamynusGumballWidgetMenu');next(a for a in menu.actions() if a.text()=='Settings…').trigger();menu.close();ui.settle()
+            dialog=Gui.getMainWindow().findChild(QtWidgets.QDialog,'LamynusGumballSettings');dialog.findChild(QtWidgets.QDoubleSpinBox,'DragStrength').setValue(strength)
             dialog.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click();ui.settle()
         def drag(snappy,strength=100):
             configure(snappy,strength);view=Gui.activeDocument().activeView();port=ui.viewport

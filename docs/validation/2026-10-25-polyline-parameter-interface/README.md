@@ -4,7 +4,7 @@ Scope: the eight existing Polyline parameters. The implementation stays in stand
 
 ## Delivered interface
 
-[`PolylineOptionInterface`](../../../crates/om9-app/src/polyline_options.rs) supplies a current snapshot of `PolylineCommandOption` records and activates a `PolylineOptionId`. Each record exposes its stable name, shortcut, kind and owner-derived value. The Polyline session owns availability and values; the UI does not duplicate parameter state or map letters to actions.
+[`PolylineOptionInterface`](../../../crates/lamynus-app/src/polyline_options.rs) supplies a current snapshot of `PolylineCommandOption` records and activates a `PolylineOptionId`. Each record exposes its stable name, shortcut, kind and owner-derived value. The Polyline session owns availability and values; the UI does not duplicate parameter state or map letters to actions.
 
 | Parameter | Shortcut | Kind / activation |
 |---|---|---|

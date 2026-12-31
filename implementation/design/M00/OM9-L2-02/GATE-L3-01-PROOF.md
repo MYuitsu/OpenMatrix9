@@ -60,7 +60,7 @@ OCCT 8.0.1: header iterator `TopTools_ListIteratorOfListOfShape.hxx` đã bị b
 `TCol*`/`TopTools_*` đã chuyển sang `NCollection_*`. Vì vậy:
 
 1. OCCT 8.0.1 **dùng được** (probe §3 chứng minh: boolean, mesh, intersection, ngoại lệ, volume chính xác),
-2. nhưng **bridge cho OM9 phải viết theo API 8.0** (dùng `NCollection_List<TopoDS_Shape>` và
+2. nhưng **bridge cho Lamynus phải viết theo API 8.0** (dùng `NCollection_List<TopoDS_Shape>` và
    iterator của nó), không port nguyên `occt_common.hpp` của QymCAD.
 3. Đây là lý do gate tồn tại: nếu chỉ "tin" QymCAD là chạy được, ta sẽ phát hiện muộn ở M01.
 
@@ -108,7 +108,7 @@ dưới `native/occt-rust-proof/` (không phải member của workspace):
  "invalid_input": "kernel failure: Standard_ConstructionError"}
 ```
 
-`cargo test` = 4 passed. Crate sản phẩm `crates/om9-kernel` **được tạo ở M01-L2-01-05** với cùng hợp đồng
+`cargo test` = 4 passed. Crate sản phẩm `crates/lamynus-kernel` **được tạo ở M01-L2-01-05** với cùng hợp đồng
 C ABI; M00 không sở hữu code đó.
 
 ## 5. Việc còn lại của gate

@@ -65,7 +65,7 @@ def inspect(model, expected):
 
 report = {'ok': False, 'active_document_untouched': True,
           'rhino_version': str(Rhino.RhinoApp.Version), 'cases': []}
-print('OM9 Rhino5 exchange profile probe started (writes test copies only)')
+print('Lamynus Rhino5 exchange profile probe started (writes test copies only)')
 try:
     with open(os.path.join(HERE, 'oracle.json'), 'rb') as stream:
         oracle_bytes = stream.read()
@@ -100,11 +100,11 @@ try:
                                 'saved_fixture': os.path.basename(target), 'saved_sha256': checksum(target),
                                 'first_read': first, 'reread': second,
                                 'input_unchanged': unchanged, 'passed': bool(passed)})
-        print('OM9 exchange profile '+expected['fixture']+': '+str(passed))
+        print('Lamynus exchange profile '+expected['fixture']+': '+str(passed))
     report['ok'] = len(report['cases']) == len(oracle['cases']) and all(row['passed'] for row in report['cases'])
 except Exception:
     report['error'] = traceback.format_exc()
 with open(OUTPUT, 'wb') as stream:
     stream.write(json.dumps(report, ensure_ascii=True, indent=2).encode('ascii'))
-print('OM9 Rhino5 exchange profile output: '+OUTPUT)
-print('OM9 Rhino5 exchange profile probe completed: '+str(report['ok']))
+print('Lamynus Rhino5 exchange profile output: '+OUTPUT)
+print('Lamynus Rhino5 exchange profile probe completed: '+str(report['ok']))

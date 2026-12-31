@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus Workspace Contract"
+  short_description: "Matrix grid, Command and viewport business rules"
+  default_prompt: "Use $lamynus-workspace-contract to implement the approved Matrix workspace described by milestone specs in standalone Lamynus."

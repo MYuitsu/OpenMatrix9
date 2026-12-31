@@ -7,7 +7,7 @@
 struct _object;
 namespace App {class Document;class DocumentObject;}
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void clearCircleReferences();
 // Capture native resources for the current opaque Rust input context.
 void captureCircleReferenceContext();

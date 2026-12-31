@@ -4,7 +4,7 @@ All 21 bindings continue to dispatch through the existing Rust Controller and OC
 
 Ellipsoid correction (2026-10-23): safe Rust constructs a rational biquadratic 9×5
 net; the native adapter builds one closed B-Rep solid. Geometry thresholds, serialized
-source reload, menu/CMD, Undo/Redo and `.om9` persistence pass. The native Windows
+source reload, menu/CMD, Undo/Redo and `.lamynus` persistence pass. The native Windows
 Ellipsoid workflow was observed in four GPU views, including invalid input and cancel.
 
 [Measured report](../../../../docs/validation/2026-10-23-exact-ellipsoid.md) ·
@@ -197,7 +197,7 @@ actual desktop acceptance remain open.
 
 2026-10-28 Pipe interaction follow-up: interactive default stages start/end radii and Enter; different radii require explicit Global. Direct Pipe 1 remains one-shot compatibility. Intermediate stations and desktop remain open.
 
-2026-10-28 Pipe point follow-up: Radius mode accepts endpoint points on straight rails via egui viewport and CMD; BRep volume/Undo tested. Section-plane projection is an OM9 interpretation, native equivalence and desktop remain open.
+2026-10-28 Pipe point follow-up: Radius mode accepts endpoint points on straight rails via egui viewport and CMD; BRep volume/Undo tested. Section-plane projection is an Lamynus interpretation, native equivalence and desktop remain open.
 
 2026-10-28 Pipe station follow-up: straight non-Thick Global accepts repeated intermediate position/radius; ruled-section kernel and simulated CMD/viewport geometry and Undo tested. C0 vs source blending and remaining variants remain open.
 

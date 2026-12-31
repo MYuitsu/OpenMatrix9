@@ -6,9 +6,9 @@
   "oracle": "Kéo cancel giữ transform, snapshot, journal unchanged",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app gumball_interaction: 6 passed",
-    "om9-app gumball_viewport: 3 passed",
-    "om9-core gumball: 15 passed"
+    "lamynus-app gumball_interaction: 6 passed",
+    "lamynus-app gumball_viewport: 3 passed",
+    "lamynus-core gumball: 15 passed"
   ],
   "status": "PASS"
 }

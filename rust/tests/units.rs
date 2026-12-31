@@ -1,4 +1,4 @@
-use openmatrix9_rust::units::{Context, Dimension, UnitChangeMode, parse_length};
+use lamynus_rust::units::{Context, Dimension, UnitChangeMode, parse_length};
 
 fn context() -> Context {
     Context {
@@ -117,7 +117,7 @@ fn length_parser_resolves_explicit_units_and_rejects_wrong_dimensions() {
 
 #[test]
 fn curve_session_latches_explicit_input_units() {
-    use openmatrix9_rust::curve::{CurveSession, Effect};
+    use lamynus_rust::curve::{CurveSession, Effect};
     let mut line = CurveSession::default();
     line.start("Line").unwrap();
     line.set_input_scale(25.4).unwrap();

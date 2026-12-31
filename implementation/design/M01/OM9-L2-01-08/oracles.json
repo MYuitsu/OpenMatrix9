@@ -1,9 +1,9 @@
 {
-  "schema": "om9.m01.fixture.v1",
-  "oracle_schema": "om9.m01.oracle.v1.5",
-  "oracle_schema_note": "no local definition of om9.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
+  "schema": "lamynus.m01.fixture.v1",
+  "oracle_schema": "lamynus.m01.oracle.v1.5",
+  "oracle_schema_note": "no local definition of lamynus.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
   "l2": "OM9-L2-01-08",
-  "source": "authored for the OM9 standalone backend from the l3.json positive/negative oracles; every expected value is hand-derived (unit factors from geometry.rs:46-55, IEEE-754 doubles), NOT copied from program output",
+  "source": "authored for the Lamynus standalone backend from the l3.json positive/negative oracles; every expected value is hand-derived (unit factors from geometry.rs:46-55, IEEE-754 doubles), NOT copied from program output",
   "non_finite_tokens": "JSON cannot carry NaN/inf; the strings \"NaN\", \"inf\", \"-inf\" stand for those f64 values",
   "status": "RUNTIME_DRIVEN_BY_TEST (to be split into implementation/fixtures/M01/<L3>/positive.json|negative.json at L4-02 if the loop prefers per-L3 files)",
   "l3": {
@@ -90,7 +90,7 @@
       "negative": [
         { "id": "missing-unit", "json": "{\"Number\": 1.234}", "call": "decode Value then OptionDomain::Number{Length}.check", "expect": { "error": "Invalid(\"option unit/dimension\")" } },
         { "id": "missing-page-unit", "call": "decode archive metadata without page_unit", "expect": { "error": "Invalid(\"typed document metadata/schema\")" } },
-        { "id": "wrong-version", "call": "decode container with version 5", "expect": { "error": "Unsupported(\"OM9 schema version; no implicit migration\")" } }
+        { "id": "wrong-version", "call": "decode container with version 5", "expect": { "error": "Unsupported(\"Lamynus schema version; no implicit migration\")" } }
       ]
     },
     "OM9-L3-01-08-007": {

@@ -8,9 +8,9 @@ import os
 import tempfile
 
 CHUNK_BYTES = 64 * 1024
-LIMITS = {'OM9SourceArchive':512 * 1024 * 1024,
-          'OM9HatchLoopFile':32 * 1024 * 1024}
-_directory = tempfile.TemporaryDirectory(prefix='om9-payload-cache-')
+LIMITS = {'LamynusSourceArchive':512 * 1024 * 1024,
+          'LamynusHatchLoopFile':32 * 1024 * 1024}
+_directory = tempfile.TemporaryDirectory(prefix='lamynus-payload-cache-')
 _cache = {}
 _observer = None
 
@@ -151,7 +151,7 @@ def migrate_document(document):
         for name,limit in LIMITS.items():
             if name not in obj.PropertiesList or name+'Chunks' in obj.PropertiesList:continue
             if obj.getTypeIdOfProperty(name)!='App::PropertyFileIncluded':continue
-            expected=getattr(obj,'OM9ArchiveHash' if name=='OM9SourceArchive' else 'OM9HatchLoopHash','')
+            expected=getattr(obj,'LamynusArchiveHash' if name=='LamynusSourceArchive' else 'LamynusHatchLoopHash','')
             key=(getattr(obj,name),limit,expected)
             if key not in values:
                 raw=read(obj,name,limit)
@@ -166,7 +166,7 @@ def migrate_document(document):
         raise RuntimeError('Finish the current transaction before migrating legacy payload storage')
     undo_mode=document.UndoMode
     if not undo_mode:document.UndoMode=1
-    document.openTransaction('Migrate OM9 native payload storage')
+    document.openTransaction('Migrate Lamynus native payload storage')
     try:
         for obj,name,raw,limit in pending:bind(obj,name,raw,limit)
         document.commitTransaction()
@@ -193,7 +193,7 @@ class _Observer:
         try:migrate_document(document)
         except RuntimeError as error:
             import FreeCAD as App
-            App.Console.PrintError('OM9 payload storage: '+str(error)+'\n')
+            App.Console.PrintError('Lamynus payload storage: '+str(error)+'\n')
         return True
     def slotCreatedDocument(self,document):
         # The Python observer API does not expose FinishRestoreDocument.

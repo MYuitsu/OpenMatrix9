@@ -1,24 +1,24 @@
 """Reusable native CageEdit dependency/geometry contract."""
 import os,sys,json,traceback
 from pathlib import Path
-native=os.environ.get('OM9_TEST_NATIVE_DIR','')
+native=os.environ.get('LAMYNUS_TEST_NATIVE_DIR','')
 if native:sys.path.insert(0,native)
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh
 from PySide6 import QtCore,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(n,v):result['checks'].append({'name':n,'passed':bool(v)})
 def feature(d,n,s):o=d.addObject('Part::Feature',n);o.Shape=s;return o
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as om
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as om
         result['native_module_path']=om.__file__
         check('Matching private native module loaded',not native or Path(om.__file__).parent.resolve()==Path(native).resolve())
         check('CageEdit native reusable API exists',all(hasattr(om,n) for n in ['createCage','captureCage','releaseFromCage']))
         if not result['checks'][-1]['passed']:return
         d=App.newDocument('CageDeformation');d.UndoMode=1
         a=feature(d,'Box',Part.makeBox(1,1,1));c=om.createCage(d.Name,[0,0,0],[1,1,1])
-        check('Cage creation does not capture objects',len([o for o in d.Objects if o.TypeId=='OpenMatrix9Gui::CageBinding'])==0)
+        check('Cage creation does not capture objects',len([o for o in d.Objects if o.TypeId=='LamynusGui::CageBinding'])==0)
         empty=d.addObject('Part::Feature','EmptyCaptive');before={o.Name for o in d.Objects};rejected=False
         try:om.captureCage(c,[empty])
         except RuntimeError as error:rejected='Empty captive shape' in str(error)
@@ -30,7 +30,7 @@ def run():
         check('Affine cage updates full solid exactly',a.Shape.isValid() and abs(a.Shape.Volume-1)<1e-8 and abs(a.Shape.BoundBox.XMin-2)<1e-7)
         c.ControlPoints=[App.Vector(p.x+3,p.y,p.z) for p in points];d.recompute()
         check('Repeated changes use frozen bind snapshot',abs(a.Shape.BoundBox.XMin-3)<1e-7)
-        settings=om.createHistorySettings(d.Name) if hasattr(om,'createHistorySettings') else d.addObject('OpenMatrix9Gui::HistorySettings','Policy')
+        settings=om.createHistorySettings(d.Name) if hasattr(om,'createHistorySettings') else d.addObject('LamynusGui::HistorySettings','Policy')
         settings.Record=False;settings.Update=False;c.ControlPoints=[App.Vector(p.x+4,p.y,p.z) for p in points];d.recompute()
         check('Cage dependency active with global History off',abs(a.Shape.BoundBox.XMin-4)<1e-7)
         d.openTransaction('Control edit');c.ControlPoints=[App.Vector(p.x+5,p.y,p.z) for p in points];d.recompute();d.commitTransaction();d.undo();d.recompute()
@@ -40,7 +40,7 @@ def run():
         check('Cage links and frozen bind data survive FCStd',abs(a.Shape.BoundBox.XMin-6)<1e-7)
         om.releaseFromCage([a]);frozen=a.Shape.BoundBox.XMin;c.ControlPoints=[App.Vector(p.x+2,p.y,p.z) for p in points];d.recompute()
         check('Release preserves current geometry and only removes selected influence',abs(a.Shape.BoundBox.XMin-frozen)<1e-7)
-        d.undo();d.recompute();check('Release Undo restores binding',any(getattr(o,'Active',False) and getattr(o,'Captive',None)==a for o in d.Objects if o.TypeId=='OpenMatrix9Gui::CageBinding'))
+        d.undo();d.recompute();check('Release Undo restores binding',any(getattr(o,'Active',False) and getattr(o,'Captive',None)==a for o in d.Objects if o.TypeId=='LamynusGui::CageBinding'))
         App.closeDocument(d.Name)
         d=App.newDocument('CageMesh');d.UndoMode=1;c=om.createCage(d.Name,[0,0,0],[1,1,1]);m=d.addObject('Mesh::Feature','Mesh');m.Mesh=Mesh.Mesh([[(0,0,0),(1,0,0),(1,1,1)]]);bind=om.captureCage(c,[m]);pts=list(c.ControlPoints);pts[-1].z=2;c.ControlPoints=pts;d.recompute()
         check('Nonaffine cage deforms mesh by rational basis',m.Mesh.Topology[0][-1].distanceToPoint(App.Vector(1,1,2))<1e-7)

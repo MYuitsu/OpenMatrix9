@@ -1,9 +1,9 @@
 # OM9-L3-03-14-002 — Current Layer And Assignment UI (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**).
-Implementation owner: `crates/om9-app/src/session/layers.rs` (the controller
-path) with `crates/om9-app/src/ui/layers.rs` (the palette) and
-`crates/om9-app/src/layer_command.rs` (the CMD path).
+Implementation owner: `crates/lamynus-app/src/session/layers.rs` (the controller
+path) with `crates/lamynus-app/src/ui/layers.rs` (the palette) and
+`crates/lamynus-app/src/layer_command.rs` (the CMD path).
 
 Oracle — positive: *Select current layer Metals, assign object A, panel and model
 both reflect same LayerId.* Negative: *Assign onto locked/unavailable layer must
@@ -12,14 +12,14 @@ refuse explicitly.*
 ## 1. Typed API
 
 ```rust
-// crates/om9-app/src/session/layers.rs (Controller)
+// crates/lamynus-app/src/session/layers.rs (Controller)
 pub fn set_current_layer(&mut self, choice: LayerChoice) -> Result<()>;
 pub fn assign_layer(&mut self, slot: PresetSlot, sources: Vec<SourceStamp>) -> Result<()>;
 pub fn set_layer_property(&mut self, slot: PresetSlot, property: LayerProperty) -> Result<()>;
 pub fn layer_id(&self, slot: PresetSlot) -> Option<LayerId>;
 pub fn select_layer(&mut self, slot: PresetSlot) -> Result<()>;
 
-// crates/om9-app/src/layer_command.rs
+// crates/lamynus-app/src/layer_command.rs
 pub enum LayerChoice { None, Slot(PresetSlot), Existing(LayerId) }
 pub fn parse(text: &str, document: &Document) -> Result<Option<LayerChoice>>;
 ```

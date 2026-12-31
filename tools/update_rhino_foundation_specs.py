@@ -7,7 +7,7 @@ import yaml
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / 'ref/matrix9/OpenMatrix9_Codex_Spec_v1'
+PACK = ROOT / 'ref/matrix9/Lamynus_Codex_Spec_v1'
 PDF = Path('C:/Users/Admin/Downloads/windows_pdf_user_s_guide (1).pdf')
 SOURCE = 'rhino5-windows-user-guide-2016'
 
@@ -123,7 +123,7 @@ def main():
         refs = ['RH5-'+k for k in keys]
         mapping = dict(feature_id=feature['id'],spec_path=feature['spec_path'],
             contracts=refs, applicability='conditional_on_actual_inputs_and_workflow',
-            mapping_basis='OpenMatrix9 domain baseline; exact command match where listed',
+            mapping_basis='Lamynus domain baseline; exact command match where listed',
             direct_command_contract=('RH5-'+direct if direct else None),
             command_coverage=('guide_workflow' if direct else 'foundation_only_command_semantics_not_established'),
             acceptance_status='unverified')
@@ -134,12 +134,12 @@ def main():
         link = '../../RHINO5_FOUNDATION.md'
         section = marker + '\n'
         section += 'Supplemental source: Rhino 5 User\'s Guide (Windows), Robert McNeel & Associates, 2016-11-30.\n\n'
-        section += 'This is a separate compatibility contract; the Matrix Source behavior above remains authoritative for Matrix-specific behavior. Applicability below is an OpenMatrix9 specification decision, conditional on the feature actually using that operation. It is not a recovered dependency graph.\n\n'
+        section += 'This is a separate compatibility contract; the Matrix Source behavior above remains authoritative for Matrix-specific behavior. Applicability below is an Lamynus specification decision, conditional on the feature actually using that operation. It is not a recovered dependency graph.\n\n'
         for key in keys:
             item = next(c for c in contracts if c['id']=='RH5-'+key)
             section += f"### {item['id']} - {item['title']}\n\nSource: printed pp. {item['printed_pages'][0]}-{item['printed_pages'][1]}; PDF pp. {item['pdf_pages'][0]}-{item['pdf_pages'][1]}.\n\n"
             section += f"**Rhino source behavior:** {item['source_behavior']}\n\n"
-            section += f"**OpenMatrix9 acceptance for {feature['id']}:** {item['acceptance']}\n\n"
+            section += f"**Lamynus acceptance for {feature['id']}:** {item['acceptance']}\n\n"
             section += '- [ ] Verify this requirement for the actual feature workflow, or record a justified not-applicable decision.\n\n'
         section += '\n### Feature-level Rhino acceptance\n\n- [ ] Document which inline requirements apply to the actual selection, point entry, geometry and workflow; justify exclusions.\n- [ ] Verify applicable Rhino acceptance cases through native FreeCAD and the same menu/CMD handler.\n- [ ] Record geometry/state evidence, tolerances and relevant undo/save-reload behavior per feature ID.\n- [ ] Resolve unsupported command options from Matrix source; this guide does not establish undocumented defaults or specialist plugin behavior.\n\nRhino compatibility acceptance: **unverified**. Existing Matrix implementation status is unchanged.\n'
         spec.write_text(body+'\n'+section, encoding='utf-8')
@@ -150,10 +150,10 @@ def main():
     write_json(ROOT/'docs/rhino-foundation-requirements.json',dict(schema_version=1,updated_at='2026-10-05',source=source,contracts=contracts,features=mappings))
     guide = '# Rhino 5 foundation compatibility\n\n'
     guide += f"Source: **{source['title']}**, {source['author']}, {source['edition_date']}; 284 PDF pages. Printed page n corresponds to PDF page n+8 in this supplied edition. SHA-256: `{source['sha256']}`.\n\n"
-    guide += 'Scope: all 607 Matrix specs receive a conditional foundation contract. Rhino source statements below are separate from OpenMatrix9 acceptance/design choices. Existing Matrix behavior, feature IDs and implementation statuses are preserved. Tutorial dimensions/options are fixtures, never global defaults. Unsupported details remain TODO_EVIDENCE. This guide does not establish T-Splines, Matrix Art, jewelry Builders/Gems/Settings/Cutters, Clayoo/SubD, Emboss or Matrix rendering-engine behavior.\n\n'
-    guide += 'A feature passes only after applicable contracts have native geometry/state evidence. Prior implementation evidence does not automatically prove these new cases. Test failures or unknown behavior must stay visible. Units, kernel tolerance, invalid-input policy, preview ownership, transaction grouping and persistence rules not specified by the guide must be explicit OpenMatrix9 decisions.\n\n'
+    guide += 'Scope: all 607 Matrix specs receive a conditional foundation contract. Rhino source statements below are separate from Lamynus acceptance/design choices. Existing Matrix behavior, feature IDs and implementation statuses are preserved. Tutorial dimensions/options are fixtures, never global defaults. Unsupported details remain TODO_EVIDENCE. This guide does not establish T-Splines, Matrix Art, jewelry Builders/Gems/Settings/Cutters, Clayoo/SubD, Emboss or Matrix rendering-engine behavior.\n\n'
+    guide += 'A feature passes only after applicable contracts have native geometry/state evidence. Prior implementation evidence does not automatically prove these new cases. Test failures or unknown behavior must stay visible. Units, kernel tolerance, invalid-input policy, preview ownership, transaction grouping and persistence rules not specified by the guide must be explicit Lamynus decisions.\n\n'
     for c in contracts:
-        guide += f"<a id=\"{c['id'].lower()}\"></a>\n\n## {c['id']} - {c['title']}\n\nSource: printed pp. {c['printed_pages'][0]}-{c['printed_pages'][1]}; PDF pp. {c['pdf_pages'][0]}-{c['pdf_pages'][1]}.\n\n### Rhino source behavior\n\n{c['source_behavior']}\n\n### OpenMatrix9 acceptance requirement\n\n{c['acceptance']}\n\nStatus: **unverified**.\n\n"
+        guide += f"<a id=\"{c['id'].lower()}\"></a>\n\n## {c['id']} - {c['title']}\n\nSource: printed pp. {c['printed_pages'][0]}-{c['printed_pages'][1]}; PDF pp. {c['pdf_pages'][0]}-{c['pdf_pages'][1]}.\n\n### Rhino source behavior\n\n{c['source_behavior']}\n\n### Lamynus acceptance requirement\n\n{c['acceptance']}\n\nStatus: **unverified**.\n\n"
     guide += '## Supplemental tutorial evidence\n\n| Tutorial | Printed pages | PDF pages | Use |\n|---|---|---|---|\n'
     for title,start,end,use in [('Pull Toy',99,123,'Primitives, Pipe, ArrayPolar, coordinates'),('Flashlight',125,133,'Revolve profiles'),('Headphone',135,163,'Sweep, Loft, Extrude and rounded ends'),('Penguin',165,206,'Control-point editing and blending'),('Boat Hull',207,231,'Fairness, curvature, Loft/Sweep, Trim'),('Dragonfly',233,254,'PictureFrame, trace, CSec, Loft, BlendSrf, Pipe'),('Wrap Text',255,259,'TextObject, UV, FlowAlongSrf'),('Mechanical Part',261,272,'BooleanDifference, holes, Make2D, dimensions'),('Layouts',273,276,'Page/detail view, title block, print widths')]:
         guide += f'| {title} | {start}-{end} | {start+8}-{end+8} | {use} |\n'
@@ -168,10 +168,10 @@ def main():
     for path in (PACK/'specs').glob('*/README.md'):
         body=path.read_text(encoding='utf-8').split('\n## Rhino foundation')[0].rstrip()
         path.write_text(body+'\n\n## Rhino foundation\n\nEach feature includes conditional Rhino compatibility requirements. Read [the shared contracts](../../RHINO5_FOUNDATION.md) and record applicability and native acceptance per feature. Specialist Matrix behavior continues to use its original source.\n',encoding='utf-8')
-    locations=ROOT/'docs/openmatrix9-reference-locations.json'
+    locations=ROOT/'docs/lamynus-reference-locations.json'
     obj=json.loads(locations.read_text(encoding='utf-8'))
     obj.setdefault('manuals',{})[SOURCE]=str(PDF).replace('\\','/')
-    obj['rhino_foundation_spec']='ref/matrix9/OpenMatrix9_Codex_Spec_v1/RHINO5_FOUNDATION.md'
+    obj['rhino_foundation_spec']='ref/matrix9/Lamynus_Codex_Spec_v1/RHINO5_FOUNDATION.md'
     write_json(locations,obj)
     corepath=ROOT/'docs/core-requirements.json'
     core=json.loads(corepath.read_text(encoding='utf-8'))

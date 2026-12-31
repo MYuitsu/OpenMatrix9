@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Build và kiểm chứng"
+  short_description: "Kiểm chứng Rust, selective backend và UI Matrix9 v2"
+  default_prompt: "Dùng $lamynus-build-validation để kiểm target Lamynus standalone theo milestone specs; tách legacy FreeCAD evidence khỏi runtime mới."

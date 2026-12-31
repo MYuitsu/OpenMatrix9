@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Open the packaged om9.exe with its window and fail when it does not stay up.
+"""Open the packaged lamynus.exe with its window and fail when it does not stay up.
 
 The headless smoke (--mcp) never creates a window, so a crash in window creation
 or in the first UI frames used to pass CI. This starts the real UI from the
@@ -22,13 +22,13 @@ def main():
     parser.add_argument("--seconds", type=float, default=25.0)
     options = parser.parse_args()
     app = Path(options.app).resolve()
-    with tempfile.TemporaryDirectory(prefix="om9-launch-") as home:
+    with tempfile.TemporaryDirectory(prefix="lamynus-launch-") as home:
         environment = dict(os.environ)
         environment.update({
             "APPDATA": home,
             "LOCALAPPDATA": home,
-            "OM9_SMOKE_SOFTWARE_GPU": "1",
-            "OM9_STARTUP_DIALOG": "0",
+            "LAMYNUS_SMOKE_SOFTWARE_GPU": "1",
+            "LAMYNUS_STARTUP_DIALOG": "0",
             "RUST_BACKTRACE": "1",
         })
         log = Path(home) / "stderr.txt"
@@ -43,15 +43,15 @@ def main():
                 process.kill()
                 process.wait(timeout=30)
         text = log.read_text(encoding="utf-8", errors="replace")
-        receipt = Path(home) / "OpenMatrix9" / "startup-failure.json"
+        receipt = Path(home) / "Lamynus" / "startup-failure.json"
         receipt_text = receipt.read_text(encoding="utf-8", errors="replace") if receipt.exists() else ""
         if code is not None:
-            print(f"om9.exe closed after start with exit {code}", file=sys.stderr)
+            print(f"lamynus.exe closed after start with exit {code}", file=sys.stderr)
             print(text[-6000:], file=sys.stderr)
             print(receipt_text, file=sys.stderr)
             return 1
         if "panicked" in text:
-            print("om9.exe panicked while starting", file=sys.stderr)
+            print("lamynus.exe panicked while starting", file=sys.stderr)
             print(text[-6000:], file=sys.stderr)
             return 1
         print(json.dumps({"launch": "ok", "seconds": options.seconds}))

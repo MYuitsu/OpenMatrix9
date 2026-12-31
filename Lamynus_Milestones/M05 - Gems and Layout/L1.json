@@ -1,0 +1,66 @@
+{
+  "level": "L1",
+  "id": "OM9-M05",
+  "milestone": "M05",
+  "title": "Gems và Layout",
+  "planning_state": "L1_L4_SPECIFIED_NOT_IMPLEMENTED",
+  "planning_only": true,
+  "module_count": 5,
+  "l3_count": 43,
+  "l4_count": 126,
+  "modules": [
+    {
+      "id": "OM9-L2-04-09",
+      "file": "M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L2.json"
+    },
+    {
+      "id": "OM9-L2-04-10",
+      "file": "M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L2.json"
+    },
+    {
+      "id": "OM9-L2-04-11",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L2.json"
+    },
+    {
+      "id": "OM9-L2-04-12",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L2.json"
+    },
+    {
+      "id": "OM9-L2-04-13",
+      "file": "M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L2.json"
+    }
+  ],
+  "implementation_targets_by_milestone": {
+    "M05": 43
+  },
+  "execution_readiness": {
+    "target": "GPT-6 Luna one L4 per run; planning-only records, no binary or runtime receipts",
+    "source_pin": "746a17f127897e921a57118b6caad08968602bf5",
+    "blocked_until": "G00-01..G00-07 and E01..E09 actual approvals",
+    "upstream_baseline_status": "FROZEN_NOT_MODIFIED",
+    "l4_planned": 126,
+    "l3_covered": 43
+  },
+  "depends_on_milestones": [
+    "M03"
+  ],
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_MILESTONE_AND_OWNERS",
+    "responsibility": "Gem assets, instances, placement/layout và báo cáo có typed public service khi triển khai từng L3. Audit standalone trước, giữ các bằng chứng FreeCAD ở phạm vi lịch sử.",
+    "owner_ids": [
+      "OM9-L2-04-09",
+      "OM9-L2-04-10",
+      "OM9-L2-04-11",
+      "OM9-L2-04-12",
+      "OM9-L2-04-13"
+    ],
+    "already_implemented_rule": "Add the missing public SDK contract/adapter/proof to the existing owner backlog; preserve validated core evidence and reuse its implementation.",
+    "not_yet_implemented_rule": "Deliver shared Rust service and SDK adapter/proof together inside the same canonical L3/L2 milestone owner; do not defer SDK to a separate delivery track.",
+    "host_internal_rule": "Keep ownership and private runtime resources in the host; document the reason and expose only a bounded service/DTO when needed.",
+    "completion_rule": "SDK-eligible feature delivery includes public DTO/wrapper, host dispatch/capability, shared service, atomicity/limits and external plugin evidence for each advertised target, alongside the existing owner acceptance contract."
+  }
+}

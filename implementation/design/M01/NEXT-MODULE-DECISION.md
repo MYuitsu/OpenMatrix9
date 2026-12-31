@@ -10,7 +10,7 @@ Trạng thái: **ĐỀ XUẤT — chưa chốt**. Tài liệu này chỉ ghi ph�
 | `OM9-L2-01-03` đã xong 13/13 L3 | `implementation/design/M01/OM9-L2-01-03/api.md` §7; verification `26/26 groups ok, 0 failed, 0 evidence gaps` (`implementation/evidence/M01/OM9-L2-01-03/AUTOMATED_VERIFICATION.log`) |
 | `OM9-L2-01-08` chưa có gì, nhưng **đã có thiết kế sẵn** | `implementation/design/M01/OM9-L2-01-08/{api.md,crosswalk.json,oracles.json}`; audit: 0 DONE / 6 PARTIAL / 1 MISSING; kế hoạch chi tiết 8.1–8.8 trong `implementation/design/M01/IMPLEMENTATION-CHECKLIST.md` §1 |
 | `OM9-L2-01-05` chưa có thiết kế, chưa có SDK | không có thư mục `implementation/design/M01/OM9-L2-01-05/`; không có OCCT header/lib/SDK trên máy (`Standard_Handle.hxx` không tồn tại), không có `CASROOT`/`OCCT*` trong môi trường |
-| Native build hiện tại **cố ý loại OCCT** | `standalone/native/CMakeLists.txt`: "No legacy OM9ThreeDm, FreeCAD, Qt, OCCT, OCAF or Qym application target"; chỉ pin openNURBS (`eb92af3…`) |
+| Native build hiện tại **cố ý loại OCCT** | `standalone/native/CMakeLists.txt`: "No legacy LamynusThreeDm, FreeCAD, Qt, OCCT, OCAF or Qym application target"; chỉ pin openNURBS (`eb92af3…`) |
 | Số L3 khai báo phụ thuộc `OM9-L2-01-08` | **34** (27 M01, 7 M02) |
 | Số L3 khai báo phụ thuộc `OM9-L2-01-05` | **148** (96 M03, 30 M01, 14 M04, 8 M08) |
 | Cổng duyệt | M00 mới duyệt QymCAD reuse; **OCCT chưa duyệt** (`implementation/design/M01/OM9-L2-01-08/api.md` cũng ghi cùng phạm vi) |

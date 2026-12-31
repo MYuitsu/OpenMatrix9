@@ -1,4 +1,4 @@
-use openmatrix9_rust::spline::{self, Basis, Knots};
+use lamynus_rust::spline::{self, Basis, Knots};
 
 #[test]
 fn nurbs_basis_rejects_invalid_weights_multiplicities_domain_and_extreme_degree() {

@@ -1,7 +1,7 @@
 # OM9-L3-01-02-010 — Command Event And Observer API (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/command_events.rs` with the
+Implementation owner: `standalone/crates/lamynus-app/src/command_events.rs` with the
 session that emits. Reuse decision: **ADAPT** the "the run reports what happened"
 habit of `gui.rs`; **ADD** typed events, the total order and the contained
 observer seam (see `source_crosswalk.json`).

@@ -3,7 +3,7 @@
 
 Scope: the six L3 of ``03-febe-matrix-builder-styles-and-presets``:
 
-* ``OM9-L3-03-12-001`` typed, versioned style snapshot (``om9.builder_style.v1``);
+* ``OM9-L3-03-12-001`` typed, versioned style snapshot (``lamynus.builder_style.v1``);
 * ``OM9-L3-03-12-002`` style browser rows with a thumbnail or its fallback;
 * ``OM9-L3-03-12-003`` preview-only apply, mandatory-input refusal;
 * ``OM9-L3-03-12-004`` user saves that never rewrite the built-ins;
@@ -34,12 +34,12 @@ TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m04-l2-03-12-builder-styles-2026-10-27"
 OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-03-12"
 
-TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
+TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHECKS = [
     (
         "core-builder-style.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "builder_style", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "builder_style", "-j", "2"],
         False,
     ),
     (
@@ -48,7 +48,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--test",
             "builder_controls",
             "--test",
@@ -66,7 +66,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-app",
+            "lamynus-app",
             "--test",
             "builder_styles",
             "--test",
@@ -88,7 +88,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-kernel",
+            "lamynus-kernel",
             "--features",
             "3dm-brep",
             "--test",
@@ -104,7 +104,7 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--lib",
             "--no-deps",
             "-j",
@@ -128,8 +128,8 @@ L3_COVERAGE = [
         "title": "Builder Style Param Snapshot Schema",
         "state": "automated_verified_manual_gate_open",
         "code": [
-            "om9_core::builder_style::StyleValue/StyleFile/BuilderStyle",
-            "STYLE_SCHEMA = om9.builder_style.v1",
+            "lamynus_core::builder_style::StyleValue/StyleFile/BuilderStyle",
+            "STYLE_SCHEMA = lamynus.builder_style.v1",
             "BuilderStyle::snapshot/defaults_of/validate",
             "profile_choice: profile_ref design names -> builder preset choices",
         ],
@@ -212,7 +212,7 @@ L3_COVERAGE = [
         "title": "Builder Style Match Attributes",
         "state": "automated_verified_manual_gate_open",
         "code": [
-            "BuilderStyle::match_attributes over declared extension slots om9.rail/om9.head",
+            "BuilderStyle::match_attributes over declared extension slots lamynus.rail/lamynus.head",
             "STYLE_ATTRIBUTES (width_mm/height_mm/material) with types kept",
             "Controller::builder_match_attributes + StyleMatch command line",
         ],
@@ -260,14 +260,14 @@ L4_PACKAGES = {
     "OM9-L3-03-12-001": {
         "title": "Builder Style Param Snapshot Schema",
         "api": [
-            ("`StyleFile` / `STYLE_SCHEMA`", "`om9.builder_style.v1` file with `schema` and `styles`; an unknown tag is `Invalid(\"style schema\")`"),
+            ("`StyleFile` / `STYLE_SCHEMA`", "`lamynus.builder_style.v1` file with `schema` and `styles`; an unknown tag is `Invalid(\"style schema\")`"),
             ("`StyleValue`", "`length_mm` / `number` / `choice` / `boolean`; unit and type survive the roundtrip"),
             ("`BuilderStyle::snapshot` / `defaults_of`", "record every typed field of a session explicitly, not implicitly"),
             ("`BuilderStyle::validate`", "name rules, at least one family and parameter, typed finite values"),
             ("`profile_choice`", "`profile_ref=basic_round` -> builder preset `circle`; an unknown reference is `Invalid(\"style profile\")`"),
         ],
         "fixture_positive": {
-            "schema": "om9.builder_style.v1",
+            "schema": "lamynus.builder_style.v1",
             "style": {
                 "name": "typed v1",
                 "family": ["band"],
@@ -283,7 +283,7 @@ L4_PACKAGES = {
         },
         "fixture_negative": {
             "cases": [
-                {"schema": "om9.builder_style.v2", "expect": "Invalid(\"style schema\")"},
+                {"schema": "lamynus.builder_style.v2", "expect": "Invalid(\"style schema\")"},
                 {"parameters": {"width_mm": {"length_mm": -1.0}}, "expect": "Invalid(\"style numeric\")"},
                 {"parameters": {"width_mm": {"length_mm": "wide"}}, "expect": "Invalid(\"style schema\")"},
                 {"parameters": {"profile_ref": {"choice": "triangular"}}, "expect": "Invalid(\"style profile\")"},
@@ -291,22 +291,22 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "a_style_roundtrip_keeps_the_values_their_unit_and_the_schema"),
-                ("om9-core", "builder_style", "a_profile_reference_name_is_translated_to_the_builder_preset"),
+                ("lamynus-core", "builder_style", "a_style_roundtrip_keeps_the_values_their_unit_and_the_schema"),
+                ("lamynus-core", "builder_style", "a_profile_reference_name_is_translated_to_the_builder_preset"),
             ],
-            "04": [("om9-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file")],
-            "05": [("om9-core", "builder_style", None)],
+            "04": [("lamynus-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file")],
+            "05": [("lamynus-core", "builder_style", None)],
             "06": [
-                ("om9-core", "builder_style", "a_style_roundtrip_keeps_the_values_their_unit_and_the_schema"),
-                ("om9-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file"),
+                ("lamynus-core", "builder_style", "a_style_roundtrip_keeps_the_values_their_unit_and_the_schema"),
+                ("lamynus-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file"),
             ],
             "07": [
-                ("om9-core", "builder_style", "an_unknown_schema_version_or_an_invalid_numeric_is_refused")
+                ("lamynus-core", "builder_style", "an_unknown_schema_version_or_an_invalid_numeric_is_refused")
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-core/tests/builder_style.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
         ],
         "positive": "a typed v1 style roundtrips through the file and drives the circle preset",
         "negative": "unknown schema version, invalid numeric and unknown profile reference are typed errors",
@@ -332,22 +332,22 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible"),
-                ("om9-core", "builder_style", "a_missing_or_corrupt_thumbnail_falls_back_without_dropping_the_style"),
+                ("lamynus-core", "builder_style", "the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible"),
+                ("lamynus-core", "builder_style", "a_missing_or_corrupt_thumbnail_falls_back_without_dropping_the_style"),
             ],
-            "04": [("om9-app", "builder_styles", "the_browser_lists_the_styles_of_the_open_mode")],
-            "05": [("om9-app", "builder_styles", None)],
+            "04": [("lamynus-app", "builder_styles", "the_browser_lists_the_styles_of_the_open_mode")],
+            "05": [("lamynus-app", "builder_styles", None)],
             "06": [
-                ("om9-core", "builder_style", "the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible"),
-                ("om9-app", "builder_styles", "the_browser_lists_the_styles_of_the_open_mode"),
+                ("lamynus-core", "builder_style", "the_browser_lists_every_style_for_the_mode_and_disables_the_incompatible"),
+                ("lamynus-app", "builder_styles", "the_browser_lists_the_styles_of_the_open_mode"),
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
         ],
         "positive": "the ring mode lists its three styles with authored thumbnails",
         "negative": "a corrupt thumbnail falls back to the placeholder and the row stays",
@@ -372,27 +372,27 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline")
+                ("lamynus-core", "builder_style", "applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline")
             ],
             "04": [
-                ("om9-app", "builder_styles", "applying_a_style_changes_the_preview_only"),
-                ("om9-app", "builder_styles", "cancel_and_apply_clear_the_applied_style_marker"),
+                ("lamynus-app", "builder_styles", "applying_a_style_changes_the_preview_only"),
+                ("lamynus-app", "builder_styles", "cancel_and_apply_clear_the_applied_style_marker"),
             ],
-            "05": [("om9-core", "builder_style", None), ("om9-app", "builder_styles", None)],
+            "05": [("lamynus-core", "builder_style", None), ("lamynus-app", "builder_styles", None)],
             "06": [
-                ("om9-core", "builder_style", "applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline"),
-                ("om9-app", "builder_styles", "applying_a_style_changes_the_preview_only"),
+                ("lamynus-core", "builder_style", "applying_a_style_changes_the_preview_only_and_cancel_keeps_the_baseline"),
+                ("lamynus-app", "builder_styles", "applying_a_style_changes_the_preview_only"),
             ],
             "07": [
-                ("om9-core", "builder_style", "a_style_missing_the_mandatory_profile_input_is_refused")
+                ("lamynus-core", "builder_style", "a_style_missing_the_mandatory_profile_input_is_refused")
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
         ],
         "positive": "two previews and a Cancel: the document stays byte-identical and a new session starts at the baseline",
         "negative": "a style without the mandatory profile is refused before it can touch the preview",
@@ -402,13 +402,13 @@ L4_PACKAGES = {
         "api": [
             ("`StyleLibrary::save_user`", "user list only, built-ins untouched; duplicate name is `Invalid(\"style exists\")`"),
             ("`validate_style_name`", "trimmed, bounded, no separators, traversal, leading dot or control text"),
-            ("`StyleLibrary::save_to` / `load_from`", "`om9.builder_style.v1` user file; a refused write is `Permission(\"style library\")`, a corrupt file `Invalid(\"style schema\")`"),
+            ("`StyleLibrary::save_to` / `load_from`", "`lamynus.builder_style.v1` user file; a refused write is `Permission(\"style library\")`, a corrupt file `Invalid(\"style schema\")`"),
             ("`Controller::builder_save_style` / `StyleSave=`", "snapshot the open session under a new name"),
-            ("`OM9_STYLE_LIBRARY` / `Controller::builder_set_style_path`", "where the user file lives; without it the list is session-only"),
+            ("`LAMYNUS_STYLE_LIBRARY` / `Controller::builder_set_style_path`", "where the user file lives; without it the list is session-only"),
         ],
         "fixture_positive": {
             "save": {"name": "Classic 2.5", "width_mm": 2.4},
-            "expect": {"user_rows": 1, "builtin_rows": 3, "file": "om9.builder_style.v1 with the user style only"},
+            "expect": {"user_rows": 1, "builtin_rows": 3, "file": "lamynus.builder_style.v1 with the user style only"},
         },
         "fixture_negative": {
             "cases": [
@@ -421,29 +421,29 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_name")
+                ("lamynus-core", "builder_style", "saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_name")
             ],
             "04": [
-                ("om9-app", "builder_styles", "saving_a_style_adds_a_user_row_without_rewriting_the_defaults"),
-                ("om9-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file"),
+                ("lamynus-app", "builder_styles", "saving_a_style_adds_a_user_row_without_rewriting_the_defaults"),
+                ("lamynus-app", "builder_styles", "user_styles_roundtrip_through_the_configured_file"),
             ],
-            "05": [("om9-core", "builder_style", None), ("om9-app", "builder_styles", None)],
+            "05": [("lamynus-core", "builder_style", None), ("lamynus-app", "builder_styles", None)],
             "06": [
-                ("om9-core", "builder_style", "saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_name"),
-                ("om9-app", "builder_styles", "saving_a_style_adds_a_user_row_without_rewriting_the_defaults"),
+                ("lamynus-core", "builder_style", "saving_a_user_style_leaves_the_defaults_untouched_and_refuses_a_duplicate_name"),
+                ("lamynus-app", "builder_styles", "saving_a_style_adds_a_user_row_without_rewriting_the_defaults"),
             ],
             "07": [
-                ("om9-core", "builder_style", "a_style_name_cannot_be_a_path_or_control_text"),
-                ("om9-core", "builder_style", "the_user_library_roundtrips_through_a_file_and_reports_a_refused_write"),
+                ("lamynus-core", "builder_style", "a_style_name_cannot_be_a_path_or_control_text"),
+                ("lamynus-core", "builder_style", "the_user_library_roundtrips_through_a_file_and_reports_a_refused_write"),
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
         ],
         "positive": "one new named user style; the three built-ins are unchanged",
         "negative": "duplicate/built-in names, traversal text, a refused write and a corrupt file are typed errors",
@@ -471,23 +471,23 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "the_builder_tags_filter_a_style_to_one_mode"),
-                ("om9-core", "builder_style", "a_style_ignores_parameters_of_another_mode_and_reports_them"),
+                ("lamynus-core", "builder_style", "the_builder_tags_filter_a_style_to_one_mode"),
+                ("lamynus-core", "builder_style", "a_style_ignores_parameters_of_another_mode_and_reports_them"),
             ],
-            "04": [("om9-app", "builder_styles", "a_style_for_another_mode_is_listed_disabled_and_refused")],
-            "05": [("om9-core", "builder_style", None), ("om9-app", "builder_styles", None)],
+            "04": [("lamynus-app", "builder_styles", "a_style_for_another_mode_is_listed_disabled_and_refused")],
+            "05": [("lamynus-core", "builder_style", None), ("lamynus-app", "builder_styles", None)],
             "06": [
-                ("om9-core", "builder_style", "a_gem_style_cannot_be_applied_to_a_ring_builder"),
-                ("om9-app", "builder_styles", "a_style_for_another_mode_is_listed_disabled_and_refused"),
+                ("lamynus-core", "builder_style", "a_gem_style_cannot_be_applied_to_a_ring_builder"),
+                ("lamynus-app", "builder_styles", "a_style_for_another_mode_is_listed_disabled_and_refused"),
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
         ],
         "positive": "the ring mode enables the two ring styles and disables the gem one",
         "negative": "a gem style and a foreign-parameter style are refused by the ring builder",
@@ -495,13 +495,13 @@ L4_PACKAGES = {
     "OM9-L3-03-12-006": {
         "title": "Builder Style Match Attributes",
         "api": [
-            ("`BuilderStyle::match_attributes(entity)`", "copies the declared `om9.rail`/`om9.head` members with their types"),
+            ("`BuilderStyle::match_attributes(entity)`", "copies the declared `lamynus.rail`/`lamynus.head` members with their types"),
             ("`STYLE_ATTRIBUTES`", "`width_mm`, `height_mm` (length) and `material` (choice)"),
             ("`Controller::builder_match_attributes`", "reads the selected entity, sets the matching session fields, leaves ids alone"),
             ("`StyleMatch`", "command-line route to the same service"),
         ],
         "fixture_positive": {
-            "source": {"om9.rail": {"width_mm": 3.0, "height_mm": 2.0, "material": "synthetic"}},
+            "source": {"lamynus.rail": {"width_mm": 3.0, "height_mm": 2.0, "material": "synthetic"}},
             "expect": {"copied": ["width_mm", "height_mm", "material"], "identity": "unchanged"},
         },
         "fixture_negative": {
@@ -513,23 +513,23 @@ L4_PACKAGES = {
         },
         "l4_tests": {
             "03": [
-                ("om9-core", "builder_style", "matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identity")
+                ("lamynus-core", "builder_style", "matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identity")
             ],
             "04": [
-                ("om9-app", "builder_styles", "matching_attributes_copies_from_the_selection_and_keeps_the_ids")
+                ("lamynus-app", "builder_styles", "matching_attributes_copies_from_the_selection_and_keeps_the_ids")
             ],
-            "05": [("om9-core", "builder_style", None), ("om9-app", "builder_styles", None)],
+            "05": [("lamynus-core", "builder_style", None), ("lamynus-app", "builder_styles", None)],
             "06": [
-                ("om9-core", "builder_style", "matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identity"),
-                ("om9-app", "builder_styles", "matching_attributes_copies_from_the_selection_and_keeps_the_ids"),
+                ("lamynus-core", "builder_style", "matching_attributes_copies_only_the_declared_attributes_and_keeps_the_identity"),
+                ("lamynus-app", "builder_styles", "matching_attributes_copies_from_the_selection_and_keeps_the_ids"),
             ],
         },
         "changed_files": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
         ],
         "positive": "width 3, height 2 and material synthetic are copied; the source entity id and slots are unchanged",
         "negative": "a source without a declared slot and a wrong-typed member are refused",
@@ -576,10 +576,10 @@ def write_l4_packages(revision: str) -> dict:
             if row[0].startswith("`")
         ]
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": l3_id,
             "title": package["title"],
-            "owner": "om9-core builder_style + om9-app builder session/panel",
+            "owner": "lamynus-core builder_style + lamynus-app builder session/panel",
             "source_revision": revision,
             "checkout_dirty": dirty,
             "sources": [
@@ -596,11 +596,11 @@ def write_l4_packages(revision: str) -> dict:
                 "detail": (
                     "No builder-style/preset module exists under QymCAD/crates; the only `preset` "
                     "hits are unrelated dialog/extrude code. Decision: ADD in Rust, reusing the "
-                    "OM9 builder session and producer preset vocabulary."
+                    "Lamynus builder session and producer preset vocabulary."
                 ),
             },
             "planning_inputs": [
-                "OM9_Milestones/M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L2.json",
+                "Lamynus_Milestones/M04 - Builder and History/L2-03-12 - 03-febe-matrix-builder-styles-and-presets/L2.json",
                 "matrix8_book_1.pdf printed pages 20-21 (pdf 30-31) referenced by the L3 handoff",
             ],
             "planning_tree_touched": False,
@@ -688,7 +688,7 @@ L3: `{l3_id}`
                         f"L4 command failed for {l4_id}: {' '.join(command)}"
                     )
             receipt = {
-                "schema": "om9.m04.l4.receipt.v1",
+                "schema": "lamynus.m04.l4.receipt.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "generated_at_utc": datetime.datetime.now(datetime.UTC).strftime(
@@ -768,13 +768,13 @@ def main() -> int:
     _, revision = run(["git", "rev-parse", "HEAD"])
     _, status = run(["git", "status", "--porcelain"])
     observed = {
-        "schema": "om9.m04.builder_styles.v1",
+        "schema": "lamynus.m04.builder_styles.v1",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
         "target": TARGET,
         "scope": [
-            "versioned style file om9.builder_style.v1 with typed parameters and explicit defaults",
+            "versioned style file lamynus.builder_style.v1 with typed parameters and explicit defaults",
             "style browser: one row per style for the open mode, thumbnail or placeholder fallback",
             "preview-only apply: style -> session fields -> preview, document untouched until Apply",
             "user saves in their own list/file; built-ins are read-only and never rewritten",
@@ -784,22 +784,22 @@ def main() -> int:
             "command line: Style=<name>, StyleSave=<name>, StyleMatch",
         ],
         "code": [
-            "crates/om9-core/src/builder_style.rs",
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-core/src/lib.rs",
-            "crates/om9-core/tests/builder_style.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-app/tests/builder_styles.rs",
+            "crates/lamynus-core/src/builder_style.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-core/src/lib.rs",
+            "crates/lamynus-core/tests/builder_style.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-app/tests/builder_styles.rs",
             "tools/record_m04_l2_03_12_styles.py",
         ],
         "checks": results,
         "l3_coverage": L3_COVERAGE,
         "manual_gate": "OPEN: M04-UI — no reviewer signature, no pointer-frame evidence for the window",
         "uncertainties": [
-            "The user style file location comes from OM9_STYLE_LIBRARY; without it the user list lives for the session only — no default user directory was chosen.",
+            "The user style file location comes from LAMYNUS_STYLE_LIBRARY; without it the user list lives for the session only — no default user directory was chosen.",
             "Thumbnails are authored icon keys with a placeholder fallback; no raster thumbnail cache is implemented.",
             "Only the five ring builders exist, so a gem-family style is always listed disabled; the gem builder belongs to another owner.",
             "The Builder Styles window is painted by egui, but no screenshot/pointer frame records it.",
@@ -826,7 +826,7 @@ def main() -> int:
         (directory / "observed.json").write_text(
             json.dumps(
                 {
-                    "schema": "om9.m04.l3_builder_style_evidence.v1",
+                    "schema": "lamynus.m04.l3_builder_style_evidence.v1",
                     "l3_id": coverage["l3"],
                     "title": coverage["title"],
                     "scope": " ".join(coverage["code"]),
@@ -884,7 +884,7 @@ preset vocabulary from `OM9-L2-03-11`; no second builder or profile library was 
 
 ## What is implemented
 
-- `om9_core::builder_style` — the `om9.builder_style.v1` file, typed `StyleValue`
+- `lamynus_core::builder_style` — the `lamynus.builder_style.v1` file, typed `StyleValue`
   (`length_mm`/`number`/`choice`/`boolean`), `BuilderStyle::snapshot`/`defaults_of`/`validate`,
   `StyleLibrary` (built-ins + user list), `StyleThumbnail`, `match_attributes`.
 - Browser — `Controller::builder_styles` returns one row per style for the open mode; an
@@ -895,10 +895,10 @@ preset vocabulary from `OM9-L2-03-11`; no second builder or profile library was 
   style without the mandatory `profile_ref` is refused with `Missing("style profile")`.
 - Save — `StyleLibrary::save_user` validates the name (no separators, traversal, control text or
   duplicates) and never rewrites the built-ins; `save_to`/`load_from` move the user list through
-  `OM9_STYLE_LIBRARY`, and a refused write is reported.
+  `LAMYNUS_STYLE_LIBRARY`, and a refused write is reported.
 - Filter — `StyleFamily::matches`/`BuilderKind::tag` gate the list; a gem style is refused by a
   ring builder with `Invalid("style mode")`.
-- Match attributes — declared `om9.rail`/`om9.head` members (`width_mm`, `height_mm`,
+- Match attributes — declared `lamynus.rail`/`lamynus.head` members (`width_mm`, `height_mm`,
   `material`) are copied with their types; the source entity keeps its id and slots.
 - UI — the builder panel's `Styles…` button opens the Builder Styles window (rows, selected
   marker, Save field, Match action, user-file line); the command line accepts `Style=<name>`,
@@ -923,25 +923,25 @@ M04-UI manual gate open.
 
 See `observed.json` and the logs here. Focused commands:
 
-- `cargo test -p om9-core --test builder_style`
-- `cargo test -p om9-core --test builder_controls --test builder_session --test history_mutation`
-- `cargo test -p om9-app --test builder_styles --test builder_panel --test builder_controls --test builder_slot --test top11`
-- `cargo test -p om9-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
-- `cargo clippy -p om9-core --lib --no-deps -- -D warnings`
+- `cargo test -p lamynus-core --test builder_style`
+- `cargo test -p lamynus-core --test builder_controls --test builder_session --test history_mutation`
+- `cargo test -p lamynus-app --test builder_styles --test builder_panel --test builder_controls --test builder_slot --test top11`
+- `cargo test -p lamynus-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
+- `cargo clippy -p lamynus-core --lib --no-deps -- -D warnings`
 - `cargo check --workspace --all-targets`
 
 ## Not claimed
 
 - The M04-UI manual gate: no human has reviewed the style browser, the apply/save gestures or
   the match action on screen, and no screenshot/pointer frame records them.
-- A default user-style directory: the path comes from `OM9_STYLE_LIBRARY`, otherwise the user
+- A default user-style directory: the path comes from `LAMYNUS_STYLE_LIBRARY`, otherwise the user
   list is session-only.
 - Raster thumbnails: the browser uses authored icon keys with a placeholder fallback.
 - macOS runtime for any of this: the evidence is Windows x64 only.
 """
     (OUTPUT / "README.md").write_text(readme, encoding="utf-8")
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -951,7 +951,7 @@ See `observed.json` and the logs here. Focused commands:
         "target": TARGET,
         "feature_ids": ["OM9-L2-03-12", "OM9-L2-03-11"],
         "scope": (
-            "M04 OM9-L2-03-12 builder styles/presets: file om9.builder_style.v1 với typed "
+            "M04 OM9-L2-03-12 builder styles/presets: file lamynus.builder_style.v1 với typed "
             "parameters, browser row + thumbnail fallback, preview-only apply, user save tách "
             "khỏi built-ins, mode/family filter, match attributes giữ identity; UI Builder Styles "
             "window + Style=/StyleSave=/StyleMatch; 6 L3 có evidence tự động, gate M04-UI còn mở."
@@ -977,14 +977,14 @@ See `observed.json` and the logs here. Focused commands:
             "app_builder_styles": "9 passed (browser, preview-only apply, other-mode refusal, save/duplicate/traversal, file roundtrip, match, command line, marker clear, locked input)",
             "app_regression": "builder_panel 10 + builder_controls 8 + builder_slot 9 + top11 19 passed",
             "occt_chain": "2 passed (real B-Rep sweep, topology names, reference after edit)",
-            "clippy_core_lib": "cargo clippy -p om9-core --lib --no-deps -- -D warnings exit 0",
+            "clippy_core_lib": "cargo clippy -p lamynus-core --lib --no-deps -- -D warnings exit 0",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
         },
         "uncertainties": observed["uncertainties"],
         "manual_gate": "OPEN: M04-UI — style browser/save/match chưa được người nghiệm thu",
         "next_action": (
             "Chụp/duyệt Builder Styles window cho gate M04-UI; chọn thư mục user-style mặc định nếu "
-            "muốn lưu ngoài OM9_STYLE_LIBRARY; thumbnail raster thuộc owner resource-package."
+            "muốn lưu ngoài LAMYNUS_STYLE_LIBRARY; thumbnail raster thuộc owner resource-package."
         ),
     }
     ledger["items"] = [item for item in ledger["items"] if item.get("key") != KEY] + [entry]
@@ -994,7 +994,7 @@ See `observed.json` and the logs here. Focused commands:
 
     owner_path = (
         ROOT
-        / "OM9_Milestones"
+        / "Lamynus_Milestones"
         / "M04 - Builder and History"
         / "L2-03-12 - 03-febe-matrix-builder-styles-and-presets"
         / "L2.json"
@@ -1006,10 +1006,10 @@ See `observed.json` and the logs here. Focused commands:
         "target": TARGET,
         "scope": "builder style snapshot, browser, preview apply, user save, mode filter, attribute match",
         "owner": {
-            "crates": ["om9-core", "om9-app"],
+            "crates": ["lamynus-core", "lamynus-app"],
             "tests": [
-                "crates/om9-core/tests/builder_style.rs",
-                "crates/om9-app/tests/builder_styles.rs",
+                "crates/lamynus-core/tests/builder_style.rs",
+                "crates/lamynus-app/tests/builder_styles.rs",
             ],
         },
         "evidence": [

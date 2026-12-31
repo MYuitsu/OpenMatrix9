@@ -2,7 +2,7 @@
 
 - **Owner:** `OM9-L2-02-04` (04-febe-freeform-curve-modeling), milestone M03
 - **Goal on record:** analytic primitives with option prompts
-- **Crate:** `om9-core` (safe Rust; no native host dependency)
+- **Crate:** `lamynus-core` (safe Rust; no native host dependency)
 - **Units:** millimetres and radians
 - **Evidence date:** 2026-10-22
 
@@ -38,7 +38,7 @@ Positive fixture: circle radius 5 -> 10*pi mm; quarter arc -> (pi/2)*5 mm; semic
 | `polygon_length_mm` | 40.000000000000 | 1e-9 |
 
 The focused run is
-`cargo test -p om9-core --test l2_02_04 m03_02_04_002_circle_arc_ellipse_polygon_creation -- --exact --nocapture`;
+`cargo test -p lamynus-core --test l2_02_04 m03_02_04_002_circle_arc_ellipse_polygon_creation -- --exact --nocapture`;
 the receipt below stores its log and SHA-256.
 
 ## Negative fixture
@@ -69,21 +69,21 @@ A refused operation returns before a curve record exists; an input record is an 
 
 | file | sha256 |
 |---|---|
-| `crates/om9-core/src/curve_build.rs` | `2b3194a5172953293d99d1f2086cde842b75ced4e000a65e69469367b9887c24` |
-| `crates/om9-core/src/curve_ops.rs` | `8800e1ebcfef262954bdc31d36f75f523a3b41ca98568ddc4027eff48508bbe0` |
-| `crates/om9-core/src/curve_modify.rs` | `6149f685e1187cb7ca86364e194d60066a7b8379c3f591bf27ed71b59fed1a9a` |
-| `crates/om9-core/src/curve_surface_ops.rs` | `fcc811f2e0fdb757edc7106bd8e0717a1446552b48ed3a04fcda51064601df33` |
-| `crates/om9-core/src/offset_curve.rs` | `284de3c8d5eec33048fa5e54cefd7e90b4ba9e33ee48d4f7032287758551737d` |
-| `crates/om9-core/src/surface_kernel.rs` | `f6ee1938df7df299ba25e639c178c80c6e96c789c5e902af5b3406ace383ccc0` |
-| `crates/om9-core/src/rhino_semantics.rs` | `9d98a59283cd252e7e0bfddd06d785e59907b3c32b5f904e797da950e49ea4cb` |
-| `crates/om9-core/src/lib.rs` | `6ea2de80c72344a7bfc61ab1f6ddd38f47a3b6e42a57c7b98be0a6340f711702` |
-| `crates/om9-core/tests/l2_02_04.rs` | `2f5dc436f6723b490a311348b572dd0e88eca198d32a40de68da90206ed39d20` |
+| `crates/lamynus-core/src/curve_build.rs` | `2b3194a5172953293d99d1f2086cde842b75ced4e000a65e69469367b9887c24` |
+| `crates/lamynus-core/src/curve_ops.rs` | `8800e1ebcfef262954bdc31d36f75f523a3b41ca98568ddc4027eff48508bbe0` |
+| `crates/lamynus-core/src/curve_modify.rs` | `6149f685e1187cb7ca86364e194d60066a7b8379c3f591bf27ed71b59fed1a9a` |
+| `crates/lamynus-core/src/curve_surface_ops.rs` | `fcc811f2e0fdb757edc7106bd8e0717a1446552b48ed3a04fcda51064601df33` |
+| `crates/lamynus-core/src/offset_curve.rs` | `284de3c8d5eec33048fa5e54cefd7e90b4ba9e33ee48d4f7032287758551737d` |
+| `crates/lamynus-core/src/surface_kernel.rs` | `f6ee1938df7df299ba25e639c178c80c6e96c789c5e902af5b3406ace383ccc0` |
+| `crates/lamynus-core/src/rhino_semantics.rs` | `9d98a59283cd252e7e0bfddd06d785e59907b3c32b5f904e797da950e49ea4cb` |
+| `crates/lamynus-core/src/lib.rs` | `6ea2de80c72344a7bfc61ab1f6ddd38f47a3b6e42a57c7b98be0a6340f711702` |
+| `crates/lamynus-core/tests/l2_02_04.rs` | `2f5dc436f6723b490a311348b572dd0e88eca198d32a40de68da90206ed39d20` |
 
 ## Receipts
 
-- focused: `cargo test -p om9-core --test l2_02_04 m03_02_04_002_circle_arc_ellipse_polygon_creation -- --exact --nocapture`
-- regression: `cargo test -p om9-core -j 2` (52 suites, 447 passed, 0 failed)
-- clippy: `cargo clippy -p om9-core --all-targets -j 2 -- -D warnings`
+- focused: `cargo test -p lamynus-core --test l2_02_04 m03_02_04_002_circle_arc_ellipse_polygon_creation -- --exact --nocapture`
+- regression: `cargo test -p lamynus-core -j 2` (52 suites, 447 passed, 0 failed)
+- clippy: `cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings`
 - format: `cargo fmt --all -- --check`
 
 Focused log SHA-256: `4040cc4191f3adc9196aa7eaac7303ca22a623cc915e5884897c5ad9f4a658af`.

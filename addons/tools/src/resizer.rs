@@ -2,7 +2,7 @@
 //! Ring Resizer (`BuilderResize`): resizes a finished ring to multiple target finger sizes while
 //! optionally protecting the top head / prongs / setting zone with a smooth C1 transition.
 use crate::{curves, fmt, inner_diameter, solids};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Reply, SelectedMesh, Vec3, Want,
 };
 use serde_json::json;
@@ -205,7 +205,7 @@ pub fn resize(e: &Event) -> Reply {
     }
     let from = if let Some(radius) = detected_r {
         radius
-    } else if let Ok(mm) = om9_core::ring_size::rail_diameter_mm(&system, e.number("rs_ring_size", 7.0)) {
+    } else if let Ok(mm) = lamynus_core::ring_size::rail_diameter_mm(&system, e.number("rs_ring_size", 7.0)) {
         mm / 2.
     } else {
         return Reply::ask("Ring Resizer: check original size", json!({}))
@@ -263,7 +263,7 @@ pub fn resize(e: &Event) -> Reply {
         || from <= 0.
         || sizes
             .iter()
-            .any(|s| om9_core::ring_size::rail_diameter_mm(&system, *s).is_err())
+            .any(|s| lamynus_core::ring_size::rail_diameter_mm(&system, *s).is_err())
     {
         return Reply::ask("Ring Resizer", json!({"rs_detected_diameter": detected_r.map(|r| r * 2.)}))
             .want(Want::Objects).refuse("invalid size or missing geometry");
@@ -287,11 +287,11 @@ pub fn resize(e: &Event) -> Reply {
             };
             let mut local = src_mesh.clone();
             for p in &mut local.vertices {
-                *p = om9_addon_abi::session::sub(*p, center);
+                *p = lamynus_addon_abi::session::sub(*p, center);
             }
             let mut m = resized_ring_protected(&local, from, to, &opts);
             for v in &mut m.vertices {
-                *v = om9_addon_abi::session::add(*v, center);
+                *v = lamynus_addon_abi::session::add(*v, center);
                 v[0] += gap * (k + 1) as f64;
             }
             out.push(Geo::Mesh {
@@ -328,8 +328,8 @@ pub fn resize(e: &Event) -> Reply {
     if protect_head {
         for mut line in preview_cone_guides(guide_r, left_angle_deg, right_angle_deg) {
             if let Geo::Line { start, end } = &mut line {
-                *start = om9_addon_abi::session::add(*start, center);
-                *end = om9_addon_abi::session::add(*end, center);
+                *start = lamynus_addon_abi::session::add(*start, center);
+                *end = lamynus_addon_abi::session::add(*end, center);
             }
             preview.push(line);
         }
@@ -347,7 +347,7 @@ pub fn resize(e: &Event) -> Reply {
     if let Some(handles) = state["builder_handles"].as_array_mut() {
         for handle in handles {
             if let Ok(pt) = serde_json::from_value::<Vec3>(handle["pos"].clone()) {
-                handle["pos"] = json!(om9_addon_abi::session::add(pt, center));
+                handle["pos"] = json!(lamynus_addon_abi::session::add(pt, center));
             }
         }
     }

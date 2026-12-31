@@ -1,6 +1,6 @@
 # Load Style
 
-Nạp style từ tệp .om9style và dựng lên các viên đá đã chọn.
+Nạp style từ tệp .lamynusstyle và dựng lên các viên đá đã chọn.
 
 - **Mã lệnh:** `OthersLoadStyle`
 - **Vị trí:** menu Gems, ô số 30
@@ -19,5 +19,5 @@ Nạp style từ tệp .om9style và dựng lên các viên đá đã chọn.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Folder=` | Thư mục style (trống = ~/OM9 Styles) |  |  |
+| `Folder=` | Thư mục style (trống = ~/Lamynus Styles) |  |  |
 | `Slot=` | Ô / tên style | 1 |  |

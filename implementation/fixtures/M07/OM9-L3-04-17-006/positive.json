@@ -1,5 +1,5 @@
 {
-  "schema": "om9.fixture.positive.v1",
+  "schema": "lamynus.fixture.positive.v1",
   "l3": "OM9-L3-04-17-006",
   "recorded_at": "2026-10-28",
   "feature": "BuilderChannelBuilder",
@@ -17,7 +17,7 @@
     {
       "case": "the row provenance",
       "input": "Enter with Preserve=Remove",
-      "expect": "om9.cutter.cut records kind, row and preserve; no cutter body is inserted"
+      "expect": "lamynus.cutter.cut records kind, row and preserve; no cutter body is inserted"
     },
     {
       "case": "one transaction",

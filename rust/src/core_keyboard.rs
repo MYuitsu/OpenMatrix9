@@ -35,27 +35,27 @@ pub fn ortho_active(saved: bool, shift: bool, master: bool) -> bool {
 }
 static ORTHO: AtomicBool = AtomicBool::new(false);
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ortho_enabled() -> bool {
+pub extern "C" fn lamynus_ortho_enabled() -> bool {
     ORTHO.load(Ordering::SeqCst)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ortho_load(value: bool) {
+pub extern "C" fn lamynus_ortho_load(value: bool) {
     ORTHO.store(value, Ordering::SeqCst);
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ortho_toggle() -> bool {
+pub extern "C" fn lamynus_ortho_toggle() -> bool {
     !ORTHO.fetch_xor(true, Ordering::SeqCst)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ortho_active(shift: bool) -> bool {
+pub extern "C" fn lamynus_ortho_active(shift: bool) -> bool {
     ortho_active(
-        om9_ortho_enabled(),
+        lamynus_ortho_enabled(),
         shift,
-        crate::core_snaps::om9_snap_state() & 1 != 0,
+        crate::core_snaps::lamynus_snap_state() & 1 != 0,
     )
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_keyboard_count() -> usize {
+pub extern "C" fn lamynus_keyboard_count() -> usize {
     SHORTCUTS.len()
 }
 // Static NUL-terminated storage: safe for the complete native module lifetime.
@@ -86,11 +86,11 @@ const TARGETS: [&[u8]; 11] = [
     b"gvCenterObjects\0",
 ];
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_keyboard_key(i: usize) -> *const c_char {
+pub extern "C" fn lamynus_keyboard_key(i: usize) -> *const c_char {
     KEYS.get(i).map_or(std::ptr::null(), |s| s.as_ptr().cast())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_keyboard_target(i: usize) -> *const c_char {
+pub extern "C" fn lamynus_keyboard_target(i: usize) -> *const c_char {
     TARGETS
         .get(i)
         .map_or(std::ptr::null(), |s| s.as_ptr().cast())

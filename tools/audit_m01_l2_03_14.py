@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 L3S = [f"OM9-L3-03-14-{n:03d}" for n in range(1, 9)]
-PREFIXES = [Path(""), Path("crates/om9-app"), Path("implementation/evidence/M01")]
+PREFIXES = [Path(""), Path("crates/lamynus-app"), Path("implementation/evidence/M01")]
 
 
 def resolve(relative: str, extra: tuple[Path, ...] = ()) -> Path | None:
@@ -29,7 +29,7 @@ def resolve(relative: str, extra: tuple[Path, ...] = ()) -> Path | None:
 
 
 def main() -> int:
-    ledger = json.loads((ROOT / "docs/openmatrix9-progress.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "docs/lamynus-progress.json").read_text(encoding="utf-8"))
     ids = {item["id"] for item in ledger["items"] if item.get("id")}
     problems: list[str] = []
     for l3 in L3S:

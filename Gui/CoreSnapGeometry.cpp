@@ -9,12 +9,12 @@
 #include <BRepClass_FaceClassifier.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
 #include <cmath>
-extern "C" bool om9_modeling_snap_allowed(unsigned,bool,bool,unsigned);
-namespace OpenMatrix9Gui {
+extern "C" bool lamynus_modeling_snap_allowed(unsigned,bool,bool,unsigned);
+namespace LamynusGui {
 SnapCandidates boundedSnapCandidates(const App::DocumentObject* object,unsigned mode,std::size_t budget) {
     SnapCandidates result;
     const auto info=classifySnapObject(object);
-    if(!om9_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))return result;
+    if(!lamynus_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))return result;
     budget=std::min(budget,std::size_t(2048));
     if(!budget){result.complete=false;return result;}
     TopExp_Explorer edges(info.shape,TopAbs_EDGE);

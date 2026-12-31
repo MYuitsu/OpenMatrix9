@@ -5,13 +5,13 @@ phải cố giảm draw call bằng mẹo CPU.
 
 ## 1. meshoptimizer (Arseny Kapoulkine) — gồm những gì
 
-| Thành phần | Việc nó làm | Trạng thái trong OM9 |
+| Thành phần | Việc nó làm | Trạng thái trong Lamynus |
 | --- | --- | --- |
-| `meshopt_optimizeVertexCache` | sắp lại index để tái dùng vertex trong cache 32 entry (Forsyth 2001) | **đã làm** — `om9_render::meshlet::optimize_vertex_cache` |
+| `meshopt_optimizeVertexCache` | sắp lại index để tái dùng vertex trong cache 32 entry (Forsyth 2001) | **đã làm** — `lamynus_render::meshlet::optimize_vertex_cache` |
 | `meshopt_optimizeVertexFetch` | sắp lại vertex theo thứ tự dùng | chưa (dễ, làm sau) |
 | `meshopt_optimizeOverdraw` | sắp triangle theo depth để giảm overdraw | chưa |
 | `meshopt_buildMeshlets` | chia cluster ≤ 64 vertex / ≤ 124 triangle + bounding sphere | **đã làm** — `build_meshlets` |
-| `meshopt_simplify` | QEM + khoá biên + tuỳ chọn attribute | QEM của OM9 **đã có** phần lõi; thiếu attribute và khoá biên mềm |
+| `meshopt_simplify` | QEM + khoá biên + tuỳ chọn attribute | QEM của Lamynus **đã có** phần lõi; thiếu attribute và khoá biên mềm |
 | `meshopt_simplifySloppy` | giảm rất mạnh, không giữ topology | chưa |
 | meshlet culling (`meshopt` không làm) | cần compute shader + indirect draw | **chưa** — đây là phần Nanite |
 

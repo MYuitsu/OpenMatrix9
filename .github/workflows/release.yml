@@ -1,4 +1,4 @@
-name: OpenMatrix9 cross-platform release
+name: Lamynus cross-platform release
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: om9-release-${{ github.ref }}
+  group: lamynus-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
       - name: Check source and release metadata
         id: metadata
         run: |
-          python3 tools/public_source_audit.py
+          python3 tools/public_source_audit.py --publication
           version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.-]+)?$"))' release.json)
           prerelease=$(jq -r '.prerelease | if type == "boolean" then . else error("expected boolean prerelease") end' release.json)
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
@@ -88,10 +88,10 @@ jobs:
             )
             mv "$artifact/$asset" dist/
           }
-          stage om9-windows-all-in-one "OpenMatrix9-$VERSION-All-in-One-Windows-x64.zip"
-          stage om9-macos-arm64-all-in-one "OpenMatrix9-$VERSION-All-in-One-macOS-arm64.zip"
-          stage om9-linux-x64-all-in-one "OpenMatrix9-$VERSION-All-in-One-Linux-x64.tar.gz"
-          stage om9-release-files "OpenMatrix9-$VERSION-Standalone-Windows-x64.zip"
+          stage lamynus-windows-all-in-one "Lamynus-$VERSION-All-in-One-Windows-x64.zip"
+          stage lamynus-macos-arm64-all-in-one "Lamynus-$VERSION-All-in-One-macOS-arm64.zip"
+          stage lamynus-linux-x64-all-in-one "Lamynus-$VERSION-All-in-One-Linux-x64.tar.gz"
+          stage lamynus-release-files "Lamynus-$VERSION-Standalone-Windows-x64.zip"
           (cd dist; sha256sum -- * > SHA256SUMS.txt; sha256sum --strict --check SHA256SUMS.txt)
       - name: Publish a single release with all platforms
         run: |
@@ -100,9 +100,9 @@ jobs:
             publish_flags=(--prerelease --latest=false)
           fi
           downloads="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          bundle="$downloads/OpenMatrix9-$VERSION-All-in-One"
+          bundle="$downloads/Lamynus-$VERSION-All-in-One"
           cat > release-notes.md <<NOTES
-          ## Download OpenMatrix9
+          ## Download Lamynus
 
           | Platform | Architecture | All-in-one download |
           | --- | --- | --- |
@@ -111,18 +111,18 @@ jobs:
           | macOS 15+ | ARM64 · Apple Silicon | [Download ZIP]($bundle-macOS-arm64.zip) |
 
           <details>
-          <summary>How to start OpenMatrix9</summary>
+          <summary>How to start Lamynus</summary>
 
-          - **Windows** — extract the archive and run **Start-OM9.cmd**.
-          - **Linux** — extract the archive and run **OpenMatrix9/om9** in a graphical session with a supported hardware GPU. File dialogs require **zenity**.
-          - **macOS** — extract the archive and open **OpenMatrix9.app**. The app uses ad-hoc signing.
+          - **Windows** — extract the archive and run **Start-Lamynus.cmd**.
+          - **Linux** — extract the archive and run **Lamynus/lamynus** in a graphical session with a supported hardware GPU. File dialogs require **zenity**.
+          - **macOS** — extract the archive and open **Lamynus.app**. The app uses ad-hoc signing.
 
           </details>
 
           [SHA-256 checksums]($downloads/SHA256SUMS.txt)
           NOTES
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft "${publish_flags[@]}" --title "OpenMatrix9 $GITHUB_REF_NAME" \
+            --verify-tag --draft "${publish_flags[@]}" --title "Lamynus $GITHUB_REF_NAME" \
             --notes-file release-notes.md dist/*
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --draft=false "${publish_flags[@]}"

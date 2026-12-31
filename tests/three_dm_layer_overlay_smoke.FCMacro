@@ -2,31 +2,31 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def set_layer(obj,path):
-    if not hasattr(obj,'OM9LayerPath'):obj.addProperty('App::PropertyString','OM9LayerPath')
-    obj.OM9LayerPath=path
+    if not hasattr(obj,'LamynusLayerPath'):obj.addProperty('App::PropertyString','LamynusLayerPath')
+    obj.LamynusLayerPath=path
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, LamynusGui as native
         doc=App.newDocument('LayerOverlays')
-        objects=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-nested-blocks.3dm'),doc,mode='preserve')
+        objects=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-nested-blocks.3dm'),doc,mode='preserve')
         for obj in objects:set_layer(obj,'Jewelry::Nhẫn')
         target=out/'layers.3dm';ThreeDm.export_preserved(str(target),objects)
         report=json.loads(native.inspect3dm(str(target)));layers=[r for r in report['components'] if r['class_name']=='ON_Layer']
         check('shared Unicode hierarchy created once',len(layers)==3 and sum(r['name']=='Nhẫn' for r in layers)==1)
         imported=ThreeDm.import_file(str(target),doc,mode='preserve')
-        check('hierarchy survives preservation import',all(o.OM9LayerPath=='Jewelry::Nhẫn' for o in imported))
+        check('hierarchy survives preservation import',all(o.LamynusLayerPath=='Jewelry::Nhẫn' for o in imported))
         import ThreeDmArchiveState as state
-        check('retained block color and lock bound',all(state.source_metadata(o)['color']==[11,22,33] and o.OM9Locked for o in imported))
+        check('retained block color and lock bound',all(state.source_metadata(o)['color']==[11,22,33] and o.LamynusLocked for o in imported))
         for obj in objects:set_layer(obj,'Blocks')
         ThreeDm.export_preserved(str(target),objects);report=json.loads(native.inspect3dm(str(target)))
         check('existing layer reused',sum(r['class_name']=='ON_Layer' for r in report['components'])==1)
-        member=next(o for o in doc.Objects if getattr(o,'OM9SourceClass','')=='ON_Point' and o.OM9ArchiveOwner==objects[0].OM9ArchiveOwner)
+        member=next(o for o in doc.Objects if getattr(o,'LamynusSourceClass','')=='ON_Point' and o.LamynusArchiveOwner==objects[0].LamynusArchiveOwner)
         set_layer(member,'Jewelry::Members');ThreeDm.export_preserved(str(target),objects)
         report=json.loads(native.inspect3dm(str(target)))
         check('member layer dependency included',any(r['class_name']=='ON_Layer' and r['name']=='Members' for r in report['components']) and not report['issues'])

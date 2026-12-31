@@ -6,8 +6,8 @@ stable feature graph node with typed inputs and outputs.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: PortKind, FeaturePort, record_feature, typed_edges, validate_typed_ports`
-- `crates/om9-core/src/history.rs: Recipe.input_ports / Recipe.output_ports (serde default, skipped when empty)`
+- `crates/lamynus-core/src/associative.rs: PortKind, FeaturePort, record_feature, typed_edges, validate_typed_ports`
+- `crates/lamynus-core/src/history.rs: Recipe.input_ports / Recipe.output_ports (serde default, skipped when empty)`
 
 ## Positive oracle
 
@@ -19,7 +19,7 @@ stable feature graph node with typed inputs and outputs.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `typed_edges_follow_the_declared_io_and_link_producers`
 - `a_curve_in_a_scalar_input_and_a_wrong_output_type_are_refused`

@@ -1,9 +1,9 @@
 """Malformed native cage bases/binding snapshots are admitted before copies."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'module':OM.__file__,'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'module':OM.__file__,'diagnostics':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def enter(text=''):
     console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -52,7 +52,7 @@ def binding_case(kind):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         for route in ('API','CMD'):
             for kind in ('Weight','Point','Knot','Cardinality','Budget','Frame'):control_case(route,kind)
         for kind in ('Count','Values','Triangles','Empty','Region','CachedNull'):binding_case(kind)

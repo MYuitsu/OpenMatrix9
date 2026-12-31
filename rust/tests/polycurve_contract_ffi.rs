@@ -1,4 +1,4 @@
-use openmatrix9_rust::polycurve_contract_ffi::*;
+use lamynus_rust::polycurve_contract_ffi::*;
 fn input() -> Input {
     Input {
         count: 2,
@@ -71,27 +71,27 @@ fn copied_value_abi_layout_is_explicit_on_native_x64() {
 }
 #[test]
 fn preflight_rejects_budget_before_any_native_rows() {
-    assert_eq!(om9_polycurve_limit(), 4096);
-    assert_eq!(om9_polycurve_preflight(input()), 0);
+    assert_eq!(lamynus_polycurve_limit(), 4096);
+    assert_eq!(lamynus_polycurve_preflight(input()), 0);
     let mut i = input();
     i.count = usize::MAX;
-    assert_eq!(om9_polycurve_preflight(i), 101);
+    assert_eq!(lamynus_polycurve_preflight(i), 101);
     i.count = 0;
-    assert_eq!(om9_polycurve_preflight(i), 100);
+    assert_eq!(lamynus_polycurve_preflight(i), 100);
 }
 #[test]
 fn source_rows_preserve_parent_and_child_domains_separately() {
     let s = rows();
-    let r = om9_polycurve_source(input(), s[0], Source::default(), 0);
+    let r = lamynus_polycurve_source(input(), s[0], Source::default(), 0);
     assert_eq!((r.status, r.schema), (0, 1));
     assert_eq!(r.metrics, [0.; 4]);
-    assert_eq!(om9_polycurve_source(input(), s[1], s[0], 1).status, 0);
+    assert_eq!(lamynus_polycurve_source(input(), s[1], s[0], 1).status, 0);
     let mut bad = s[1];
     bad.parent_domain[0] = 3.1;
-    fail(om9_polycurve_source(input(), bad, s[0], 1), 108);
+    fail(lamynus_polycurve_source(input(), bad, s[0], 1), 108);
     bad = s[1];
     bad.start[0] = 1e-3;
-    fail(om9_polycurve_source(input(), bad, s[0], 1), 110);
+    fail(lamynus_polycurve_source(input(), bad, s[0], 1), 110);
 }
 #[test]
 fn malformed_flags_are_protocol_errors_and_outputs_are_zeroed() {
@@ -105,33 +105,33 @@ fn malformed_flags_are_protocol_errors_and_outputs_are_zeroed() {
             2 => i.reserved = 1,
             _ => i.policy = 99,
         };
-        assert_eq!(om9_polycurve_preflight(i), 199);
+        assert_eq!(lamynus_polycurve_preflight(i), 199);
     }
     let mut bad = s[0];
     bad.parent_known = 3;
-    fail(om9_polycurve_source(input(), bad, s[0], 0), 199);
+    fail(lamynus_polycurve_source(input(), bad, s[0], 0), 199);
     bad = s[0];
     bad.family = 99;
-    fail(om9_polycurve_source(input(), bad, s[0], 0), 199);
-    fail(om9_polycurve_source(input(), s[0], s[0], 2), 199);
+    fail(lamynus_polycurve_source(input(), bad, s[0], 0), 199);
+    fail(lamynus_polycurve_source(input(), s[0], s[0], 2), 199);
     let mut badn = n[0];
     badn.direction = 9;
     fail(
-        om9_polycurve_native(input(), s[0], badn, s[0], n[0], 0),
+        lamynus_polycurve_native(input(), s[0], badn, s[0], n[0], 0),
         199,
     );
     badn = n[0];
     badn.shared_previous = 3;
     fail(
-        om9_polycurve_native(input(), s[0], badn, s[0], n[0], 0),
+        lamynus_polycurve_native(input(), s[0], badn, s[0], n[0], 0),
         199,
     );
     fail(
-        om9_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 2, 0),
+        lamynus_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 2, 0),
         199,
     );
     fail(
-        om9_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 0, 3),
+        lamynus_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 0, 3),
         199,
     );
 }
@@ -150,9 +150,9 @@ fn absent_previous_and_parent_payloads_are_not_consumed() {
         start: [f64::NAN; 3],
         ..Default::default()
     };
-    assert_eq!(om9_polycurve_source(i, s[0], unused, 0).status, 0);
+    assert_eq!(lamynus_polycurve_source(i, s[0], unused, 0).status, 0);
     assert_eq!(
-        om9_polycurve_native(
+        lamynus_polycurve_native(
             i,
             s[0],
             native()[0],
@@ -174,39 +174,39 @@ fn native_endpoint_joint_and_shared_vertex_checks_are_distinct() {
     n[0].end[0] = -6e-8;
     n[1].start[0] = 6e-8;
     fail(
-        om9_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
+        lamynus_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
         113,
     );
     n = native();
     n[1].shared_previous = 1;
     fail(
-        om9_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
+        lamynus_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
         114,
     );
     n = native();
     n[1].start[0] = 1e-3;
     fail(
-        om9_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
+        lamynus_polycurve_native(input(), s[1], n[1], s[0], n[0], 1),
         112,
     );
     n = native();
     n[1].direction = 2;
-    let r = om9_polycurve_native(input(), s[1], n[1], s[0], n[0], 1);
+    let r = lamynus_polycurve_native(input(), s[1], n[1], s[0], n[0], 1);
     assert_eq!((r.status, r.schema), (0, 1));
 }
 #[test]
 fn finish_checks_coverage_and_closure_as_a_fold_boundary() {
     let s = rows();
     let n = native();
-    let r = om9_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 0, 0);
+    let r = lamynus_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 0, 0);
     assert_eq!((r.status, r.schema), (0, 1));
     assert_eq!(r.metrics, [0.; 4]);
     fail(
-        om9_polycurve_finish(input(), s[0], s[1], n[0], n[1], 1, 0, 0),
+        lamynus_polycurve_finish(input(), s[0], s[1], n[0], n[1], 1, 0, 0),
         115,
     );
     fail(
-        om9_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 1, 0),
+        lamynus_polycurve_finish(input(), s[0], s[1], n[0], n[1], 2, 1, 0),
         116,
     );
     let mut i = input();
@@ -216,11 +216,11 @@ fn finish_checks_coverage_and_closure_as_a_fold_boundary() {
     s[1].end = s[0].start;
     n[1].end = n[0].start;
     assert_eq!(
-        om9_polycurve_finish(i, s[0], s[1], n[0], n[1], 2, 1, 2).status,
+        lamynus_polycurve_finish(i, s[0], s[1], n[0], n[1], 2, 1, 2).status,
         0
     );
     fail(
-        om9_polycurve_finish(i, s[0], s[1], n[0], n[1], 2, 1, 0),
+        lamynus_polycurve_finish(i, s[0], s[1], n[0], n[1], 2, 1, 0),
         114,
     );
 }
@@ -230,9 +230,9 @@ fn unsupported_leaf_and_nonfinite_observations_reject() {
     for family in [6, 7, 8] {
         let mut row = s[0];
         row.family = family;
-        fail(om9_polycurve_source(input(), row, s[0], 0), 106);
+        fail(lamynus_polycurve_source(input(), row, s[0], 0), 106);
     }
     let mut row = s[0];
     row.start[0] = f64::INFINITY;
-    fail(om9_polycurve_source(input(), row, s[0], 0), 109);
+    fail(lamynus_polycurve_source(input(), row, s[0], 0), 109);
 }

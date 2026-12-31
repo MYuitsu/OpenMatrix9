@@ -4,15 +4,15 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(checks=[],events=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(checks=[],events=[])
 def event(value):
     report['events'].append(value);(out/'events.json').write_text(json.dumps(report,indent=2))
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM
-        report['module']=OM.__file__;sys.path.insert(0,os.environ['OM9_REPLAY_RETIREMENT_PROBE'])
-        import OM9ReplayRetirement as probe
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM
+        report['module']=OM.__file__;sys.path.insert(0,os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE'])
+        import LamynusReplayRetirement as probe
         doc=App.newDocument('CloseIdLookup');doc.UndoMode=0
         objects=[doc.getObject(probe.create_member(doc.Name))for _ in range(2)]
         ids=[o.ID for o in objects];names=[o.Name for o in objects]

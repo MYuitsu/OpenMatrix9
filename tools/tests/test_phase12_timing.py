@@ -10,7 +10,7 @@ class TimingTests(unittest.TestCase):
         self.module=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.module)
     def test_result_and_failure_preserved_without_retry(self):
         with tempfile.TemporaryDirectory(dir=path.parents[1]/'build') as out:
-            report={};clock=iter([2.,2.25,3.,3.5]);rec=self.module.Timing(report,'ring','OM9 -> Rhino','Copy',out,lambda:next(clock))
+            report={};clock=iter([2.,2.25,3.,3.5]);rec=self.module.Timing(report,'ring','Lamynus -> Rhino','Copy',out,lambda:next(clock))
             calls=[]
             def good():calls.append(1);return 'geometry'
             def bad():calls.append(2);raise RuntimeError('native failure')
@@ -20,7 +20,7 @@ class TimingTests(unittest.TestCase):
             self.assertEqual([e['ok'] for e in report['timings']],[True,False])
             self.assertIn('native failure',report['timings'][-1]['error'])
     def test_wrappers_restored_after_failure_and_nested_scopes(self):
-        owner=types.SimpleNamespace(run=lambda:5);original=owner.run;rec=self.module.Timing({},'mesh','Rhino -> OM9','Paste')
+        owner=types.SimpleNamespace(run=lambda:5);original=owner.run;rec=self.module.Timing({},'mesh','Rhino -> Lamynus','Paste')
         with self.assertRaisesRegex(RuntimeError,'stop'):
             with rec.wrappers([(owner,'run','prepare')]):
                 self.assertEqual(owner.run(),5);raise RuntimeError('stop')
@@ -36,16 +36,16 @@ class TimingTests(unittest.TestCase):
     def test_log_failure_does_not_mask_command_exception(self):
         with tempfile.TemporaryDirectory(dir=path.parents[1]/'build') as out:
             occupied=Path(out)/'occupied';occupied.write_text('file')
-            rec=self.module.Timing({},'ring','OM9 -> Rhino','Copy',str(occupied))
+            rec=self.module.Timing({},'ring','Lamynus -> Rhino','Copy',str(occupied))
             def bad():raise ValueError('original')
             with self.assertRaisesRegex(ValueError,'original'):rec.call('total',bad)
             self.assertTrue(rec.report['timing_log_errors'])
     def test_format_identifies_inclusive_stage_and_failure(self):
-        row=dict(fixture='ring',direction='OM9 -> Rhino',operation='Copy',stage='native_encode_validate',seconds=12.34,ok=False,inclusive=True)
+        row=dict(fixture='ring',direction='Lamynus -> Rhino',operation='Copy',stage='native_encode_validate',seconds=12.34,ok=False,inclusive=True)
         text=self.module.format_event(row)
-        for word in ['ring','OM9 -> Rhino','Copy','native_encode_validate','12.340','FAIL','inclusive']:self.assertIn(word,text)
+        for word in ['ring','Lamynus -> Rhino','Copy','native_encode_validate','12.340','FAIL','inclusive']:self.assertIn(word,text)
     def test_false_command_return_logged_as_failure(self):
-        rec=self.module.Timing({},'ring','Rhino -> OM9','Copy')
+        rec=self.module.Timing({},'ring','Rhino -> Lamynus','Copy')
         self.assertIs(rec.call('total',lambda:False),False)
         self.assertFalse(rec.report['timings'][0]['ok'])
     def test_binary_open_returning_text_like_ironpython_keeps_byte_offsets(self):

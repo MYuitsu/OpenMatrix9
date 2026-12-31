@@ -1,5 +1,5 @@
-use openmatrix9_rust::source_attributes::{Input,Material,SourceAttributes};
-use openmatrix9_rust::source_attributes_ffi::{AttributesInput,Text,om9_source_attributes_json};
+use lamynus_rust::source_attributes::{Input,Material,SourceAttributes};
+use lamynus_rust::source_attributes_ffi::{AttributesInput,Text,lamynus_source_attributes_json};
 fn input<'a>(materials:&'a [Material<'a>])->Input<'a> {Input{text:["doc","Object","Part::Feature","Nhãn \"đá\"\n","ghi chú","Gui::ViewProviderPart"],known:31,values:1,materials}}
 fn material()->Material<'static> {Material{colors:[[0.1,0.2,0.3,1.];4],shininess:0.5,transparency:0.25,text:["uuid","image-data","texture.png"]}}
 #[test]
@@ -20,7 +20,7 @@ fn abi_rejects_invalid_utf8_envelopes_and_short_output_atomically() {
     let texts=["doc","Object","Part::Feature","đá","",""];
     let text=|s:&str|Text{bytes:s.as_ptr(),len:s.len()};
     let mut i=AttributesInput{text:texts.map(text),known:1,values:1,materials:std::ptr::null(),material_count:0};
-    let call=|i,out,cap|unsafe{om9_source_attributes_json(i,out,cap)};
+    let call=|i,out,cap|unsafe{lamynus_source_attributes_json(i,out,cap)};
     let q=call(i,std::ptr::null_mut(),0);assert_eq!(q.status,0);
     let mut bytes=vec![0x5a;q.needed+1];assert_eq!(call(i,bytes.as_mut_ptr(),q.needed).status,0);assert_eq!(bytes[q.needed],0x5a);
     let before=bytes.clone();assert_eq!(call(i,bytes.as_mut_ptr(),q.needed-1).status,1001);assert_eq!(bytes,before);
@@ -47,11 +47,11 @@ fn owned_budget_counts_rust_string_headers_before_clone() {
 }
 #[test]
 fn material_abi_owns_ordered_values_and_rejects_invalid_nested_envelopes() {
-    use openmatrix9_rust::source_attributes_ffi::NativeMaterial;
+    use lamynus_rust::source_attributes_ffi::NativeMaterial;
     let make_text=|s:&str|Text{bytes:s.as_ptr(),len:s.len()};
     let mut materials=[NativeMaterial{colors:[[0.1,0.2,0.3,1.];4],shininess:0.2,transparency:0.3,text:[make_text("first"),make_text("pixels"),make_text("path")]}];
     let mut i=AttributesInput{text:["doc","Object","Part::Feature","Label","","ViewProvider"].map(make_text),known:1|8|16,values:0,materials:materials.as_ptr(),material_count:1};
-    let call=|i,out,cap|unsafe{om9_source_attributes_json(i,out,cap)};
+    let call=|i,out,cap|unsafe{lamynus_source_attributes_json(i,out,cap)};
     let query=call(i,std::ptr::null_mut(),0);assert_eq!(query.status,0);
     let mut bytes=vec![0x5a;query.needed+1];assert_eq!(call(i,bytes.as_mut_ptr(),query.needed).status,0);
     let before=bytes.clone();assert!(std::str::from_utf8(&bytes[..query.needed]).unwrap().contains("\"uuid\":\"first\""));

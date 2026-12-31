@@ -4,7 +4,7 @@
 //! unchanged; only the parameterisation is cut or turned.
 use crate::exact::{Nc, clamp_to};
 use crate::extend::{assemble, lines};
-use om9_addon_abi::session::Geo;
+use lamynus_addon_abi::session::Geo;
 
 fn normalised(curves: Vec<Nc>) -> Vec<Nc> {
     curves
@@ -68,7 +68,7 @@ pub fn tween(a: &Geo, b: &Geo, count: usize) -> Result<Vec<Geo>, String> {
                     t = reverse(&t, 1);
                 }
                 let cb = corners(&t);
-                let d: f64 = ca.iter().zip(&cb).map(|(p, q)| om9_addon_abi::session::dist(*p, *q)).sum();
+                let d: f64 = ca.iter().zip(&cb).map(|(p, q)| lamynus_addon_abi::session::dist(*p, *q)).sum();
                 if best.as_ref().is_none_or(|x| d < x.0) {
                     best = Some((d, t));
                 }
@@ -213,7 +213,7 @@ pub fn soft_edit(g: &Geo, a: f64, b: f64, mv: [f64; 3], reach: [f64; 2], fix_edg
 /// (lengths kept). Curves across the edge are refined first (shape unchanged) so the far
 /// side does not move.
 pub fn set_tangent(g: &Geo, dir: usize, at_end: bool, d: [f64; 3]) -> Result<Geo, String> {
-    use om9_addon_abi::session::{add, dot, norm, scale, sub, unit};
+    use lamynus_addon_abi::session::{add, dot, norm, scale, sub, unit};
     if norm(d) < 1e-12 {
         return Err("the direction has no length".into());
     }
@@ -256,7 +256,7 @@ mod tests {
     use super::*;
     use crate::exact::{self, H};
     use crate::nurbs::Srf;
-    use om9_addon_abi::session::dist;
+    use lamynus_addon_abi::session::dist;
 
     fn cylinder() -> Geo {
         let ring = exact::arc([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 3.0, std::f64::consts::TAU);
@@ -426,9 +426,9 @@ pub fn split_at_kinks(g: &Geo, dir: usize) -> Vec<Geo> {
         (0..=6).any(|j| {
             let c = j as f64 / 6.0;
             let (p0, pl, pr) = (at(t, c), at(t - h, c), at(t + h, c));
-            let (dl, dr) = (om9_addon_abi::session::sub(p0, pl), om9_addon_abi::session::sub(pr, p0));
-            let (nl, nr) = (om9_addon_abi::session::norm(dl), om9_addon_abi::session::norm(dr));
-            nl > 1e-14 && nr > 1e-14 && om9_addon_abi::session::dot(dl, dr) / (nl * nr) < (1e-3f64).cos()
+            let (dl, dr) = (lamynus_addon_abi::session::sub(p0, pl), lamynus_addon_abi::session::sub(pr, p0));
+            let (nl, nr) = (lamynus_addon_abi::session::norm(dl), lamynus_addon_abi::session::norm(dr));
+            nl > 1e-14 && nr > 1e-14 && lamynus_addon_abi::session::dot(dl, dr) / (nl * nr) < (1e-3f64).cos()
         })
     };
     let kinks: Vec<f64> = cands.into_iter().filter(|t| creased(*t)).collect();

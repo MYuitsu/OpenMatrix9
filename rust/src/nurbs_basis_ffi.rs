@@ -22,9 +22,9 @@ pub struct Limits {
     pub max_bytes: usize,
     pub max_coordinate: f64,
 }
-/// OM9 native conversion limits, distinct from generated spline limits.
+/// Lamynus native conversion limits, distinct from generated spline limits.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_basis_native_limits() -> Limits {
+pub extern "C" fn lamynus_basis_native_limits() -> Limits {
     Limits {
         max_degree: 25,
         max_poles: 1_000_000,
@@ -94,7 +94,7 @@ pub struct CountSummary {
     pub bytes: usize,
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_basis_curve_payload(
+pub extern "C" fn lamynus_basis_curve_payload(
     degree: usize,
     poles: usize,
     weights: usize,
@@ -108,7 +108,7 @@ pub extern "C" fn om9_basis_curve_payload(
     )
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_basis_surface_payload(c: SurfaceCounts, limits: Limits) -> CountSummary {
+pub extern "C" fn lamynus_basis_surface_payload(c: SurfaceCounts, limits: Limits) -> CountSummary {
     let p = limits.into();
     count_summary(
         BasisPolicy::validate_degree(p, c.degrees[0])
@@ -167,7 +167,7 @@ fn weights_count(n: usize) -> Option<usize> {
     (n != 0).then_some(n)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_basis_curve_counts(
+pub extern "C" fn lamynus_basis_curve_counts(
     degree: usize,
     poles: usize,
     weights: usize,
@@ -180,7 +180,7 @@ pub extern "C" fn om9_basis_curve_counts(
     }))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_basis_surface_counts(c: SurfaceCounts, limits: Limits) -> u32 {
+pub extern "C" fn lamynus_basis_surface_counts(c: SurfaceCounts, limits: Limits) -> u32 {
     let p = limits.into();
     status(
         BasisPolicy::validate_degree(p, c.degrees[0])
@@ -250,7 +250,7 @@ pub(crate) unsafe fn borrowed_weights<'a>(ptr: *const f64, count: usize) -> Opti
 /// contract must hold. Malformed counts, null/alignment/address flags are rejected
 /// before borrowing; these checks cannot establish that a pointer is live.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_basis_curve_validate(c: NativeCurve, limits: Limits) -> u32 {
+pub unsafe extern "C" fn lamynus_basis_curve_validate(c: NativeCurve, limits: Limits) -> u32 {
     let p: BasisPolicy = limits.into();
     let result = p.validate_degree(c.axis.degree).and_then(|()| {
         preflight_curve_counts(
@@ -280,10 +280,10 @@ pub unsafe extern "C" fn om9_basis_curve_validate(c: NativeCurve, limits: Limits
     status(basis.validate(p))
 }
 /// # Safety
-/// Same borrowed-buffer obligations as `om9_basis_curve_validate`. The surface is
+/// Same borrowed-buffer obligations as `lamynus_basis_curve_validate`. The surface is
 /// U-major and grid dimensions must equal the flattened pole/weight count.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_basis_surface_validate(s: NativeSurface, limits: Limits) -> u32 {
+pub unsafe extern "C" fn lamynus_basis_surface_validate(s: NativeSurface, limits: Limits) -> u32 {
     let p: BasisPolicy = limits.into();
     let result = p
         .validate_degree(s.axes[0].degree)

@@ -3,7 +3,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import hashlib, json, os, traceback
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[]}
 
 
@@ -16,8 +16,8 @@ def check(name, value):
 
 def run():
     try:
-        import ThreeDm, OpenMatrix9Gui as native
-        root=Path('H:/FreeCAD-src/build/om9-dev/docs/validation/rhino5-coherent-reference-20261007')
+        import ThreeDm, LamynusGui as native
+        root=Path('H:/FreeCAD-src/build/lamynus-dev/docs/validation/rhino5-coherent-reference-20261007')
         proof=json.loads((root/'native-results.json').read_text())
         for index, row in enumerate(proof['cases']):
             source=root/row['fixture']
@@ -27,9 +27,9 @@ def run():
             external.write_bytes(immutable)
             doc=App.newDocument('SurfaceCurve'+str(index))
             objects=ThreeDm.import_file(str(external),doc,mode='preserve')
-            curve=next(obj for obj in objects if obj.OM9SourceClass=='ON_CurveOnSurface')
-            check(source.stem+' exact retained source with native placement',curve.OM9Capability=='retained' and not hasattr(curve,'Shape') and 'OM9BlockMemberPlacement' in curve.PropertiesList)
-            record=json.loads(curve.OM9SourceRecord)
+            curve=next(obj for obj in objects if obj.LamynusSourceClass=='ON_CurveOnSurface')
+            check(source.stem+' exact retained source with native placement',curve.LamynusCapability=='retained' and not hasattr(curve,'Shape') and 'LamynusBlockMemberPlacement' in curve.PropertiesList)
+            record=json.loads(curve.LamynusSourceRecord)
             name=curve.Name
             saved=out/(source.stem+'.FCStd')
             doc.recompute()
@@ -38,7 +38,7 @@ def run():
             App.closeDocument(doc.Name)
             doc=App.openDocument(str(saved))
             curve=doc.getObject(name)
-            check(source.stem+' exact native record and snapshot after FCStd reopen',json.loads(curve.OM9SourceRecord)==record and Path(curve.OM9ArchiveOwner.OM9SourceArchive).read_bytes()==immutable)
+            check(source.stem+' exact native record and snapshot after FCStd reopen',json.loads(curve.LamynusSourceRecord)==record and Path(curve.LamynusArchiveOwner.LamynusSourceArchive).read_bytes()==immutable)
             target=out/(source.stem+'-export.3dm')
             target.write_bytes(b'keep existing target')
             if index:
@@ -54,7 +54,7 @@ def run():
                 inventory=json.loads(native.inspect3dm(str(target)))
                 check(source.stem+' exact supported native class payload in selected V5',inventory['source_version'] in (5,50) and not inventory['issues'] and len(inventory['records'])==1 and inventory['records'][0]==record)
                 doc.openTransaction('Move retained native surface curve')
-                curve.OM9BlockMemberPlacement=App.Placement(App.Vector(5,6,7),App.Rotation())
+                curve.LamynusBlockMemberPlacement=App.Placement(App.Vector(5,6,7),App.Rotation())
                 doc.recompute()
                 doc.commitTransaction()
                 moved=out/'coherent-reference-moved.3dm'

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.l4_matrix.v1",
+  "schema": "lamynus.m01.l4_matrix.v1",
   "l2_id": "OM9-L2-02-01",
   "milestone": "M01",
   "audited_utc": "2026-10-19",
@@ -19,8 +19,8 @@
       "negative_case": "Degenerate line zero-length refused or marked explicit, not silently polygon",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:33-75 SemanticKind and curve classification",
-        "crates/om9-core/src/geometry.rs:340-430 Curve validation",
+        "crates/lamynus-core/src/rhino_semantics.rs:33-75 SemanticKind and curve classification",
+        "crates/lamynus-core/src/geometry.rs:340-430 Curve validation",
         "Decision EXTEND geometry; ADD classification"
       ],
       "red_receipt": null
@@ -35,8 +35,8 @@
       "negative_case": "Degenerate line zero-length refused or marked explicit, not silently polygon",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/tests/rhino_semantics.rs:83 distinct kinds",
-        "crates/om9-core/tests/rhino_semantics.rs:134 degenerate line refusal"
+        "crates/lamynus-core/tests/rhino_semantics.rs:83 distinct kinds",
+        "crates/lamynus-core/tests/rhino_semantics.rs:134 degenerate line refusal"
       ],
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
@@ -49,7 +49,7 @@
       "positive_case": "Point, Line, Polyline, Polycurve carry distinct kind and endpoints control",
       "negative_case": "Degenerate line zero-length refused or marked explicit, not silently polygon",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:118-225",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:118-225",
       "red_receipt": null
     },
     {
@@ -61,7 +61,7 @@
       "positive_case": "Point, Line, Polyline, Polycurve carry distinct kind and endpoints control",
       "negative_case": "Degenerate line zero-length refused or marked explicit, not silently polygon",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:83",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:83",
       "red_receipt": null
     },
     {
@@ -73,7 +73,7 @@
       "positive_case": "Point, Line, Polyline, Polycurve carry distinct kind and endpoints control",
       "negative_case": "Degenerate line zero-length refused or marked explicit, not silently polygon",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -86,8 +86,8 @@
       "negative_case": "Mismatch knot cardinality/zero weights rejected before OCCT conversion",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/geometry.rs:187-292 NurbsCurve validate",
-        "crates/om9-core/src/rhino_semantics.rs:230-273 inspection",
+        "crates/lamynus-core/src/geometry.rs:187-292 NurbsCurve validate",
+        "crates/lamynus-core/src/rhino_semantics.rs:230-273 inspection",
         "Decision REUSE validation"
       ],
       "red_receipt": null
@@ -101,7 +101,7 @@
       "positive_case": "Cubic NURBS curve stores degree=3, knot vector, weights/control point count correctly",
       "negative_case": "Mismatch knot cardinality/zero weights rejected before OCCT conversion",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:156 cubic counts + mismatches",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:156 cubic counts + mismatches",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -113,7 +113,7 @@
       "positive_case": "Cubic NURBS curve stores degree=3, knot vector, weights/control point count correctly",
       "negative_case": "Mismatch knot cardinality/zero weights rejected before OCCT conversion",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:243-273",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:243-273",
       "red_receipt": null
     },
     {
@@ -125,7 +125,7 @@
       "positive_case": "Cubic NURBS curve stores degree=3, knot vector, weights/control point count correctly",
       "negative_case": "Mismatch knot cardinality/zero weights rejected before OCCT conversion",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:156",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:156",
       "red_receipt": null
     },
     {
@@ -137,7 +137,7 @@
       "positive_case": "Cubic NURBS curve stores degree=3, knot vector, weights/control point count correctly",
       "negative_case": "Mismatch knot cardinality/zero weights rejected before OCCT conversion",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -150,7 +150,7 @@
       "negative_case": "Near-closed distance below tol must follow documented policy not raw ==",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:118-225 tolerance policy",
+        "crates/lamynus-core/src/rhino_semantics.rs:118-225 tolerance policy",
         "Decision ADD policy"
       ],
       "red_receipt": null
@@ -164,7 +164,7 @@
       "positive_case": "Closed circle reports closed=true, planar=true; open spline false",
       "negative_case": "Near-closed distance below tol must follow documented policy not raw ==",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:191 near-closed boundary",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:191 near-closed boundary",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -176,7 +176,7 @@
       "positive_case": "Closed circle reports closed=true, planar=true; open spline false",
       "negative_case": "Near-closed distance below tol must follow documented policy not raw ==",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:199-225",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:199-225",
       "red_receipt": null
     },
     {
@@ -188,7 +188,7 @@
       "positive_case": "Closed circle reports closed=true, planar=true; open spline false",
       "negative_case": "Near-closed distance below tol must follow documented policy not raw ==",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:191",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:191",
       "red_receipt": null
     },
     {
@@ -200,7 +200,7 @@
       "positive_case": "Closed circle reports closed=true, planar=true; open spline false",
       "negative_case": "Near-closed distance below tol must follow documented policy not raw ==",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -213,8 +213,8 @@
       "negative_case": "U/V swapped or periodic flag missing triggers domain validation error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/geometry.rs:294-338 NurbsSurface",
-        "crates/om9-core/src/rhino_semantics.rs:276-382 seam/orientation",
+        "crates/lamynus-core/src/geometry.rs:294-338 NurbsSurface",
+        "crates/lamynus-core/src/rhino_semantics.rs:276-382 seam/orientation",
         "Decision ADD rules"
       ],
       "red_receipt": null
@@ -228,7 +228,7 @@
       "positive_case": "Periodic surface U seam, domain and V orientation reported without truncation",
       "negative_case": "U/V swapped or periodic flag missing triggers domain validation error",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:242 periodic/missing/swapped",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:242 periodic/missing/swapped",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -240,7 +240,7 @@
       "positive_case": "Periodic surface U seam, domain and V orientation reported without truncation",
       "negative_case": "U/V swapped or periodic flag missing triggers domain validation error",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:331-382",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:331-382",
       "red_receipt": null
     },
     {
@@ -252,7 +252,7 @@
       "positive_case": "Periodic surface U seam, domain and V orientation reported without truncation",
       "negative_case": "U/V swapped or periodic flag missing triggers domain validation error",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:242",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:242",
       "red_receipt": null
     },
     {
@@ -264,7 +264,7 @@
       "positive_case": "Periodic surface U seam, domain and V orientation reported without truncation",
       "negative_case": "U/V swapped or periodic flag missing triggers domain validation error",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -277,8 +277,8 @@
       "negative_case": "Trimmed patch must not become full untrimmed visible surface after save/load",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:449-532 TrimmedSurface",
-        "crates/om9-core/src/model.rs:100-111 slots + :716 hook",
+        "crates/lamynus-core/src/rhino_semantics.rs:449-532 TrimmedSurface",
+        "crates/lamynus-core/src/model.rs:100-111 slots + :716 hook",
         "Decision ADD trim record; REUSE extension persistence"
       ],
       "red_receipt": null
@@ -293,8 +293,8 @@
       "negative_case": "Trimmed patch must not become full untrimmed visible surface after save/load",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/tests/rhino_semantics.rs:328 trim validation/untrimmed refusal",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:62 save/load"
+        "crates/lamynus-core/tests/rhino_semantics.rs:328 trim validation/untrimmed refusal",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:62 save/load"
       ],
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
@@ -307,7 +307,7 @@
       "positive_case": "Underlying NURBS surface retained while trim wires constrain visible face",
       "negative_case": "Trimmed patch must not become full untrimmed visible surface after save/load",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:457-532",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:457-532",
       "red_receipt": null
     },
     {
@@ -320,8 +320,8 @@
       "negative_case": "Trimmed patch must not become full untrimmed visible surface after save/load",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:62",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:139"
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:62",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:139"
       ],
       "red_receipt": null
     },
@@ -334,7 +334,7 @@
       "positive_case": "Underlying NURBS surface retained while trim wires constrain visible face",
       "negative_case": "Trimmed patch must not become full untrimmed visible surface after save/load",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-archive (56 passed)",
+      "evidence": "cargo test -p lamynus-archive (56 passed)",
       "red_receipt": null
     },
     {
@@ -347,8 +347,8 @@
       "negative_case": "Isocurve must not become persistent model edge or be exported as geometry",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:537-615 DisplayIsocurve/BoundaryEdge",
-        "crates/om9-core/src/surface_kernel.rs:196-259 exact isocurve",
+        "crates/lamynus-core/src/rhino_semantics.rs:537-615 DisplayIsocurve/BoundaryEdge",
+        "crates/lamynus-core/src/surface_kernel.rs:196-259 exact isocurve",
         "Decision REUSE isocurve; ADD display distinction"
       ],
       "red_receipt": null
@@ -362,7 +362,7 @@
       "positive_case": "Boundary edge is pickable topology; drawn isocurve is display-only",
       "negative_case": "Isocurve must not become persistent model edge or be exported as geometry",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:391 display-only + pickable edge",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:391 display-only + pickable edge",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -374,7 +374,7 @@
       "positive_case": "Boundary edge is pickable topology; drawn isocurve is display-only",
       "negative_case": "Isocurve must not become persistent model edge or be exported as geometry",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:544-615",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:544-615",
       "red_receipt": null
     },
     {
@@ -386,7 +386,7 @@
       "positive_case": "Boundary edge is pickable topology; drawn isocurve is display-only",
       "negative_case": "Isocurve must not become persistent model edge or be exported as geometry",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:391",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:391",
       "red_receipt": null
     },
     {
@@ -398,7 +398,7 @@
       "positive_case": "Boundary edge is pickable topology; drawn isocurve is display-only",
       "negative_case": "Isocurve must not become persistent model edge or be exported as geometry",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -411,8 +411,8 @@
       "negative_case": "Open, self-intersecting shell must not claim closed watertight solid",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/brep_kernel.rs:91-152 topology",
-        "crates/om9-core/src/rhino_semantics.rs:619-680 classification",
+        "crates/lamynus-core/src/brep_kernel.rs:91-152 topology",
+        "crates/lamynus-core/src/rhino_semantics.rs:619-680 classification",
         "Decision REUSE BrepBody; ADD classification"
       ],
       "red_receipt": null
@@ -426,7 +426,7 @@
       "positive_case": "Closed box BRep recognized solid; open face shell surface, not solid",
       "negative_case": "Open, self-intersecting shell must not claim closed watertight solid",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:523 solid/open/overlap",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:523 solid/open/overlap",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -438,7 +438,7 @@
       "positive_case": "Closed box BRep recognized solid; open face shell surface, not solid",
       "negative_case": "Open, self-intersecting shell must not claim closed watertight solid",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:643-680",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:643-680",
       "red_receipt": null
     },
     {
@@ -450,7 +450,7 @@
       "positive_case": "Closed box BRep recognized solid; open face shell surface, not solid",
       "negative_case": "Open, self-intersecting shell must not claim closed watertight solid",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:523",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:523",
       "red_receipt": null
     },
     {
@@ -462,7 +462,7 @@
       "positive_case": "Closed box BRep recognized solid; open face shell surface, not solid",
       "negative_case": "Open, self-intersecting shell must not claim closed watertight solid",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     },
     {
@@ -475,8 +475,8 @@
       "negative_case": "Conversion must preserve geometry and original feature provenance",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:683-933 extrusion/convert",
-        "crates/om9-core/src/model.rs:102-111 slot",
+        "crates/lamynus-core/src/rhino_semantics.rs:683-933 extrusion/convert",
+        "crates/lamynus-core/src/model.rs:102-111 slot",
         "Decision ADD primitive"
       ],
       "red_receipt": null
@@ -491,8 +491,8 @@
       "negative_case": "Conversion must preserve geometry and original feature provenance",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/tests/rhino_semantics.rs:611 convert + provenance",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:101 save/load"
+        "crates/lamynus-core/tests/rhino_semantics.rs:611 convert + provenance",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:101 save/load"
       ],
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
@@ -505,7 +505,7 @@
       "positive_case": "Simple extrusion records lightweight primitive and converts to BRep on demand",
       "negative_case": "Conversion must preserve geometry and original feature provenance",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:778-895",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:778-895",
       "red_receipt": null
     },
     {
@@ -517,7 +517,7 @@
       "positive_case": "Simple extrusion records lightweight primitive and converts to BRep on demand",
       "negative_case": "Conversion must preserve geometry and original feature provenance",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-archive/tests/rhino_semantics_persistence.rs:101",
+      "evidence": "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:101",
       "red_receipt": null
     },
     {
@@ -529,7 +529,7 @@
       "positive_case": "Simple extrusion records lightweight primitive and converts to BRep on demand",
       "negative_case": "Conversion must preserve geometry and original feature provenance",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-archive (56 passed)",
+      "evidence": "cargo test -p lamynus-archive (56 passed)",
       "red_receipt": null
     },
     {
@@ -542,8 +542,8 @@
       "negative_case": "No implicit mesh->exact BRep or false NURBS status",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:936-959 exact refusal",
-        "crates/om9-core/src/geometry.rs:455-499 kinds",
+        "crates/lamynus-core/src/rhino_semantics.rs:936-959 exact refusal",
+        "crates/lamynus-core/src/geometry.rs:455-499 kinds",
         "Decision ADD refusal"
       ],
       "red_receipt": null
@@ -558,8 +558,8 @@
       "negative_case": "No implicit mesh->exact BRep or false NURBS status",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/tests/rhino_semantics.rs:756 mesh vs Brep",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:165 codec"
+        "crates/lamynus-core/tests/rhino_semantics.rs:756 mesh vs Brep",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:165 codec"
       ],
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
@@ -572,7 +572,7 @@
       "positive_case": "Mesh cube and exact box remain different semantic kinds despite same triangles",
       "negative_case": "No implicit mesh->exact BRep or false NURBS status",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:936-959",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:936-959",
       "red_receipt": null
     },
     {
@@ -584,7 +584,7 @@
       "positive_case": "Mesh cube and exact box remain different semantic kinds despite same triangles",
       "negative_case": "No implicit mesh->exact BRep or false NURBS status",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-archive/tests/rhino_semantics_persistence.rs:165",
+      "evidence": "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:165",
       "red_receipt": null
     },
     {
@@ -596,7 +596,7 @@
       "positive_case": "Mesh cube and exact box remain different semantic kinds despite same triangles",
       "negative_case": "No implicit mesh->exact BRep or false NURBS status",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-archive (56 passed)",
+      "evidence": "cargo test -p lamynus-archive (56 passed)",
       "red_receipt": null
     },
     {
@@ -609,8 +609,8 @@
       "negative_case": "Modifying instance transform must not mutate shared definition",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/rhino_semantics.rs:961-1018 instance semantics",
-        "crates/om9-core/src/model.rs:632-650 instance creation",
+        "crates/lamynus-core/src/rhino_semantics.rs:961-1018 instance semantics",
+        "crates/lamynus-core/src/model.rs:632-650 instance creation",
         "Decision REUSE model"
       ],
       "red_receipt": null
@@ -624,7 +624,7 @@
       "positive_case": "Instance I1/I2 share one definition but have distinct instance IDs+transforms",
       "negative_case": "Modifying instance transform must not mutate shared definition",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:774 shared def/distinct transforms",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:774 shared def/distinct transforms",
       "red_receipt": "RED receipt predates this gold-standard pass; the contract is pinned by the named regression test."
     },
     {
@@ -636,7 +636,7 @@
       "positive_case": "Instance I1/I2 share one definition but have distinct instance IDs+transforms",
       "negative_case": "Modifying instance transform must not mutate shared definition",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/src/rhino_semantics.rs:968-1018",
+      "evidence": "crates/lamynus-core/src/rhino_semantics.rs:968-1018",
       "red_receipt": null
     },
     {
@@ -648,7 +648,7 @@
       "positive_case": "Instance I1/I2 share one definition but have distinct instance IDs+transforms",
       "negative_case": "Modifying instance transform must not mutate shared definition",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "crates/om9-core/tests/rhino_semantics.rs:774",
+      "evidence": "crates/lamynus-core/tests/rhino_semantics.rs:774",
       "red_receipt": null
     },
     {
@@ -660,7 +660,7 @@
       "positive_case": "Instance I1/I2 share one definition but have distinct instance IDs+transforms",
       "negative_case": "Modifying instance transform must not mutate shared definition",
       "status": "VERIFIED_WITH_EVIDENCE",
-      "evidence": "cargo test -p om9-core --test rhino_semantics (11 passed)",
+      "evidence": "cargo test -p lamynus-core --test rhino_semantics (11 passed)",
       "red_receipt": null
     }
   ]

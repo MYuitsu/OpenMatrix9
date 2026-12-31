@@ -1,9 +1,9 @@
 //! Dumps the TSClay Signet Ring and Ring (smooth, 3 steps) as OBJ for a look:
-//! OM9_DUMP_DIR=<dir> cargo test -p om9-addon-subd --test signet_dump -- --nocapture
-use om9_addon_geom::subd::sharp::{self, Sharpness};
-use om9_subd::clay_rings::{Signet, signet_cage, signet_sharpness};
+//! LAMYNUS_DUMP_DIR=<dir> cargo test -p lamynus-addon-subd --test signet_dump -- --nocapture
+use lamynus_addon_geom::subd::sharp::{self, Sharpness};
+use lamynus_subd::clay_rings::{Signet, signet_cage, signet_sharpness};
 
-fn obj(p: &om9_addon_geom::subd::Poly) -> String {
+fn obj(p: &lamynus_addon_geom::subd::Poly) -> String {
     let mut s = String::new();
     for v in &p.verts {
         s += &format!("v {} {} {}\n", v[0], v[1], v[2]);
@@ -29,7 +29,7 @@ fn dump_signet() {
     let s = signet_sharpness(&cage);
     let smooth = sharp::subdivide(&cage, 3, &s);
     assert!(!smooth.faces.is_empty());
-    if let Ok(dir) = std::env::var("OM9_DUMP_DIR") {
+    if let Ok(dir) = std::env::var("LAMYNUS_DUMP_DIR") {
         std::fs::write(format!("{dir}/signet_cage.obj"), obj(&cage)).unwrap();
         std::fs::write(format!("{dir}/signet_smooth.obj"), obj(&smooth)).unwrap();
         let plain = sharp::subdivide(&cage, 3, &Sharpness::default());

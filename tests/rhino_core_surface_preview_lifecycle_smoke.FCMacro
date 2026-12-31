@@ -9,13 +9,13 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-import OpenMatrix9Gui as OM
+import LamynusGui as OM
 from PySide6 import QtCore, QtGui, QtWidgets
 from pivy import coin
 
-sys.path.insert(0, os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, probe=Fault.__file__, checks=[], observations=[])
 
 def check(name, value):
@@ -39,7 +39,7 @@ def snapshot(doc):
     return tuple((obj.Name, obj.Label,
         tuple(obj.Placement.toMatrix().A) if 'Placement' in obj.PropertiesList else None,
         obj.Shape.exportBrepToString() if 'Shape' in obj.PropertiesList else None,
-        getattr(obj, 'OM9GeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
+        getattr(obj, 'LamynusGeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
 
 def settle():
     loop = QtCore.QEventLoop()
@@ -50,7 +50,7 @@ def preview_counts(roots):
     counts = []
     for root in roots:
         search = coin.SoSearchAction()
-        search.setName(coin.SbName('OM9SurfacePreview'))
+        search.setName(coin.SbName('LamynusSurfacePreview'))
         search.setInterest(coin.SoSearchAction.ALL)
         search.setSearchingAll(True)
         search.apply(root)
@@ -140,13 +140,13 @@ def run_case(kind, history, action, console):
         for obj in sources:
             Gui.Selection.addSelection(obj)
         console.clear()
-        Gui.runCommand(['OM9_SurfaceSweepSweep1Rail', 'OM9_SurfaceSweepSweep2Rails',
-                        'OM9_SurfaceLoft'][kind - 1])
+        Gui.runCommand(['LAMYNUS_SurfaceSweepSweep1Rail', 'LAMYNUS_SurfaceSweepSweep2Rails',
+                        'LAMYNUS_SurfaceLoft'][kind - 1])
         enter(console)
         settle()
         dialog = next(widget for widget in Gui.getMainWindow().findChildren(
-            QtWidgets.QDialog, 'OM9SurfaceOptions') if widget.isVisible())
-        dialog.findChild(QtWidgets.QCheckBox, 'OM9SurfaceHistory').setChecked(history)
+            QtWidgets.QDialog, 'LamynusSurfaceOptions') if widget.isVisible())
+        dialog.findChild(QtWidgets.QCheckBox, 'LamynusSurfaceHistory').setChecked(history)
         before_counts = preview_counts(roots)
         before_refs = [root.getRefCount() for root in roots]
         check(label + ' exactly one real preview per viewport', before_counts == [1] * len(roots))
@@ -211,7 +211,7 @@ def run_case(kind, history, action, console):
         # Retry an unchanged-source commit failure through the existing Preview
         # control, then Esc: cleanup must not disable the supported recovery flow.
         if action in ['before', 'close']:
-            dialog.findChild(QtWidgets.QPushButton, 'OM9SurfacePreviewButton').click()
+            dialog.findChild(QtWidgets.QPushButton, 'LamynusSurfacePreviewButton').click()
             settle()
             check(label + ' user can regenerate preview after recoverable failure', preview_counts(roots) == [1] * len(roots))
             enter(console, 'Cancel')
@@ -229,9 +229,9 @@ def run_case(kind, history, action, console):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         for kind in [1, 2, 3]:
             for history in [False, True]:
                 for action in ['before', 'close', 'early', 'stale', 'Esc', 'Cancel', 'Close', 'Switch']:

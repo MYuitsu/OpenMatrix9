@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus Icons"
+  short_description: "Create and review recognizable minimal SVG icons"
+  default_prompt: "Use $lamynus-icons to create or review authored Matrix9-compatible SVGs for exact commands in milestone specs."

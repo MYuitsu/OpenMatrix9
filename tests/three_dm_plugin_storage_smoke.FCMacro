@@ -1,54 +1,54 @@
-"""Verify OM9 binary storage/copy/reopen on a stock-core runtime."""
+"""Verify Lamynus binary storage/copy/reopen on a stock-core runtime."""
 import hashlib,json,os,tempfile,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 import ThreeDmStorage as storage
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         document=App.newDocument('PluginPayloads');document.UndoMode=1
         raw=bytes(range(256))*1100+b'\x00\xfforiginal'
         original=document.addObject('App::FeaturePython','Original')
-        storage.bind(original,'OM9SourceArchive',raw,storage.LIMITS['OM9SourceArchive'])
-        check('new archive has no included-file core dependency',original.getTypeIdOfProperty('OM9SourceArchive')=='App::PropertyString')
+        storage.bind(original,'LamynusSourceArchive',raw,storage.LIMITS['LamynusSourceArchive'])
+        check('new archive has no included-file core dependency',original.getTypeIdOfProperty('LamynusSourceArchive')=='App::PropertyString')
         copied=document.copyObject(original,False)
-        check('copy recovers independent temporary path',original.OM9SourceArchive!=copied.OM9SourceArchive and Path(copied.OM9SourceArchive).read_bytes()==raw)
+        check('copy recovers independent temporary path',original.LamynusSourceArchive!=copied.LamynusSourceArchive and Path(copied.LamynusSourceArchive).read_bytes()==raw)
         document.openTransaction('Edit copied payload')
-        storage.write(copied,'OM9SourceArchive',b'edited',storage.LIMITS['OM9SourceArchive']);document.commitTransaction()
-        check('copy edit preserves original bytes',storage.read(original,'OM9SourceArchive',512*1024*1024)==raw)
-        document.undo();check('payload undo',storage.read(copied,'OM9SourceArchive',512*1024*1024)==raw)
-        document.redo();check('payload redo',storage.read(copied,'OM9SourceArchive',512*1024*1024)==b'edited')
+        storage.write(copied,'LamynusSourceArchive',b'edited',storage.LIMITS['LamynusSourceArchive']);document.commitTransaction()
+        check('copy edit preserves original bytes',storage.read(original,'LamynusSourceArchive',512*1024*1024)==raw)
+        document.undo();check('payload undo',storage.read(copied,'LamynusSourceArchive',512*1024*1024)==raw)
+        document.redo();check('payload redo',storage.read(copied,'LamynusSourceArchive',512*1024*1024)==b'edited')
         other=App.newDocument('OtherPluginPayloads');cross=other.copyObject(original,False)
-        check('cross-document copied bytes',storage.read(cross,'OM9SourceArchive',512*1024*1024)==raw)
+        check('cross-document copied bytes',storage.read(cross,'LamynusSourceArchive',512*1024*1024)==raw)
         App.closeDocument(other.Name)
-        check('closing copied document preserves original',Path(original.OM9SourceArchive).read_bytes()==raw)
+        check('closing copied document preserves original',Path(original.LamynusSourceArchive).read_bytes()==raw)
         unwanted=document.copyObject(original,False);document.removeObject(unwanted.Name)
-        check('deleting copied object preserves original',storage.read(original,'OM9SourceArchive',512*1024*1024)==raw)
-        before=(list(original.OM9SourceArchiveChunks),original.OM9SourceArchiveDigest)
+        check('deleting copied object preserves original',storage.read(original,'LamynusSourceArchive',512*1024*1024)==raw)
+        before=(list(original.LamynusSourceArchiveChunks),original.LamynusSourceArchiveDigest)
         document.openTransaction('Invalid payload');rejected=False
-        try:storage.write(original,'OM9SourceArchive',b'too long',1)
+        try:storage.write(original,'LamynusSourceArchive',b'too long',1)
         except RuntimeError:rejected=True
         document.abortTransaction()
-        check('oversize leaves properties unchanged',rejected and before==(list(original.OM9SourceArchiveChunks),original.OM9SourceArchiveDigest))
+        check('oversize leaves properties unchanged',rejected and before==(list(original.LamynusSourceArchiveChunks),original.LamynusSourceArchiveDigest))
         names=(original.Name,copied.Name);saved=out/'plugin-payloads.FCStd';document.saveAs(str(saved))
-        for obj in (original,copied):Path(storage.path(obj,'OM9SourceArchive',512*1024*1024)).unlink()
+        for obj in (original,copied):Path(storage.path(obj,'LamynusSourceArchive',512*1024*1024)).unlink()
         App.closeDocument(document.Name);document=App.openDocument(str(saved));original,copied=[document.getObject(n) for n in names]
-        check('FCStd reopens exact binary bytes without any old cache',Path(original.OM9SourceArchive).read_bytes()==raw and Path(copied.OM9SourceArchive).read_bytes()==b'edited')
+        check('FCStd reopens exact binary bytes without any old cache',Path(original.LamynusSourceArchive).read_bytes()==raw and Path(copied.LamynusSourceArchive).read_bytes()==b'edited')
         legacy=App.newDocument('LegacyPayloads');legacy.UndoMode=1
         source=out/'legacy.bin';source.write_bytes(raw)
-        for label,name,digest_name in [('Archive','OM9SourceArchive','OM9ArchiveHash'),('Hatch','OM9HatchLoopFile','OM9HatchLoopHash')]:
+        for label,name,digest_name in [('Archive','LamynusSourceArchive','LamynusArchiveHash'),('Hatch','LamynusHatchLoopFile','LamynusHatchLoopHash')]:
             obj=legacy.addObject('App::FeaturePython',label);obj.addProperty('App::PropertyFileIncluded',name);setattr(obj,name,str(source));obj.addProperty('App::PropertyString',digest_name);setattr(obj,digest_name,hashlib.sha256(raw).hexdigest())
         legacy_saved=out/'legacy-payloads.FCStd';legacy.saveAs(str(legacy_saved));App.closeDocument(legacy.Name);source.unlink();legacy=App.openDocument(str(legacy_saved))
         legacy.openTransaction('Copy legacy archive')
         alias=legacy.copyObject(legacy.Archive,False);legacy.commitTransaction()
-        check('stock legacy copy reproduces shared included-file path',alias.OM9SourceArchive==legacy.Archive.OM9SourceArchive)
-        legacy_rows=[(legacy.Archive,'OM9SourceArchive'),(legacy.Hatch,'OM9HatchLoopFile'),(alias,'OM9SourceArchive')]
+        check('stock legacy copy reproduces shared included-file path',alias.LamynusSourceArchive==legacy.Archive.LamynusSourceArchive)
+        legacy_rows=[(legacy.Archive,'LamynusSourceArchive'),(legacy.Hatch,'LamynusHatchLoopFile'),(alias,'LamynusSourceArchive')]
         Gui.updateGui()
         result['legacy_status']={'pending':bool(legacy.HasPendingTransaction),'restoring':bool(legacy.Restoring),'properties':[list(o.PropertiesList) for o,n in legacy_rows]}
         check('legacy migration preserves file-owning properties and omits old bytes',all(o.getTypeIdOfProperty(n)=='App::PropertyFileIncluded' and 'Transient' in o.getPropertyStatus(n) and n+'CachePath' in o.PropertiesList and storage.read(o,n,storage.LIMITS[n])==raw for o,n in legacy_rows))
@@ -68,11 +68,11 @@ def run():
         finally:storage.bind=real_bind
         check('failed migration rolls back every aliased legacy payload',rejected and all(n+'Chunks' not in o.PropertiesList and storage.read(o,n,storage.LIMITS[n])==raw for o,n in legacy_rows))
         storage.migrate_document(legacy)
-        for obj,name in [(legacy.Archive,'OM9SourceArchive'),(legacy.Hatch,'OM9HatchLoopFile')]:
+        for obj,name in [(legacy.Archive,'LamynusSourceArchive'),(legacy.Hatch,'LamynusHatchLoopFile')]:
             c=legacy.copyObject(obj,False);storage.write(c,name,b'new',storage.LIMITS[name]);legacy.removeObject(c.Name)
             check('migrated '+name+' copy/edit/delete preserves source',storage.read(obj,name,storage.LIMITS[name])==raw)
         legacy.saveAs(str(legacy_saved));App.closeDocument(legacy.Name);legacy=App.openDocument(str(legacy_saved));Gui.updateGui()
-        check('migrated FCStd reopens without legacy included files',all(storage.read(o,n,storage.LIMITS[n])==raw for o,n in [(legacy.Archive,'OM9SourceArchive'),(legacy.Hatch,'OM9HatchLoopFile')]))
+        check('migrated FCStd reopens without legacy included files',all(storage.read(o,n,storage.LIMITS[n])==raw for o,n in [(legacy.Archive,'LamynusSourceArchive'),(legacy.Hatch,'LamynusHatchLoopFile')]))
         result['ok']=True
         result['core_sha256']=hashlib.sha256((Path(App.getHomePath())/'bin/FreeCADApp.dll').read_bytes()).hexdigest()
     except Exception:result['ok']=False;result['error']=traceback.format_exc()

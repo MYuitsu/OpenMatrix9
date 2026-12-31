@@ -1,7 +1,7 @@
 //! Public-session routing: these expected points/plans are analytic fixtures,
 //! independent of PointInput and the numeric classifier implementation.
-use openmatrix9_rust::curve::{CurveSession, Effect as CurveEffect};
-use openmatrix9_rust::solid::{Effect as SolidEffect, Kind, Session as SolidSession};
+use lamynus_rust::curve::{CurveSession, Effect as CurveEffect};
+use lamynus_rust::solid::{Effect as SolidEffect, Kind, Session as SolidSession};
 
 fn near(actual: [f64; 3], expected: [f64; 3]) {
     assert!(

@@ -6,8 +6,8 @@
   "oracle": "Candidate nằm ngoài screen radius không được chọn; radius 0 trả none",
   "expected": "No fake candidate, no stale marker and no document mutation.",
   "evidence": [
-    "om9-scene osnap: 11 passed",
-    "om9-app osnap UI: 3 passed"
+    "lamynus-scene osnap: 11 passed",
+    "lamynus-app osnap UI: 3 passed"
   ],
   "status": "PASS"
 }

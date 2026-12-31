@@ -21,7 +21,7 @@ from validate_standalone_foundation import ROOT, pe_imports, sha256
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/om9.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "target/release/lamynus.exe")
     parser.add_argument("--output", type=Path, default=ROOT / "docs/validation/2026-10-13-standalone-ui")
     parser.add_argument("--viewport-menu", action="store_true")
     parser.add_argument("--layers", action="store_true")
@@ -43,26 +43,26 @@ def main() -> None:
     sources_before = {p:sha256(p) for p in source_paths()}
     binary_before = sha256(binary)
     environment = {k: os.environ[k] for k in ("SystemRoot", "TEMP", "TMP") if k in os.environ}
-    environment["OM9_UI_AUDIT_HOLD"] = "1"
+    environment["LAMYNUS_UI_AUDIT_HOLD"] = "1"
     if args.viewport_menu:
-        environment["OM9_UI_AUDIT_VIEWPORT_MENU"] = "1"
+        environment["LAMYNUS_UI_AUDIT_VIEWPORT_MENU"] = "1"
     if args.layers:
-        environment["OM9_UI_AUDIT_LAYERS"] = "1"
+        environment["LAMYNUS_UI_AUDIT_LAYERS"] = "1"
     if args.layer_dialogs:
-        environment["OM9_UI_AUDIT_LAYER_DIALOGS"] = "1"
+        environment["LAMYNUS_UI_AUDIT_LAYER_DIALOGS"] = "1"
     if args.files:
-        environment["OM9_UI_AUDIT_FILES"] = "1"
+        environment["LAMYNUS_UI_AUDIT_FILES"] = "1"
     if args.file_close:
-        environment["OM9_UI_AUDIT_FILE_CLOSE"] = "1"
+        environment["LAMYNUS_UI_AUDIT_FILE_CLOSE"] = "1"
     if args.file_success:
-        environment["OM9_UI_AUDIT_FILE_SUCCESS"] = "1"
+        environment["LAMYNUS_UI_AUDIT_FILE_SUCCESS"] = "1"
     scratch=ROOT / "build/standalone-validation"
     scratch.mkdir(parents=True,exist_ok=True)
     environment.update(TEMP=str(scratch),TMP=str(scratch))
     shell = shutil.which("pwsh") or shutil.which("powershell")
     if not shell or os.name != "nt":
         raise RuntimeError("Windows live UI process observation unavailable")
-    with tempfile.TemporaryDirectory(prefix="om9-ui-profile-",dir=scratch) as temporary:
+    with tempfile.TemporaryDirectory(prefix="lamynus-ui-profile-",dir=scratch) as temporary:
         profile = Path(temporary)
         assert profile.resolve().is_relative_to(scratch.resolve())
         startup_report = None
@@ -75,7 +75,7 @@ def main() -> None:
                                   creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             if cold.returncode: raise AssertionError(cold.stderr.decode(errors="replace"))
             startup_report = json.loads(cold.stdout)
-            environment["OM9_UI_AUDIT_STARTUP_DIRECTORY"] = str(profile)
+            environment["LAMYNUS_UI_AUDIT_STARTUP_DIRECTORY"] = str(profile)
         launch_args = ["--ui",str(args.startup_file)] if args.startup_file else ["--ui-audit",str(profile)]
         process = subprocess.Popen([str(binary), *launch_args],
                                    cwd=profile, env=environment, stdout=subprocess.PIPE,
@@ -182,7 +182,7 @@ def main() -> None:
             elif args.file_success:
                 if receipt["scope"] != "owned_file_native_selection_slice" or receipt["file_operation_open"] or receipt["draft"]:
                     raise AssertionError("Native selected File lifecycle mismatch")
-                selected = profile / "alternate.om9"
+                selected = profile / "alternate.lamx"
                 if Path(receipt["active_file_path"]) != selected or receipt["saved_document_id"] != receipt["document"]["id"]:
                     raise AssertionError("Native selected archive/path identity mismatch")
                 if sorted(entity["geometry"]["Point"] for entity in entities.values()) != [[1,2,3],[9,8,7]]:
@@ -190,7 +190,7 @@ def main() -> None:
                 picker = receipt["file_picker_receipts"]
                 if [row["phase"] for row in picker] != ["SavePath","SavePath","OpenPath"]:
                     raise AssertionError("Native selection chooser phases mismatch")
-                if any(row.get("pid") != process.pid or row.get("close_posted") or Path(row.get("returned_path", "")) != (profile / "selected.om9" if index == 0 else selected)
+                if any(row.get("pid") != process.pid or row.get("close_posted") or Path(row.get("returned_path", "")) != (profile / "selected.lamx" if index == 0 else selected)
                        or not all(row.get(key) for key in ["observed","accept_posted","destroyed"])
                        or row.get("elapsed_ms", 5001) > 5000 for index,row in enumerate(picker)):
                     raise AssertionError("Native Show/GetResult selection not verified")
@@ -201,7 +201,7 @@ def main() -> None:
                 if receipt["native_selected_cold_inspect"]["document_id"] != receipt["document"]["id"] or len(receipt["native_selected_cold_inspect"]["objects"]) != 2 or receipt["native_selected_cold_inspect"]["diagnostics"]:
                     raise AssertionError("Cold selected archive contents mismatch")
                 receipt["native_selected_archive_sha256"] = sha256(selected)
-                original = profile / "selected.om9"
+                original = profile / "selected.lamx"
                 if sha256(original) != receipt["original_saved_archive_sha256"] or receipt["seeded_overwrite_archive_sha256"] != receipt["original_saved_archive_sha256"] or sha256(selected) == receipt["seeded_overwrite_archive_sha256"]:
                     raise AssertionError("Native overwrite preservation fingerprints mismatch")
             elif args.files:
@@ -262,11 +262,11 @@ def main() -> None:
             artifact_directory = scratch / "ui-artifacts" / output.name
             artifact_directory.mkdir(parents=True, exist_ok=True)
             if args.file_success:
-                selected_artifact = artifact_directory / "alternate.om9"
-                shutil.copyfile(profile / "alternate.om9", selected_artifact)
+                selected_artifact = artifact_directory / "alternate.lamx"
+                shutil.copyfile(profile / "alternate.lamx", selected_artifact)
                 receipt["native_selected_archive"] = {"path":selected_artifact.relative_to(ROOT).as_posix(),"sha256":sha256(selected_artifact)}
-                original_artifact = artifact_directory / "selected.om9"
-                shutil.copyfile(profile / "selected.om9", original_artifact)
+                original_artifact = artifact_directory / "selected.lamx"
+                shutil.copyfile(profile / "selected.lamx", original_artifact)
                 receipt["native_original_archive"] = {"path":original_artifact.relative_to(ROOT).as_posix(),"sha256":sha256(original_artifact)}
             screenshot = artifact_directory / "workspace.png"
             shutil.copyfile(png, screenshot)
@@ -285,7 +285,7 @@ def main() -> None:
                                                "size": list(struct.unpack(">II", header[16:24]))})
             if source_paths() != set(sources_before) or any(sha256(p) != sha for p,sha in sources_before.items()) or sha256(binary) != binary_before:
                 raise AssertionError("Source/binary changed during native UI replay")
-            receipt.update({"schema_version": 1, "target": "OM9Standalone",
+            receipt.update({"schema_version": 1, "target": "LamynusStandalone",
                             "status": "validated_owned_file_native_cancel_slice" if args.files else "validated_owned_layer_dialogs_slice" if args.layer_dialogs else "validated_owned_layers_widgets_current_cmd_slice" if args.layers else "validated_viewport_title_menu_slice" if args.viewport_menu else "validated_supported_ui_slice",
                             "goal_complete": False,
                             "harness": {"path":Path(__file__).relative_to(ROOT).as_posix(),"sha256":sha256(Path(__file__))},

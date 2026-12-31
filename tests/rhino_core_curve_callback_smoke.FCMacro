@@ -2,9 +2,9 @@
 """Real Curve callbacks must not publish changed outputs or erase prior Redo."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
  console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -32,13 +32,13 @@ class Observer:
   if self.action=='restart-same'and self.matches(obj):
    self.armed=False;self.calls+=1;enter(self.console,self.command)
  def slotChangedObject(self,obj,prop):
-  if self.action=='restart-same'or not self.matches(obj)or prop!='OM9GeometryResult'or not getattr(obj,prop,''):return
+  if self.action=='restart-same'or not self.matches(obj)or prop!='LamynusGeometryResult'or not getattr(obj,prop,''):return
   self.armed=False;self.calls+=1
   if self.action=='shape':obj.Shape=Part.makeLine(App.Vector(100,0,0),App.Vector(107,0,0))
   elif self.action=='placement':obj.Placement.Base=App.Vector(50,60,70)
-  elif self.action=='construction':obj.OM9CurveConstruction='tampered construction'
-  elif self.action=='result':obj.OM9GeometryResult='tampered result'
-  elif self.action=='units':obj.OM9UnitContext='tampered units'
+  elif self.action=='construction':obj.LamynusCurveConstruction='tampered construction'
+  elif self.action=='result':obj.LamynusGeometryResult='tampered result'
+  elif self.action=='units':obj.LamynusUnitContext='tampered units'
   elif self.action=='parent':obj.Document.getObject('Parent').addObject(obj)
 def case(console,command,prefix,final,action):
  label=command+'/'+action;doc=App.newDocument('CurveCallback'+command+action.replace('-',''));observer=None
@@ -61,7 +61,7 @@ def case(console,command,prefix,final,action):
   if action=='restart-same':
    for text in prefix:enter(console,text)
    enter(console,final);settle();obj=doc.getObject(command)
-   check(label+' callback replacement session completes independently',rejected and before==after and physical(obj,command)and bool(getattr(obj,'OM9GeometryResult',''))and doc.UndoCount==before['undo']+1)
+   check(label+' callback replacement session completes independently',rejected and before==after and physical(obj,command)and bool(getattr(obj,'LamynusGeometryResult',''))and doc.UndoCount==before['undo']+1)
   else:
    executed=False
    if doc.RedoCount:doc.redo();executed=witness.Label=='Prior Redo executes'
@@ -72,7 +72,7 @@ def case(console,command,prefix,final,action):
   enter(console,'Cancel');App.closeDocument(doc.Name)
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');settle();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   for command,prefix,final in CASES:
    for action in ['shape','placement','construction','result','units','parent','restart-same']:case(console,command,prefix,final,action)
   report['ok']=all(c['passed']for c in report['checks'])

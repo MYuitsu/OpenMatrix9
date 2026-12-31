@@ -2,7 +2,7 @@ import FreeCAD as App,FreeCADGui as Gui
 import json,os,tempfile,traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)

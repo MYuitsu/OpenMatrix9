@@ -2,7 +2,7 @@
 //! Planar polygons and solids built from them: ear-clipping triangulation, prisms from closed
 //! curves (with holes), capping open mesh boundaries, and a simple stroke font for text.
 use crate::mesh::{Frame, Mesh};
-use om9_addon_abi::session::{Vec3, add, cross, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Vec3, add, cross, dot, norm, scale, sub, unit};
 
 /// Signed area of a 2D polygon (counter-clockwise > 0).
 pub fn area2(p: &[[f64; 2]]) -> f64 {
@@ -720,7 +720,7 @@ mod tests {
 
     #[test]
     fn text_has_strokes() {
-        let s = text_strokes("OM9 love", &Frame::WORLD, 2.0, 0.2);
+        let s = text_strokes("Lamynus love", &Frame::WORLD, 2.0, 0.2);
         assert!(s.len() >= 8);
         assert!((text_width("AB", 2.0, 0.2) - (2.0 * 1.3 + 2.0 * 0.4 - 0.4)).abs() < 1e-9);
     }

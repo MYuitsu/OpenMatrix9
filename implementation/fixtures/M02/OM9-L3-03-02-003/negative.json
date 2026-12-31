@@ -6,9 +6,9 @@
   "oracle": "Zoom factor 0/NaN/negative hoặc ở ngoài view được từ chối",
   "expected": "A typed refusal or an explicitly unchanged camera/document; no infinite scale or cross-view ownership.",
   "evidence": [
-    "om9-app navigation_input: 1 passed",
-    "om9-app navigation_precision: 3 passed",
-    "om9-scene camera_fit: 4 passed"
+    "lamynus-app navigation_input: 1 passed",
+    "lamynus-app navigation_precision: 3 passed",
+    "lamynus-scene camera_fit: 4 passed"
   ],
   "status": "PASS"
 }

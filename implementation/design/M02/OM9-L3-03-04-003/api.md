@@ -2,8 +2,8 @@
 
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Owner:** `OM9-L2-03-04` (M02)
-- **Sources:** `crates/om9-scene/src/osnap.rs`, `crates/om9-app/src/ui.rs`
+- **Sources:** `crates/lamynus-scene/src/osnap.rs`, `crates/lamynus-app/src/ui.rs`
 - **Positive oracle:** One-shot override bật rồi dùng đúng một pick và indicator tự tắt
 - **Negative oracle:** Escape prompt phải dọn indicator, không lưu override sang project khác
-- **Verification:** om9-app snap_panel_modes: 4 passed; om9-app osnap_ui: 3 passed
+- **Verification:** lamynus-app snap_panel_modes: 4 passed; lamynus-app osnap_ui: 3 passed
 - **Manual gate:** M02-UI review pending; no human sign-off is claimed.

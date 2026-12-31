@@ -12,11 +12,11 @@
 //! - `FitPoints`: select point objects, curves (control points) or meshes (vertices), Enter.
 use crate::pick::CurveRef;
 use crate::{dir_in_plane, load, number_of, on_plane, save, yes};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, Want, add, cross, dist, dot, fmt, norm,
     parse_number, scale, sub, unit,
 };
-use om9_addon_geom as g;
+use lamynus_addon_geom as g;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]

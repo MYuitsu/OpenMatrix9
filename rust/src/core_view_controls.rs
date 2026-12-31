@@ -125,7 +125,7 @@ pub fn scaled_value(perspective: bool, value: f64, factor: f64) -> Option<f64> {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_scaled_value(perspective: bool, value: f64, factor: f64) -> f64 {
+pub extern "C" fn lamynus_view_scaled_value(perspective: bool, value: f64, factor: f64) -> f64 {
     scaled_value(perspective, value, factor).unwrap_or(f64::NAN)
 }
 struct State {
@@ -156,11 +156,11 @@ fn effect(state: &mut State, outcome: Outcome) -> u32 {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_perspective_height(distance: f64, angle: f64) -> f64 {
+pub extern "C" fn lamynus_core_perspective_height(distance: f64, angle: f64) -> f64 {
     apparent_height(distance, angle).unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_start(kind: u32) -> bool {
+pub extern "C" fn lamynus_view_tool_start(kind: u32) -> bool {
     let tool = match kind {
         1 => Tool::Window,
         2 => Tool::Dynamic,
@@ -173,14 +173,14 @@ pub extern "C" fn om9_view_tool_start(kind: u32) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_press(x: f64, y: f64) -> bool {
+pub extern "C" fn lamynus_view_tool_press(x: f64, y: f64) -> bool {
     let Ok(mut state) = state().lock() else {
         return false;
     };
     state.drag.as_mut().is_some_and(|s| s.press([x, y]).is_ok())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_motion(x: f64, y: f64, height: f64) -> u32 {
+pub extern "C" fn lamynus_view_tool_motion(x: f64, y: f64, height: f64) -> u32 {
     let Ok(mut state) = state().lock() else {
         return 0;
     };
@@ -192,7 +192,7 @@ pub extern "C" fn om9_view_tool_motion(x: f64, y: f64, height: f64) -> u32 {
     effect(&mut state, outcome)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_release(x: f64, y: f64) -> u32 {
+pub extern "C" fn lamynus_view_tool_release(x: f64, y: f64) -> u32 {
     let Ok(mut state) = state().lock() else {
         return 0;
     };
@@ -203,7 +203,7 @@ pub extern "C" fn om9_view_tool_release(x: f64, y: f64) -> u32 {
     effect(&mut state, outcome)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_value(axis: usize) -> f64 {
+pub extern "C" fn lamynus_view_tool_value(axis: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -211,7 +211,7 @@ pub extern "C" fn om9_view_tool_value(axis: usize) -> f64 {
         .unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_view_tool_cancel() {
+pub extern "C" fn lamynus_view_tool_cancel() {
     if let Ok(mut state) = state().lock() {
         if let Some(drag) = state.drag.as_mut() {
             drag.cancel();
@@ -221,10 +221,10 @@ pub extern "C" fn om9_view_tool_cancel() {
 }
 static CROSSHAIRS: AtomicBool = AtomicBool::new(false);
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_crosshairs() -> bool {
+pub extern "C" fn lamynus_core_crosshairs() -> bool {
     CROSSHAIRS.load(Ordering::Relaxed)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_crosshairs_toggle() -> bool {
+pub extern "C" fn lamynus_core_crosshairs_toggle() -> bool {
     !CROSSHAIRS.fetch_xor(true, Ordering::Relaxed)
 }

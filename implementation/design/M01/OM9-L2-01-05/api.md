@@ -23,7 +23,7 @@ thật thì **chưa thể** đóng vì workspace không có OCCT và quyết đ�
   **từ chối** (`Invalid("geometry below kernel tolerance")`) thay vì để kernel collapse cạnh thành điểm.
 - Identity của đỉnh/cạnh là **chỉ số topology**, không phải so toạ độ gần đúng — nên hai đỉnh trùng toạ độ
   vẫn là hai đỉnh nếu topology nói vậy.
-- Mọi toạ độ đi qua `finite()`; biến thể ma trận dùng `Transform` chung của `om9-core` (validate det ≠ 0).
+- Mọi toạ độ đi qua `finite()`; biến thể ma trận dùng `Transform` chung của `lamynus-core` (validate det ≠ 0).
 
 ## Hiệu năng (đo, release)
 
@@ -72,7 +72,7 @@ chứng minh contract này (build → transform → tessellate → destroy → s
 
 ## Test (11)
 
-`crates/om9-core/tests/brep_kernel.rs`: tam giác hợp lệ; 10 ca topology hỏng; biên dung sai exact (kể cả
+`crates/lamynus-core/tests/brep_kernel.rs`: tam giác hợp lệ; 10 ca topology hỏng; biên dung sai exact (kể cả
 1 ULP); budget; handle stale/tái dùng slot/1000 object không rò; 9 ánh xạ lỗi; policy serial + thread
 affinity; unlinked backend từ chối cả 4 call với cùng contract error; adapter contract qua fixture
 backend; đo hiệu năng.

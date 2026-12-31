@@ -1,4 +1,4 @@
-name: Build macOS OM9 all-in-one
+name: Build macOS Lamynus all-in-one
 
 on: workflow_call
 
@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit public source
-        run: python3 tools/public_source_audit.py
+        run: python3 tools/public_source_audit.py --publication
       - name: Pin Rust
         run: |
           rustup toolchain install 1.98.1 --profile minimal
@@ -23,11 +23,11 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
-          cargo test --locked -j 2 -p om9-native-owner --lib macos_reports_physical_memory
-          cargo test --locked -j 2 -p om9-native-owner --test verified_file
-          cargo test --locked -j 2 -p om9-native-owner --test process_owner
-          cargo test --locked -j 2 -p om9-archive --test atomic_save
-          cargo test --locked -j 2 -p om9-native-owner --lib clipboard_shortcuts_use_command
+          cargo test --locked -j 2 -p lamynus-native-owner --lib macos_reports_physical_memory
+          cargo test --locked -j 2 -p lamynus-native-owner --test verified_file
+          cargo test --locked -j 2 -p lamynus-native-owner --test process_owner
+          cargo test --locked -j 2 -p lamynus-archive --test atomic_save
+          cargo test --locked -j 2 -p lamynus-native-owner --lib clipboard_shortcuts_use_command
       - name: Identify native toolchain
         id: toolchain
         run: echo "xcode=$(xcodebuild -version | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
@@ -36,7 +36,7 @@ jobs:
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: build/ci/macos/dependencies
-          key: om9-macos-15-arm64-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('native/**', 'tools/ci/build-native-unix.sh', 'tools/patches/occt-8.0.1-offset-d3.patch') }}
+          key: lamynus-macos-15-arm64-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('native/**', 'tools/ci/build-native-unix.sh', 'tools/patches/occt-8.0.1-offset-d3.patch') }}
       - name: Build pinned OCCT and openNURBS
         if: steps.native-cache.outputs.cache-hit != 'true'
         env:
@@ -55,7 +55,7 @@ jobs:
       - name: Keep macOS all-in-one
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: om9-macos-arm64-all-in-one
+          name: lamynus-macos-arm64-all-in-one
           path: build/ci/macos/packages/*
           if-no-files-found: error
           retention-days: 30

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::core_objects::{Registry, Stamp};
+use lamynus_rust::core_objects::{Registry, Stamp};
 
 #[test]
 fn lifecycle_and_aba() {
@@ -72,29 +72,29 @@ fn exhaustion_fails_closed() {
 
 #[test]
 fn ffi_layout_nulls_and_owned_output() {
-    use openmatrix9_rust::core_objects::*;
+    use lamynus_rust::core_objects::*;
     assert_eq!(std::mem::size_of::<Stamp>(), 40);
     assert_eq!(std::mem::offset_of!(Stamp, document), 0);
     assert_eq!(std::mem::offset_of!(Stamp, object), 8);
     assert_eq!(std::mem::offset_of!(Stamp, generation), 16);
     assert_eq!(std::mem::offset_of!(Stamp, revision), 24);
     assert_eq!(std::mem::offset_of!(Stamp, epoch), 32);
-    let d = om9_object_document_open();
+    let d = lamynus_object_document_open();
     assert_ne!(d, 0);
     let mut stamp = Stamp::default();
     // SAFETY: all nonnull pointers refer to local initialized aligned storage.
     unsafe {
-        assert!(!om9_object_observe(d, 7, std::ptr::null_mut()));
-        assert!(!om9_object_validate(std::ptr::null()));
-        assert!(om9_object_observe(d, 7, &mut stamp));
-        assert!(om9_object_validate(&stamp));
+        assert!(!lamynus_object_observe(d, 7, std::ptr::null_mut()));
+        assert!(!lamynus_object_validate(std::ptr::null()));
+        assert!(lamynus_object_observe(d, 7, &mut stamp));
+        assert!(lamynus_object_validate(&stamp));
         let original = stamp;
-        assert!(!om9_object_observe(0, 7, &mut stamp));
+        assert!(!lamynus_object_observe(0, 7, &mut stamp));
         assert_eq!(stamp, original);
-        assert!(om9_object_changed(d, 7));
-        assert!(!om9_object_validate(&stamp));
-        assert!(om9_object_observe(d, 7, &mut stamp));
-        om9_object_document_close(d);
-        assert!(!om9_object_validate(&stamp));
+        assert!(lamynus_object_changed(d, 7));
+        assert!(!lamynus_object_validate(&stamp));
+        assert!(lamynus_object_observe(d, 7, &mut stamp));
+        lamynus_object_document_close(d);
+        assert!(!lamynus_object_validate(&stamp));
     }
 }

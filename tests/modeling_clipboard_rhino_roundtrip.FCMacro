@@ -3,18 +3,18 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
 from pathlib import Path
 import os,json,traceback,hashlib,tempfile,struct,time
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);config=json.loads(Path(os.environ['OM9_CLIPBOARD_CASE_JSON']).read_text());report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);config=json.loads(Path(os.environ['LAMYNUS_CLIPBOARD_CASE_JSON']).read_text());report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
-helper=Path('H:/FreeCAD-src/build/om9-dev/tests/modeling_rhino5_saved_reimport.FCMacro').read_text()
+helper=Path('H:/FreeCAD-src/build/lamynus-dev/tests/modeling_rhino5_saved_reimport.FCMacro').read_text()
 helpers=dict(App=App,Gui=Gui,Path=Path,os=os,json=json,hashlib=hashlib,tempfile=tempfile,struct=struct,check=check)
 exec(helper[helper.index('def measurements('):helper.index('\ndef run(')],helpers)
 measurements=helpers['measurements'];equal=helpers['equal']
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm,ThreeDmClipboard as clip,Part
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native,ThreeDm,ThreeDmClipboard as clip,Part
+        Gui.activateWorkbench('LamynusWorkbench')
         payload=clip.capture_payload();check('clipboard bound to actual Rhino Copy',hashlib.sha256(payload).hexdigest()==config['rhino_payload_sha256'])
         doc=App.newDocument('RhinoClipboard');doc.UndoMode=1
         started=time.perf_counter();objects=clip.paste_selection();report['paste_seconds']=time.perf_counter()-started
@@ -26,17 +26,17 @@ def run():
         editable=next((o for o in objects if hasattr(o,'Shape')),None)
         if editable is not None:editable.Placement.Base+=App.Vector(3,0,0)
         new=doc.addObject('Part::Feature','ClipboardNewCircle');new.Shape=Part.makeCircle(1.25)
-        new.addProperty('App::PropertyInteger','OM9GeometryKind');new.OM9GeometryKind=2
-        new.addProperty('App::PropertyString','OM9LayerPath');new.OM9LayerPath='Default'
+        new.addProperty('App::PropertyInteger','LamynusGeometryKind');new.LamynusGeometryKind=2
+        new.addProperty('App::PropertyString','LamynusLayerPath');new.LamynusLayerPath='Default'
         doc.recompute();objects.append(new)
         current=measurements(objects);Gui.Selection.clearSelection()
         for obj in objects:Gui.Selection.addSelection(obj)
         started=time.perf_counter();clip.copy_selection();report['copy_seconds']=time.perf_counter()-started
-        copied=clip.capture_payload();target=out/'om9-copy.3dm';target.write_bytes(copied)
+        copied=clip.capture_payload();target=out/'lamynus-copy.3dm';target.write_bytes(copied)
         copied_hash=hashlib.sha256(copied).hexdigest()
         saved=out/'working.FCStd';doc.saveAs(str(saved));App.closeDocument(doc.Name)
         QtWidgets.QApplication.clipboard().clear();reopened=App.openDocument(str(saved))
-        reopened_objects=[o for o in reopened.Objects if hasattr(o,'OM9GeometryKind')]
+        reopened_objects=[o for o in reopened.Objects if hasattr(o,'LamynusGeometryKind')]
         check('FCStd reopen independent of clipboard/source staging',equal(current,measurements(reopened_objects)))
         copied_doc=App.newDocument('CopiedOracle');exported=ThreeDm.import_file(str(target),copied_doc,mode='modeling')
         report['current_oracle']=current;report['reread_oracle']=measurements(exported)

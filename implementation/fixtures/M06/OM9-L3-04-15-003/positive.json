@@ -1,11 +1,11 @@
 {
-  "schema": "om9.positive_fixtures.v1",
+  "schema": "lamynus.positive_fixtures.v1",
   "task_id": "OM9-L3-04-15-003",
   "cases": [
     {
       "input": "plane at z=0, UV=0.4,0.6, Diameter=1.2",
       "expect": "one closed prong on the plane (origin z = 0) that carries the prong payload",
-      "oracle": "om9-app tests/settings_commands.rs::prong_on_surface_stages_from_a_surface_and_commits_one_prong"
+      "oracle": "lamynus-app tests/settings_commands.rs::prong_on_surface_stages_from_a_surface_and_commits_one_prong"
     }
   ],
   "automated_tests": [

@@ -1,6 +1,6 @@
 # Publication source review — 2026-10-06
 
-This is a technical preparation of the current OpenMatrix9 worktree for a new
+This is a technical preparation of the current Lamynus worktree for a new
 public snapshot. It is not legal clearance, a complete security audit, a
 clean-room claim, or evidence that every catalog command is implemented.
 
@@ -44,13 +44,13 @@ retain authored design explanations, functional IDs, color roles and file hashes
 | Authored exporter coverage | 510 resolved, zero missing; byte-idempotent |
 | Python unit suite | 23 passed |
 | Rust suite | 68 passed |
-| Native FreeCAD build | RelWithDebInfo OpenMatrix9Gui built successfully |
+| Native FreeCAD build | RelWithDebInfo LamynusGui built successfully |
 | Native catalog/sidebar/F6 smoke | 3,093/3,093 passed |
 | Qt SVG rendering | All 510 loaded at 32px and rendered at 523px |
 | Actual menu/auxiliary images | Order, pixels and disabled color roles checked |
 
 The successful native run used an isolated FreeCAD SDK runtime with a separately
-linked OpenMatrix9 module built from this source. A concurrent build from an older
+linked Lamynus module built from this source. A concurrent build from an older
 development copy was observed overwriting resources/native outputs in the shared
 SDK. Its stale output is excluded from this snapshot. The isolated runtime also
 required FreeCAD's standard module support files; binaries are not redistributed

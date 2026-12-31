@@ -12,7 +12,7 @@ pub struct Request{
     pub circle:Option<([f64;3],f64,[f64;3])>,pub output:Option<[f64;15]>,
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_solid_capability(representation:u32,stage:u32)->u32{
+pub extern "C" fn lamynus_native_solid_capability(representation:u32,stage:u32)->u32{
     std::panic::catch_unwind(||{
         let stage=match stage{1=>Stage::Declare,2=>Stage::Capture,3=>Stage::Construct,4=>Stage::Preview,_=>return 102};
         use RepresentationKind::*;
@@ -27,7 +27,7 @@ pub extern "C" fn om9_native_solid_capability(representation:u32,stage:u32)->u32
     }).unwrap_or(103)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_solid_declared(kind:u32)->bool{
+pub extern "C" fn lamynus_native_solid_declared(kind:u32)->bool{
     std::panic::catch_unwind(||{
         let kind=match kind{1=>Kind::Box,2=>Kind::Sphere,_=>return false};
         crate::solid::Session::new(kind).construction_capability(RepresentationKind::Point,Stage::Declare).is_ok()

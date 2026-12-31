@@ -29,7 +29,7 @@ class CurveIconExportTests(unittest.TestCase):
             ini.read(output / 'menu/icons.ini', encoding='utf-8')
             relative = ini['CurveLineSingleLine']['image']
             self.assertTrue(relative.endswith('.svg'), relative)
-            self.assertEqual(ini['CurveLineSingleLine']['source'], 'OpenMatrix9-authored-svg')
+            self.assertEqual(ini['CurveLineSingleLine']['source'], 'Lamynus-authored-svg')
             self.assertIn('CurveLineSingleLine', report['authored_symbols'])
             self.assertNotIn('CurveLineSingleLine', report['shifted_icons'])
             self.assertFalse((output / 'icons/rgb-plus5').exists())

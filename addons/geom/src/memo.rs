@@ -12,7 +12,7 @@
 //! the reply to a move is a function of everything above, so the stored reply is exactly the
 //! one the command would give again.
 
-use om9_addon_abi::session::{Event, Input, Reply};
+use lamynus_addon_abi::session::{Event, Input, Reply};
 use std::hash::{Hash, Hasher};
 use std::sync::Mutex;
 
@@ -70,7 +70,7 @@ fn inputs_key(e: &Event) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::{Plane, Selected};
+    use lamynus_addon_abi::session::{Plane, Selected};
     use std::cell::Cell;
 
     fn hover(state: serde_json::Value, at: [f64; 3], points: Vec<[f64; 3]>) -> Event {

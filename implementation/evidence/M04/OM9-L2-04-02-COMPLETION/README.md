@@ -64,7 +64,7 @@ Tổng: 42 receipt tự động (4–5 receipt/gói, phần còn lại của 6/7
   metadata (`OM9-TOOLS-004`), resizer và outside rail đã có được nối vào dispatcher chung;
   chỉ thêm phần còn thiếu (US size, position/roll, validate custom rail, merge/endcap,
   alias 032).
-- **Không sửa status trong cây plan** `OM9_Milestones`; dashboard đọc bằng chứng.
+- **Không sửa status trong cây plan** `Lamynus_Milestones`; dashboard đọc bằng chứng.
 - **Giới hạn có chủ đích:** end cap curve tạo planar surface; cap B-Rep hở dùng
   `om9_kernel::editing::cap_planar` dưới feature `occt-brep`, ngoài feature trả
   `Unsupported`. Sweep trong app dùng registry OCCT nên output là B-Rep; test core dùng

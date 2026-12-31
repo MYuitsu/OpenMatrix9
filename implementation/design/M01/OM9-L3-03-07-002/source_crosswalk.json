@@ -4,9 +4,9 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/ui/chrome.rs",
-    "crates/om9-app/src/menu_catalog.rs",
-    "crates/om9-app/src/icons.rs"
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/menu_catalog.rs",
+    "crates/lamynus-app/src/icons.rs"
   ],
   "api": "category_palette + main category selection + top menu selection",
   "tests": [

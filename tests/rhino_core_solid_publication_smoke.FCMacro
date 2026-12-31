@@ -4,12 +4,12 @@ import gc, json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
-import Part, OpenMatrix9Gui as OM
+import Part, LamynusGui as OM
 from PySide6 import QtCore, QtGui, QtWidgets
 from pivy import coin
-sys.path.insert(0, os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, probe=Fault.__file__, checks=[], observations=[])
 
 def check(name, passed):
@@ -34,14 +34,14 @@ def enter(console, text):
 def snapshot(doc):
     return tuple((o.Name, o.Label, tuple(o.Placement.toMatrix().A) if 'Placement' in o.PropertiesList else None,
                   o.Shape.exportBrepToString() if 'Shape' in o.PropertiesList else None,
-                  getattr(o, 'SolidParameters', None), getattr(o, 'OM9GeometryResult', None))
+                  getattr(o, 'SolidParameters', None), getattr(o, 'LamynusGeometryResult', None))
                  for o in doc.Objects), doc.UndoCount, doc.RedoCount
 
 def previews(doc):
     counts = []
     for view in Gui.getDocument(doc.Name).mdiViewsOfType('Gui::View3DInventor'):
         search = coin.SoSearchAction()
-        search.setName(coin.SbName('OM9SolidPreview'))
+        search.setName(coin.SbName('LamynusSolidPreview'))
         search.setInterest(coin.SoSearchAction.ALL)
         search.setSearchingAll(True)
         search.apply(view.getSceneGraph())
@@ -96,7 +96,7 @@ def run_case(mode, stage, console):
         report['observations'].append(dict(case=label, before=before, after=after,
             diagnostic=text, captured=captured, fault=Fault.status()))
         if stage == 'success':
-            outputs = [o for o in doc.Objects if getattr(o, 'OM9FeatureId', '') ==
+            outputs = [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') ==
                        ('OM9-SOLID-012' if mode == 'Box' else 'OM9-SOLID-014')]
             check(label + ' one valid closed native solid', len(outputs) == 1 and outputs[0].Shape.isValid()
                   and outputs[0].Shape.isClosed() and len(outputs[0].Shape.Solids) == 1)
@@ -153,10 +153,10 @@ def run_case(mode, stage, console):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         settle()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
-        selected = os.environ.get('OM9_SOLID_PUBLICATION_CASE', '')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
+        selected = os.environ.get('LAMYNUS_SOLID_PUBLICATION_CASE', '')
         cases = [(mode, stage) for mode in ['Box', 'Center', 'AroundCurve']
                  for stage in ['before', 'close', 'Cancel', 'success']]
         cases += [('AroundCurve', stage) for stage in ['early', 'stale']]

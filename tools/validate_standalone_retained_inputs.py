@@ -21,15 +21,15 @@ def digest(path):
 
 def main():
     binaries = {
-        "OM9_EXCHANGE_NATIVE": ROOT / "build/standalone-native/Release/om9-exchange-native.exe",
-        "OM9_SOURCE_FIXTURE": ROOT / "build/native-source-fixture/Release/om9-source-fixture.exe",
-        "OM9_RETAINED_SOURCE_FIXTURE": ROOT / "build/native-retained-source-fixture/Release/om9-retained-source-fixture.exe",
+        "LAMYNUS_EXCHANGE_NATIVE": ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe",
+        "LAMYNUS_SOURCE_FIXTURE": ROOT / "build/native-source-fixture/Release/lamynus-source-fixture.exe",
+        "LAMYNUS_RETAINED_SOURCE_FIXTURE": ROOT / "build/native-retained-source-fixture/Release/lamynus-retained-source-fixture.exe",
     }
     scratch = ROOT / "build/standalone-validation"
     scratch.mkdir(parents=True, exist_ok=True)
     environment = os.environ.copy()
     environment.update({key: str(path.resolve(strict=True)) for key, path in binaries.items()})
-    environment["OM9_NATIVE_IMPORT_SCRATCH"] = str(scratch.resolve(strict=True))
+    environment["LAMYNUS_NATIVE_IMPORT_SCRATCH"] = str(scratch.resolve(strict=True))
     before = {path: digest(path) for path in binaries.values()}
     sources = [p for p in (ROOT / "standalone").rglob("*") if p.is_file()
                and "target" not in p.parts and p.suffix in {".rs", ".toml", ".lock"}]
@@ -38,21 +38,21 @@ def main():
     sources += [Path(__file__).resolve()]
     source_before = {p: digest(p) for p in sorted(set(sources))}
     command = ["rtk", "proxy", "cargo", "test", "--locked", "--manifest-path", "Cargo.toml",
-               "-p", "om9-exchange", "--test", "retained_native_inputs", "--", "--ignored", "--nocapture", "--test-threads=1"]
+               "-p", "lamynus-exchange", "--test", "retained_native_inputs", "--", "--ignored", "--nocapture", "--test-threads=1"]
     run = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, timeout=120)
     output = run.stdout.decode("utf-8", errors="strict") + run.stderr.decode("utf-8", errors="replace")
     log = scratch / "retained-input-tests.log"
     log.write_text(output, encoding="utf-8")
     assert run.returncode == 0, output
     assert re.findall(r"test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored;", output) == [("4", "0", "0")]
-    jobs = [json.loads(row) for row in re.findall(r"OM9_RETAINED_INPUT_JOB (\{[^\r\n]+\})", output)]
-    modes = re.findall(r"OM9_RETAINED_INPUT_SOURCE ([^\r\n]+)", output)
+    jobs = [json.loads(row) for row in re.findall(r"LAMYNUS_RETAINED_INPUT_JOB (\{[^\r\n]+\})", output)]
+    modes = re.findall(r"LAMYNUS_RETAINED_INPUT_SOURCE ([^\r\n]+)", output)
     assert len(jobs) == 36 and len(modes) == 11 and len(set(modes)) == 11, (len(jobs), modes)
     assert all(job["stats"]["exited"] and job["stats"]["active_processes"] == 0
                and 0 < job["stats"]["peak_committed_bytes"] <= 128 * 1024 * 1024 for job in jobs)
     assert all(digest(path) == sha for path, sha in before.items()), "native binary changed during batch"
     assert all(digest(path) == sha for path, sha in source_before.items()), "source changed during batch"
-    assert not list(scratch.glob("om9-retained-inputs-*")), "retained preparation staging cleanup incomplete"
+    assert not list(scratch.glob("lamynus-retained-inputs-*")), "retained preparation staging cleanup incomplete"
     receipt = {
         "schema_version": 1, "validated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "status": "validated_original_wire_current_inputs_slice", "goal_complete": False,
@@ -60,7 +60,7 @@ def main():
         "fixture_count_definition": "Six unit files, three base files plus three derived sparse/light/copy-count-zero files, one ownership file, and an additional base/sparse pair for new wire rows; eleven source scenarios.",
         "source_scenarios": modes, "native_runs": len(jobs), "native_preparations": 10,
         "expected_prelaunch_rejections": 4, "peak_committed_bytes": max(j["stats"]["peak_committed_bytes"] for j in jobs),
-        "runs": jobs, "source_schema": 4, "decoder_policy": "om9-retained-source-v1",
+        "runs": jobs, "source_schema": 4, "decoder_policy": "lamynus-retained-source-v1",
         "binary_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in before.items()},
         "source_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in source_before.items()},
         "log": {"path": log.relative_to(ROOT).as_posix(), "sha256": digest(log)},

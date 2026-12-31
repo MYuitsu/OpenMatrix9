@@ -1,12 +1,12 @@
-"""Actual Rhino 5 SaveAs outputs -> OM9 import -> FCStd save/reopen."""
+"""Actual Rhino 5 SaveAs outputs -> Lamynus import -> FCStd save/reopen."""
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os, json, traceback, hashlib
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 base = Path('H:/FreeCAD-src/build/rhino5-manual-20261007-120314')
-report_path = Path(os.environ['OM9_RHINO5_APPLICATION_REPORT'])
+report_path = Path(os.environ['LAMYNUS_RHINO5_APPLICATION_REPORT'])
 result = {'checks': [], 'rhino_report': str(report_path), 'cases': [], 'ok': False}
 
 def check(name, value):
@@ -18,8 +18,8 @@ def check(name, value):
 def metrics(objects):
     values = []
     for obj in objects:
-        row = dict(name=obj.Label, layer=getattr(obj, 'OM9LayerPath', ''),
-                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'OM9Locked', False))
+        row = dict(name=obj.Label, layer=getattr(obj, 'LamynusLayerPath', ''),
+                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'LamynusLocked', False))
         if hasattr(obj, 'Shape'):
             box = obj.Shape.optimalBoundingBox(False, False)
             row.update(kind='CAD', valid=obj.Shape.isValid(), faces=len(obj.Shape.Faces),
@@ -53,7 +53,7 @@ def equivalent(a, b):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm
         proof = json.loads(report_path.read_text(encoding='utf-8'))
         check('Rhino 5 application completed all eight file lifecycles',

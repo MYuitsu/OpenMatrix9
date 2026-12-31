@@ -8,9 +8,9 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide6 import QtCore, QtWidgets
 
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0, os.environ['OM9_TEST_NATIVE_DIR'])
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0, os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 private_documents = []
@@ -40,11 +40,11 @@ def settings(kind, count, **extra):
 
 
 def history(doc, kind, sources):
-    obj = doc.addObject('OpenMatrix9Gui::SurfaceHistory', 'SurfaceHistory')
+    obj = doc.addObject('LamynusGui::SurfaceHistory', 'SurfaceHistory')
     obj.SourceCurves = [(s, ['']) for s in sources]
     obj.SurfaceOptions = settings(kind, len(sources))
     doc.recompute()
-    check('native type and no Python proxy', obj.TypeId == 'OpenMatrix9Gui::SurfaceHistory'
+    check('native type and no Python proxy', obj.TypeId == 'LamynusGui::SurfaceHistory'
           and not hasattr(obj, 'Proxy'))
     check('valid surface output', not obj.Shape.isNull() and obj.Shape.isValid()
           and bool(obj.Shape.Faces) and not obj.Shape.Solids)
@@ -54,15 +54,15 @@ def history(doc, kind, sources):
 def run():
     global Part
     try:
-        if os.environ.get('OM9_HISTORY_RESTORE_FILE'):
+        if os.environ.get('LAMYNUS_HISTORY_RESTORE_FILE'):
             # A separate fresh FreeCAD process proves namespace-based module
             # loading, rather than relying on the activation used below.
-            check('module not already loaded before cold restore', 'OpenMatrix9Gui' not in sys.modules)
-            doc = App.openDocument(os.environ['OM9_HISTORY_RESTORE_FILE'])
+            check('module not already loaded before cold restore', 'LamynusGui' not in sys.modules)
+            doc = App.openDocument(os.environ['LAMYNUS_HISTORY_RESTORE_FILE'])
             private_documents.append(doc.Name)
             import Part
-            h = next(o for o in doc.Objects if o.TypeId == 'OpenMatrix9Gui::SurfaceHistory')
-            check('cold FCStd restore imports native module', 'OpenMatrix9Gui' in sys.modules and not h.Shape.isNull())
+            h = next(o for o in doc.Objects if o.TypeId == 'LamynusGui::SurfaceHistory')
+            check('cold FCStd restore imports native module', 'LamynusGui' in sys.modules and not h.Shape.isNull())
             previous = h.Shape.Area
             kind = json.loads(h.SurfaceOptions)['kind']
             if kind == 3:
@@ -79,10 +79,10 @@ def run():
                   and abs(h.Shape.Area - previous * 5 / 3) < 1e-5)
             result['ok'] = True
             return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
         import Part
-        result['native_module'] = OpenMatrix9Gui.__file__
+        result['native_module'] = LamynusGui.__file__
         for kind in (1, 2, 3):
             doc = App.newDocument('History' + str(kind))
             private_documents.append(doc.Name)
@@ -98,7 +98,7 @@ def run():
             group = doc.addObject('App::Part', 'InputFrame')
             group.Group = sources
             h = history(doc, kind, sources)
-            check('correct exact feature ID', h.OM9FeatureId ==
+            check('correct exact feature ID', h.LamynusFeatureId ==
                   {1: 'OM9-SURFACE-002', 2: 'OM9-SURFACE-004', 3: 'OM9-SURFACE-009'}[kind])
             area = h.Shape.Area
             doc.openTransaction('Edit source')
@@ -151,7 +151,7 @@ def run():
             result['restored'] = dict(type=h.TypeId, options=h.SurfaceOptions,
                                       links=[(s.Name, list(subs)) for s, subs in h.SourceCurves],
                                       enabled=h.HistoryEnabled, state=list(h.State))
-            check('FCStd restores native type/options/references', h.TypeId == 'OpenMatrix9Gui::SurfaceHistory'
+            check('FCStd restores native type/options/references', h.TypeId == 'LamynusGui::SurfaceHistory'
                   and h.SurfaceOptions == serialized and len(h.SourceCurves) == len(sources))
             previous = h.Shape.Area
             if kind == 3:
@@ -167,7 +167,7 @@ def run():
             edge.translate(App.Vector(0, 0, 4))
             child_source = doc.addObject('Part::Feature', 'ChildSection')
             child_source.Shape = edge
-            child = doc.addObject('OpenMatrix9Gui::SurfaceHistory', 'Descendant')
+            child = doc.addObject('LamynusGui::SurfaceHistory', 'Descendant')
             child.SourceCurves = [(h, ['Edge1']), (child_source, [''])]
             child.SurfaceOptions = settings(3, 2)
             doc.recompute()
@@ -221,7 +221,7 @@ def run():
         a = line(doc, 'RailA', (0, 0, 0), (5, 0, 0))
         b = line(doc, 'RailB', (5, 0, 0), (10, 0, 0))
         profile = line(doc, 'Profile', (0, 0, 0), (0, 3, 0))
-        h = doc.addObject('OpenMatrix9Gui::SurfaceHistory', 'ChainSweep')
+        h = doc.addObject('LamynusGui::SurfaceHistory', 'ChainSweep')
         h.SourceCurves = [(a, ['Edge1']), (b, ['Edge1']), (profile, [''])]
         grouped = json.loads(settings(1, 2))
         grouped['inputs'][0].update(count=2, chain=True)

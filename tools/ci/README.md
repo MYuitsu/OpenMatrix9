@@ -7,15 +7,21 @@ The tagged publish job waits for every platform, checks the artifacts from
 the same run and publishes one GitHub Release with a shared SHA-256 manifest.
 The existing Windows standalone ZIP is also included.
 
+Before packaging, run `python tools/public_source_audit.py --publication`
+in the exact checkout being distributed. The publication check catches Git-tracked
+milestone reference files even if those paths have since been added to .gitignore.
+Use a separate local reference archive for research. The check validates the
+source inventory and the pinned Gold artwork. Rights and third-party notices
+still need review for each distribution.
+
 Push the exact version tag from reviewed history on main. With prerelease
 metadata, a tag of the form `preview-v<version>-<suffix>` can publish a preview
 from a candidate commit. Main, PR and manual runs retain Actions artifacts.
 
-Use the launcher shipped in the archive for your exact [release](https://github.com/MYuitsu/Lamynus/releases).
-The Windows x64 Lamynus development package starts with `Start-Lamynus.cmd`
-or `lamynus.exe`. Published previews may use different filenames.
-For Ubuntu 24.04 x86_64, use a graphical session with a supported GPU.
-Linux uses system display
+On Windows, extract the ZIP and run `Start-Lamynus.cmd`. On Apple Silicon, extract
+the ZIP and open `Lamynus.app`. On Ubuntu 24.04 x86_64, extract the tar.gz
+and run `Lamynus/lamynus` from a graphical session with a supported hardware
+GPU. Linux uses system display
 and Vulkan drivers, and Zenity for file dialogs. The Linux archive carries
 the pinned OCCT libraries, the openNURBS-backed exchange executable, both
 BRep workers and the jewelry and Ring Sizes add-ons.
@@ -24,7 +30,7 @@ BRep workers and the jewelry and Ring Sizes add-ons.
 
 `.github/workflows/release-windows.yml` builds the root Rust workspace on Windows 2022
 with Rust 1.98.1 and the default `occt-brep` feature. `build-standalone-windows.ps1`
-uses `cargo build --locked --release -p om9-app --bin om9 -j 2`; Cargo output is
+uses `cargo build --locked --release -p lamynus-app --bin lamynus -j 2`; Cargo output is
 in the checkout’s `target/` and Cargo logs are in `build/logs/`. MSVC x64 is initialized
 for every native build. The openNURBS CMake generator is explicitly Visual Studio
 2022/x64, so MinGW on the runner PATH cannot be selected.
@@ -32,11 +38,11 @@ for every native build. The openNURBS CMake generator is explicitly Visual Studi
 OCCT 8.0.1 archives are SHA256-verified against `native/occt/pin.json`; only the
 approved TKG3d accuracy patch is rebuilt, with two workers and the original SDK
 kept intact. The native 3DM executable and Rust BRep adapter use pinned openNURBS.
-No FreeCAD, Qt/Python host, Pixi environment or previous application binary is a product
+No FreeCAD, Qt/Python host, Pixi environment or previous Lamynus binary is a product
 build input. The old plugin scripts below remain available for explicit legacy work.
 
 `package_standalone.py` builds one portable `*-Standalone-Windows-x64.zip` and
-`SHA256SUMS.txt`. The ZIP contains the application, the startup script, the native 3DM
+`SHA256SUMS.txt`. The ZIP contains `lamynus.exe`, `Start-Lamynus.cmd`, the native 3DM
 executable/digest/manifest, the recursive PE dependency closure, app-local MSVC
 CRT, licenses and patched TKG3d source/build recipe. Missing DLLs, stale Cargo.lock,
 wrong native fingerprints or a mismatched patch receipt fail packaging. OS DLLs
@@ -74,9 +80,9 @@ test target. No application binary from a previous release is a build input.
 
 A separate `native-exchange` job builds the pinned openNURBS library and the native 3DM
 reader/writer (`native/native_exchange.cpp`) for the standalone Rust host adapter. It uses
-`tools/ci/build-native-exchange.ps1` and publishes `om9-exchange-native.exe`,
-`om9-exchange-native.sha256` and `om9-exchange-native.manifest.json` as the
-`om9-native-exchange` artifact. Like the plugin job, it is build-only and does not claim runtime
+`tools/ci/build-native-exchange.ps1` and publishes `lamynus-exchange-native.exe`,
+`lamynus-exchange-native.sha256` and `lamynus-exchange-native.manifest.json` as the
+`lamynus-native-exchange` artifact. Like the plugin job, it is build-only and does not claim runtime
 tests.
 
 The native header-order regression loads the stock Windows distance-macro prelude

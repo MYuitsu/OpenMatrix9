@@ -6,9 +6,9 @@
   "oracle": "Right drag 100 px trên Perspective đổi hướng camera nhưng không đổi target world và model",
   "expected": "The documented camera motion with the world/document unchanged where required.",
   "evidence": [
-    "om9-app navigation_drag: 3 passed",
-    "om9-app navigation_lifecycle: 8 passed",
-    "om9-scene camera_orbit: 5 passed"
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed",
+    "lamynus-scene camera_orbit: 5 passed"
   ],
   "status": "PASS"
 }

@@ -14,21 +14,21 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 OLD = "746a17f127897e921a57118b6caad08968602bf5"
 NEW = "c116f8f224ebffe0ada049c91c0d15df3634f00d"
 APPLY = "--apply" in sys.argv
 
 # milestone -> (tree dir, package dir containing the same relative layout)
 PACKAGES = {
-    "M03": ("OM9_Milestones/M03 - Geometry 3DM",
-            "build/m03-incoming/OpenMatrix9/M03 - Geometry 3DM"),
-    "M04": ("OM9_Milestones/M04 - Builder and History",
-            "build/m04-incoming/OpenMatrix9/M04 - Builder and History"),
-    "M05": ("OM9_Milestones/M05 - Gems and Layout", "build/m05-incoming"),
-    "M06": ("OM9_Milestones/M06 - Settings and Prongs", "build/m06-incoming"),
-    "M07": ("OM9_Milestones/M07 - Cutters",
-            "build/m07-incoming/OpenMatrix9/planning/M07"),
+    "M03": ("Lamynus_Milestones/M03 - Geometry 3DM",
+            "build/m03-incoming/Lamynus/M03 - Geometry 3DM"),
+    "M04": ("Lamynus_Milestones/M04 - Builder and History",
+            "build/m04-incoming/Lamynus/M04 - Builder and History"),
+    "M05": ("Lamynus_Milestones/M05 - Gems and Layout", "build/m05-incoming"),
+    "M06": ("Lamynus_Milestones/M06 - Settings and Prongs", "build/m06-incoming"),
+    "M07": ("Lamynus_Milestones/M07 - Cutters",
+            "build/m07-incoming/Lamynus/planning/M07"),
 }
 
 for ms, (tree_rel, pkg_rel) in PACKAGES.items():

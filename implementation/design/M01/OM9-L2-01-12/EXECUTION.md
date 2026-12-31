@@ -1,7 +1,7 @@
 # `OM9-L2-01-12` — execution record (2026-10-19)
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_REVIEW_PENDING`
-**Target:** standalone Rust OM9 · **Workspace:** `H:/OpenMatrix9` · **Head:** `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a`
+**Target:** standalone Rust Lamynus · **Workspace:** `H:/Lamynus` · **Head:** `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a`
 **Active scope:** 9 L3 × 5 L4 = 45 tasks. `OM9-L3-01-12-008` is `DEFERRED_TO_M07_NOT_INCLUDED_IN_M01` and has no L4 records.
 
 Machine-readable records: `crosswalk.json` (L3 audit), `l4-matrix.json` (45 L4 rows), `api.md` (contract),
@@ -9,14 +9,14 @@ Machine-readable records: `crosswalk.json` (L3 audit), `l4-matrix.json` (45 L4 r
 
 ## 1. What already existed and what this execution did
 
-The working tree already contained the owner implementation: `om9-archive` (schema-4 container,
-admission, atomic save, snapshot, restoration, migration) and `om9-exchange::stl`. This execution
+The working tree already contained the owner implementation: `lamynus-archive` (schema-4 container,
+admission, atomic save, snapshot, restoration, migration) and `lamynus-exchange::stl`. This execution
 did **not** rewrite that code. It:
 
 1. audited every L3 against the L4 purpose/positive/negative oracles in the milestone records;
 2. added the missing module-level acceptance tests that prove the oracles end to end
-   (`crates/om9-archive/tests/project_codec_acceptance.rs`, 7 tests;
-   `crates/om9-exchange/tests/stl_export_policy.rs`, 3 tests);
+   (`crates/lamynus-archive/tests/project_codec_acceptance.rs`, 7 tests;
+   `crates/lamynus-exchange/tests/stl_export_policy.rs`, 3 tests);
 3. fixed two stale budget assumptions in existing tests that failed on the current model size
    (`restore_modules.rs`, `file_lifecycle.rs`) without changing product behaviour;
 4. ran the focused suites and the whole workspace, and captured this receipt.
@@ -43,23 +43,23 @@ Every row's status is `VERIFIED_WITH_EVIDENCE` in `l4-matrix.json`; the contract
 
 ## 3. Commands and observed results
 
-All commands used `CARGO_TARGET_DIR=L:\om9-target` and `-j 2`. Logs are in
+All commands used `CARGO_TARGET_DIR=L:\lamynus-target` and `-j 2`. Logs are in
 `build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/`.
 
 | # | Command | Result |
 | --- | --- | --- |
-| 1 | `cargo test -p om9-archive -j 2` | exit 0, **52 passed**, 0 failed |
-| 2 | `cargo test -p om9-exchange -j 2` | exit 0, **97 passed**, 0 failed |
-| 3 | `cargo test -p om9-core -j 2` | exit 0, **374 passed**, 0 failed |
-| 4 | `cargo test -p om9-app --features gpu-sphere --test file_lifecycle --test cold_reopen --test cold_layers --test brep_selection -j 2` | exit 0, **38 passed** (file 20, cold_reopen 9, cold_layers 4, brep_selection 5) |
-| 5 | `cargo clippy -p om9-archive -p om9-exchange --all-targets -j 2 -- -D warnings` | exit 0 |
+| 1 | `cargo test -p lamynus-archive -j 2` | exit 0, **52 passed**, 0 failed |
+| 2 | `cargo test -p lamynus-exchange -j 2` | exit 0, **97 passed**, 0 failed |
+| 3 | `cargo test -p lamynus-core -j 2` | exit 0, **374 passed**, 0 failed |
+| 4 | `cargo test -p lamynus-app --features gpu-sphere --test file_lifecycle --test cold_reopen --test cold_layers --test brep_selection -j 2` | exit 0, **38 passed** (file 20, cold_reopen 9, cold_layers 4, brep_selection 5) |
+| 5 | `cargo clippy -p lamynus-archive -p lamynus-exchange --all-targets -j 2 -- -D warnings` | exit 0 |
 | 6 | `rustfmt --check --edition 2021` on the four touched test files | exit 0 |
-| 7 | `cargo test --workspace --no-fail-fast -j 2` | exit 101: **1,184 passed / 168 suites**, 2 known unrelated failures (`mesh_fill`, `ui_events` still expect the removed CPU painter; recorded in `docs/openmatrix9-progress.json:12939`). The third failure recorded there (file_lifecycle budget) was fixed by this execution. |
+| 7 | `cargo test --workspace --no-fail-fast -j 2` | exit 101: **1,184 passed / 168 suites**, 2 known unrelated failures (`mesh_fill`, `ui_events` still expect the removed CPU painter; recorded in `docs/lamynus-progress.json:12939`). The third failure recorded there (file_lifecycle budget) was fixed by this execution. |
 | 8 | `python tools/public_source_audit.py` | exit 1 (pre-existing repo-wide finding: 6,136 unreviewed rasters and 292 private/binary artifacts; this change adds no external source or asset) |
 
 New acceptance tests:
 
-- `crates/om9-archive/tests/project_codec_acceptance.rs` (7):
+- `crates/lamynus-archive/tests/project_codec_acceptance.rs` (7):
   `container_states_schema_document_id_layers_and_brep_payload` (L3-001),
   `layer_visibility_and_lock_state_round_trip_with_stable_ids` (L3-002),
   `brep_source_and_display_round_trip_without_mesh_substitution` (L3-003),
@@ -67,18 +67,18 @@ New acceptance tests:
   `damaged_container_is_refused_before_any_document_is_published` (L3-006),
   `roundtrip_fixture_keeps_two_layers_box_instance_group_and_jobbag_reference` (L3-010),
   `replay_key_matches_are_not_required_for_plain_document_reopen` (L3-007 boundary).
-- `crates/om9-exchange/tests/stl_export_policy.rs` (3): scale header, watertight/outward winding,
+- `crates/lamynus-exchange/tests/stl_export_policy.rs` (3): scale header, watertight/outward winding,
   strict refusal.
 
 ## 4. Adjustments made during acceptance
 
-1. `crates/om9-archive/tests/restore_modules.rs`
+1. `crates/lamynus-archive/tests/restore_modules.rs`
    `restoration_keeps_long_diagnostics_owned_at_the_source_parser_admission_boundary` calibrated its
    budget from the *decode* minimum and then assumed restoration would fit. Restoration keeps the
    input plus the long recipe-state and the returned diagnostic copy, so it legitimately needs more
    headroom. The test now calibrates the *restore* minimum and still asserts that one byte less is
    refused. Product code unchanged.
-2. `crates/om9-app/tests/file_lifecycle.rs`
+2. `crates/lamynus-app/tests/file_lifecycle.rs`
    `open_candidate_must_fit_alongside_old_world_scene_and_undo` hard-coded 10,500,000 bytes. The
    1,000-entity old document now needs 10,620,014 bytes inside `Controller` (measured by bisection
    during the audit). The budget is now 11,500,000 bytes with a comment; the old world and the
@@ -93,12 +93,12 @@ Both were test-calibration defects, not runtime defects: the product already ret
   M01 L4 tasks. The STL writer policy that exists is recorded under L3-009; no tessellation or export
   command is claimed here.
 - The L3-010 fixture's "jobbag reference" is an embedded opaque resource
-  (`ResourceKind::OpaqueBinary`, payload `jobbag/A-102.om9`) because the jobbag object model is owned
+  (`ResourceKind::OpaqueBinary`, payload `jobbag/A-102.lamynus`) because the jobbag object model is owned
   by M01 L2-03-15, not by this codec. Its bytes are proven equal after reopen; no jobbag semantics are
   invented.
 - The container is not ZIP. ZIP-bomb and path-traversal oracles are therefore replaced by the real
   bounded-allocation/no-external-path oracles (`json_admission`, `resource_chunks`, container bounds).
-- Real B-Rep volume is proven by `om9-app/tests/brep_selection.rs` through the existing OCCT adapter;
+- Real B-Rep volume is proven by `lamynus-app/tests/brep_selection.rs` through the existing OCCT adapter;
   the archive-level fixture proves display volume and byte equality so it can run without OCCT.
 - No external reviewer has signed this record. `human_approval` remains `null`.
 - The global M00 execution gate is **NOT READY** (`python tools/validate_m00_execution.py
@@ -111,6 +111,6 @@ Both were test-calibration defects, not runtime defects: the product already ret
 - Design/audit: `implementation/design/M01/OM9-L2-01-12/`
 - Checks receipt: `implementation/evidence/M01/2026-10-19-l2-01-12-checks.json`
 - Logs and raw checks: `build/standalone-validation/ui-artifacts/m01-l2-01-12-20261019/`
-- Milestone runtime records: `OM9_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project
+- Milestone runtime records: `Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-01-12 - Be Native Project
   Codec Stl Export/L2.json` and each `L3-*/l3.json` `runtime_implementation`
-- Live ledger: `docs/openmatrix9-progress.json` (`m01-l2-01-12-native-project-codec-2026-10-19`)
+- Live ledger: `docs/lamynus-progress.json` (`m01-l2-01-12-native-project-codec-2026-10-19`)

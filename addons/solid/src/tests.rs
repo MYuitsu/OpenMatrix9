@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
+use lamynus_addon_abi::session::Plane;
 use serde_json::Value;
 use std::f64::consts::PI;
 
@@ -543,7 +543,7 @@ fn text_uses_installed_font_outlines() {
     let r = run_with(TEXT, set("O", "curves"), vec![pt([0.0; 3])]);
     assert_eq!(r.create.len(), 2, "outer and inner outline");
     for g in &r.create {
-        let c = om9_addon_geom::exact::Nc::from_geo(g).unwrap();
+        let c = lamynus_addon_geom::exact::Nc::from_geo(g).unwrap();
         assert!(c.closed(1e-9));
     }
     let r = run_with(TEXT, set("O", "solids"), vec![pt([0.0; 3])]);
@@ -556,7 +556,7 @@ fn text_uses_installed_font_outlines() {
         other => panic!("{other:?}"),
     }
     let r = run_with(TEXT, set("H", "curves"), vec![pt([10.0, 20.0, 0.0])]);
-    let c = om9_addon_geom::exact::Nc::from_geo(&r.create[0]).unwrap();
+    let c = lamynus_addon_geom::exact::Nc::from_geo(&r.create[0]).unwrap();
     let ys: Vec<f64> = (0..=400).map(|k| c.eval(k as f64 / 400.0)[1]).collect();
     let (lo, hi) = (ys.iter().cloned().fold(f64::MAX, f64::min), ys.iter().cloned().fold(f64::MIN, f64::max));
     assert!((lo - 20.0).abs() < 0.01 && (hi - lo - 5.0).abs() < 0.05, "H from {lo} to {hi}");
@@ -580,7 +580,7 @@ fn text_solids_get_rounded_top_edges() {
     // The bar's rectangle, from its exact outline.
     let c = run_with(TEXT, set("curves", 0.0), vec![pt([0.0; 3])]);
     assert_eq!(c.create.len(), 1);
-    let nc = om9_addon_geom::exact::Nc::from_geo(&c.create[0]).unwrap();
+    let nc = lamynus_addon_geom::exact::Nc::from_geo(&c.create[0]).unwrap();
     let pts: Vec<Vec3> = (0..=800).map(|k| nc.eval(k as f64 / 800.0)).collect();
     let (x0, x1) = (pts.iter().map(|p| p[0]).fold(f64::MAX, f64::min), pts.iter().map(|p| p[0]).fold(f64::MIN, f64::max));
     let (y0, y1) = (pts.iter().map(|p| p[1]).fold(f64::MAX, f64::min), pts.iter().map(|p| p[1]).fold(f64::MIN, f64::max));

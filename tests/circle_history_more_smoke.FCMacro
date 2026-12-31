@@ -3,10 +3,10 @@ import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtWidgets, QtTest
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     (out/'progress.json').write_text(json.dumps(result,indent=2))
@@ -24,7 +24,7 @@ def circle(*args):
     n=len(doc.Objects);enter('Circle')
     for text in args: enter(text)
     check('One Circle output: '+str(args[:3]),len(doc.Objects)==n+1)
-    o=doc.Objects[-1];check('Recorded '+o.Name,o.TypeId=='OpenMatrix9Gui::CircleHistory' and o.Recorded and len(o.Recipe)==24);return o
+    o=doc.Objects[-1];check('Recorded '+o.Name,o.TypeId=='LamynusGui::CircleHistory' and o.Recorded and len(o.Recipe)==24);return o
 def exact(o,r,p,n=(0,0,1)):
     if o.Shape.isNull(): return False
     c=o.Shape.Edges[0].Curve
@@ -46,10 +46,10 @@ def deformable(o,r,p,count=12,degree=3):
 def run():
     global doc,field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__;check('Selected native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui
+        result['native_module']=LamynusGui.__file__;check('Selected native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         window=Gui.getMainWindow();window.resize(1400,950);field=command_input(window);doc=App.newDocument('CircleHistoryMore');doc.UndoMode=1;Gui.activeDocument().activeView().viewTop();settle()
-        settings=doc.addObject('OpenMatrix9Gui::HistorySettings','OM9HistorySettings');settings.BrokenHistoryWarning=False
+        settings=doc.addObject('LamynusGui::HistorySettings','LamynusHistorySettings');settings.BrokenHistoryWarning=False
         center=vertex('CenterSource',(0,0,0));radial=vertex('RadiusSource',(4,0,0));direction=vertex('DirectionSource',(0,0,10))
         scalar=circle('History=Yes',point(center),'Diameter=10');check('Numeric Center links source and preserves converted radius',exact(scalar,5,(0,0,0)) and len(scalar.Sources)==1)
         picked=circle('History=Yes',point(center),point(radial));check('Picked Center starts with native source radius',exact(picked,4,(0,0,0)))

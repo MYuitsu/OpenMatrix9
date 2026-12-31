@@ -3,7 +3,7 @@
 #include <QJsonArray>
 #include <cmath>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 QString uuid(ON_UUID id){char s[37]{};ON_UuidToString(id,s);return QString::fromLatin1(s);}
 // Bound source values before creating JSON arrays or converting text. These are

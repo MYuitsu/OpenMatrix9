@@ -20,14 +20,14 @@
 #include <limits>
 #include <vector>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" unsigned om9_prepared_cad_admit(unsigned,unsigned,unsigned);
-extern "C" unsigned om9_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
-extern "C" unsigned om9_prepared_metadata(std::size_t,std::size_t,std::size_t);
-extern "C" unsigned om9_prepared_number(double);
-extern "C" unsigned om9_prepared_binding_field(unsigned,unsigned,double,std::size_t);
-extern "C" unsigned om9_discrete_counts(unsigned,std::size_t,std::size_t);
+extern "C" unsigned lamynus_prepared_cad_admit(unsigned,unsigned,unsigned);
+extern "C" unsigned lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" unsigned lamynus_prepared_metadata(std::size_t,std::size_t,std::size_t);
+extern "C" unsigned lamynus_prepared_number(double);
+extern "C" unsigned lamynus_prepared_binding_field(unsigned,unsigned,double,std::size_t);
+extern "C" unsigned lamynus_discrete_counts(unsigned,std::size_t,std::size_t);
 void decref(PyObject* p){Py_XDECREF(p);}
 using Owner=std::unique_ptr<PyObject,decltype(&decref)>;
 Owner own(PyObject* p){if(!p)throw std::runtime_error("Cannot allocate owned prepared data");return Owner(p,decref);}
@@ -48,8 +48,8 @@ class Preparation {
     void budget(std::size_t n=0,std::size_t b=0){
         if(n>std::numeric_limits<std::size_t>::max()-nodes || b>std::numeric_limits<std::size_t>::max()-bytes)
             reject(2,"Prepared logical count/byte overflow");
-        if(om9_prepared_metadata(nodes+n,bytes+b,path.size()+1))reject(2,"Prepared plain metadata exceeds its Rust depth/node/byte budget");
-        if(om9_prepared_cad_budget(nodes+n,bytes+b,nativeNodes,nativeBytes))reject(2,"Prepared batch exceeds cumulative Rust logical geometry/metadata budget");
+        if(lamynus_prepared_metadata(nodes+n,bytes+b,path.size()+1))reject(2,"Prepared plain metadata exceeds its Rust depth/node/byte budget");
+        if(lamynus_prepared_cad_budget(nodes+n,bytes+b,nativeNodes,nativeBytes))reject(2,"Prepared batch exceeds cumulative Rust logical geometry/metadata budget");
     }
     QString string(PyObject* p){
         if(!p||!PyUnicode_CheckExact(p))reject(1,"Prepared string requires a plain Unicode value");
@@ -71,7 +71,7 @@ class Preparation {
             budget(0,8);bytes+=8;return retain(p);
         }
         if(PyFloat_CheckExact(p)){
-            if(auto c=om9_prepared_number(PyFloat_AS_DOUBLE(p)))reject(c,"Nonfinite prepared metadata number");
+            if(auto c=lamynus_prepared_number(PyFloat_AS_DOUBLE(p)))reject(c,"Nonfinite prepared metadata number");
             budget(0,8);bytes+=8;return retain(p);
         }
         if(PyBytes_CheckExact(p)){
@@ -111,7 +111,7 @@ class Preparation {
                 kind=4;count=static_cast<std::size_t>(PyList_CheckExact(value)?PyList_GET_SIZE(value):PyTuple_GET_SIZE(value));
             }else kind=5;
         }
-        if(auto status=om9_prepared_binding_field(field,kind,number,count))
+        if(auto status=lamynus_prepared_binding_field(field,kind,number,count))
             reject(status,std::string("Invalid or missing prepared binding field: ")+name);
     }
     void bindingMetadata(PyObject* meta){
@@ -171,7 +171,7 @@ class Preparation {
     void bindReport(PyObject* metadata,const QJsonObject& report){
         const auto raw=QJsonDocument(report).toJson(QJsonDocument::Compact);budget(0,raw.size());bytes+=raw.size();
         auto encoded=own(PyUnicode_DecodeUTF8(raw.constData(),raw.size(),"strict"));
-        set(metadata,"_om9_geometry_result",encoded.get());results.append(report);
+        set(metadata,"_lamynus_geometry_result",encoded.get());results.append(report);
     }
     Owner discrete(PyObject* original,PyObject* metadata){
         QJsonObject data,validation{{"native_valid",unknown()},{"valid_solid",false}};
@@ -277,7 +277,7 @@ class Preparation {
                 try{topology=topologySnapshot(privateShape);validation=shapeValidation(privateShape,topology);}
                 catch(const ThreeDm::GeometryRepresentationUnavailable& e){reject(1,e.what());}
                 catch(const std::exception& e){reject(3,e.what());}
-                const auto status=om9_prepared_cad_admit(static_cast<unsigned>(privateShape.ShapeType()),
+                const auto status=lamynus_prepared_cad_admit(static_cast<unsigned>(privateShape.ShapeType()),
                     fact(validation.value("native_valid")),fact(validation.value("valid_solid")));
                 if(status)reject(status,"Rust rejected prepared native geometry/topology result");
                 const auto report=preparedCadResult(privateShape,topology,validation,attributes(frozen.get()),input,unitContext);
@@ -309,7 +309,7 @@ public:
                 frozen=own(PyDict_New());Py_ssize_t at=0;PyObject *identity=nullptr,*members=nullptr;
                 while(PyDict_Next(value,&at,&identity,&members)){auto k=freeze(identity);auto r=rows(members,string(k.get()));
                     if(PyDict_SetItem(frozen.get(),k.get(),r.get())<0)throw std::runtime_error("Cannot freeze preview rows");}
-            }else if(name=="_om9_geometry_result")continue;
+            }else if(name=="_lamynus_geometry_result")continue;
             else frozen=freeze(value);
             if(PyDict_SetItem(out.get(),ownedKey.get(),frozen.get())<0)throw std::runtime_error("Cannot freeze prepared archive");
         }
@@ -317,7 +317,7 @@ public:
         const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status","accepted"},{"operation","CommitImport3dm"},
             {"scope","prepared_geometry_rows_and_previews"},{"results",results}}).toJson(QJsonDocument::Compact);
         budget(0,raw.size());bytes+=raw.size();auto encoded=own(PyUnicode_DecodeUTF8(raw.constData(),raw.size(),"strict"));
-        set(out.get(),"_om9_geometry_result",encoded.get());return out;
+        set(out.get(),"_lamynus_geometry_result",encoded.get());return out;
     }
     const QJsonObject& identity() const{return input;}
 };

@@ -4,7 +4,7 @@
 
 - Nhấp trái để chọn vật thể, cạnh hoặc điểm theo lời nhắc. Chọn ray và tiết diện theo thứ tự. Khi đang thu thập đối tượng, nhấp tiếp để thêm, Ctrl + nhấp để bỏ một đối tượng đã chọn. Dùng Ctrl + Shift + nhấp khi cần chọn cạnh con được hỗ trợ.
 - Rê chuột để xem trước. Kéo chuột phải để điều hướng. Thả chuột sau khi kéo không gửi giá trị.
-- Nhấp tùy chọn trên dòng lệnh hoặc gõ tên tiếng Anh. Chỉ dùng chữ cái viết tắt khi lời nhắc hiện phím tương ứng. Ví dụ, trong Plane dùng `C` cho `Center`. Khi nhiều tên trùng chữ đầu, dùng tên đầy đủ như `Bulge1=1.5`. Đây là cách nhập nhanh của OM9.
+- Nhấp tùy chọn trên dòng lệnh hoặc gõ tên tiếng Anh. Chỉ dùng chữ cái viết tắt khi lời nhắc hiện phím tương ứng. Ví dụ, trong Plane dùng `C` cho `Center`. Khi nhiều tên trùng chữ đầu, dùng tên đầy đủ như `Bulge1=1.5`. Đây là cách nhập nhanh của Lamynus.
 - Esc hủy lệnh đang chờ. `Undo` trong lời nhắc bỏ bước vừa chọn khi lệnh cung cấp tùy chọn đó. Sau khi hoàn tất, dùng Undo của tài liệu.
 - Khi không chạy lệnh, Enter hoặc nhấp phải có thể lặp lệnh gần nhất. Đừng nhấp thêm khi hình đã được tạo.
 
@@ -15,7 +15,7 @@
 | Plane | Nhấp trái biểu tượng để đặt góc đầu. Nhấp phải **trên biểu tượng** để đặt tâm. Giữ Shift khi chọn góc đối diện để tạo hình vuông. Thử `Plane` → `20,20` → `10` → `6`. Xác nhận từng giá trị bằng Enter hoặc nhấp phải. Nhấn Enter khi hỏi chiều rộng để dùng chiều dài. |
 | Sweep 1, Sweep 2, Loft | Chọn ray nếu có, rồi chọn tiết diện. Với tiết diện kín, kéo điểm nối dọc đường cong hoặc nhấp đầu mũi tên để đảo chiều. `Natural` khôi phục điểm nối gốc, `Automatic` căn lại. Xác nhận sau khi xem trước. Sweep 2 còn cho phép đặt cặp điểm bằng `AddSlash`. |
 | Sweep 1 History, Sweep 2 History | Dùng lệnh History tương ứng. Chọn ray trước, tiết diện sau rồi xác nhận để chuyển sang tùy chọn. Dùng `F` để đảo, `C` khi có Closed hoặc `S` cho Slash với hai ray. |
-| Sweep Multi | Mở lệnh trước, chọn 2–4 ray, xác nhận, chọn ít nhất hai tiết diện rồi xác nhận. Khi mở với từ ba đường đã chọn sẵn, OM9 giữ chế độ quét qua các ray đã chọn. |
+| Sweep Multi | Mở lệnh trước, chọn 2–4 ray, xác nhận, chọn ít nhất hai tiết diện rồi xác nhận. Khi mở với từ ba đường đã chọn sẵn, Lamynus giữ chế độ quét qua các ray đã chọn. |
 | Blend Surface | Nhấp cạnh của từng mặt rồi chỉnh độ phồng. Kéo tay nắm, giữ Shift để chỉnh hai đầu cùng lúc hoặc Alt để thay đổi góc. Nhấp tay nắm để nhập độ phồng. |
 | Variable Fillet, Variable Blend, Variable Chamfer | Nhập bán kính hoặc khoảng cách trước khi chọn nếu cần. Chọn phía muốn giữ của mỗi mặt. Kéo tay nắm để đổi giá trị, kéo chân tay nắm đã thêm để đổi vị trí. Nhấp để gõ số, dùng `FromCurve` hoặc `FromTwoPoints`. |
 | Offset Surface | Chọn mặt, xác nhận rồi nhấp từng mặt để đổi phía. `FlipAll` đảo tất cả. Nhập khoảng cách hoặc dùng `Distance` rồi xác nhận. |

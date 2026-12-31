@@ -1,12 +1,12 @@
 # M02 `OM9-L2-03-03` — Febe Viewport Object Selection And Gumball
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-03-03` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-03-03` (M02)
 
 ## Audit result
 
 All six L3 capabilities were already implemented on the shared
-`OM9-L2-01-07` selection engine and `om9-core` Gumball service. The audit added the missing
+`OM9-L2-01-07` selection engine and `lamynus-core` Gumball service. The audit added the missing
 acceptance evidence and two small testability/coverage surfaces:
 
 - a dedicated click-mapping test (plain replace, Shift add, Ctrl toggle, locked refusal);
@@ -31,14 +31,14 @@ No second picker or second Gumball implementation was introduced.
 
 | Suite | Result | Log |
 |---|---:|---|
-| `om9-app matrix_selection_sequence` | **2 passed** | `implementation/evidence/M02/2026-10-22-selgmb-selection.log` |
-| `om9-app gumball_interaction` | **6 passed** | `implementation/evidence/M02/2026-10-22-selgmb-gumball-axis.log` |
-| `om9-app gumball_numeric` | **6 passed** | `implementation/evidence/M02/2026-10-22-selgmb-numeric.log` |
+| `lamynus-app matrix_selection_sequence` | **2 passed** | `implementation/evidence/M02/2026-10-22-selgmb-selection.log` |
+| `lamynus-app gumball_interaction` | **6 passed** | `implementation/evidence/M02/2026-10-22-selgmb-gumball-axis.log` |
+| `lamynus-app gumball_numeric` | **6 passed** | `implementation/evidence/M02/2026-10-22-selgmb-numeric.log` |
 | Selection/Gumball regression targets | **43 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-selgmb-regressions.log` |
-| `om9-scene selection_regressions` | **7 passed** | `implementation/evidence/M02/2026-10-22-selgmb-scene-selection.log` |
-| `om9-core gumball` | **15 passed** | `implementation/evidence/M02/2026-10-22-selgmb-core-gumball.log` |
-| `om9-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-selgmb-app-lib.log` |
-| `om9-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-selgmb-scene-full.log` |
+| `lamynus-scene selection_regressions` | **7 passed** | `implementation/evidence/M02/2026-10-22-selgmb-scene-selection.log` |
+| `lamynus-core gumball` | **15 passed** | `implementation/evidence/M02/2026-10-22-selgmb-core-gumball.log` |
+| `lamynus-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-selgmb-app-lib.log` |
+| `lamynus-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-selgmb-scene-full.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-selgmb-public-source-audit.log` |
 
 ## Manual gate and limits

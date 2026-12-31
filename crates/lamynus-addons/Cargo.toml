@@ -1,0 +1,26 @@
+[package]
+name = "lamynus-addons"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Lamynus add-on host: zip packages, manifest, repositories, enable/disable, declarative settings, keymap"
+
+[features]
+default = []
+# Nạp add-on native (DLL/.so) qua lamynus-addon-abi.
+native = ["dep:libloading", "dep:lamynus-addon-abi"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+libloading = { version = "=0.8.9", optional = true }
+lamynus-addon-abi = { path = "../lamynus-addon-abi", optional = true }
+
+[lib]
+name = "lamynus_addons"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lamynus-addon"
+path = "src/bin/lamynus-addon.rs"

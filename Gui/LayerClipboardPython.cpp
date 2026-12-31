@@ -7,9 +7,9 @@
 #include <QJsonObject>
 #include <memory>
 #include <stdexcept>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
-PyObject* receipt(const Om9LayerClipboardInfo& info,const QJsonObject& extra={}){
+PyObject* receipt(const LamynusLayerClipboardInfo& info,const QJsonObject& extra={}){
     auto value=extra;value["version"]=static_cast<int>(info.version);value["evidence"]=static_cast<int>(info.evidence);
     value["scope"]=static_cast<int>(info.scope);value["geometry_version"]=static_cast<int>(info.geometry_version);
     value["geometry_bytes"]=static_cast<qint64>(info.geometry_length);value["metadata_bytes"]=static_cast<qint64>(info.metadata_length);
@@ -32,12 +32,12 @@ PyObject* publish(PyObject*,PyObject* args){
     const char* geometry=nullptr;Py_ssize_t length=0;PyObject* layerJson=nullptr;unsigned scope=0;
     if(!PyArg_ParseTuple(args,"y#OI",&geometry,&length,&layerJson,&scope))return nullptr;
     try{
-        const auto status=om9_layer_clipboard_check_size(1,static_cast<std::size_t>(length));
+        const auto status=lamynus_layer_clipboard_check_size(1,static_cast<std::size_t>(length));
         if(status)throw std::runtime_error("Clipboard geometry size rejected: Rust code "+std::to_string(status));
         NativeLayerSnapshot source;
         if(layerJson!=Py_None){
             Py_ssize_t jsonLength=0;const auto json=PyUnicode_AsUTF8AndSize(layerJson,&jsonLength);if(!json)return nullptr;
-            const auto code=om9_layer_clipboard_check_size(2,static_cast<std::size_t>(jsonLength));
+            const auto code=lamynus_layer_clipboard_check_size(2,static_cast<std::size_t>(jsonLength));
             if(code)throw std::runtime_error("Clipboard metadata size rejected: Rust code "+std::to_string(code));
             source=nativeLayerSnapshotFromJson(std::string(json,static_cast<std::size_t>(jsonLength)));
         }

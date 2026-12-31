@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 struct Input {
     std::uint32_t root_kind,native_valid,has_faces,edge_manifold,vertex_manifold,
@@ -24,8 +24,8 @@ struct Summary {
 static_assert(std::is_standard_layout_v<Input> && sizeof(Input)==44 && alignof(Input)==4 && offsetof(Input,shell_count)==40);
 static_assert(std::is_standard_layout_v<Summary> && sizeof(Summary)==32 && alignof(Summary)==4 && offsetof(Summary,reasons)==28);
 static_assert(TopAbs_SOLID==2 && TopAbs_VERTEX==7);
-extern "C" Summary om9_shape_validation(Input,std::int32_t);
-extern "C" std::uint32_t om9_shape_orientation(std::uint32_t,std::int32_t);
+extern "C" Summary lamynus_shape_validation(Input,std::int32_t);
+extern "C" std::uint32_t lamynus_shape_orientation(std::uint32_t,std::int32_t);
 QJsonValue fact(std::uint32_t v) {return v?QJsonValue(v==2):QJsonValue(QJsonValue::Null);}
 QJsonValue orientation(std::uint32_t v) {
     return v==1?QJsonValue("outward"):v==2?QJsonValue("inward"):QJsonValue(QJsonValue::Null);
@@ -66,7 +66,7 @@ QJsonObject shapeValidation(const TopoDS_Shape& shape,const QJsonObject& topolog
         static_cast<std::uint32_t>(topology.value("edge_closed").toBool()),
         static_cast<std::uint32_t>(complex.value("face_oriented").toBool()),static_cast<std::uint32_t>(loose),
         static_cast<std::uint32_t>(topology.value("face_occurrences").toArray().size()!=faces.size()),nativeOrientation,shells};
-    const auto checked=om9_shape_validation(input,1);
+    const auto checked=lamynus_shape_validation(input,1);
     if(checked.status)throw std::runtime_error("Rust rejected native shape-validation observations");
     static const char* reasons[]={"native_invalid","no_faces","edge_nonmanifold","vertex_nonmanifold",
         "open_boundary","inconsistent_face_orientation","loose_geometry","repeated_face_occurrences",
@@ -92,7 +92,7 @@ void reframeShapeValidation(QJsonObject& topology,std::int32_t sign) {
     if(!topology.value("validation").isObject())return;
     auto report=topology.value("validation").toObject();
     const int native=report.value("native_orientation_code").toInt(-1);
-    const auto world=om9_shape_orientation(static_cast<std::uint32_t>(native),sign);
+    const auto world=lamynus_shape_orientation(static_cast<std::uint32_t>(native),sign);
     if(world>2)throw std::runtime_error("Rust rejected solid-orientation frame");
     report["world_solid_orientation"]=orientation(world);
     report["world_orientation_sign"]=sign;

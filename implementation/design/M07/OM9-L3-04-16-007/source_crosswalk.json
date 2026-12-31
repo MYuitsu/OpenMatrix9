@@ -1,5 +1,5 @@
 {
-  "schema": "om9.source_crosswalk.v1",
+  "schema": "lamynus.source_crosswalk.v1",
   "l3": "OM9-L3-04-16-007",
   "title": "Cutter Body Preserve Remove Option",
   "recorded_at": "2026-10-28",
@@ -20,8 +20,8 @@
     "BuilderGemCutterLibrary"
   ],
   "rust_owner": [
-    "crates/om9-app/src/session/gem_cutters.rs",
-    "crates/om9-core/src/cutters/boolean.rs"
+    "crates/lamynus-app/src/session/gem_cutters.rs",
+    "crates/lamynus-core/src/cutters/boolean.rs"
   ],
   "symbols": [
     "cutters::boolean::CutterKeep",
@@ -40,15 +40,15 @@
     ]
   },
   "previous_code_audit": [
-    "crates/om9-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
-    "crates/om9-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
-    "crates/om9-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
-    "crates/om9-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
+    "crates/lamynus-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
+    "crates/lamynus-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
+    "crates/lamynus-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
+    "crates/lamynus-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
   ],
   "tests": [
-    "cargo test -p om9-app --test gem_cutters the_interactive_boolean_cuts_the_metal_and_the_preserve_answer_removes_the_bodies",
-    "cargo test -p om9-app --test gem_cutters a_removed_body_without_a_boolean_is_refused_and_the_preview_survives",
-    "cargo test -p om9-core --lib cutters::boolean"
+    "cargo test -p lamynus-app --test gem_cutters the_interactive_boolean_cuts_the_metal_and_the_preserve_answer_removes_the_bodies",
+    "cargo test -p lamynus-app --test gem_cutters a_removed_body_without_a_boolean_is_refused_and_the_preview_survives",
+    "cargo test -p lamynus-core --lib cutters::boolean"
   ],
   "limitations": [
     "The answer applies to the cut transaction only; a cutter committed with the boolean off always stays as its own body."

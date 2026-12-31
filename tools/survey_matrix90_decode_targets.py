@@ -10,8 +10,8 @@ from pathlib import Path
 
 INSTALL = Path("L:/Matrix90")
 UI = INSTALL / "Plugins"
-DECOMPILED = Path("H:/OpenMatrix9/ref/matrix/decompiled-ui")
-OUT = Path("H:/OpenMatrix9/build/matrix90-decode-targets.json")
+DECOMPILED = (Path(__file__).resolve().parents[1] / "ref/matrix/decompiled-ui")
+OUT = (Path(__file__).resolve().parents[1] / "build/matrix90-decode-targets.json")
 
 # assemblies ref/ already exported
 ALREADY = {"Matrix.rhp", "MatrixControls.dll", "MatrixWPFControls.dll", "MatrixCommon.dll",
@@ -61,7 +61,7 @@ def kind_of(path: Path):
 
 
 def main():
-    payload = {"schema": "om9.matrix90_decode_targets.v1",
+    payload = {"schema": "lamynus.matrix90_decode_targets.v1",
                "undecompiled_assemblies": [], "reference_files": [], "notes": {}}
 
     for p in sorted(UI.iterdir()):

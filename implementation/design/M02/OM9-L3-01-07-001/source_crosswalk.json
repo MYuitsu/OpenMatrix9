@@ -2,18 +2,18 @@
   "l3": "OM9-L3-01-07-001",
   "title": "Screen Ray And Hit Test Query",
   "date": "2026-10-22",
-  "decision": "REUSE_EXISTING_OM9_RUST_IMPLEMENTATION",
+  "decision": "REUSE_EXISTING_LAMYNUS_RUST_IMPLEMENTATION",
   "source_paths": [
-    "crates/om9-scene/src/scene.rs",
-    "crates/om9-scene/src/picking.rs",
-    "crates/om9-scene/src/spatial.rs",
-    "crates/om9-app/src/ui.rs"
+    "crates/lamynus-scene/src/scene.rs",
+    "crates/lamynus-scene/src/picking.rs",
+    "crates/lamynus-scene/src/spatial.rs",
+    "crates/lamynus-app/src/ui.rs"
   ],
   "tests": [
-    "om9-scene acceptance_l2_01_07: 9 passed",
-    "om9-scene world_picking: 7 passed",
-    "om9-scene navigation_snapshot: 2 passed",
-    "om9-app brep_selection (gpu-sphere): 5 passed"
+    "lamynus-scene acceptance_l2_01_07: 9 passed",
+    "lamynus-scene world_picking: 7 passed",
+    "lamynus-scene navigation_snapshot: 2 passed",
+    "lamynus-app brep_selection (gpu-sphere): 5 passed"
   ],
   "manual_reference": "Matrix8 Book 1 pp.12-16; Rhino5 user guide pp.25-30 (parent L2 range)",
   "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",

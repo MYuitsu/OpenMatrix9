@@ -63,6 +63,6 @@ PyObject* budget(PyObject*,PyObject* args){
  return Py_BuildValue("{s:O,s:O,s:O,s:s}","entered",entered?Py_True:Py_False,"verified",verified?Py_True:Py_False,"restored",restored?Py_True:Py_False,"error",error.c_str());
 }
 PyMethodDef methods[]={{"available",hasScope,METH_NOARGS,nullptr},{"run",run,METH_VARARGS,nullptr},{"budget",budget,METH_VARARGS,nullptr},{nullptr,nullptr,0,nullptr}};
-PyModuleDef module={PyModuleDef_HEAD_INIT,"OM9ReplayScope",nullptr,-1,methods};
+PyModuleDef module={PyModuleDef_HEAD_INIT,"LamynusReplayScope",nullptr,-1,methods};
 }
-PyMODINIT_FUNC PyInit_OM9ReplayScope(){return PyModule_Create(&module);}
+PyMODINIT_FUNC PyInit_LamynusReplayScope(){return PyModule_Create(&module);}

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 namespace App { class Document; class DocumentObject; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Fixed-width Rust ABI, never an address. Generations are process-session scoped.
 struct ObjectStamp {
     std::uint64_t document=0, object=0, generation=0, revision=0, epoch=0;

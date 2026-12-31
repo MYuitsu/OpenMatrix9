@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-028`
 - Authored script: `! _FlowAlongSrf`
 - Menu: Transform ▸ Flow Along Surface (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -36,7 +36,7 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_028_flow_along_surface_maps_the_source_parameters_onto_the_target`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_028_flow_along_surface_maps_the_source_parameters_onto_the_target`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: source plane over 10 x 10 z=0, target plane (10u, 10v, 10u), curve (1,1,0)->(3,1,0), source pick (9,9,0) -> the ends land on (1,1,1) and (3,1,3), one Undo entry.

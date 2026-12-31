@@ -54,7 +54,7 @@ python implementation/tools/occt_upgrade_gate.py --sdk build/standalone-deps/occ
 
 | Kết quả | Hành động |
 | --- | --- |
-| `PATCH_REQUIRED` (exit 2) | Giữ patch (hoặc chuyển offset derivative sang `om9-core`) |
+| `PATCH_REQUIRED` (exit 2) | Giữ patch (hoặc chuyển offset derivative sang `lamynus-core`) |
 | `PATCH_NOT_NEEDED` (exit 0) | **Bỏ patch**, xoá khỏi `pin.json`, cập nhật notices |
 | Control fail (exit 3) | Patch không còn tác dụng → điều tra, không tin gate |
 

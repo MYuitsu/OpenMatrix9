@@ -6,7 +6,7 @@
 //! Every result is returned as a clamped NURBS [`Geo`]: a smooth closed curve is built as a
 //! periodic B-spline and then clamped by knot insertion, so it stays C^(p-1) across the seam.
 use crate::{basis, find_span};
-use om9_addon_abi::session::{Geo, Vec3, add, dist, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, dist, norm, scale, sub, unit};
 
 /// How parameter (knot) spacing follows the picked points.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

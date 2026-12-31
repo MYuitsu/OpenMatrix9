@@ -86,7 +86,7 @@ solver or Hatch editor was introduced.
 ## ABI and numerical scope
 
 `preflightHatchLoopFields` serializes the supplied object to a local compact UTF8
-`QByteArray`, then synchronously passes pointer/length to `om9_hatch_loop_input`.
+`QByteArray`, then synchronously passes pointer/length to `lamynus_hatch_loop_input`.
 The byte storage stays live and immutable throughout the call. Rust returns a
 numeric status, retains no pointer, and exports no allocation requiring a
 cross-side free. C++ converts status into `ExchangeError`; the public Python
@@ -182,20 +182,20 @@ promise that future builds will retain these hashes.
 
 | File | SHA256 |
 |---|---|
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmHatchLoopEdit.cpp` | `d3c038bccabbe2f93974fa553ddb8d5395d5966174473925ea29e1161480976d` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmHatch.cpp` | `6d037bd43f2cef83f82570a9bc688f836c8f85d32637ba387f9559e72251a70c` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmPython.cpp` | `52a81df116e41367fd006504bb8d677dd09c30e3f9e49551d3db52b6f8402a11` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmMerge.cpp` | `775fbc0ead88c3dd23606a640f00fe4dddc585b6bae3f40bf9af12a7d1539ac9` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmHatch.h` | `c2c61d22e984312783257b5ca2e13c4bc4e7a8845a606e599aaccd009c963196` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/RustBridge.h` | `c257949959623fb56b4be879eaa25d1fa83666d8ba3ab3d528f018d1307c2edb` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/CMakeLists.txt` | `507104fefe3472b8bfe2c7dc8f82220d0a12a295851649d9e024a5ced731e2a9` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/hatch_loop_input.rs` | `41bed3ca4109bd8f032820253b201b469f01f291a27933575f39ae60cd07261d` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/builder_history.rs` | `836ebdfd672d8114fa421dcb2ab3173006b94a9618de7586a170b4b210d0b1a8` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/rust/src/lib.rs` | `7921d71840ad56279c252d79a327bc851a0e34431bac036e4e9a16f7798a4e2b` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/hatch_loop_input.rs` | `99361aed9d613b3270ef7c3ab02547bcddf86c9e0c97a0aeb46829a592f09f6c` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/rhino_core_hatch_input_gate.cpp` | `54a9d74c14c00fe22a5bdae6e4a23e5131ec6865c65c9a74e073d052ff2788b4` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_hatch_input_gate_smoke.FCMacro` | `7b5e08e55d83886fbd983eeb76ad2f0dc50bbbae3779865532358ef57b7c5413` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/three_dm_hatch_loop_edit_smoke.FCMacro` | `9fb6b07327a160ceae93aa87e0c3e460e73bbd8dbfe91134bfbc3f3f10f842c2` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmHatchLoopEdit.cpp` | `d3c038bccabbe2f93974fa553ddb8d5395d5966174473925ea29e1161480976d` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmHatch.cpp` | `6d037bd43f2cef83f82570a9bc688f836c8f85d32637ba387f9559e72251a70c` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmPython.cpp` | `52a81df116e41367fd006504bb8d677dd09c30e3f9e49551d3db52b6f8402a11` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmMerge.cpp` | `775fbc0ead88c3dd23606a640f00fe4dddc585b6bae3f40bf9af12a7d1539ac9` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmHatch.h` | `c2c61d22e984312783257b5ca2e13c4bc4e7a8845a606e599aaccd009c963196` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/RustBridge.h` | `c257949959623fb56b4be879eaa25d1fa83666d8ba3ab3d528f018d1307c2edb` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/native/CMakeLists.txt` | `507104fefe3472b8bfe2c7dc8f82220d0a12a295851649d9e024a5ced731e2a9` |
+| `H:/FreeCAD-src/Mod/Lamynus/rust/src/hatch_loop_input.rs` | `41bed3ca4109bd8f032820253b201b469f01f291a27933575f39ae60cd07261d` |
+| `H:/FreeCAD-src/Mod/Lamynus/rust/src/builder_history.rs` | `836ebdfd672d8114fa421dcb2ab3173006b94a9618de7586a170b4b210d0b1a8` |
+| `H:/FreeCAD-src/Mod/Lamynus/rust/src/lib.rs` | `7921d71840ad56279c252d79a327bc851a0e34431bac036e4e9a16f7798a4e2b` |
+| `H:/FreeCAD-src/Mod/Lamynus/rust/tests/hatch_loop_input.rs` | `99361aed9d613b3270ef7c3ab02547bcddf86c9e0c97a0aeb46829a592f09f6c` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/native/rhino_core_hatch_input_gate.cpp` | `54a9d74c14c00fe22a5bdae6e4a23e5131ec6865c65c9a74e073d052ff2788b4` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_hatch_input_gate_smoke.FCMacro` | `7b5e08e55d83886fbd983eeb76ad2f0dc50bbbae3779865532358ef57b7c5413` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/three_dm_hatch_loop_edit_smoke.FCMacro` | `9fb6b07327a160ceae93aa87e0c3e460e73bbd8dbfe91134bfbc3f3f10f842c2` |
 | `H:/FreeCAD-src/build/p0-hatch-native-final-results.json` | `58ab92e62065354bce415f722cb2fadbc6217ea5d634840fcae866778165c100` |
 | `H:/FreeCAD-src/build/p0-hatch-native-final-exits.json` | `11db90713accd2e22917cf047e0e5408368bbf320fdecf77e30e461480cba241` |
 | `H:/FreeCAD-src/build/p0-hatch-native-final-ctest.log` | `b27e5c880039ed3cf5214db7c52a278ffc9b662cfb4706bfddd503c55597f705` |
@@ -211,13 +211,13 @@ promise that future builds will retain these hashes.
 | `H:/FreeCAD-src/build/p0-hatch-sdk-final-exits.json` | `b7c326b7db3d5c25dc367c8d81d5683469405523df279c416ff29d962ddfc7d1` |
 | `H:/FreeCAD-src/build/p0-hatch-tool-exits.json` | `400c60c08ff2f168b7512205d121fecb35ba59f4ce500daa42783ceeccb16975` |
 | `H:/FreeCAD-src/build/rcore-native/ThreeDmHatchInputGateTests.exe` | `4015deeed4e1cbbeb8034ae30a18cf880b4e54c9f18cf6ff934197446357b700` |
-| `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7ab0806026354619863b6b4bd0094a07/results.json` | `3695a632de02ff7b7ab892d24525cba30fb2bf05652d84eb995d2742f861c256` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7ab0806026354619863b6b4bd0094a07/merge-native-module.json` | `3510e5d70ee498a69c45df813a852b69593b99a8999f89dbb5c24720fd8d392a` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/a74c75a8338a4b3ba157c8639025dbfd/results.json` | `d5740bc57367c37651292bf25d91a6b41efed3ce039a6abff8313ec4997741f6` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/a74c75a8338a4b3ba157c8639025dbfd/merge-native-module.json` | `dcd38d1f0e9085471e077c6778ff5e69cbf5061c681bf6869a7eec4408e9728b` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/a73d079ddc5b4d9a89d9225c27697adb/results.json` | `cfaeb8dd69a6d68c5409ba01858a4905a86aed0fd5ca5c3fcc92150c6b6a2e20` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/a73d079ddc5b4d9a89d9225c27697adb/merge-native-module.json` | `d3390f10508630612894ef1a7137b85e0655ad329d63f3646227ed7d4aa0f577` |
+| `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` | `8b03c89907672d0579544a1fce934632c231ad5b70e23612fc09bd3c6b790598` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7ab0806026354619863b6b4bd0094a07/results.json` | `3695a632de02ff7b7ab892d24525cba30fb2bf05652d84eb995d2742f861c256` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7ab0806026354619863b6b4bd0094a07/merge-native-module.json` | `3510e5d70ee498a69c45df813a852b69593b99a8999f89dbb5c24720fd8d392a` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/a74c75a8338a4b3ba157c8639025dbfd/results.json` | `d5740bc57367c37651292bf25d91a6b41efed3ce039a6abff8313ec4997741f6` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/a74c75a8338a4b3ba157c8639025dbfd/merge-native-module.json` | `dcd38d1f0e9085471e077c6778ff5e69cbf5061c681bf6869a7eec4408e9728b` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/a73d079ddc5b4d9a89d9225c27697adb/results.json` | `cfaeb8dd69a6d68c5409ba01858a4905a86aed0fd5ca5c3fcc92150c6b6a2e20` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/a73d079ddc5b4d9a89d9225c27697adb/merge-native-module.json` | `d3390f10508630612894ef1a7137b85e0655ad329d63f3646227ed7d4aa0f577` |
 
 This report supports the bounded current-loop NURBS admission increment and
 reuse of existing successful Hatch routes. It does not advance full T07,

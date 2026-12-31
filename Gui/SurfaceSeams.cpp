@@ -71,7 +71,7 @@ gp_Vec normal(const std::vector<gp_Pnt>& p,const gp_Pnt& c) {
     if(total.Magnitude()<1e-9)throw std::runtime_error("Automatic seams need nondegenerate planar profiles");total.Normalize();return total;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 PyObject* rotateSurfaceWire(PyObject* input,double seam) {
     try {
         auto shape=wire(input);const auto list=edges(shape);double total=0;for(const auto& e:list)total+=e.length;

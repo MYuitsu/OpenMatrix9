@@ -4,7 +4,7 @@
 #include <QPoint>
 #include <string>
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct SnapQuery {
     QPoint cursor_px;
     double radius_px=8;

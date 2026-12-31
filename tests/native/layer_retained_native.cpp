@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {int checks=0;void check(bool value,const char* text){++checks;if(!value)throw std::runtime_error(text);}std::string id(ON_UUID value){char text[37]{};ON_UuidToString(value,text);return text;}}
 int main(){try{
     ON::Begin();ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
@@ -32,7 +32,7 @@ int main(){try{
     check(applied.objects[0].id==rootId&&applied.objects[0].layerId==id(actualMetal->Id()),"Canonical own row maps to native physical layer and object IDs");
     check(memberComponent->Attributes(nullptr)->DataCRC(0)==memberAttributes&&memberComponent->Attributes(nullptr)->ColorSource()==ON::color_from_parent,"Untouched definition member retains native ByParent attributes");
     check(memberComponent->Geometry(nullptr)->DataCRC(0)==memberGeometry&&rootComponent->Geometry(nullptr)->DataCRC(0)==rootGeometry,"Layer overlay does not change native geometry");
-    auto directory=std::filesystem::path(OM9_LAYER_FIXTURES);std::filesystem::create_directories(directory);auto file=directory/"retained-layer-block.3dm";
+    auto directory=std::filesystem::path(LAMYNUS_LAYER_FIXTURES);std::filesystem::create_directories(directory);auto file=directory/"retained-layer-block.3dm";
     check(model.Write(file.c_str(),5,nullptr),"Write native V5 block with full palette");
     ONX_Model reopened;check(reopened.Read(file.c_str(),nullptr),"Reread native V5 palette and block");
     check(readNativeLayerTable(reopened).rows.size()==5,"Unused/empty native palette survives V5");

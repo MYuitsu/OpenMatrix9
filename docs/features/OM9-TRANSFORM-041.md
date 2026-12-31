@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-041](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-041-create-cage.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-041](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-041-create-cage.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-TRANSFORM-041 — Create Cage
 
@@ -21,10 +21,10 @@ binding allocation, results/maps, các consumer khác và yêu cầu gốc còn 
 **RCORE-01 đang triển khai**. [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-native-cage-policy.md).
 <!-- rhino-core-native-cage-policy:end -->
 
-Source: Spec v1 `specs/05-transform/om9-transform-041-create-cage.md`.
+Source: Spec v1 `specs/05-transform/lamynus-transform-041-create-cage.md`.
 
 Implemented slice: whole native geometry defines a World BoundingBox with
-positive extents; explicit OM9 2/2/2 counts and 1/1/1 degrees create one
+positive extents; explicit Lamynus 2/2/2 counts and 1/1/1 degrees create one
 independent editable native CageControl. Creating a cage does not capture its
 bounding-box sources. Other coordinate/base modes remain unsupported.
 

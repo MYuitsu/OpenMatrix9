@@ -23,7 +23,7 @@ Enter or pick two points without requiring geometry selection. The shared Rust p
 
 ### Output
 
-Rust computes Euclidean 3D distance. The final result and both accepted world coordinates appear in command/report history; a completed owned input report is published in the main-window `om9MeasurementReport` string property. No document object, annotation, geometry edit or Undo entry is created.
+Rust computes Euclidean 3D distance. The final result and both accepted world coordinates appear in command/report history; a completed owned input report is published in the main-window `lamynusMeasurementReport` string property. No document object, annotation, geometry edit or Undo entry is created.
 
 ### Preview / commit / cancel
 

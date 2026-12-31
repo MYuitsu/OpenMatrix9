@@ -32,10 +32,10 @@ static bool close(ON_3dPoint a,ON_3dPoint b){return a.DistanceTo(b)<=1e-10;}
 class UnsafeChildData:public ON_UserData{public:UnsafeChildData(){m_userdata_uuid=ON_UuidFromString("00000000-0000-4000-8000-000000000158");m_application_uuid=ON_UuidFromString("00000000-0000-4000-8000-000000000159");m_userdata_copycount=1;}};
 static void atomicRefusal(ON_CurveOnSurface& curve,const ON_Xform& transform,const char* message){
     auto before=nativeBytes(curve);auto c2=curve.m_c2,c3=curve.m_c3;auto surface=curve.m_s;auto data=curve.FirstUserData();bool rejected=false;
-    try{OpenMatrix9Gui::ThreeDm::transformNativeGeometry(curve,transform);}catch(const OpenMatrix9Gui::ThreeDm::ExchangeError&){rejected=true;}
+    try{LamynusGui::ThreeDm::transformNativeGeometry(curve,transform);}catch(const LamynusGui::ThreeDm::ExchangeError&){rejected=true;}
     require(rejected&&curve.m_c2==c2&&curve.m_c3==c3&&curve.m_s==surface&&curve.FirstUserData()==data&&nativeBytes(curve)==before,message);
 }
-int main(int argc,char** argv){try{ON::Begin();require(argc==2,"Native surface kind required");int surfaceKind=std::stoi(argv[1]);QDir evidence(QStringLiteral(OM9_SURFACE_TRANSFORM_EVIDENCE_DIR));require(QDir().mkpath(evidence.path()),"Evidence directory");QJsonArray cases;int count=0;
+int main(int argc,char** argv){try{ON::Begin();require(argc==2,"Native surface kind required");int surfaceKind=std::stoi(argv[1]);QDir evidence(QStringLiteral(LAMYNUS_SURFACE_TRANSFORM_EVIDENCE_DIR));require(QDir().mkpath(evidence.path()),"Evidence directory");QJsonArray cases;int count=0;
     // First RED must catch the real SDK dispatcher leaving m_c3 stale.
     for(int variant=0;variant<(surfaceKind==0?4:1);++variant)for(int dimension:{3,2})for(bool optional:{true,false})for(bool arc:{true,false}){
         if(dimension==2&&surfaceKind!=0)continue;
@@ -52,7 +52,7 @@ int main(int argc,char** argv){try{ON::Begin();require(argc==2,"Native surface k
             if(kind==3){transform[0][0]=-1;transform[2][3]=6;}
             if(kind==4){transform[0][0]=2;transform[1][1]=.5;transform[0][1]=.3;transform[2][0]=.2;transform[2][3]=7;}
             std::cout<<"surface="<<surfaceKind<<" variant="<<variant<<" dimension="<<dimension<<" optional="<<optional<<" arc="<<arc<<" transform="<<kind<<std::endl;
-            OpenMatrix9Gui::ThreeDm::transformNativeGeometry(*current,transform);
+            LamynusGui::ThreeDm::transformNativeGeometry(*current,transform);
             require(current->IsValid()&&current->IsClosed()&&current->m_c2==parameter&&nativeBytes(*current->m_c2)==parameterBytes,"Surface transform must preserve original UV child and exact archive fields");
             require(current->m_s->ClassId()==original->m_s->ClassId()&&current->Domain()==original->Domain(),"Coupled transform must retain native surface class and domain");
             for(double t:{11.,12.125,17.,22.75,23.}){
@@ -80,7 +80,7 @@ int main(int argc,char** argv){try{ON::Begin();require(argc==2,"Native surface k
         auto deep=fixture(3,true,true);ON_Curve* uv=deep->m_c2;for(int i=0;i<65;++i){auto poly=new ON_PolyCurve;require(poly->Append(uv),"Create deep real native UV tree");uv=poly;}deep->m_c2=uv;atomicRefusal(*deep,ON_Xform::TranslationTransformation(ON_3dVector(1,2,3)),"Native tree depth limit refuses before mutation");++refusals;
         auto referenced=fixture(3,true,false);std::unique_ptr<ON_Curve> target(referenced->m_c2);auto reference=new ON_PolyEdgeCurve;require(reference->Create(target.get(),ON_UuidFromString("00000000-0000-4000-8000-000000000160")),"Create actual PolyEdge child reference");referenced->m_c2=reference;atomicRefusal(*referenced,ON_Xform::TranslationTransformation(ON_3dVector(1,2,3)),"Known PolyEdge child requires model resolution before transform");++refusals;
         auto huge=fixture(3,true,false);std::wstring text(17*1024*1024,L'a');require(huge->SetUserString(L"Large",text.c_str()),"Actual large native user string");auto metadata=huge->FirstUserData();auto size=metadata->SizeOf();auto uvBefore=huge->m_c2,approximationBefore=huge->m_c3;auto surfaceBefore=huge->m_s;auto surfaceBytes=nativeBytes(*surfaceBefore);bool rejected=false;
-        try{OpenMatrix9Gui::ThreeDm::transformNativeGeometry(*huge,ON_Xform::TranslationTransformation(ON_3dVector(1,2,3)));}catch(const OpenMatrix9Gui::ThreeDm::ExchangeError&){rejected=true;}
+        try{LamynusGui::ThreeDm::transformNativeGeometry(*huge,ON_Xform::TranslationTransformation(ON_3dVector(1,2,3)));}catch(const LamynusGui::ThreeDm::ExchangeError&){rejected=true;}
         require(rejected&&huge->FirstUserData()==metadata&&metadata->SizeOf()==size&&huge->m_c2==uvBefore&&huge->m_c3==approximationBefore&&huge->m_s==surfaceBefore&&nativeBytes(*surfaceBefore)==surfaceBytes,"Native metadata budget must refuse before detached cloning or source mutation");++refusals;
     }
     if(surfaceKind==1||surfaceKind==2){auto source=fixture(3,false,true,surfaceKind);atomicRefusal(*source,shear,"Native surface parameter limitations refuse without mutation");++refusals;}

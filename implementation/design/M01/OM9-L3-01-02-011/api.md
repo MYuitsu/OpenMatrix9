@@ -1,7 +1,7 @@
 # OM9-L3-01-02-011 — Command Availability Preconditions (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-core/src/capability.rs`. Reuse
+Implementation owner: `standalone/crates/lamynus-core/src/capability.rs`. Reuse
 decision: **ADAPT** the "the operation says why it cannot continue" habit of
 `gui.rs`; **ADD** declared preconditions and a context-checked gate (see
 `source_crosswalk.json`).

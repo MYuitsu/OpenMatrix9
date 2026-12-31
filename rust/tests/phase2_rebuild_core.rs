@@ -1,5 +1,5 @@
-use openmatrix9_rust::phase2_ffi::*;
-use openmatrix9_rust::phase2_session::*;
+use lamynus_rust::phase2_ffi::*;
+use lamynus_rust::phase2_session::*;
 fn inputs(n: usize) -> Vec<RebuildInput> {
     (1..=n)
         .map(|object| RebuildInput {
@@ -54,8 +54,8 @@ fn dependent_preview_and_delete_no_preserve_sources() {
 fn ffi_returns_owned_options_and_rejects_invalid_flag_and_input_count() {
     unsafe {
         let sig = b"native";
-        let input = Om9RebuildInput {
-            witness: Om9WitnessInput {
+        let input = LamynusRebuildInput {
+            witness: LamynusWitnessInput {
                 document: 1,
                 object: 2,
                 generation: 0,
@@ -64,32 +64,32 @@ fn ffi_returns_owned_options_and_rejects_invalid_flag_and_input_count() {
             },
             has_dependents: 0,
         };
-        let options = Om9RebuildOptions {
+        let options = LamynusRebuildOptions {
             degree: 3,
             point_count: 12,
             delete_input: 1,
         };
-        let h = om9_phase2_rebuild_create(&input, 1, &options);
+        let h = lamynus_phase2_rebuild_create(&input, 1, &options);
         assert_ne!(h, 0);
-        let mut out = Om9RebuildOptions {
+        let mut out = LamynusRebuildOptions {
             degree: 0,
             point_count: 0,
             delete_input: 0,
         };
-        assert!(om9_phase2_rebuild_get(h, &mut out));
+        assert!(lamynus_phase2_rebuild_get(h, &mut out));
         assert_eq!((out.degree, out.point_count, out.delete_input), (3, 12, 1));
-        let bad = Om9RebuildOptions {
+        let bad = LamynusRebuildOptions {
             degree: 3,
             point_count: 12,
             delete_input: 2,
         };
-        assert!(!om9_phase2_rebuild_replace(h, &bad));
-        assert!(om9_phase2_rebuild_get(h, &mut out));
+        assert!(!lamynus_phase2_rebuild_replace(h, &bad));
+        assert!(lamynus_phase2_rebuild_get(h, &mut out));
         assert_eq!(out.delete_input, 1);
-        assert!(om9_phase2_rebuild_input_count(16));
-        assert!(!om9_phase2_rebuild_input_count(17));
-        om9_phase2_rebuild_drop(h);
-        assert!(!om9_phase2_rebuild_get(h, &mut out));
+        assert!(lamynus_phase2_rebuild_input_count(16));
+        assert!(!lamynus_phase2_rebuild_input_count(17));
+        lamynus_phase2_rebuild_drop(h);
+        assert!(!lamynus_phase2_rebuild_get(h, &mut out));
     }
 }
 #[test]
@@ -97,8 +97,8 @@ fn join_unique_native_tokens_are_required_before_topology_read() {
     let ids = [1u64, 2];
     let repeated = [1u64, 1];
     unsafe {
-        assert!(om9_phase2_join_selection(ids.as_ptr(), 2, 1));
-        assert!(!om9_phase2_join_selection(repeated.as_ptr(), 2, 1));
-        assert!(!om9_phase2_join_selection(std::ptr::null(), 17, 1));
+        assert!(lamynus_phase2_join_selection(ids.as_ptr(), 2, 1));
+        assert!(!lamynus_phase2_join_selection(repeated.as_ptr(), 2, 1));
+        assert!(!lamynus_phase2_join_selection(std::ptr::null(), 17, 1));
     }
 }

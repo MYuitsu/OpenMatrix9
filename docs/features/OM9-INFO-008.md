@@ -4,17 +4,17 @@ Status: implemented and native verified, including normal-exit persistence and c
 
 ## Source contract
 
-The local `specs/01-core/om9-info-008-viewport-tabs-toggle.md` specifies the public command `ViewportTabs`, under Info & Settings. It hides or shows viewport tabs to switch views while one viewport is maximized. No geometry or selection input is required. The spec lists Show/Hide/Toggle and Align/Top/Bottom/Left/Right as option cues, without reliable defaults; these cues must not be presented as recovered defaults.
+The local `specs/01-core/lamynus-info-008-viewport-tabs-toggle.md` specifies the public command `ViewportTabs`, under Info & Settings. It hides or shows viewport tabs to switch views while one viewport is maximized. No geometry or selection input is required. The spec lists Show/Hide/Toggle and Align/Top/Bottom/Left/Right as option cues, without reliable defaults; these cues must not be presented as recovered defaults.
 
 ## Integration design
 
 Keep the existing four real document views and construction planes. Provide a viewport tab strip for the active document; choosing a tab activates the corresponding native view. If the current quadrant is maximized, preserve the maximized state when switching. Do not switch QMdiArea wholesale to TabbedView: native FreeCAD document tabs include all documents and would replace the four-quadrant arrangement.
 
-Menu and CMD must dispatch the same handler under the original command name. Rust owns visibility/alignment state and input normalization; Qt owns the tab strip and native activation. Hide the owned strip outside OpenMatrix9 and recreate its active-document labels without duplicating it. No model object or document Undo entry is created. UI preference storage is separate from model geometry; its chosen default and persistence policy will be documented as OpenMatrix9 decisions.
+Menu and CMD must dispatch the same handler under the original command name. Rust owns visibility/alignment state and input normalization; Qt owns the tab strip and native activation. Hide the owned strip outside Lamynus and recreate its active-document labels without duplicating it. No model object or document Undo entry is created. UI preference storage is separate from model geometry; its chosen default and persistence policy will be documented as Lamynus decisions.
 
 ## Required verification
 
-Implemented command syntax: `ViewportTabs [Show|Hide|Toggle|Align Top|Align Bottom|Align Left|Align Right]`. Menu and CMD share the Rust state and native handler. OpenMatrix9 chooses visible tabs at Bottom by default; these are not recovered Matrix defaults. State is a global user preference at `BaseApp/Preferences/Mod/OpenMatrix9/ViewportTabs/State`, encoded as `(alignment << 1) | visible`, with alignment Top=0, Bottom=1, Left=2, Right=3. No geometry or document Undo entry is created.
+Implemented command syntax: `ViewportTabs [Show|Hide|Toggle|Align Top|Align Bottom|Align Left|Align Right]`. Menu and CMD share the Rust state and native handler. Lamynus chooses visible tabs at Bottom by default; these are not recovered Matrix defaults. State is a global user preference at `BaseApp/Preferences/Mod/Lamynus/ViewportTabs/State`, encoded as `(alignment << 1) | visible`, with alignment Top=0, Bottom=1, Left=2, Right=3. No geometry or document Undo entry is created.
 
 Native evidence: `build/view-tabs-isolated-1/13f6d9fb40244792a1892955cdb07c09/results.json` passes 28 checks, including task permissions, deferred quadrant reconstruction and preserved active focus. These are Qt mouse-event tests; physical mouse coverage remains separate. The process startup log reports a camera exception and abnormal termination after the checks. A restart test without explicitly saving parameters failed because no user.cfg was written. Do not treat the successful results JSON as proof of clean shutdown or normal-exit persistence.
 

@@ -6,7 +6,7 @@ from command_console_support import command_input, command_prompt
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result = {'checks': []}
 
 def check(name, ok):
@@ -25,12 +25,12 @@ def cmd(text):
     settle()
 
 import sys
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 
 def run():
     global field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('SnapLifecycle')
         doc.UndoMode = 1
         guide = doc.addObject('Part::Feature', 'Guide')
@@ -41,13 +41,13 @@ def run():
         settle()
         field, prompt = command_input(window), command_prompt(window)
         area = window.findChild(QtWidgets.QMdiArea)
-        sub = next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot') == 0)
+        sub = next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot') == 0)
         area.setActiveSubWindow(sub)
         settle()
         target = next(w for w in sub.widget().findChildren(QtWidgets.QWidget)
                       if w.metaObject().className() == 'Gui::View3DInventorViewer').viewport()
         pixel = target.rect().center() + QtCore.QPoint(3, 2)
-        prefs = App.ParamGet('User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Osnap')
+        prefs = App.ParamGet('User parameter:BaseApp/Preferences/Mod/Lamynus/Osnap')
 
         cmd('Osnap Only End')
         cmd('Line')

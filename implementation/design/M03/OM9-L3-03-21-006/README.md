@@ -5,8 +5,8 @@
 - Command line: `DimDiameter`
 - Annotation kind: `Kind::Diameter`
 - Selection rule: exactly one circle or arc curve
-- Body: `crates/om9-app/src/session/annotation.rs`
-- Model owner: `crates/om9-core/src/annotation.rs` (`Annotation`, `Kind`, `layout`, slot `annotation::SLOT`)
+- Body: `crates/lamynus-app/src/session/annotation.rs`
+- Model owner: `crates/lamynus-core/src/annotation.rs` (`Annotation`, `Kind`, `layout`, slot `annotation::SLOT`)
 
 ## What the row does
 
@@ -33,13 +33,13 @@ that plane's axes so a later projection cannot reinterpret the annotation.
 
 ## Milestone ownership
 
-Implemented in `OM9-L2-03-21` itself: the typed owner is `om9_core::annotation`, and the row adds
+Implemented in `OM9-L2-03-21` itself: the typed owner is `lamynus_core::annotation`, and the row adds
 no second geometry kernel. The manual UI gate stays open (see the evidence file).
 
 ## Verification
 
-- `cargo test -p om9-app --test annotation` → 8 passed
-- `cargo test -p om9-app --test annotation_ui` → 3 passed
-- `cargo test -p om9-app --test annotation diameter_and_radius_use_the_placed_circle_and_keep_source` (this row's oracle)
+- `cargo test -p lamynus-app --test annotation` → 8 passed
+- `cargo test -p lamynus-app --test annotation_ui` → 3 passed
+- `cargo test -p lamynus-app --test annotation diameter_and_radius_use_the_placed_circle_and_keep_source` (this row's oracle)
 
 The golden case: circle of radius 5 at (2,2) -> the label reads 10, and editing the circle's radius later does not silently re-write the stored annotation.

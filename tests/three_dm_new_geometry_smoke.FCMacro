@@ -2,7 +2,7 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
@@ -10,15 +10,15 @@ def check(name,value):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, ThreeDmArchiveState as state, Part, Mesh, OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, ThreeDmArchiveState as state, Part, Mesh, LamynusGui as native
         doc=App.newDocument('NewGeometry')
-        source=Path(tempfile.gettempdir())/'om9-merge-source.3dm';original=source.read_bytes()
+        source=Path(tempfile.gettempdir())/'lamynus-merge-source.3dm';original=source.read_bytes()
         imported=ThreeDm.import_file(str(source),doc,mode='preserve')
         block=next(o for o in imported if o.isDerivedFrom('App::Link'))
         parent=doc.addObject('App::Part','NewParent');parent.Placement.Base=App.Vector(100,200,300)
         cad=doc.addObject('Part::Feature','NewCAD');cad.Shape=Part.makeBox(2,3,4);cad.Placement.Base=App.Vector(5,6,7)
-        cad.Label='Nhẫn CAD mới';cad.addProperty('App::PropertyString','OM9LayerPath');cad.OM9LayerPath='Jewelry::New CAD';parent.addObject(cad)
+        cad.Label='Nhẫn CAD mới';cad.addProperty('App::PropertyString','LamynusLayerPath');cad.LamynusLayerPath='Jewelry::New CAD';parent.addObject(cad)
         mesh=doc.addObject('Mesh::Feature','NewMesh');mesh.Mesh=Mesh.Mesh([[(0,0,0),(2,0,0),(0,3,0)]])
         mesh.Placement.Base=App.Vector(10,20,30);parent.addObject(mesh);doc.recompute()
         target=out/'new.3dm';ThreeDm.export_preserved(str(target),[block,cad,mesh])
@@ -30,7 +30,7 @@ def run():
         check('new mesh has parent and own world placement exactly once',any((App.Vector(*p)-App.Vector(110,220,330)).Length<1e-7 for p in meshData['vertices']))
         check('new Unicode layer metadata preserved',next(i for i in read['items'] if i['name']=='Nhẫn CAD mới')['layer']=='Jewelry::New CAD')
         check('source bytes remain immutable',source.read_bytes()==original)
-        check('export does not attach source provenance to new geometry',not hasattr(cad,'OM9SourceUUID') and not hasattr(mesh,'OM9ArchiveOwner'))
+        check('export does not attach source provenance to new geometry',not hasattr(cad,'LamynusSourceUUID') and not hasattr(mesh,'LamynusArchiveOwner'))
         ThreeDm.export_preserved(str(target),[cad,mesh]);report=json.loads(native.inspect3dm(str(target)))
         check('new-only export creates mm Rhino5 geometry document',len(report['records'])==2 and all(r['class_name'] in ('ON_Brep','ON_Mesh') for r in report['records']) and report['scale_mm']==1)
         returned=ThreeDm.import_file(str(target),doc,mode='preserve')
@@ -42,16 +42,16 @@ def run():
         second=ThreeDm.import_file(str(source),doc,mode='preserve');otherBlock=next(o for o in second if o.isDerivedFrom('App::Link'))
         ThreeDm.export_preserved(str(target),[block,otherBlock,cad,mesh]);report=json.loads(native.inspect3dm(str(target)))
         check('two import namespaces and new geometry merge without UUID collisions',len(report['records'])==6 and len({r['source_uuid'] for r in report['records']})==6)
-        old=target.read_bytes();savedOwner=block.OM9ArchiveOwner;block.OM9ArchiveOwner=None;rejected=False
+        old=target.read_bytes();savedOwner=block.LamynusArchiveOwner;block.LamynusArchiveOwner=None;rejected=False
         try:ThreeDm.export_preserved(str(target),[block])
         except RuntimeError:rejected=True
-        block.OM9ArchiveOwner=savedOwner
+        block.LamynusArchiveOwner=savedOwner
         check('broken source ownership never becomes new geometry',rejected and target.read_bytes()==old)
         invalidCAD=doc.addObject('Part::Feature','NullCAD');rejected=False
         try:ThreeDm.export_preserved(str(target),[invalidCAD])
         except RuntimeError:rejected=True
         check('null new CAD rejects atomically',rejected and target.read_bytes()==old)
-        definitions=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-definition-overlays.3dm'),doc,mode='preserve')
+        definitions=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-definition-overlays.3dm'),doc,mode='preserve')
         links=[o for o in definitions if o.isDerivedFrom('App::Link')];definition=links[0].LinkedObject
         member=doc.addObject('Part::Feature','NewMember');member.Shape=Part.makeBox(2,3,4);member.Placement.Base=App.Vector(7,8,9);member.Label='Mới trong block'
         newMesh=doc.addObject('Mesh::Feature','NewMemberMesh');newMesh.Mesh=Mesh.Mesh([[(0,0,0),(2,0,0),(0,3,0)]]);newMesh.Placement.Base=App.Vector(2,4,6)
@@ -82,12 +82,12 @@ def run():
             if item['name'].endswith('/Mới trong block'):
                 shape=Part.Shape();shape.read(item['brep']);volumes.append(shape.Volume)
         check('new member edit Redo exports current geometry',len(volumes)==2 and all(abs(v-120)<1e-7 for v in volumes))
-        affine=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-mixed-shear-block.3dm'),doc,mode='preserve')[0];owner=affine.OM9ArchiveOwner
-        definition=next(o for o in doc.Objects if getattr(o,'OM9DefinitionUUID','')==json.loads(affine.OM9SourceRecord)['instance_definition_uuid'] and getattr(o,'OM9ArchiveOwner',None)==owner)
+        affine=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-mixed-shear-block.3dm'),doc,mode='preserve')[0];owner=affine.LamynusArchiveOwner
+        definition=next(o for o in doc.Objects if getattr(o,'LamynusDefinitionUUID','')==json.loads(affine.LamynusSourceRecord)['instance_definition_uuid'] and getattr(o,'LamynusArchiveOwner',None)==owner)
         added=doc.addObject('Part::Feature','AffineNewMember');added.Shape=Part.makeBox(3,4,5);definition.addObject(added);doc.recompute()
-        check('affine preview automatically includes unsourced new member',affine.OM9PreviewStatus=='Current canonical members' and any(o.isDerivedFrom('Part::Feature') and abs(o.Shape.Volume-60)<1e-7 for o in affine.Group))
+        check('affine preview automatically includes unsourced new member',affine.LamynusPreviewStatus=='Current canonical members' and any(o.isDerivedFrom('Part::Feature') and abs(o.Shape.Volume-60)<1e-7 for o in affine.Group))
         added.Shape=Part.makeBox(2,3,4);doc.recompute()
-        check('affine preview follows subsequent new member edits',any(o.isDerivedFrom('Part::Feature') and abs(o.Shape.Volume-24)<1e-7 for o in affine.Group) and state.preview_signature(affine)==affine.OM9PreviewSignature)
+        check('affine preview follows subsequent new member edits',any(o.isDerivedFrom('Part::Feature') and abs(o.Shape.Volume-24)<1e-7 for o in affine.Group) and state.preview_signature(affine)==affine.LamynusPreviewSignature)
         ThreeDm.export_preserved(str(target),[affine]);report=json.loads(native.inspect3dm(str(target)))
         check('affine export uses current new canonical geometry',sum(r['role']=='definition-member' for r in report['records'])==3 and len(json.loads(native.read3dm(str(target),str(out)))['items'])==3)
         result['ok']=True

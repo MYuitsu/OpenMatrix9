@@ -2,7 +2,7 @@ import FreeCAD as App,FreeCADGui as Gui
 import copy,json,os,re,tempfile,traceback
 from pathlib import Path
 from PySide6 import QtCore,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     (out/'progress.json').write_text(json.dumps(result,indent=2))
@@ -11,7 +11,7 @@ def drive(action):
     def run():
         dialog=QtWidgets.QApplication.activeModalWidget()
         try:
-            assert dialog and dialog.objectName()=='OM9HatchLoopEditor'
+            assert dialog and dialog.objectName()=='LamynusHatchLoopEditor'
             action(dialog)
         except Exception:
             result['driver_error']=traceback.format_exc()
@@ -37,7 +37,7 @@ def click(dialog,which):
     dialog.findChild(QtWidgets.QDialogButtonBox).button(which).click()
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm,ThreeDmHatch as hatch
+        import LamynusGui as native,ThreeDm,ThreeDmHatch as hatch
         real_boundary=hatch._boundary
         def trace_boundary(obj,current):
             with (out/'boundary_calls.jsonl').open('a') as f:f.write(json.dumps(dict(phase='begin',object=obj.Name,current=current))+'\n')
@@ -51,7 +51,7 @@ def run():
         check('OM9-FILE-012 native typed Hatch editor available',hasattr(native,'editHatchLoops3dm'))
         Gui.activeDocument() # Workbench and host are real; no mocked archive/geometry.
         for unit in ('mm','cm'):
-            source=Path(tempfile.gettempdir())/('om9-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes()
+            source=Path(tempfile.gettempdir())/('lamynus-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes()
             external=out/(unit+'-source.3dm');external.write_bytes(immutable)
             doc=App.newDocument('LoopUI'+unit);doc.UndoMode=1
             objects=ThreeDm.import_file(str(external),doc,mode='preserve');target=out/(unit+'.3dm')
@@ -79,7 +79,7 @@ def run():
                 check(label+' driver completed',not result.get('driver_error'))
                 ThreeDm.export_file(str(target),[obj]);row=next(r for r in json.loads(native.inspect3dm(str(target)))['records'] if r['class_name']=='ON_Hatch')
                 check(label+' native reread exact current loops',row['hatch_loop_current']==expected)
-                check(label+' native child user strings retained',row['hatch_loop_native'][0]['curve']['user_strings']==json.loads(obj.OM9SourceRecord)['hatch_loop_native'][0]['curve']['user_strings'])
+                check(label+' native child user strings retained',row['hatch_loop_native'][0]['curve']['user_strings']==json.loads(obj.LamynusSourceRecord)['hatch_loop_native'][0]['curve']['user_strings'])
                 doc.undo();check(label+' single undo restores baseline',hatch.loops(obj)==initial)
                 doc.redo();check(label+' redo restores edited loops',hatch.loops(obj)==expected)
                 def invalid(d):

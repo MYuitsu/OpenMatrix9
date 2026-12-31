@@ -2,7 +2,7 @@
 #pragma once
 #include <Python.h>
 #include <array>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Positive-weight trimmed NURBS hulls certify a symmetric curve distance bound.
 double certifySurfaceRefit(PyObject* original,PyObject* candidate,double tolerance);
 std::array<double,3> surfaceRailPoint(PyObject* wire,double arcFraction);

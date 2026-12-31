@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-08` (units, tolerances, basic parameters; stage `E01`, gate **AUTO_ONLY**).
 Module contract: `implementation/design/M01/OM9-L2-01-08/api.md` §3.
-Implementation owner: `crates/om9-core/src/request.rs`. Legacy decision: **ADAPT**.
+Implementation owner: `crates/lamynus-core/src/request.rs`. Legacy decision: **ADAPT**.
 
 Oracle — positive: *Value giữ đúng chiều; đọc lại bằng as_length/as_angle/as_count/as_ratio.*
 Negative: *Số trần không phải length/angle; count 2.5 là NotAnInteger; sai chiều là WrongDimension.*
@@ -30,11 +30,11 @@ impl Value { pub fn length(LengthMm) -> Self; pub fn angle(AngleDeg) -> Self;
 - `rust/src/units.rs (Dimension)`
 - `rust/src/typed option parsing`
 
-Legacy `command_options.rs` carries dimensioned option values through C; OM9 keeps the typed value in Rust and reads it back typed.
+Legacy `command_options.rs` carries dimensioned option values through C; Lamynus keeps the typed value in Rust and reads it back typed.
 
 ## 4. Tests that carry the oracle
 
-- `cargo test -p om9-core --test units_parameters l3_004`
+- `cargo test -p lamynus-core --test units_parameters l3_004`
 
 ## 5. Evidence
 

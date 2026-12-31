@@ -31,7 +31,7 @@
 #include <limits>
 #include <map>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 EditShape owned(PyObject* p){return std::make_shared<Ref>(p);}
 std::string text(PyObject* p){const char* s=PyUnicode_AsUTF8(p);if(!s)throw std::runtime_error("Invalid native text");return s;}
@@ -39,7 +39,7 @@ std::string attr(PyObject* p,const char* key){Ref s(PyObject_GetAttrString(p,key
 bool flag(PyObject* p,const char* key){Ref b(PyObject_CallMethod(p,key,nullptr));int value=PyObject_IsTrue(b.value);if(value<0)throw std::runtime_error("Cannot inspect shape");return value==1;}
 Py_ssize_t count(PyObject* p,const char* key){Ref list(PyObject_GetAttrString(p,key));return PySequence_Size(list.value);}
 void set(PyObject* p,const char* key,PyObject* value){if(PyObject_SetAttrString(p,key,value)<0)throw std::runtime_error("Cannot assign edit output");}
-void property(PyObject* p,const char* type,const char* key,PyObject* value){Ref a(PyObject_CallMethod(p,"addProperty","sss",type,key,"OpenMatrix9"));set(p,key,value);}
+void property(PyObject* p,const char* type,const char* key,PyObject* value){Ref a(PyObject_CallMethod(p,"addProperty","sss",type,key,"Lamynus"));set(p,key,value);}
 std::string signature(PyObject* p){if(specialExplodeSource(p))return specialExplodeSignature(p);const bool mesh=PyObject_HasAttrString(p,"Mesh");Ref shape(PyObject_GetAttrString(p,mesh?"Mesh":"Shape"));std::string result;
     if(mesh)result=editMeshSignature(shape.value);else{
         if(!PyObject_TypeCheck(shape.value,&Part::TopoShapePy::Type))throw std::runtime_error("Unsupported native source Shape owner");
@@ -52,17 +52,17 @@ void append(PyObject* list,PyObject* p){if(PyList_Append(list,p)<0)throw std::ru
 EditShape combined(const std::vector<EditInput>& inputs,std::size_t begin,std::size_t end){if(begin>=end)throw std::runtime_error("Select both Boolean input sets");auto result=owned(PyObject_CallMethod(inputs[begin].shape->value,"copy",nullptr));for(auto i=begin+1;i<end;++i)result=owned(PyObject_CallMethod(result->value,"fuse","O",inputs[i].shape->value));return result;}
 const char* name(unsigned kind){const char* names[]={"","Join","Explode","Trim","BooleanDifference","BooleanIntersection","BooleanUnion","Boolean2Objects"};return names[kind];}
 const char* feature(unsigned kind){const char* ids[]={"","OM9-TOP11-008","OM9-TOP11-005","OM9-TOP11-010","OM9-SOLID-001","OM9-SOLID-002","OM9-SOLID-003","OM9-SOLID-004"};return ids[kind];}
-extern "C" unsigned om9_native_edit_capability(unsigned,unsigned,unsigned,unsigned);
-extern "C" unsigned om9_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
-extern "C" std::size_t om9_prepared_result_limit();
-unsigned editFlags(unsigned kind){return (kind<=3||om9_edit_delete_input(-1)?4U:0U)|(om9_edit_option(1)?1U:0U)|(om9_edit_option(2)?2U:0U);}
+extern "C" unsigned lamynus_native_edit_capability(unsigned,unsigned,unsigned,unsigned);
+extern "C" unsigned lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" std::size_t lamynus_prepared_result_limit();
+unsigned editFlags(unsigned kind){return (kind<=3||lamynus_edit_delete_input(-1)?4U:0U)|(lamynus_edit_option(1)?1U:0U)|(lamynus_edit_option(2)?2U:0U);}
 unsigned representation(PyObject* shape){const auto type=attr(shape,"ShapeType");
     if(type=="Vertex")return 1;if(type=="Edge")return 2;if(type=="Wire")return 3;
     if(type=="Face")return 4;if(type=="Shell")return 5;if(type=="Solid")return 6;
     if(type=="Compound"||type=="CompSolid")return 7;return 0;
 }
 void capability(unsigned kind,unsigned input,unsigned flags,unsigned mode,const std::string& identity){
-    if(kind==0)return;const auto status=om9_native_edit_capability(kind,input,flags,mode);
+    if(kind==0)return;const auto status=lamynus_native_edit_capability(kind,input,flags,mode);
     if(status>=100)throw std::runtime_error(std::string(status==102?"InvalidBasis: ":"UnsupportedRepresentation: ")+(kind<=7?name(kind):"Edit")+" input "+identity+" rejected by shared operation/type/options contract ("+std::to_string(status)+")");
 }
 void preflight(App::DocumentObject& object,PyObject* original,bool mesh,unsigned kind,const std::string& identity){
@@ -104,7 +104,7 @@ class EditPublicationGuard {
     std::map<std::uint64_t,GroupState> groups;
     fastsignals::scoped_connection changed,removed;
     static std::vector<std::uint64_t> members(const App::PropertyLinkList& property){
-        const auto& values=property.getValues();if(om9_prepared_cad_budget(0,0,values.size(),0))throw std::runtime_error("InvalidBasis: Edit ancestor membership budget");
+        const auto& values=property.getValues();if(lamynus_prepared_cad_budget(0,0,values.size(),0))throw std::runtime_error("InvalidBasis: Edit ancestor membership budget");
         std::vector<std::uint64_t> ids;ids.reserve(values.size());for(auto* o:values)ids.push_back(o?std::uint64_t(o->getID()):0);return ids;
     }
     static bool detachedValue(const App::Property& p){
@@ -124,7 +124,7 @@ public:
         std::size_t groupNodes=0;
         for(auto* o:d.getObjects())if(parents.contains(std::uint64_t(o->getID())))if(auto* p=o->getPropertyByName<App::PropertyLinkList>("Group")){
             if(p->getValues().size()>std::numeric_limits<std::size_t>::max()-groupNodes)throw std::runtime_error("InvalidBasis: Edit ancestor membership overflow");
-            groupNodes+=p->getValues().size();if(om9_prepared_cad_budget(0,0,groupNodes,0))throw std::runtime_error("InvalidBasis: Edit aggregate ancestor membership budget");
+            groupNodes+=p->getValues().size();if(lamynus_prepared_cad_budget(0,0,groupNodes,0))throw std::runtime_error("InvalidBasis: Edit aggregate ancestor membership budget");
             groups.emplace(std::uint64_t(o->getID()),GroupState{o->getNameInDocument(),members(*p)});}
         auto& app=App::GetApplication();
         changed=app.signalChangedObject.connect([this](const App::DocumentObject& o,const App::Property& p){
@@ -202,7 +202,7 @@ public:
     }
 };
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void validateExplodeNativeLeaf(PyObject* object,const std::string& identity){
     if(!PyObject_TypeCheck(object,&App::DocumentObjectPy::Type))throw std::runtime_error("UnsupportedRepresentation: Explode input "+identity+" has no native document owner");
     auto* wrapper=static_cast<App::DocumentObjectPy*>(object);
@@ -230,7 +230,7 @@ static EditInput readInput(App::Document& doc,const std::string& name,unsigned k
         if(PyObject_HasAttrString(object.value,"Proxy")){Ref proxy(PyObject_GetAttrString(object.value,"Proxy"));if(proxy.value!=Py_None&&PyObject_HasAttrString(proxy.value,"Type")){Ref type(PyObject_GetAttrString(proxy.value,"Type"));if(PyUnicode_Check(type.value)){const auto name=text(type.value);if(name=="Dimension"||name=="AngularDimension"||name=="Text"||name=="Label"||name=="ShapeString")throw std::runtime_error("Annotation Explode requires a dedicated adapter; source is preserved");}}}}
     Ref original(PyObject_GetAttrString(object.value,mesh?"Mesh":"Shape"));
     if(!mesh&&!PyObject_TypeCheck(original.value,&Part::TopoShapePy::Type))throw std::runtime_error(std::string("UnsupportedRepresentation: ")+(admission?admission->operation:"Edit")+" input "+name+" has no native Part shape owner");
-    capability(kind,mesh?8:representation(original.value),editFlags(kind),kind==7?om9_edit_mode():0,name);
+    capability(kind,mesh?8:representation(original.value),editFlags(kind),kind==7?lamynus_edit_mode():0,name);
     // A consumer can reject a known unsupported mesh before native extraction.
     if(admission&&mesh)admission->check(original.value,true);
     if(admission&&!mesh)validateNativePartShape(original.value,admission->operation,name);
@@ -246,7 +246,7 @@ static EditInput readInput(App::Document& doc,const std::string& name,unsigned k
         Ref global(PyObject_CallMethod(object.value,"getGlobalPlacement",nullptr)),local(PyObject_GetAttrString(object.value,"Placement")),inverse(PyObject_CallMethod(local.value,"inverse",nullptr)),parent(PyNumber_Multiply(global.value,inverse.value)),matrix(PyObject_CallMethod(parent.value,"toMatrix",nullptr));
         if(mesh)set(shape->value,"Placement",global.value);else{Ref moved(PyObject_CallMethod(shape->value,"transformShape","OO",matrix.value,Py_False));}
     }
-    Phase3Snapshot phase3Guard;if(!mesh&&!o->getPropertyByName("OM9SourceUUID"))phase3Guard=capturePhase3Object(doc,name);
+    Phase3Snapshot phase3Guard;if(!mesh&&!o->getPropertyByName("LamynusSourceUUID"))phase3Guard=capturePhase3Object(doc,name);
     return {name,signature(object.value),shape,mesh,{},std::move(guard),std::move(phase3Guard)};
 }
 EditInput editInput(App::Document& doc,const std::string& name,unsigned kind,bool allowBlocks){if(!CoreLayers::objectEditable(doc.getObject(name.c_str())))throw std::runtime_error("Input is hidden, locked or not selectable");return readInput(doc,name,kind,allowBlocks,nullptr);}
@@ -272,7 +272,7 @@ EditShapes buildEdit(const std::vector<EditInput>& inputs,unsigned kind,std::siz
     for(const auto& i:inputs)if(kind!=2&&i.mesh!=inputs[0].mesh)throw std::runtime_error("Mesh and BRep input types cannot be mixed in one Edit operation");
     if(inputs[0].mesh&&kind>=4){auto converted=inputs;for(auto& i:converted){i.shape=meshEditSolid(i.shape->value);i.mesh=false;}auto solids=buildEdit(converted,kind,first,mode,tolerance);EditShapes meshes;for(auto& s:solids)meshes.push_back(meshEditResult(s->value));return meshes;}
     const bool phase3=std::all_of(inputs.begin(),inputs.end(),[](const EditInput& input){return bool(input.phase3Guard)&&!input.mesh;}) && !(kind>=4&&surfaceOnly(inputs[0].shape->value));
-    if(phase3){std::vector<Om9Phase3Facts> facts;for(const auto& input:inputs)facts.push_back(phase3ShapeFacts(input.shape->value));phase3Validate(kind,facts);}
+    if(phase3){std::vector<LamynusPhase3Facts> facts;for(const auto& input:inputs)facts.push_back(phase3ShapeFacts(input.shape->value));phase3Validate(kind,facts);}
     Ref part(PyImport_ImportModule("Part"));EditShapes output;
     if(kind==1){
         bool curves=count(inputs[0].shape->value,"Faces")==0;Ref list(PyList_New(0));
@@ -341,7 +341,7 @@ void verifyEditPickBoundary(const EditShapes& shapes,const std::set<std::size_t>
 }
 void commitEdit(App::Document& doc,const std::vector<EditInput>& inputs,const EditShapes& shapes,unsigned kind,bool remove,unsigned mode,std::size_t first,const EditProjection* projection,const ToleranceSnapshot* toleranceContext){
     requireLayerGeometryEditable(doc);
-    const double tolerance=toleranceContext?toleranceContext->values.effectiveMm:om9_edit_tolerance();
+    const double tolerance=toleranceContext?toleranceContext->values.effectiveMm:lamynus_edit_tolerance();
     if(toleranceContext&&unitContextSnapshot(doc)!=toleranceContext->context)throw std::runtime_error("Join unit/tolerance context changed; cancel and reselect");
     verifyEditInputs(doc,inputs);for(const auto& s:shapes)if(isExplodedText(s->value))continue;else if(isEditMesh(s->value))validateEditMesh(s->value,kind>=4);else valid(s->value);
     // Deleting dependent/parametric inputs would sever unrelated models. Retain them instead.
@@ -369,13 +369,13 @@ void commitEdit(App::Document& doc,const std::vector<EditInput>& inputs,const Ed
             if(summary.nodes>std::numeric_limits<std::size_t>::max()-nativeNodes||summary.bytes>std::numeric_limits<std::size_t>::max()-nativeBytes)
                 throw std::runtime_error("InvalidBasis: Edit aggregate native budget overflow");
             nativeNodes+=summary.nodes;nativeBytes+=summary.bytes;
-            if(om9_prepared_cad_budget(0,0,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate native source/output budget");};
+            if(lamynus_prepared_cad_budget(0,0,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate native source/output budget");};
         // Count all borrowed trees before any new private output copy.
         for(const auto& input:inputs)account(input.shape->value);for(const auto& output:shapes)account(output->value);
-        const unsigned flags=(kind<=3||remove?4U:0U)|(kind==3&&om9_edit_option(1)?1U:0U)|(kind==3&&om9_edit_option(2)?2U:0U);
+        const unsigned flags=(kind<=3||remove?4U:0U)|(kind==3&&lamynus_edit_option(1)?1U:0U)|(kind==3&&lamynus_edit_option(2)?2U:0U);
         const auto evidence=captureEditEvidence(doc,inputs,kind,flags,mode,first,deleting,tolerance,toleranceContext,projection);
         std::size_t metadataBytes=QJsonDocument(evidence.context).toJson(QJsonDocument::Compact).size();
-        if(metadataBytes>om9_prepared_result_limit()||om9_prepared_cad_budget(0,metadataBytes,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate source/result budget");
+        if(metadataBytes>lamynus_prepared_result_limit()||lamynus_prepared_cad_budget(0,metadataBytes,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate source/result budget");
         std::set<std::string> reserved;
         for(std::size_t index=0;index<shapes.size();++index){
             std::string outputName;
@@ -388,8 +388,8 @@ void commitEdit(App::Document& doc,const std::vector<EditInput>& inputs,const Ed
                 for(unsigned r=1;r<=4;++r)for(unsigned c=1;c<=4;++c){Ref value(PyObject_GetAttrString(matrix.value,("A"+std::to_string(r)+std::to_string(c)).c_str()));native[r-1][c-1]=PyFloat_AsDouble(value.value);}
                 if(PyErr_Occurred())throw std::runtime_error("InvalidTransform: Explode parent frame read failed");parent=Base::Placement(native);break;}
             auto output=prepareEditOutput(doc,shapes[index]->value,evidence,outputName,parent,index,shapes.size(),kind==2?owners[index]:0);
-            if(output.result.size()>om9_prepared_result_limit()-metadataBytes)throw std::runtime_error("InvalidBasis: Edit aggregate source/result budget");
-            metadataBytes+=output.result.size();if(om9_prepared_cad_budget(0,metadataBytes,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate native/result budget");
+            if(output.result.size()>lamynus_prepared_result_limit()-metadataBytes)throw std::runtime_error("InvalidBasis: Edit aggregate source/result budget");
+            metadataBytes+=output.result.size();if(lamynus_prepared_cad_budget(0,metadataBytes,nativeNodes,nativeBytes))throw std::runtime_error("InvalidBasis: Edit aggregate native/result budget");
             prepared.push_back(std::move(output));
         }
     }
@@ -397,7 +397,7 @@ void commitEdit(App::Document& doc,const std::vector<EditInput>& inputs,const Ed
     std::vector<std::string> publishedNames;
     auto verifyPublished=[&](bool parents){publication.check();
         if(cad)for(std::size_t index=0;index<publishedNames.size();++index){const auto& output=prepared[index];auto* native=dynamic_cast<Part::Feature*>(doc.getObject(output.name.c_str()));
-            auto* result=native?native->getPropertyByName<App::PropertyString>("OM9GeometryResult"):nullptr;
+            auto* result=native?native->getPropertyByName<App::PropertyString>("LamynusGeometryResult"):nullptr;
             if(!native||!result)
                 throw std::runtime_error("StaleGeometry: Edit output/result missing during publication: "+output.name);
             // FreeCAD reconstructs Location during recompute. Compare its
@@ -430,15 +430,15 @@ void commitEdit(App::Document& doc,const std::vector<EditInput>& inputs,const Ed
             if(kind==2&&!cad){
                 for(auto& group:groups)if(PyObject_HasAttrString(group->value,"getGlobalPlacement")){Ref frame(PyObject_CallMethod(group->value,"getGlobalPlacement",nullptr)),inverse(PyObject_CallMethod(frame.value,"inverse",nullptr)),matrix(PyObject_CallMethod(inverse.value,"toMatrix",nullptr));shape=owned(textOutput?PyDict_Copy(shape->value):PyObject_CallMethod(shape->value,"copy",nullptr));if(textOutput){transformExplodedText(shape->value,matrix.value);}else if(mesh){Ref old(PyObject_GetAttrString(shape->value,"Placement")),local(PyNumber_Multiply(inverse.value,old.value));set(shape->value,"Placement",local.value);}else{Ref transformed(PyObject_CallMethod(shape->value,"transformShape","OO",matrix.value,Py_False));}break;}
             }
-            Ref o(textOutput?createExplodedText(pyDoc.value,shape->value):Ref(PyObject_CallMethod(pyDoc.value,"addObject","ss",mesh?"Mesh::Feature":"Part::Feature",cad?prepared[index].name.c_str():name(kind))));publication.check();if(!textOutput)set(o.value,mesh?"Mesh":"Shape",shape->value);property(o.value,"App::PropertyString","OM9FeatureId",id.value);property(o.value,"App::PropertyString","OM9Command",command.value);property(o.value,"App::PropertyStringList","SourceNames",sources.value);Ref m(PyLong_FromUnsignedLong(mode));property(o.value,"App::PropertyInteger","BooleanMode",m.value);
+            Ref o(textOutput?createExplodedText(pyDoc.value,shape->value):Ref(PyObject_CallMethod(pyDoc.value,"addObject","ss",mesh?"Mesh::Feature":"Part::Feature",cad?prepared[index].name.c_str():name(kind))));publication.check();if(!textOutput)set(o.value,mesh?"Mesh":"Shape",shape->value);property(o.value,"App::PropertyString","LamynusFeatureId",id.value);property(o.value,"App::PropertyString","LamynusCommand",command.value);property(o.value,"App::PropertyStringList","SourceNames",sources.value);Ref m(PyLong_FromUnsignedLong(mode));property(o.value,"App::PropertyInteger","BooleanMode",m.value);
             if(cad){if(attr(o.value,"Name")!=prepared[index].name)throw std::runtime_error("StaleGeometry: Edit prepared output name changed");
-                Ref result(PyUnicode_FromString(prepared[index].result.c_str()));property(o.value,"App::PropertyString","OM9GeometryResult",result.value);
-                Ref readonly(PyObject_CallMethod(o.value,"setEditorMode","si","OM9GeometryResult",1));}
+                Ref result(PyUnicode_FromString(prepared[index].result.c_str()));property(o.value,"App::PropertyString","LamynusGeometryResult",result.value);
+                Ref readonly(PyObject_CallMethod(o.value,"setEditorMode","si","LamynusGeometryResult",1));}
             if(kind==1){Ref t(PyFloat_FromDouble(tolerance));property(o.value,"App::PropertyFloat","JoinTolerance",t.value);
-                if(toleranceContext){Ref report(PyUnicode_FromString(toleranceContext->report.c_str()));property(o.value,"App::PropertyString","OM9ToleranceReport",report.value);
+                if(toleranceContext){Ref report(PyUnicode_FromString(toleranceContext->report.c_str()));property(o.value,"App::PropertyString","LamynusToleranceReport",report.value);
                     auto* native=doc.getObject(attr(o.value,"Name").c_str());if(!native)throw std::runtime_error("Cannot resolve Join output for provenance");addUnitContextProvenance(*native,toleranceContext->context);}
             }
-            if(kind==3){property(o.value,"App::PropertyBool","TrimExtendLines",om9_edit_option(1)?Py_True:Py_False);property(o.value,"App::PropertyBool","TrimApparentIntersections",om9_edit_option(2)?Py_True:Py_False);
+            if(kind==3){property(o.value,"App::PropertyBool","TrimExtendLines",lamynus_edit_option(1)?Py_True:Py_False);property(o.value,"App::PropertyBool","TrimApparentIntersections",lamynus_edit_option(2)?Py_True:Py_False);
                 if(projection){Ref frame(PyList_New(0));for(const auto& row:{projection->eye,projection->right,projection->up,projection->forward})for(double value:row){Ref v(PyFloat_FromDouble(value));append(frame.value,v.value);}property(o.value,"App::PropertyFloatList","TrimProjectionFrame",frame.value);property(o.value,"App::PropertyBool","TrimPerspectiveProjection",projection->perspective?Py_True:Py_False);}}
             if(kind==2){publication.check();Ref sv(PyObject_GetAttrString(source.value,"ViewObject")),ov(PyObject_GetAttrString(o.value,"ViewObject"));for(const char* key:{"ShapeColor","LineColor","PointColor","Transparency","LineWidth","PointSize","DisplayMode","TextColor"})if(PyObject_HasAttrString(sv.value,key)&&PyObject_HasAttrString(ov.value,key)){Ref style(PyObject_GetAttrString(sv.value,key));if(std::string(key)=="DisplayMode"){Ref modes(PyObject_CallMethod(ov.value,"listDisplayModes",nullptr));if(PySequence_Contains(modes.value,style.value)!=1)continue;}set(ov.value,key,style.value);}applyExplodeMetadata(o.value,shapes[index]);}
             auto* native=doc.getObject(attr(o.value,"Name").c_str());if(!native)throw std::runtime_error("Edit output identity missing");

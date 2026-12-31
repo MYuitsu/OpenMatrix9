@@ -7,7 +7,7 @@ Mỗi L3 (gate AUTO_ONLY, `manual_test_required = false` trong `L2.json`) nhận
 * ``implementation/design/M01/<L3>/source_crosswalk.json`` — audit nguồn/symbol, REUSE hay ADD
 * ``implementation/evidence/M01/<L3>/<L4-05>.ui-review.json`` — bản ghi nghiệm thu AUTO_ONLY
 
-Dashboard (`tools/om9_milestone_dashboard.py`) chỉ đọc các tệp này, nên chạy lại nó sau khi
+Dashboard (`tools/lamynus_milestone_dashboard.py`) chỉ đọc các tệp này, nên chạy lại nó sau khi
 script chạy xong. Script chỉ ghi tệp, không sửa cây kế hoạch và không nâng trạng thái nào.
 
     python implementation/tools/write_m01_l2_01_03_acceptance.py
@@ -32,7 +32,7 @@ ITEMS = [
         "goal": "stable EntityId and FeatureId allocation and lifetime",
         "positive": "Hai entity và một feature nhận ID duy nhất; Undo/Redo và save/reopen giữ nguyên ID.",
         "negative": "ID đã nghỉ không được cấp lại; feature trỏ tới output không tồn tại bị từ chối.",
-        "owner": "crates/om9-core/src/{identity,model,transaction}.rs",
+        "owner": "crates/lamynus-core/src/{identity,model,transaction}.rs",
         "reuse": "EXTEND the typed-UUID ledger; ADD the typed feature record",
         "api": [
             "pub struct FeatureId(pub Uuid);  pub struct GroupId(pub Uuid);      // identity.rs, in the existing identifier! list",
@@ -48,13 +48,13 @@ ITEMS = [
             'Missing("feature")                 — tra feature không tồn tại',
         ],
         "tests": [
-            "cargo test -p om9-core --test document_graph l3_001           -> 3 passed",
-            "cargo test -p om9-archive --test document_identity_round_trip -> 4 passed",
+            "cargo test -p lamynus-core --test document_graph l3_001           -> 3 passed",
+            "cargo test -p lamynus-archive --test document_identity_round_trip -> 4 passed",
         ],
         "symbols": [
-            ("crates/om9-core/src/identity.rs", ["identifier! macro (FeatureId, GroupId)", "unique_named_slot_map"], "EXTEND"),
-            ("crates/om9-core/src/model.rs", ["Feature", "FeatureKind", "Document.features", "Document::feature", "validate_internal feature rules"], "ADD"),
-            ("crates/om9-core/src/transaction.rs", ["Mutation::FeatureInsert", "AllocatedIdentity::Feature", "IdentityLedger::contains_feature"], "EXTEND"),
+            ("crates/lamynus-core/src/identity.rs", ["identifier! macro (FeatureId, GroupId)", "unique_named_slot_map"], "EXTEND"),
+            ("crates/lamynus-core/src/model.rs", ["Feature", "FeatureKind", "Document.features", "Document::feature", "validate_internal feature rules"], "ADD"),
+            ("crates/lamynus-core/src/transaction.rs", ["Mutation::FeatureInsert", "AllocatedIdentity::Feature", "IdentityLedger::contains_feature"], "EXTEND"),
         ],
     },
     {
@@ -63,7 +63,7 @@ ITEMS = [
         "goal": "Point/Curve/Surface/BRep/Mesh/Instance entity envelope",
         "positive": "Sáu loại entity giữ nguyên kind qua serde và qua archive.",
         "negative": "Kind không dựng được phải là Unsupported, không bao giờ hạ cấp âm thầm.",
-        "owner": "crates/om9-core/src/geometry.rs, crates/om9-archive/src/container.rs",
+        "owner": "crates/lamynus-core/src/geometry.rs, crates/lamynus-archive/src/container.rs",
         "reuse": "EXTEND the existing GeometryKind with tag/from_tag; EXTEND the container decode error mapping",
         "api": [
             "impl GeometryKind { pub fn tag(self) -> &'static str;",
@@ -76,11 +76,11 @@ ITEMS = [
             'Unsupported("document variant") — container gặp variant không nhận ra',
             'Invalid("typed document metadata/schema") — dữ liệu sai cấu trúc (khác với variant lạ)',
         ],
-        "tests": ["cargo test -p om9-core --test document_graph l3_002 -> 2 passed",
-                  "cargo test -p om9-archive --test document_identity_round_trip -> 4 passed"],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_002 -> 2 passed",
+                  "cargo test -p lamynus-archive --test document_identity_round_trip -> 4 passed"],
         "symbols": [
-            ("crates/om9-core/src/geometry.rs", ["GeometryKind", "GeometryKind::tag", "GeometryKind::from_tag", "Geometry::kind"], "EXTEND"),
-            ("crates/om9-archive/src/container.rs", ["unknown_variant", "decode error mapping"], "EXTEND"),
+            ("crates/lamynus-core/src/geometry.rs", ["GeometryKind", "GeometryKind::tag", "GeometryKind::from_tag", "Geometry::kind"], "EXTEND"),
+            ("crates/lamynus-archive/src/container.rs", ["unknown_variant", "decode error mapping"], "EXTEND"),
         ],
     },
     {
@@ -89,7 +89,7 @@ ITEMS = [
         "goal": "geometry reference plus display and metadata attributes",
         "positive": "Handle và display attributes truy vấn được riêng, không sửa bản ghi.",
         "negative": "Handle cũ/treo là Stale, không bao giờ trỏ vào đối tượng đang sống.",
-        "owner": "crates/om9-core/src/model.rs",
+        "owner": "crates/lamynus-core/src/model.rs",
         "reuse": "ADD GeometryHandle/DisplayAttributes queries over the existing Entity record",
         "api": [
             "pub struct GeometryHandle { pub object: ObjectId, pub generation: u64, pub geometry_revision: u64 }",
@@ -102,8 +102,8 @@ ITEMS = [
         ],
         "errors": ['Stale("geometry handle") — handle không khớp bản hiện tại hoặc đối tượng đã bị xoá',
                    'Missing("object")          — tra đối tượng không tồn tại'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_003 -> 2 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["GeometryHandle", "DisplayAttributes", "Entity::geometry_handle", "Document::{geometry_handle,resolve_handle,display_attributes,geometry_kind}"], "ADD")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_003 -> 2 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["GeometryHandle", "DisplayAttributes", "Entity::geometry_handle", "Document::{geometry_handle,resolve_handle,display_attributes,geometry_kind}"], "ADD")],
     },
     {
         "n": "004",
@@ -111,7 +111,7 @@ ITEMS = [
         "goal": "stable layer ID, label, color, visibility and lock state",
         "positive": "Đổi tên/màu/cờ giữ nguyên LayerId; layer record hợp lệ.",
         "negative": "Layer trùng/thứ tự sai/parent không tồn tại bị từ chối.",
-        "owner": "crates/om9-core/src/model.rs (Layer + Document::validate)",
+        "owner": "crates/lamynus-core/src/model.rs (Layer + Document::validate)",
         "reuse": "REUSE the existing Layer record and its validation; add the explicit refusals as tests",
         "api": [
             "pub struct Layer { pub id: LayerId, pub name: String, pub parent: Option<LayerId>,",
@@ -123,8 +123,8 @@ ITEMS = [
                    'Invalid("layer order")      — layer_order không liệt kê mỗi layer đúng một lần',
                    'Invalid("layer ID/revision") — map key khác Layer.id hoặc revision = 0',
                    'Invalid("layer cycle")      — chuỗi parent tạo vòng'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_004 -> 3 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Layer", "Layer::new", "Document::validate layer order/preset rules", "Document::layer_permissions"], "REUSE")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_004 -> 3 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Layer", "Layer::new", "Document::validate layer order/preset rules", "Document::layer_permissions"], "REUSE")],
     },
     {
         "n": "005",
@@ -132,7 +132,7 @@ ITEMS = [
         "goal": "attach object to current or specified layer",
         "positive": "Đổi layer giữ nguyên EntityId, chỉ tăng attributes_revision.",
         "negative": "Xoá layer không để lại membership treo; không tự remap.",
-        "owner": "crates/om9-core/src/model.rs, transaction.rs (Mutation::Attributes)",
+        "owner": "crates/lamynus-core/src/model.rs, transaction.rs (Mutation::Attributes)",
         "reuse": "REUSE Attributes.layer + the existing atomic Attributes mutation",
         "api": [
             "pub struct Attributes { pub layer: Option<LayerId>, pub visible: bool, pub hidden: bool,",
@@ -142,9 +142,9 @@ ITEMS = [
         "errors": ['Missing("entity layer")       — entity trỏ layer không tồn tại',
                    'Permission("source edit")      — ghi vào đối tượng/layer bị khoá',
                    'Permission("assigned layer")   — layer đích không cho ghi'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_005 -> 2 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Attributes", "Document::validate_entity layer check", "Document::permissions_for_entity"], "REUSE"),
-                    ("crates/om9-core/src/transaction.rs", ["Mutation::Attributes"], "REUSE")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_005 -> 2 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Attributes", "Document::validate_entity layer check", "Document::permissions_for_entity"], "REUSE"),
+                    ("crates/lamynus-core/src/transaction.rs", ["Mutation::Attributes"], "REUSE")],
     },
     {
         "n": "006",
@@ -152,7 +152,7 @@ ITEMS = [
         "goal": "hide/lock rules as input to selection and display",
         "positive": "Layer ẩn thì không vẽ/không pick; layer khoá vẫn vẽ nhưng không sửa.",
         "negative": "Mọi ghi vào đối tượng thuộc layer khoá bị từ chối, tài liệu không đổi.",
-        "owner": "crates/om9-core/src/model.rs (Document::layer_permissions, permissions_for_entity)",
+        "owner": "crates/lamynus-core/src/model.rs (Document::layer_permissions, permissions_for_entity)",
         "reuse": "REUSE the existing permission chain; prove it with the locked/hidden cases",
         "api": [
             "pub struct Permissions { pub visible: bool, pub selectable: bool, pub editable: bool, pub reference_snappable: bool }",
@@ -160,8 +160,8 @@ ITEMS = [
             "                pub fn permissions_for_entity(&self, e: &Entity, snap_locked: bool) -> Result<Permissions>; }",
         ],
         "errors": ['Permission("source edit") — ghi bị từ chối trước khi clone tài liệu, nên không có ghi một phần'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_006 -> 2 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Permissions", "Document::layer_permissions", "Document::permissions", "Document::permissions_for_entity"], "REUSE")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_006 -> 2 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Permissions", "Document::layer_permissions", "Document::permissions", "Document::permissions_for_entity"], "REUSE")],
     },
     {
         "n": "007",
@@ -169,7 +169,7 @@ ITEMS = [
         "goal": "group objects without merging geometric identity",
         "positive": "Group rồi ungroup không đổi hình học và ID; xoá thành viên cuối thì group tự mất.",
         "negative": "Thành viên không tồn tại/lặp/rỗng bị từ chối; GroupId đã nghỉ không được cấp lại.",
-        "owner": "crates/om9-core/src/{model,transaction}.rs",
+        "owner": "crates/lamynus-core/src/{model,transaction}.rs",
         "reuse": "ADD the group record and its two mutations; REUSE the identity ledger",
         "api": [
             "pub struct Group { pub id: GroupId, pub name: String, pub members: Vec<ObjectId>, pub revision: u64 }",
@@ -183,9 +183,9 @@ ITEMS = [
                    'Invalid("empty group")          — group không có thành viên',
                    'Invalid("allocated group UUID")  — GroupId đã nghỉ bị cấp lại',
                    'Missing("group")               — xoá group không tồn tại'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_007 -> 5 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Group", "Group::new", "Document.groups", "Document::group", "Document::groups_of", "Document::prune_membership"], "ADD"),
-                    ("crates/om9-core/src/transaction.rs", ["Mutation::GroupCreate", "Mutation::GroupDelete", "AllocatedIdentity::Group", "IdentityLedger::contains_group"], "ADD")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_007 -> 5 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Group", "Group::new", "Document.groups", "Document::group", "Document::groups_of", "Document::prune_membership"], "ADD"),
+                    ("crates/lamynus-core/src/transaction.rs", ["Mutation::GroupCreate", "Mutation::GroupDelete", "AllocatedIdentity::Group", "IdentityLedger::contains_group"], "ADD")],
     },
     {
         "n": "008",
@@ -193,7 +193,7 @@ ITEMS = [
         "goal": "definition vs instance transformation and nesting",
         "positive": "Hai occurrence dùng chung một definition, placement độc lập; một Undo xoá cả definition và các occurrence.",
         "negative": "Self-cycle bị từ chối không ghi một phần; vòng lặp lồng nhau bị validate bắt.",
-        "owner": "crates/om9-core/src/{model,transaction}.rs, crates/om9-scene/tests/shared_instances.rs",
+        "owner": "crates/lamynus-core/src/{model,transaction}.rs, crates/lamynus-scene/tests/shared_instances.rs",
         "reuse": "REUSE Definition/member_transform/cycle detection; ADD one atomic DefinitionInsert",
         "api": [
             "impl Document { pub fn instance(&self, definition: DefinitionId, placement: Transform,",
@@ -205,22 +205,22 @@ ITEMS = [
                    'Missing("instance definition")   — occurrence trỏ definition không tồn tại',
                    'Invalid("duplicate definition ID"), Invalid("duplicate object ID")',
                    'Invalid("allocated definition UUID"), Invalid("allocated object UUID")'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_008 -> 5 passed",
-                  "cargo test -p om9-scene --test shared_instances -> 4 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Definition", "Definition::new", "Document::instance", "Document::member_transform", "Document::validate_entity instance check"], "REUSE"),
-                    ("crates/om9-core/src/transaction.rs", ["Mutation::DefinitionInsert", "DefinitionInsert admission (nodes = 1 + members.len())"], "ADD"),
-                    ("crates/om9-scene/tests/shared_instances.rs", ["4 integration tests: capture, pick, placements, undo"], "ADD")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_008 -> 5 passed",
+                  "cargo test -p lamynus-scene --test shared_instances -> 4 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Definition", "Definition::new", "Document::instance", "Document::member_transform", "Document::validate_entity instance check"], "REUSE"),
+                    ("crates/lamynus-core/src/transaction.rs", ["Mutation::DefinitionInsert", "DefinitionInsert admission (nodes = 1 + members.len())"], "ADD"),
+                    ("crates/lamynus-scene/tests/shared_instances.rs", ["4 integration tests: capture, pick, placements, undo"], "ADD")],
     },
     {
         "n": "009",
         "title": "Jewelry Semantic Extension Record",
         "goal": "metadata slots for gems, rails, heads and cutters",
-        "positive": "Slot om9.gem giữ ObjectId/generation, chỉ tăng attributes_revision; payload giữ nguyên văn bản.",
+        "positive": "Slot lamynus.gem giữ ObjectId/generation, chỉ tăng attributes_revision; payload giữ nguyên văn bản.",
         "negative": "Slot lạ được giữ và báo cáo; payload sai/version 0/tên slot trần bị từ chối.",
-        "owner": "crates/om9-core/src/{model,transaction}.rs",
+        "owner": "crates/lamynus-core/src/{model,transaction}.rs",
         "reuse": "ADD the versioned named-slot record; EXTEND Entity and the mutation set",
         "api": [
-            "pub const GEM_EXTENSION_SLOT: &str = \"om9.gem\"; // + rail/head/cutter",
+            "pub const GEM_EXTENSION_SLOT: &str = \"lamynus.gem\"; // + rail/head/cutter",
             "pub struct Extension { pub version: u32, pub payload: String }   // payload = JSON object text",
             "impl Extension { pub fn new(version: u32, payload: impl Into<String>) -> Result<Self>;",
             "                 pub fn validate(&self, l: &Limits) -> Result<Usage>; }",
@@ -234,11 +234,11 @@ ITEMS = [
                    'Invalid("extension payload")       — payload không phải JSON object',
                    'Invalid("empty extension payload") — object rỗng',
                    'Permission("source edit")          — đối tượng thuộc layer khoá'],
-        "tests": ["cargo test -p om9-core --test document_graph l3_009 -> 6 passed",
-                  "cargo test -p om9-archive --test document_identity_round_trip -> 4 passed"],
-        "symbols": [("crates/om9-core/src/model.rs", ["Extension", "Extension::new", "slot_name_valid", "extension_slot_known", "Entity.extensions", "Entity::extension", "Document::extension", "Document::unknown_extension_slots"], "ADD"),
-                    ("crates/om9-core/src/transaction.rs", ["Mutation::Extension", "extension slot validation"], "ADD"),
-                    ("crates/om9-archive/src/json_admission.rs", ["legacy_new_field (Document->groups|features, Entity->extensions)"], "EXTEND")],
+        "tests": ["cargo test -p lamynus-core --test document_graph l3_009 -> 6 passed",
+                  "cargo test -p lamynus-archive --test document_identity_round_trip -> 4 passed"],
+        "symbols": [("crates/lamynus-core/src/model.rs", ["Extension", "Extension::new", "slot_name_valid", "extension_slot_known", "Entity.extensions", "Entity::extension", "Document::extension", "Document::unknown_extension_slots"], "ADD"),
+                    ("crates/lamynus-core/src/transaction.rs", ["Mutation::Extension", "extension slot validation"], "ADD"),
+                    ("crates/lamynus-archive/src/json_admission.rs", ["legacy_new_field (Document->groups|features, Entity->extensions)"], "EXTEND")],
     },
     {
         "n": "010",
@@ -246,7 +246,7 @@ ITEMS = [
         "goal": "stable typed selection and document event payloads",
         "positive": "Selection là identity có kiểu, thứ tự tất định; prune khi đối tượng mất.",
         "negative": "Selection cũ/khác document là Stale; index cũ không được map sang đối tượng lân cận.",
-        "owner": "crates/om9-core/src/selection.rs, crates/om9-app/src/session/contract.rs",
+        "owner": "crates/lamynus-core/src/selection.rs, crates/lamynus-app/src/session/contract.rs",
         "reuse": "ADD the typed selection contract over the existing ObjectId set in the controller",
         "api": [
             "pub struct SelectionState { pub document: DocumentId, pub epoch: u64, pub session_generation: u64,",
@@ -262,11 +262,11 @@ ITEMS = [
                    'Stale("selection epoch")    — tài liệu đã publish lần khác',
                    'Stale("selection index")    — danh sách publish bị rút ngắn/đổi thứ tự',
                    'Invalid("selection revision"), Missing("selection object")'],
-        "tests": ["cargo test -p om9-core --test selection_state -> 7 passed",
-                  "cargo test -p om9-app --test document_contract l3_010 -> 3 passed"],
-        "symbols": [("crates/om9-core/src/selection.rs", ["SelectionState", "SubshapeRef", "SubshapePart"], "ADD"),
-                    ("crates/om9-app/src/session/contract.rs", ["Controller::selection_state", "Controller::validate_selection", "Controller::prune_selection"], "ADD"),
-                    ("crates/om9-app/src/session/layers.rs", ["selection_revision bumps in select_root/select_layer/clear_selection"], "EXTEND")],
+        "tests": ["cargo test -p lamynus-core --test selection_state -> 7 passed",
+                  "cargo test -p lamynus-app --test document_contract l3_010 -> 3 passed"],
+        "symbols": [("crates/lamynus-core/src/selection.rs", ["SelectionState", "SubshapeRef", "SubshapePart"], "ADD"),
+                    ("crates/lamynus-app/src/session/contract.rs", ["Controller::selection_state", "Controller::validate_selection", "Controller::prune_selection"], "ADD"),
+                    ("crates/lamynus-app/src/session/layers.rs", ["selection_revision bumps in select_root/select_layer/clear_selection"], "EXTEND")],
     },
     {
         "n": "011",
@@ -274,7 +274,7 @@ ITEMS = [
         "goal": "observable scene/layer/object modification events",
         "positive": "Mỗi publish sinh tối đa một batch đúng thứ tự, revision tăng; tài liệu không đổi thì không có batch.",
         "negative": "Observer panic/lỗi bị gỡ sau một diagnostic; observer không thể mutation tái nhập.",
-        "owner": "crates/om9-core/src/changes.rs, crates/om9-app/src/session/contract.rs",
+        "owner": "crates/lamynus-core/src/changes.rs, crates/lamynus-app/src/session/contract.rs",
         "reuse": "ADD the pure diff and the observer host; publish from the existing commit sites",
         "api": [
             "pub enum Change { CurrentLayerChanged(Option<LayerId>), LayerOrderChanged, LayerCreated(LayerId),",
@@ -291,11 +291,11 @@ ITEMS = [
         ],
         "errors": ['Invalid("change document") — diff hai tài liệu khác nhau',
                    'Observer trả Err hoặc panic: bị gỡ, ghi một ObserverDiagnostic, các observer khác vẫn chạy'],
-        "tests": ["cargo test -p om9-core --test document_changes -> 6 passed",
-                  "cargo test -p om9-app --test document_contract l3_011 -> 4 passed"],
-        "symbols": [("crates/om9-core/src/changes.rs", ["Change", "ChangeBatch", "ChangeCause", "diff", "entity_changed (field-wise, no clone)"], "ADD"),
-                    ("crates/om9-app/src/session/contract.rs", ["DocumentObserver", "sync_published", "adopt_contract_state", "Arc baseline", "observer detach policy"], "ADD"),
-                    ("crates/om9-app/src/session.rs", ["Controller.published/changes/observers fields", "sync_published on Insert, Undo, Redo"], "EXTEND")],
+        "tests": ["cargo test -p lamynus-core --test document_changes -> 6 passed",
+                  "cargo test -p lamynus-app --test document_contract l3_011 -> 4 passed"],
+        "symbols": [("crates/lamynus-core/src/changes.rs", ["Change", "ChangeBatch", "ChangeCause", "diff", "entity_changed (field-wise, no clone)"], "ADD"),
+                    ("crates/lamynus-app/src/session/contract.rs", ["DocumentObserver", "sync_published", "adopt_contract_state", "Arc baseline", "observer detach policy"], "ADD"),
+                    ("crates/lamynus-app/src/session.rs", ["Controller.published/changes/observers fields", "sync_published on Insert, Undo, Redo"], "EXTEND")],
     },
     {
         "n": "012",
@@ -303,7 +303,7 @@ ITEMS = [
         "goal": "whole-scene vs selected-object snapshot boundaries",
         "positive": "Restore tái tạo đúng ID và bit hình học; Undo reset về mốc snapshot; scene dựng lại.",
         "negative": "Snapshot tài liệu khác/bị sửa/version lạ bị từ chối; restore khi đang chạy lệnh là Busy.",
-        "owner": "crates/om9-archive/src/snapshot.rs, crates/om9-app/src/session/contract.rs",
+        "owner": "crates/lamynus-archive/src/snapshot.rs, crates/lamynus-app/src/session/contract.rs",
         "reuse": "ADD a snapshot envelope over the existing container codec; no second codec",
         "api": [
             "pub struct DocumentSnapshot { /* format, version, document_id, epoch, sha256, payload */ }",
@@ -316,13 +316,13 @@ ITEMS = [
         ],
         "errors": ['Invalid("snapshot document")  — snapshot của tài liệu khác',
                    'Invalid("snapshot checksum")  — payload bị sửa/rút ngắn',
-                   'Unsupported("OM9 schema version; no implicit migration") — version lạ',
+                   'Unsupported("Lamynus schema version; no implicit migration") — version lạ',
                    'Busy                          — đang có lệnh chạy hoặc file operation'],
-        "tests": ["cargo test -p om9-archive --test document_snapshot -> 4 passed",
-                  "cargo test -p om9-app --test document_contract l3_012 -> 3 passed"],
-        "symbols": [("crates/om9-archive/src/snapshot.rs", ["DocumentSnapshot", "capture", "restore", "to_json/from_json", "unhex"], "ADD"),
-                    ("crates/om9-app/src/session/contract.rs", ["Controller::capture_snapshot", "Controller::restore_snapshot", "SnapshotOutcome"], "ADD"),
-                    ("crates/om9-archive/src/lib.rs", ["pub mod snapshot"], "EXTEND")],
+        "tests": ["cargo test -p lamynus-archive --test document_snapshot -> 4 passed",
+                  "cargo test -p lamynus-app --test document_contract l3_012 -> 3 passed"],
+        "symbols": [("crates/lamynus-archive/src/snapshot.rs", ["DocumentSnapshot", "capture", "restore", "to_json/from_json", "unhex"], "ADD"),
+                    ("crates/lamynus-app/src/session/contract.rs", ["Controller::capture_snapshot", "Controller::restore_snapshot", "SnapshotOutcome"], "ADD"),
+                    ("crates/lamynus-archive/src/lib.rs", ["pub mod snapshot"], "EXTEND")],
     },
     {
         "n": "013",
@@ -330,7 +330,7 @@ ITEMS = [
         "goal": "map source .3dm names, IDs and reported omissions",
         "positive": "Object nhập báo source name/sha256/native id/index/family/disposition; summary đếm đúng.",
         "negative": "Object tạo native không có provenance; thiếu một mắt bằng chứng thì None; namespace lạ là Missing.",
-        "owner": "crates/om9-core/src/provenance.rs",
+        "owner": "crates/lamynus-core/src/provenance.rs",
         "reuse": "ADD a read-only provenance query over the already-retained import metadata (no 3DM decision)",
         "api": [
             "pub struct Provenance { pub object, source, resource, source_name, source_sha256, archive_version,",
@@ -343,8 +343,8 @@ ITEMS = [
         ],
         "errors": ['Missing("import namespace") — namespace không tồn tại',
                    'Không lỗi khác: thiếu bằng chứng nguồn thì trả None, không gắn nhãn .3dm native nửa vời'],
-        "tests": ["cargo test -p om9-core --test provenance -> 5 passed (includes the 2000-object x 1000-record scale guard)"],
-        "symbols": [("crates/om9-core/src/provenance.rs", ["Provenance", "ImportSummary", "Document::provenance", "Document::has_source_proof", "Document::import_summary", "Document::namespace_summary", "accumulate"], "ADD")],
+        "tests": ["cargo test -p lamynus-core --test provenance -> 5 passed (includes the 2000-object x 1000-record scale guard)"],
+        "symbols": [("crates/lamynus-core/src/provenance.rs", ["Provenance", "ImportSummary", "Document::provenance", "Document::has_source_proof", "Document::import_summary", "Document::namespace_summary", "accumulate"], "ADD")],
     },
 ]
 
@@ -389,7 +389,7 @@ def api_markdown(row: dict) -> str:
 def crosswalk(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.source_crosswalk.v1",
+        "schema": "lamynus.m01.source_crosswalk.v1",
         "task_id": f"OM9-L4-01-03-{n}-01",
         "l3_id": f"OM9-L3-01-03-{n}",
         "l3_title": row["title"],
@@ -403,17 +403,17 @@ def crosswalk(row: dict) -> dict:
         "reuse_decision": row["reuse"].split()[0].strip("*"),
         "method": (
             "No QymCAD or OCCT source is copied for this L3. The document model, its records, the "
-            "transaction mutations and the tests are OM9-owned Rust; the audit below names the exact "
-            "existing OM9 symbols this L3 extends, so REUSE vs ADD is checkable against the checkout "
+            "transaction mutations and the tests are Lamynus-owned Rust; the audit below names the exact "
+            "existing Lamynus symbols this L3 extends, so REUSE vs ADD is checkable against the checkout "
             "without an upstream fork. The planning record's QymCAD anchors belong to other modules "
             "(viewport/render); they are not used here."
         ),
         "verified_utc": UTC,
-        "existing_om9_symbols": [
+        "existing_lamynus_symbols": [
             {"path": path, "symbols": symbols, "decision": decision}
             for path, symbols, decision in row["symbols"]
         ],
-        "om9_owner": row["owner"],
+        "lamynus_owner": row["owner"],
         "runtime_tests": row["tests"],
         "notes": row["reuse"],
     }
@@ -422,7 +422,7 @@ def crosswalk(row: dict) -> dict:
 def ui_review(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.ui-review.v1",
+        "schema": "lamynus.m01.ui-review.v1",
         "task_id": f"OM9-L4-01-03-{n}-05",
         "l3_id": f"OM9-L3-01-03-{n}",
         "title": row["title"],

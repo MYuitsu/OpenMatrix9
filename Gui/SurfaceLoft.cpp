@@ -85,15 +85,15 @@ TopoDS_Shape controlNet(const std::vector<TopoDS_Wire>& wires,bool closed,bool u
             for(int j=1;j<=nv;++j){const auto& p=poles(i,j);const double w=weights(i,j);
                 xyz.insert(xyz.end(),{p.X()*w,p.Y()*w,p.Z()*w});weightRows.insert(weightRows.end(),{w,0.,0.});}
             auto fit=[&](const std::vector<double>& rows){
-                if(!om9_surface_uniform_spline(rows.data(),nv,closed)){
-                    char message[2048]={};om9_spline_message(message,sizeof(message));throw std::runtime_error(message);}
-                if(om9_spline_pole_count()!=std::size_t(nv)||om9_spline_knot_count()!=std::size_t(nk))
+                if(!lamynus_surface_uniform_spline(rows.data(),nv,closed)){
+                    char message[2048]={};lamynus_spline_message(message,sizeof(message));throw std::runtime_error(message);}
+                if(lamynus_spline_pole_count()!=std::size_t(nv)||lamynus_spline_knot_count()!=std::size_t(nk))
                     throw std::runtime_error("Uniform returned inconsistent control net");
             };
             fit(xyz);std::vector<gp_Pnt> homogeneous;
-            for(int j=0;j<nv;++j)homogeneous.emplace_back(om9_spline_pole(j,0),om9_spline_pole(j,1),om9_spline_pole(j,2));
+            for(int j=0;j<nv;++j)homogeneous.emplace_back(lamynus_spline_pole(j,0),lamynus_spline_pole(j,1),lamynus_spline_pole(j,2));
             fit(weightRows);
-            for(int j=1;j<=nv;++j){const double w=om9_spline_pole(j-1,0);
+            for(int j=1;j<=nv;++j){const double w=lamynus_spline_pole(j-1,0);
                 if(!std::isfinite(w)||w<=1e-10)throw std::runtime_error("Uniform interpolation would create a nonpositive rational weight; use section Rebuild");
                 const auto& h=homogeneous[j-1];poles.SetValue(i,j,gp_Pnt(h.X()/w,h.Y()/w,h.Z()/w));weights.SetValue(i,j,w);}
         }
@@ -156,7 +156,7 @@ TopoDS_Shape developable(const std::vector<TopoDS_Wire>& wires) {
     return result;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 PyObject* advancedLoft(PyObject* wires,unsigned style,bool closed) {
     try {
         std::vector<TopoDS_Wire> profiles;

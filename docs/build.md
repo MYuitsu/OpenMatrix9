@@ -27,16 +27,16 @@ can write original or recolored bitmaps to the chosen output directory.
 ## FreeCAD integration
 
 Reuse the matching FreeCAD source/build SDK and configure only the standalone
-OM9 plugin on Windows. Requirements include Cargo, CMake, a supported C++23 compiler,
+Lamynus plugin on Windows. Requirements include Cargo, CMake, a supported C++23 compiler,
 the FreeCAD SDK, Qt6, Python and Open CASCADE dependencies.
-In the maintained workspace, use `build/build-om9-plugin.ps1` and
-`build/run-om9-plugin.ps1` from the FreeCAD workspace root; keep plugin outputs separate.
+In the maintained workspace, use `build/build-lamynus-plugin.ps1` and
+`build/run-lamynus-plugin.ps1` from the FreeCAD workspace root; keep plugin outputs separate.
 
 Standalone SDK configuration accepts these caller-provided paths:
 
 ```text
-cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFREECAD_SOURCE_DIR=<FreeCAD-source> -DFREECAD_SDK_BUILD=<matching-FreeCAD-build> -DFREECAD_DEPENDENCY_PREFIX=<dependency-prefix> -DOPENMATRIX9_RUNTIME_ROOT=<separate-plugin-runtime> -DOPENMATRIX9_RUNTIME_OUTPUT_DIR=<separate-plugin-runtime>/bin
-cmake --build build/native --target OpenMatrix9Gui
+cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFREECAD_SOURCE_DIR=<FreeCAD-source> -DFREECAD_SDK_BUILD=<matching-FreeCAD-build> -DFREECAD_DEPENDENCY_PREFIX=<dependency-prefix> -DLAMYNUS_RUNTIME_ROOT=<separate-plugin-runtime> -DLAMYNUS_RUNTIME_OUTPUT_DIR=<separate-plugin-runtime>/bin
+cmake --build build/native --target LamynusGui
 ```
 
 Use the compiler/toolchain environment that built the SDK. The standalone
@@ -66,8 +66,8 @@ Some 3DM integration tests require locally supplied models or native test
 generators. Private ring samples have been excluded from this public source;
 their tests are not evidence from a clean public checkout without such inputs.
 The native test CMake project enables ring/unmeshed sample tests only when the
-caller supplies `OM9_RING_FIXTURE`/`OM9_UNMESHED_FIXTURE`. The inventory stability
-macro requires `OM9_3DM_FIXTURE`; no private sample path is embedded.
+caller supplies `LAMYNUS_RING_FIXTURE`/`LAMYNUS_UNMESHED_FIXTURE`. The inventory stability
+macro requires `LAMYNUS_3DM_FIXTURE`; no private sample path is embedded.
 
 Before distributing binaries, review the complete dependency licenses and
 provide all required source and notices. The source audit does not do that work.

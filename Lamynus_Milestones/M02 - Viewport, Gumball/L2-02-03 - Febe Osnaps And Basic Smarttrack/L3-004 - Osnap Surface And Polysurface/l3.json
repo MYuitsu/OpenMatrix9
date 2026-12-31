@@ -1,0 +1,394 @@
+{
+  "level": "L3",
+  "id": "OM9-L3-02-03-004",
+  "milestone": "M02",
+  "parent_l2_id": "OM9-L2-02-03",
+  "title": "Osnap Surface And Polysurface",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "specification": {
+    "l3_id": "OM9-L3-02-03-004",
+    "capability_id": "cap.02-03.osnap-surface-and-polysurface",
+    "stable_owner_key": "OM9-L2-02-03/osnap-surface-and-polysurface",
+    "title": "Osnap Surface And Polysurface",
+    "slug": "osnap-surface-and-polysurface",
+    "module_id": "OM9-L2-02-03",
+    "tag": "febe",
+    "implementation_role": "interactive_feature",
+    "milestone_id": "M02",
+    "target_milestone": "M02",
+    "delivery": "mainline",
+    "origin_source_taxonomy": "02-rhino5",
+    "goal": "surface nearest point and eligible face snapping",
+    "owner_rule": "This L3 exclusively owns the described capability within its parent L2; any other menu/panel calls it through the parent service contract.",
+    "parent_scope": "End/Mid/Cen/Near/Point/Int/Tan/Perp/Quad và SmartTrack cơ bản.",
+    "parent_exclusions": "Không tạo picking engine thứ hai; GUI toggle Matrix thuộc 03.",
+    "depends_on_module_ids": [
+      "OM9-L2-02-02",
+      "OM9-L2-01-07"
+    ],
+    "reuses_or_dispatches_to_module_ids": [],
+    "downstream_consumers": [],
+    "origin_manual_refs": [
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          37,
+          40
+        ],
+        "pdf_pages_1based": [
+          45,
+          48
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          57,
+          62
+        ],
+        "pdf_pages_1based": [
+          67,
+          72
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_command": null,
+    "api_contract": {
+      "state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+      "input": "Typed command/document/geometry data and any selection or builder parameters required by this feature.",
+      "output": "Validated operation result and observable document changes; never silently claim success.",
+      "edge_cases": "Invalid/empty geometry, cancellation and tolerance/pathological input must be handled explicitly.",
+      "integration": "Register one capability owner; adapters dispatch to owning kernel/domain service."
+    },
+    "acceptance_tests_auto": [
+      "Automated: valid input exercises “Osnap Surface And Polysurface” without panic, leaked handle or stale scene reference.",
+      "Automated: invalid, empty, or degenerate input yields an explicit error and leaves document state consistent.",
+      "Automated: geometry fixture checks BRep validity/tolerance/closedness or documented intentional open output."
+    ],
+    "acceptance_tests_manual": [
+      "Manual gate M02: run Lamynus UI; perform “Osnap Surface And Polysurface”; observe preview/feedback and commit/cancel behavior.",
+      "A visible failure/warning must be shown for unsupported input; the command must never silently do nothing."
+    ],
+    "requires_manual_test": true,
+    "manual_test_gate": "M02-UI",
+    "invariants": [
+      "No `90-after` dependency for any M01–M09 deliverable.",
+      "No implementation may be assumed from QymCAD until source paths are checked.",
+      "Existing document IDs/layer flags/units/history remain consistent after operation.",
+      "No separate OCCT operation should be coded inside a Matrix toolbar/menu adapter."
+    ],
+    "qymcad_source_paths_verified": [],
+    "reuse_decision": "UNDETERMINED_PENDING_SOURCE_AUDIT",
+    "execution_stage": "E03",
+    "planning_risk": "MEDIUM",
+    "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
+  },
+  "execution_design": {
+    "l3_id": "OM9-L3-02-03-004",
+    "title": "Osnap Surface And Polysurface",
+    "owner_module_id": "OM9-L2-02-03",
+    "tag": "febe",
+    "risk": "CRITICAL",
+    "mini_gate_id": "G02-B",
+    "execution_stage": "E03",
+    "positive_case": "Đối với mặt phẳng BRep, nearest point nằm trên trimmed face và normal đúng",
+    "negative_case": "Điểm gần ngoài trim/face invalid không snap lên phần mặt bị cắt",
+    "algorithm_hint": "Dùng BRep closest projection/trim classification; NURBS M03 có gate mở rộng riêng",
+    "manual_refs_inherited_not_precise": [
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          37,
+          40
+        ],
+        "pdf_pages_1based": [
+          45,
+          48
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          57,
+          62
+        ],
+        "pdf_pages_1based": [
+          67,
+          72
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_anchors": [
+      {
+        "path": "crates/qymcad-pick/src/infer.rs",
+        "purpose": "snap inference",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/infer.rs",
+        "blob_sha": "f72416780901cd46f897a1c586ed8f684143561f",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-pick/src/body_hits.rs",
+        "purpose": "edge/face candidates",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/body_hits.rs",
+        "blob_sha": "1e1c79df869909d157021396578a551c0d955a89",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-core/src/refs.rs",
+        "purpose": "stable topology references",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-core/src/refs.rs",
+        "blob_sha": "1de4b60ad153267ac98b46330b8880da1ce90485",
+        "review_state": "CONTENT_READ"
+      }
+    ],
+    "depends_on_l3_ids": [
+      "OM9-L3-01-07-003",
+      "OM9-L3-02-03-001"
+    ],
+    "deferred_integration": {
+      "stage": "M03",
+      "scope": "NURBS/trimmed high-order surfaces",
+      "m02_exit": "REGISTERED_DISABLED_OR_CORE_READY",
+      "mandatory_for_m02_mvp": false
+    },
+    "l4_task_ids": [
+      "OM9-L4-02-03-004-01",
+      "OM9-L4-02-03-004-02",
+      "OM9-L4-02-03-004-03",
+      "OM9-L4-02-03-004-04",
+      "OM9-L4-02-03-004-05",
+      "OM9-L4-02-03-004-06"
+    ],
+    "l4_count": 6,
+    "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-pick/src/infer.rs: infer_hints, snap_infer_glyph; qymcad-core/src/refs.rs: Query, Cardinality"
+  },
+  "task_ids": [
+    "OM9-L4-02-03-004-01",
+    "OM9-L4-02-03-004-02",
+    "OM9-L4-02-03-004-03",
+    "OM9-L4-02-03-004-04",
+    "OM9-L4-02-03-004-05",
+    "OM9-L4-02-03-004-06"
+  ],
+  "children_l4": [
+    {
+      "id": "OM9-L4-02-03-004-01",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-01 - Source Audit/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-004-02",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-02 - API Contract and Test Design/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-004-03",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-03 - Implementation/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-004-04",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-04 - Integration/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-004-05",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-05 - Regression and Stress Test/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-004-06",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-004 - Osnap Surface And Polysurface/L4-06 - Acceptance Test/l4.json"
+    }
+  ],
+  "proposed_fixture": {
+    "fixture_id": "G02-B-02-03-004",
+    "l3_id": "OM9-L3-02-03-004",
+    "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
+    "positive": {
+      "setup": "Đối với mặt phẳng BRep, nearest point nằm trên trimmed face và normal đúng",
+      "expected_kind": "geometry_or_state_contract",
+      "comparison": "exact_or_near_after_M01_tolerance_is_resolved"
+    },
+    "negative": {
+      "setup": "Điểm gần ngoài trim/face invalid không snap lên phần mặt bị cắt",
+      "expected_kind": "typed_error_or_unchanged_state"
+    },
+    "algorithm_and_coverage": "Dùng BRep closest projection/trim classification; NURBS M03 có gate mở rộng riêng",
+    "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
+  },
+  "runtime_implementation": {
+    "native_v7_surface_snap_and_resave_2026_11_19": {
+      "status": "WINDOWS_EGUI_NATIVE_V7_SURFACE_SAVE_REOPEN_VALIDATED",
+      "scope": "An authored native Sphere reopens from v7 with nonuniform placement, and both viewport display modes commit the exact Surface preview. Undo and Redo preserve source identity. Worker-backed Save As and Open preserve the NativeBrep and new Line.",
+      "tests": ["lamynus-app osnap_ui::native_v7_surface_snap_survives_save_as_and_reopen"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#surface-snap-on-a-native-sphere-reopened-from-v7"]
+    },
+    "target_command_history_2026_11_18": {
+      "date": "2026-11-18",
+      "scope": "Surface and Polysurface keep their prompts and accepted target in CMD. The standard Windows application retains an explicit Sphere miss and a wrong-type Sphere selection before the successful Box pick. Live Line endpoints lie on the Sphere and top of the Box, with one Undo entry for each Line.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#between-and-surface-targets-in-command-history"]
+    },
+    "windows_right_button_on_surface_2026_11_18": {
+      "date": "2026-11-18",
+      "scope": "Desktop mouse replay on the standard Windows build held a radius-5 sphere target across both Line endpoints. An intervening miss preserved the endpoint prompt, and the two accepted points were within 1e-13 mm of the source sphere. Human M02-UI review remains pending.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#windows-right-button-on-surface-on-the-standard-build"]
+    },
+    "sphere_surface_pointer_buttons_2026_11_18": {
+      "date": "2026-11-18",
+      "scope": "Egui pointer replay exercises the On Surface icon with left and right buttons on an exact radius-5 sphere. Left releases the target after one point, right constrains the second point and retries after a miss. The user confirmed the physical left-button test, and live readback placed the start on the radius-5 sphere and the end on the CPlane. Physical right-button review remains open.",
+      "tests": ["lamynus-app chrome_actions::on_surface_icon_buttons_control_how_many_line_points_snap_to_a_sphere"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#on-surface-pointer-replay-in-egui"]
+    },
+    "windows_polysurface_pointer_2026_11_18": {
+      "date": "2026-11-18",
+      "scope": "On the standard Windows build, left-click On Polysurface on a 10 mm Box constrained only the Line start. Right-click constrained both endpoints and a miss outside the Box kept the endpoint prompt for retry. Live readback confirmed both Lines and one Undo entry per Line. Human M02-UI review remains open.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#windows-pointer-replay-for-surface-target-modes"]
+    },
+    "surface_snap_trim_1024_2026_11_13": "Tested reopened plane and cylinder trims through 1024 edges snap to material rather than holes; simulated Line/Undo/Redo passed. Arbitrary trim and actual desktop unverified. Evidence: docs/validation/2026-11-13-large-trim-support.md#surface-snap-on-1024-edge-trim-material",
+    "curved_fallback_occlusion_2026_11_13": "Tested reopened affine cylinder allows Surface Snap to a rear plane through an excluded front region or hole, then Line and Undo/Redo, in simulated Wireframe/Shaded; front material and near-hole-edge cases block. Numerical/geometry scope, desktop and native peak remain open. Evidence: docs/validation/2026-11-13-fallback-source-selection.md#viewport-line-through-the-curved-hole",
+    "planar_fallback_grazing_ray_guard_2026_11_13": {
+      "status": "SCOPED_GRAZING_RAY_GUARDED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#grazing-ray-guard",
+      "scope": "A nearly parallel ray no longer clears fallback occlusion in the tested identity and scale/shear fixtures; ordinary, near-boundary and simulated pressure checks and 26 osnap UI tests pass.",
+      "remaining": "Global floating-point accuracy, other geometry, desktop, latency and native peak remain open."
+    },
+    "planar_fallback_shaded_snap_2026_11_13": {
+      "status": "SCOPED_PLANAR_FALLBACK_OCCLUSION_REFINED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#shaded-fallback-outside-a-verified-planar-outer-bound",
+      "scope": "A verified affine plane can clear fallback occlusion when its source ray is well outside its outer UV bound; near/inside and memory-denied cases remain blocked. Egui document/Redo, identity and scale/shear proof, other occluder, 26 osnap UI, seven broad-phase and scene suite passed.",
+      "remaining": "Curved and periodic fallback, global numerical proof, desktop, latency and native peak remain open."
+    },
+    "surface_snap_behind_fallback_2026_11_12": {
+      "status": "SCOPED_WIREFRAME_SNAP_BEHIND_FALLBACK_PASSED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#surface-snap-candidates-behind-fallback",
+      "scope": "Unverified fallback is skipped as a snap candidate; egui fixture reaches a valid rear surface in Wireframe, retains conservative Shaded occlusion and preserves document and Redo. osnap_ui 26, broad-phase 7 and full scene suite passed.",
+      "remaining": "Source-aware Shaded occlusion, broader topology and desktop remain open."
+    },
+    "date": "2026-10-22",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "standalone Rust Lamynus",
+    "scope": "The BRep display tessellation is ray-hit nearest-first; the hit point and triangle normal form the surface candidate, so only trimmed display faces can snap.",
+    "evidence": [
+      "implementation/design/M02/OM9-L3-02-03-004/api.md",
+      "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-03-implementation.json",
+      "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-04-integration.json",
+      "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-05-regression.json",
+      "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-06-acceptance.md"
+    ],
+    "tests": [
+      "lamynus-app osnap BRep: 1 passed",
+      "lamynus-scene osnap: 11 passed"
+    ],
+    "human_approval": null,
+    "remaining": [
+      "Manual M02-UI review pending; no human sign-off is claimed."
+    ],
+    "standalone_verification_2026_10_22": {
+      "date": "2026-10-22",
+      "status": "AUTOMATED_TARGET_VALIDATED",
+      "manual_gate": "M02-UI",
+      "design": "implementation/design/M02/OM9-L3-02-03-004/api.md",
+      "fixtures": [
+        "implementation/fixtures/M02/OM9-L3-02-03-004/positive.json",
+        "implementation/fixtures/M02/OM9-L3-02-03-004/negative.json"
+      ],
+      "evidence": [
+        "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-03-implementation.json",
+        "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-04-integration.json",
+        "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-05-regression.json",
+        "implementation/evidence/M02/OM9-L3-02-03-004/OM9-L4-02-03-004-06-acceptance.md"
+      ],
+      "acceptance": "A ray through a planar box face returns an on-face point and the face normal; a ray outside the trimmed face produces no surface snap."
+    },
+    "trim_aware_surface_snap_2026_11_12": {
+      "status": "SCOPED_TRIM_AWARE_SURFACE_SNAP_PASSED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#trim-aware-surface-snap-source-refinement",
+      "scope": "Source ray UV hits are ordered and classified against validated trim with source evaluation, boundary ambiguity refusal and managed scratch admission. Reopened cylinder skips front hole and snaps to rear; simulated pressure and worker retry pass. UI 22, BRep 1, Surface Snap lib 7, kernel surface 14 and core UV 1 tests pass; no-default check, debug build and source audit pass.",
+      "limitations": "Boundary floating-point screen is not an interval proof, native memory peak not bounded, other seam, placement, topology, desktop and physical RAM remain unverified. Fallback display still shows full source but snap is refused. Plan A open; B deferred."
+    },
+    "trim_closed_seam_snap_2026_11_12": {
+      "status": "SCOPED_CLOSED_SEAM_SNAP_PASSED",
+      "evidence": "docs/validation/2026-11-12-trimmed-surface-scene-gap.md#surface-snap-at-a-certified-closed-seam",
+      "scope": "Certified full-seam trimmed cylinder snaps at the exact seam after save/reopen for identity and translation; true outer boundary, near-but-not-exact seam and holes close to seam are not certified by the helper. Surface Snap lib 8, UI 23, BRep snap 1 passed; debug build and source audit passed.",
+      "limitations": "Other periodic seam topologies, near-degenerate cases, general placement, physical desktop and native peak remain unverified. Plan A open; B deferred."
+    },
+    "parallel_view_snap_2026_11_12": {
+      "status": "SCOPED_PARALLEL_VIEW_SNAP_PASSED",
+      "evidence": "docs/validation/2026-11-12-parallel-view-osnap.md",
+      "limitations": "Headless Surface and Endpoint fixtures only; other commands, cameras and desktop unverified."
+    },
+    "circular_hole_product_path_2026_11_13": {
+      "status": "ONE_CONTROLLER_FIXTURE_PASSED",
+      "scope": "Authored drilled block refines one material point and refuses a candidate with a manipulated hole cursor.",
+      "remaining": "Actual desktop, arbitrary holes and whole-display verification remain open.",
+      "evidence": "docs/validation/2026-11-13-small-trim-hole-witness.md#surface-snap-product-path-distinction"
+    },
+    "standalone_verification_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "The persistent Polysurface prompt tolerates separate Enter press and release frames. The box rejects an interior point, accepts exact points on opposed faces, and cancels pending work if the target is deleted.",
+      "tests": ["lamynus-app snap_panel_modes::typed_persistent_polysurface_points_survive_enter_release"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md"]
+    },
+    "deferred_surface_click_release_and_focus_loss_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "A Looking Down click queues a Surface one-shot on a sphere. Enter release preserves the click and accepts the exact pole. Window focus loss drops the old click and leaves the one-shot available for retry.",
+      "tests": ["lamynus-app snap_panel_modes::deferred_surface_click_ignores_key_release_and_cancels_on_window_focus_loss"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#deferred-surface-click-release-and-focus-loss-on-2026-11-18"]
+    },
+    "persistent_surface_same_archive_reopen_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "A persistent planar On Surface target remains active after Line completes. File > Open reloads the same source ID under a new session and clears the constraint. A fresh Line then accepts two typed points outside the old target plane.",
+      "tests": ["lamynus-app chrome_actions::reopening_the_same_archive_drops_the_persistent_surface_target"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#persistent-surface-target-and-same-archive-reopen-on-2026-11-18"]
+    },
+    "deferred_polysurface_target_focus_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "A right-click persistent Polysurface constraint resolves a deferred viewport pick on a native box and gives CMD focus for coordinate entry. Two typed points on opposed faces produce the expected Line in one Undo entry.",
+      "tests": ["lamynus-app chrome_actions::deferred_polysurface_target_pick_focuses_the_typed_point_prompt"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#deferred-polysurface-target-keyboard-focus-on-2026-11-18"]
+    },
+    "project_surface_cross_view_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "The Side View On Surface path verifies Project against the selected face and the CPlane captured in Looking Down. The Line commits the on-face projection and reports a specific refusal for the off-face case.",
+      "tests": ["lamynus-app snap_panel_modes::project_on_surface_checks_captured_plane_before_committing_side_view_pick"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md"]
+    },
+    "sdk_surface_scene_publication_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "Moving the sphere publishes a new scene and releases queued SDK Surface work before another plugin invocation. A fresh query misses the old cursor, and Undo restores the exact hit and its source identity.",
+      "tests": ["lamynus-app plugin_native::native_plugin_surface_pending_is_invalidated_by_source_move"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#sdk-surface-cancellation-on-scene-publication-2026-11-18"]
+    },
+    "trimmed_boolean_v6_surface_2026_11_18": {
+      "status": "PACKAGED_WORKER_AND_EGUI_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "Application Save As and Open round-trip a Boolean Difference result in v6 with the packaged worker. The restored source ID and sphere face supply the expected Surface marker and identical Line start, with one Undo and Redo.",
+      "tests": ["lamynus-app snap_panel_modes::reopened_boolean_brep_surface_override_commits_source_face"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#trimmed-brep-surface-snap-after-application-save-as-and-open"]
+    },
+    "snaps_menu_audit_2026_11_17": {
+      "date": "2026-11-17",
+      "status": "STATIC_AUDIT_GAPS_OPEN_IMPLEMENTATION_NOT_STARTED",
+      "plan": "docs/plans/2026-11-17-snaps-menu-gap-plan.md",
+      "receipt": "docs/validation/2026-11-17-snaps-menu-audit.json",
+      "gap_ids": [
+        "G04",
+        "G07"
+      ],
+      "current_complete_menu_acceptance": false,
+      "tests_this_audit": "NOT_RUN_USER_DEFERRED_TO_FINAL_P07",
+      "historical_evidence_preserved": true,
+      "human_gate_promoted": false,
+      "qualification": "Historical technical_scope_complete is limited to its recorded fixtures; it is not current whole-menu acceptance"
+    }
+  }
+}

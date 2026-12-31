@@ -2,7 +2,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 import os, json, traceback
 from pathlib import Path
 from PySide6 import QtCore, QtWidgets, QtGui, QtTest
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[]}
 def check(name, value):
     result['checks'].append({'name':name,'passed':bool(value)})
@@ -10,14 +10,14 @@ def check(name, value):
     if not value: raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         result['module'] = str(Path(native.__file__).resolve())
         doc=App.newDocument('ThreeDmTest');doc.UndoMode=1
         obj=doc.addObject('Part::Feature','Box');obj.Shape=Part.makeBox(10,10,10)
         obj.Label='Jewelry α';obj.Placement.Base=App.Vector(20,0,0)
-        obj.addProperty('App::PropertyString','OM9LayerPath');obj.OM9LayerPath='Metal::Gold'
+        obj.addProperty('App::PropertyString','LamynusLayerPath');obj.LamynusLayerPath='Metal::Gold'
         doc.recompute()
         target=out/'test.3dm';ThreeDm.export_file(target,[obj])
         check('Rhino 5 header',b'5' in target.read_bytes()[:32])
@@ -31,14 +31,14 @@ def run():
         measured=native.measure3dmBrep(str(measured_brep))
         check('adaptive CAD metrics',abs(measured['volume']-1000)<1e-7 and abs(measured['area']-600)<1e-7)
         check('world placement',abs(shape.BoundBox.XMin-20)<1e-6)
-        check('name and layer',imported[0].Label=='Jewelry α' and imported[0].OM9LayerPath=='Metal::Gold')
+        check('name and layer',imported[0].Label=='Jewelry α' and imported[0].LamynusLayerPath=='Metal::Gold')
         doc.undo();check('single Undo removes import',len(doc.Objects)==1)
         doc.redo();check('Redo restores import',len(doc.Objects)>1)
         before=target.read_bytes()
         try:ThreeDm.export_file(target,[doc.addObject('App::FeaturePython','Unsupported')])
         except Exception:pass
         check('failed export preserves target',target.read_bytes()==before)
-        fixtures=Path(os.environ.get('TEMP','C:/Users/nguye/AppData/Local/Temp'))/'om9-3dm-native'
+        fixtures=Path(os.environ.get('TEMP','C:/Users/nguye/AppData/Local/Temp'))/'lamynus-3dm-native'
         line=ThreeDm.import_file(fixtures/'inch.3dm',doc)[0]
         check('inch units normalize to mm',abs(line.Shape.Length-25.4)<1e-7)
         count=len(doc.Objects)
@@ -47,7 +47,7 @@ def run():
         check('failed import leaves document unchanged',len(doc.Objects)==count)
         doc.saveAs(str(out/'test.FCStd'))
         name=doc.Name;App.closeDocument(name);doc=App.openDocument(str(out/'test.FCStd'))
-        check('FCStd reload geometry and metadata',any(getattr(o,'OM9LayerPath','')=='Metal::Gold' and o.Shape.isValid() for o in doc.Objects))
+        check('FCStd reload geometry and metadata',any(getattr(o,'LamynusLayerPath','')=='Metal::Gold' and o.Shape.isValid() for o in doc.Objects))
         import Mesh
         mesh=doc.addObject('Mesh::Feature','TranslatedMesh');mesh.Mesh=Mesh.Mesh([[App.Vector(0,0,0),App.Vector(1,0,0),App.Vector(0,1,0)]])
         mesh.Placement.Base=App.Vector(30,0,0);doc.recompute()
@@ -64,12 +64,12 @@ def run():
         except RuntimeError:pass
         check('unsupported input leaves document unchanged',len(doc.Objects)==before)
         metadata=ThreeDm.import_file(fixtures/'box.3dm',doc)[0]
-        check('hidden and locked object metadata',not metadata.ViewObject.Visibility and metadata.OM9Locked and not metadata.ViewObject.Selectable)
+        check('hidden and locked object metadata',not metadata.ViewObject.Visibility and metadata.LamynusLocked and not metadata.ViewObject.Selectable)
         metadata.ViewObject.ShapeColor=(0.0,1.0,0.0)
         color_target=out/'color.3dm';ThreeDm.export_file(color_target,[metadata]);color_copy=ThreeDm.import_file(color_target,doc)[0]
-        check('export honors edited object color',tuple(color_copy.OM9Color[:3])==(0.0,1.0,0.0))
+        check('export honors edited object color',tuple(color_copy.LamynusColor[:3])==(0.0,1.0,0.0))
         nested=ThreeDm.import_file(fixtures/'nested.3dm',doc)[0]
-        check('parent layer hides and locks objects',not nested.ViewObject.Visibility and nested.OM9Locked)
+        check('parent layer hides and locks objects',not nested.ViewObject.Visibility and nested.LamynusLocked)
         wire=doc.addObject('Part::Feature','Polyline');wire.Shape=Part.makePolygon([App.Vector(0,0,0),App.Vector(3,0,0),App.Vector(3,4,0)])
         wire_target=out/'wire.3dm';ThreeDm.export_file(wire_target,[wire]);wire_copy=ThreeDm.import_file(wire_target,doc)[0]
         check('polyline length preserved',abs(wire_copy.Shape.Length-7)<1e-6)
@@ -143,13 +143,13 @@ def run():
         check('menu command imports geometry',len(doc.Objects)>before)
         Gui.Selection.clearSelection();Gui.Selection.addSelection(doc.Objects[0])
         command_target=out/'cmd.3dm';QtCore.QTimer.singleShot(100,lambda:choose(command_target))
-        field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
-        field.setFocus();cursor=field.textCursor();cursor.setPosition(int(field.property('om9InputStart')));cursor.movePosition(QtGui.QTextCursor.End,QtGui.QTextCursor.KeepAnchor);cursor.insertText('Export3dm');field.setTextCursor(cursor);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return)
+        field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
+        field.setFocus();cursor=field.textCursor();cursor.setPosition(int(field.property('lamynusInputStart')));cursor.movePosition(QtGui.QTextCursor.End,QtGui.QTextCursor.KeepAnchor);cursor.insertText('Export3dm');field.setTextCursor(cursor);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return)
         check('CMD export writes Rhino 5',command_target.exists() and b'5' in command_target.read_bytes()[:32])
         overwrite_target=out/'overwrite.3dm';overwrite_target.write_bytes(b'previous file')
         QtCore.QTimer.singleShot(100,lambda:choose(out/'overwrite',True));Gui.runCommand('Export3dm')
         check('extension resolves before overwrite confirmation',result.get('overwrite_confirmation_seen',False) and overwrite_target.read_bytes()==b'previous file')
-        def history():return [b.property('om9Command') for b in Gui.getMainWindow().findChildren(QtWidgets.QToolButton) if b.objectName().startswith('OM9History')]
+        def history():return [b.property('lamynusCommand') for b in Gui.getMainWindow().findChildren(QtWidgets.QToolButton) if b.objectName().startswith('LamynusHistory')]
         loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(250,loop.quit);loop.exec()
         previous=history();before=len(doc.Objects);QtCore.QTimer.singleShot(100,lambda:choose(None));Gui.runCommand('Import3dm')
         check('cancel leaves document unchanged',len(doc.Objects)==before)

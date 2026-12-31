@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::core_objects::{Registry, Stamp};
-use openmatrix9_rust::geometry_contract::*;
-use openmatrix9_rust::modeling_exchange::{GeometryKind, capabilities};
+use lamynus_rust::core_objects::{Registry, Stamp};
+use lamynus_rust::geometry_contract::*;
+use lamynus_rust::modeling_exchange::{GeometryKind, capabilities};
 
 fn reference() -> GeometryRef {
     GeometryRef {

@@ -7,7 +7,7 @@ use crate::discrete_snapshot::{self as model,Geometry};
 #[derive(Clone,Copy)]
 pub struct Input {pub representation:u32,pub reserved:u32,pub points:*const [f64;3],pub point_count:usize,pub faces:*const [u64;3],pub face_count:usize}
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_discrete_counts(kind:u32,points:usize,faces:usize)->u32{u32::from(!model::counts_allowed(kind,points,faces))}
+pub extern "C" fn lamynus_discrete_counts(kind:u32,points:usize,faces:usize)->u32{u32::from(!model::counts_allowed(kind,points,faces))}
 fn valid<T>(p:*const T,n:usize)->bool {
     if n==0{return p.is_null()||(p as usize)%std::mem::align_of::<T>()==0;}
     !p.is_null()&&(p as usize)%std::mem::align_of::<T>()==0
@@ -16,7 +16,7 @@ fn valid<T>(p:*const T,n:usize)->bool {
 /// # Safety
 /// Live initialized immutable inputs and nonoverlapping writable output required.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_discrete_json(input:Input,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_discrete_json(input:Input,output:*mut u8,capacity:usize)->JsonSummary {
     let error=|status|JsonSummary{status,..Default::default()};
     if !output_valid(output,capacity){return error(1002);}
     if input.reserved!=0||!model::counts_allowed(input.representation,input.point_count,input.face_count)

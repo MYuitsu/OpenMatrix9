@@ -1,4 +1,4 @@
-# Rút ngắn đường dẫn OM9_Milestones (MAX_PATH)
+# Rút ngắn đường dẫn Lamynus_Milestones (MAX_PATH)
 
 ```json
 {
@@ -15,7 +15,7 @@
  "inner_dirs_renamed": 0,
  "modules_renamed": 6,
  "modules_blocked": {
-  "M03 - Curve, Surface, Solid and 3DM Exchange": "[WinError 5] Access is denied: 'H:\\\\OpenMatrix9\\\\OM9_Milestones\\\\M03 - Curve, Surface, Solid and 3DM Exchange' -> 'H:\\\\OpenMatrix9\\\\OM9_Milestones\\\\M03 - Geometry 3DM'"
+  "M03 - Curve, Surface, Solid and 3DM Exchange": "[WinError 5] Access is denied: 'H:\\\\Lamynus\\\\Lamynus_Milestones\\\\M03 - Curve, Surface, Solid and 3DM Exchange' -> 'H:\\\\Lamynus\\\\Lamynus_Milestones\\\\M03 - Geometry 3DM'"
  },
  "files_rewritten": 0,
  "json_parse_errors": [],
@@ -27,7 +27,7 @@
  "references_dangling_before": 1,
  "references_dangling_after": 1,
  "dangling_examples_after": [
-  "docs\\openmatrix9-progress.json -> M08 - Jewelry Modeling/reference/m08-l4/: 8 tài liệu gói (manifest JSON/CSV, packaging report, self review, release gate, Luna handoff, README"
+  "docs\\lamynus-progress.json -> M08 - Jewelry Modeling/reference/m08-l4/: 8 tài liệu gói (manifest JSON/CSV, packaging report, self review, release gate, Luna handoff, README"
  ],
  "ledger_json_ok": true
 }

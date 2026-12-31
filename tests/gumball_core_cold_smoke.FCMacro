@@ -5,15 +5,15 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
 sys.path.insert(0,str(Path(__file__).parent))
 from gumball_fixture import durable_facts
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);warm=Path(os.environ['OM9_GUMBALL_WARM']);report={'checks':[],'feature_ids':['OM9-INFO-020']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);warm=Path(os.environ['LAMYNUS_GUMBALL_WARM']);report={'checks':[],'feature_ids':['OM9-INFO-020']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm
+        import LamynusGui as native,ThreeDm
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench');expected=json.loads((warm/'expected.json').read_text());doc=App.openDocument(str(warm/'gumball.FCStd'))
+        Gui.activateWorkbench('LamynusWorkbench');expected=json.loads((warm/'expected.json').read_text());doc=App.openDocument(str(warm/'gumball.FCStd'))
         for facts in expected['objects']:
             obj=doc.getObject(facts['name']);observed=durable_facts(obj);report.setdefault('observed',[]).append(observed)
             check(facts['name']+' cold native geometry ownership and provenance',observed==facts)

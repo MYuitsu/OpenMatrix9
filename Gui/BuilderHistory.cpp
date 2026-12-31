@@ -36,18 +36,18 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-extern "C" bool om9_builder_recipe_plan(const char*,const double*,const double*,bool,double*);
-extern "C" bool om9_builder_shapes_compatible(const char*,const char*);
-extern "C" bool om9_builder_feature_id_valid(const char*);
-extern "C" bool om9_builder_replay_budget(std::size_t,std::size_t,std::size_t);
-extern "C" bool om9_native_builder_counts(std::size_t,std::size_t,std::size_t);
-extern "C" unsigned om9_native_builder_capability(unsigned,unsigned,const unsigned char*,std::size_t,const unsigned char*,std::size_t,std::size_t,std::size_t,std::size_t,unsigned,const double*,std::size_t);
-extern "C" unsigned om9_native_cad_result_admit(unsigned,unsigned,unsigned);
-extern "C" unsigned om9_builder_attributes_validate(const unsigned char*,std::size_t,std::size_t);
-extern "C" std::size_t om9_prepared_result_limit();
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::BuilderRecord,App::DocumentObject)
-PROPERTY_SOURCE(OpenMatrix9Gui::BuilderOutput,Part::Feature)
+extern "C" bool lamynus_builder_recipe_plan(const char*,const double*,const double*,bool,double*);
+extern "C" bool lamynus_builder_shapes_compatible(const char*,const char*);
+extern "C" bool lamynus_builder_feature_id_valid(const char*);
+extern "C" bool lamynus_builder_replay_budget(std::size_t,std::size_t,std::size_t);
+extern "C" bool lamynus_native_builder_counts(std::size_t,std::size_t,std::size_t);
+extern "C" unsigned lamynus_native_builder_capability(unsigned,unsigned,const unsigned char*,std::size_t,const unsigned char*,std::size_t,std::size_t,std::size_t,std::size_t,unsigned,const double*,std::size_t);
+extern "C" unsigned lamynus_native_cad_result_admit(unsigned,unsigned,unsigned);
+extern "C" unsigned lamynus_builder_attributes_validate(const unsigned char*,std::size_t,std::size_t);
+extern "C" std::size_t lamynus_prepared_result_limit();
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::BuilderRecord,App::DocumentObject)
+PROPERTY_SOURCE(LamynusGui::BuilderOutput,Part::Feature)
 namespace {
 struct Guard {bool& f;bool old;explicit Guard(bool& f):f(f),old(f){f=true;}~Guard(){f=old;}};
 // Synchronous borrowed property/argument buffers. Neither callbacks nor pointers
@@ -63,9 +63,9 @@ std::string diagnostic(const std::string& message,const std::string& identity,co
         if(message.starts_with(std::string(code)+":"))return message;
     return std::string(fallback)+": Builder input "+identity+": "+message;
 }
-BuilderRequest request(const BuilderRecord& r){return {r.OM9FeatureId.getStrValue(),r.Parameters.getStrValue(),r.ScaleToGem.getValue()};}
+BuilderRequest request(const BuilderRecord& r){return {r.LamynusFeatureId.getStrValue(),r.Parameters.getStrValue(),r.ScaleToGem.getValue()};}
 void admission(const BuilderRequest& r,unsigned representation,const std::string& identity,unsigned stage=2,const double* dimensions=nullptr){
-    const auto status=om9_native_builder_capability(representation,stage,
+    const auto status=lamynus_native_builder_capability(representation,stage,
         reinterpret_cast<const unsigned char*>(r.id.data()),r.id.size(),
         reinterpret_cast<const unsigned char*>(r.raw.data()),r.raw.size(),r.records,r.templates,r.targets,r.scale?1U:0U,dimensions,dimensions?6:0);
     if(status==4)return;
@@ -99,17 +99,17 @@ bool guarded(const App::DocumentObject* o){return o->isRestoring()||o->isRemovin
 void live(const App::DocumentObject* o){if(!qApp||QThread::currentThread()!=qApp->thread())throw failure("KernelFailure","native call","GUI thread required");if(!o||!o->getDocument()||o->isRemoving()||!o->getDocument()->containsObject(o))throw failure("StaleGeometry","native object","object was deleted or is not in its document");}
 void editable(App::DocumentObject* o){live(o);auto* doc=o->getDocument();auto* app=Gui::Application::Instance;auto* gui=app?app->activeDocument():nullptr;if(doc!=App::GetApplication().getActiveDocument()||!gui||gui->getInEdit()||gui->isAboutToClose()||!Gui::Control().isAllowedAlterDocument(doc))throw std::runtime_error("The active Builder project is not editable");}
 Part::Feature* gemFeature(App::DocumentObject* gem,const BuilderRequest* r=nullptr){live(gem);const std::string identity=gem->getNameInDocument();auto* f=dynamic_cast<Part::Feature*>(gem);if(!f){if(r)admission(*r,gem->getPropertyByName("Mesh")?8U:gem->getPropertyByName("Points")?9U:gem->isDerivedFrom(Base::Type::fromName("App::Link"))?10U:gem->getPropertyByName("Group")?11U:0U,identity);throw failure("UnsupportedRepresentation",identity,"native Part geometry required");}const auto& shape=f->Shape.getShape();if(shape.isNull())throw failure("StaleGeometry",identity,"native shape is null");if(r)admission(*r,representation(shape.getShape()),identity);borrowedShape(shape,identity);if(!gem->isValid()||!shape.isValid())throw failure("InvalidBasis",identity,"native Part geometry is invalid");return f;}
-std::string shapeTag(App::DocumentObject* gem){live(gem);auto* p=gem->getPropertyByName<App::PropertyString>("OM9GemShape");if(!p||!om9_builder_shapes_compatible(p->getValue(),p->getValue()))throw std::runtime_error("Builder gem requires explicit nonempty OM9GemShape");return p->getValue();}
+std::string shapeTag(App::DocumentObject* gem){live(gem);auto* p=gem->getPropertyByName<App::PropertyString>("LamynusGemShape");if(!p||!lamynus_builder_shapes_compatible(p->getValue(),p->getValue()))throw std::runtime_error("Builder gem requires explicit nonempty LamynusGemShape");return p->getValue();}
 Part::TopoShape copied(const Part::TopoShape& s,const std::string& identity="private shape"){borrowedShape(s,identity);try{return Part::TopoShape(BRepBuilderAPI_Copy(s.getShape(),true,false).Shape());}catch(const Standard_Failure& e){throw failure("KernelFailure",identity,e.GetMessageString()?e.GetMessageString():"native copy failed");}}
 Part::TopoShape localGem(App::DocumentObject* gem,const BuilderRequest* r=nullptr){auto* f=gemFeature(gem,r);auto s=copied(f->Shape.getShape(),gem->getNameInDocument());s.transformShape(f->Placement.getValue().inverse().toMatrix(),true);return s;}
 Base::Vector3d dimensions(App::DocumentObject* gem,const BuilderRequest* r=nullptr){auto b=localGem(gem,r).getBoundBoxOptimal();return Base::Vector3d(b.LengthX(),b.LengthY(),b.LengthZ());}
 std::vector<Part::TopoShape> templates(const BuilderRecord&);
-void plan(const BuilderRecord& r,double* out){auto policy=request(r);admission(policy,7,std::string(r.getNameInDocument())+".Parameters");policy.templates=templates(r).size();auto a=r.InitialDimensions.getValue(),b=dimensions(r.SourceGem.getValue(),&policy);double measured[6]={a.x,a.y,a.z,b.x,b.y,b.z};admission(policy,7,r.getNameInDocument(),3,measured);if(!om9_builder_recipe_plan(r.Parameters.getValue(),measured,measured+3,r.ScaleToGem.getValue(),out))throw failure("InvalidBasis",r.getNameInDocument(),"existing affine plan rejected admitted dimensions");}
+void plan(const BuilderRecord& r,double* out){auto policy=request(r);admission(policy,7,std::string(r.getNameInDocument())+".Parameters");policy.templates=templates(r).size();auto a=r.InitialDimensions.getValue(),b=dimensions(r.SourceGem.getValue(),&policy);double measured[6]={a.x,a.y,a.z,b.x,b.y,b.z};admission(policy,7,r.getNameInDocument(),3,measured);if(!lamynus_builder_recipe_plan(r.Parameters.getValue(),measured,measured+3,r.ScaleToGem.getValue(),out))throw failure("InvalidBasis",r.getNameInDocument(),"existing affine plan rejected admitted dimensions");}
 std::vector<Part::TopoShape> templates(const BuilderRecord& r){
     auto policy=request(r);const std::string identity=std::string(r.getNameInDocument())+".Templates";const auto& shape=r.Templates.getShape();
     admission(policy,representation(shape.getShape()),identity);borrowedShape(shape,identity);
     if(shape.getShape().ShapeType()!=TopAbs_COMPOUND)throw failure("InvalidBasis",identity,"durable compound templates required");
-    std::size_t count=0;for(TopoDS_Iterator it(shape.getShape());it.More();it.Next())if(!om9_native_builder_counts(1,++count,1))throw failure("InvalidBasis",identity,"template count outside existing bounds");
+    std::size_t count=0;for(TopoDS_Iterator it(shape.getShape());it.More();it.Next())if(!lamynus_native_builder_counts(1,++count,1))throw failure("InvalidBasis",identity,"template count outside existing bounds");
     policy.templates=count;admission(policy,7,identity);
     std::vector<Part::TopoShape> out;out.reserve(count);for(TopoDS_Iterator it(shape.getShape());it.More();it.Next())out.emplace_back(it.Value());return out;
 }
@@ -164,7 +164,7 @@ BuilderTrace localOutput(const BuilderTrace& world,const Base::Placement& global
     const auto topology=topologySnapshot(value.shape.getShape());
     const auto validation=shapeValidation(value.shape.getShape(),topology);
     const auto tri=[](const QJsonValue& v){return v.isBool()?(v.toBool()?2U:1U):0U;};
-    const auto status=om9_native_cad_result_admit(static_cast<unsigned>(value.shape.getShape().ShapeType()),
+    const auto status=lamynus_native_cad_result_admit(static_cast<unsigned>(value.shape.getShape().ShapeType()),
         tri(validation.value("native_valid")),tri(validation.value("valid_solid")));
     if(status)throw failure(status==1?"UnsupportedRepresentation":status==7?"KernelFailure":"InvalidTrim",
         identity,"solved native output failed shared topology/solid validation");
@@ -187,7 +187,7 @@ struct PreparedOutputs {
     std::vector<std::string> results;
 };
 QJsonArray metadata(std::string_view raw,std::size_t count,const std::string& identity){
-    const auto status=om9_builder_attributes_validate(reinterpret_cast<const unsigned char*>(raw.data()),raw.size(),count);
+    const auto status=lamynus_builder_attributes_validate(reinterpret_cast<const unsigned char*>(raw.data()),raw.size(),count);
     if(status)throw failure("InvalidBasis",identity,"invalid or oversized persisted template attributes");
     if(raw.empty())return {}; // Genuine legacy recipe: no seed metadata was stored.
     return QJsonDocument::fromJson(QByteArray(raw.data(),raw.size())).array();
@@ -249,7 +249,7 @@ PreparedOutputs prepareOutputs(const Part::TopoShape& compound,const double* val
     PreparedOutputs prepared;
     for(TopoDS_Iterator it(compound.getShape());it.More();it.Next()){
         const auto slot=prepared.names.size();
-        if(!om9_native_builder_counts(1,slot+1,1))throw failure("InvalidBasis",identity,"output count outside existing bounds");
+        if(!lamynus_native_builder_counts(1,slot+1,1))throw failure("InvalidBasis",identity,"output count outside existing bounds");
         const auto& names=record?record->OutputNames.getValues():prepared.names;
         prepared.names.push_back(record&&slot<names.size()?names[slot]:std::string());
     }
@@ -268,7 +268,7 @@ PreparedOutputs prepareOutputs(const Part::TopoShape& compound,const double* val
         prepared.local.push_back(trace.shape);
         auto result=resultEvidence(trace,input,slot,it.Value().ShapeType(),values,
             b?App::GeoFeature::getGlobalPlacement(b):Base::Placement(),b?b->Placement.getValue():Base::Placement());
-        if(result.size()>om9_prepared_result_limit()-resultBytes)throw failure("InvalidBasis",identity,"aggregate output evidence exceeds Rust result budget");
+        if(result.size()>lamynus_prepared_result_limit()-resultBytes)throw failure("InvalidBasis",identity,"aggregate output evidence exceeds Rust result budget");
         resultBytes+=result.size();prepared.results.push_back(std::move(result));
     }
     return prepared;
@@ -302,13 +302,13 @@ std::vector<App::DocumentObject*> restore(BuilderRecord* r,const PreparedOutputs
             if(b->Recorded.getValue())publication.stage(*b,prepared.local[i],prepared.results[i]);
             out.push_back(b);continue;
         }
-        auto* b=dynamic_cast<BuilderOutput*>(r->getDocument()->addObject("OpenMatrix9Gui::BuilderOutput","BuilderOutput"));
+        auto* b=dynamic_cast<BuilderOutput*>(r->getDocument()->addObject("LamynusGui::BuilderOutput","BuilderOutput"));
         publication.stage(*b,prepared.local[i],prepared.results[i]);b->initialize(r,i,prepared.local[i],prepared.results[i]);
         names[i]=b->getNameInDocument();out.push_back(b);
     }
     r->OutputNames.setValues(names);return out;
 }
-BuilderRecord* create(App::DocumentObject* gem,const std::string& id,const std::string& raw,const Part::TopoShape& shape,Base::Vector3d initial,bool scale,const std::string& attributes){auto& doc=*gem->getDocument();auto* r=dynamic_cast<BuilderRecord*>(doc.addObject("OpenMatrix9Gui::BuilderRecord","BuilderRecord"));r->SourceGem.setValue(gem);r->OM9FeatureId.setValue(id);r->Parameters.setValue(raw);r->GemShapeTag.setValue(shapeTag(gem));r->InitialDimensions.setValue(initial);r->InitialFrame.setValue(App::GeoFeature::getGlobalPlacement(gem));r->Templates.setValue(shape);r->TemplateAttributes.setValue(attributes);r->ScaleToGem.setValue(scale);r->Recorded.setValue(historyRecordingEnabled(doc));return r;}
+BuilderRecord* create(App::DocumentObject* gem,const std::string& id,const std::string& raw,const Part::TopoShape& shape,Base::Vector3d initial,bool scale,const std::string& attributes){auto& doc=*gem->getDocument();auto* r=dynamic_cast<BuilderRecord*>(doc.addObject("LamynusGui::BuilderRecord","BuilderRecord"));r->SourceGem.setValue(gem);r->LamynusFeatureId.setValue(id);r->Parameters.setValue(raw);r->GemShapeTag.setValue(shapeTag(gem));r->InitialDimensions.setValue(initial);r->InitialFrame.setValue(App::GeoFeature::getGlobalPlacement(gem));r->Templates.setValue(shape);r->TemplateAttributes.setValue(attributes);r->ScaleToGem.setValue(scale);r->Recorded.setValue(historyRecordingEnabled(doc));return r;}
 ObjectSnapshot capture(App::DocumentObject& object){return captureObject(*object.getDocument(),object.getNameInDocument());}
 void verify(App::Document& doc,const std::vector<ObjectSnapshot>& inputs){
     for(const auto& input:inputs)try{verifyObject(doc,input);}
@@ -317,13 +317,13 @@ void verify(App::Document& doc,const std::vector<ObjectSnapshot>& inputs){
 template<class F> PyObject* api(F&& f){try{return f();}catch(const PreparedCadFailure& e){setPreparedCadError(e);}catch(const Base::Exception& e){PyErr_SetString(PyExc_RuntimeError,diagnostic(e.what(),"API","KernelFailure").c_str());}catch(const std::exception& e){PyErr_SetString(PyExc_ValueError,diagnostic(e.what(),"API").c_str());}catch(...){PyErr_SetString(PyExc_RuntimeError,"KernelFailure: Builder input API: native operation failed");}return nullptr;}
 }
 BuilderRecord::BuilderRecord(){
-    ADD_PROPERTY_TYPE(SourceGem,(nullptr),"OpenMatrix9",App::Prop_ReadOnly,"Explicit source gem; no inferred ancestry");
-    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native frame dependencies");
-    ADD_PROPERTY(OM9FeatureId,(""));ADD_PROPERTY(Parameters,(""));ADD_PROPERTY(GemShapeTag,(""));ADD_PROPERTY(OutputNames,(std::vector<std::string>()));
+    ADD_PROPERTY_TYPE(SourceGem,(nullptr),"Lamynus",App::Prop_ReadOnly,"Explicit source gem; no inferred ancestry");
+    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native frame dependencies");
+    ADD_PROPERTY(LamynusFeatureId,(""));ADD_PROPERTY(Parameters,(""));ADD_PROPERTY(GemShapeTag,(""));ADD_PROPERTY(OutputNames,(std::vector<std::string>()));
     ADD_PROPERTY(InitialDimensions,(Base::Vector3d(1,1,1)));ADD_PROPERTY(InitialFrame,(Base::Placement()));ADD_PROPERTY(Templates,(Part::TopoShape()));
-    ADD_PROPERTY_TYPE(TemplateAttributes,(""),"OpenMatrix9",App::Prop_ReadOnly,"Immutable seed identity and native appearance captured with template slots; empty only for legacy recipes");
-    ADD_PROPERTY(Recorded,(false));ADD_PROPERTY(ScaleToGem,(false));ADD_PROPERTY_TYPE(RecordIdentity,(Base::Uuid()),"OpenMatrix9",App::Prop_ReadOnly,"Durable record identity without output reverse links");
-    OM9FeatureId.setReadOnly(true);GemShapeTag.setReadOnly(true);InitialDimensions.setReadOnly(true);InitialFrame.setReadOnly(true);Templates.setReadOnly(true);OutputNames.setReadOnly(true);
+    ADD_PROPERTY_TYPE(TemplateAttributes,(""),"Lamynus",App::Prop_ReadOnly,"Immutable seed identity and native appearance captured with template slots; empty only for legacy recipes");
+    ADD_PROPERTY(Recorded,(false));ADD_PROPERTY(ScaleToGem,(false));ADD_PROPERTY_TYPE(RecordIdentity,(Base::Uuid()),"Lamynus",App::Prop_ReadOnly,"Durable record identity without output reverse links");
+    LamynusFeatureId.setReadOnly(true);GemShapeTag.setReadOnly(true);InitialDimensions.setReadOnly(true);InitialFrame.setReadOnly(true);Templates.setReadOnly(true);OutputNames.setReadOnly(true);
 }
 BuilderRecord::~BuilderRecord(){changed.disconnect();}
 void BuilderRecord::refreshPlacements(){std::vector<App::DocumentObject*> frames;std::set<App::DocumentObject*> seen;for(auto* p=SourceGem.getValue()?App::GeoFeatureGroupExtension::getGroupOfObject(SourceGem.getValue()):nullptr;p;p=App::GeoFeatureGroupExtension::getGroupOfObject(p)){if(!seen.insert(p).second)throw std::runtime_error("Cyclic gem frames");if(frames.size()>=64)throw std::runtime_error("Gem frame depth exceeded");frames.push_back(p);}if(frames!=PlacementSources.getValues()){Guard g(writing);PlacementSources.setValues(frames);}}
@@ -339,7 +339,7 @@ void BuilderRecord::validate()const{live(this);auto policy=request(*this);admiss
 Part::TopoShape BuilderRecord::evaluate(unsigned slot)const{validate();auto parts=templates(*this);if(slot>=parts.size())throw failure("InvalidBasis",getNameInDocument(),"Invalid Builder output template slot");double values[6];plan(*this,values);return solvedWorld(parts[slot],values,App::GeoFeature::getGlobalPlacement(SourceGem.getValue()),std::string(getNameInDocument())+".Output["+std::to_string(slot)+"]").shape;}
 App::DocumentObjectExecReturn* BuilderRecord::execute(){if(!Recorded.getValue()||!historyUpdatesEnabled(*getDocument()))return App::DocumentObject::StdReturn;try{refreshPlacements();validate();return App::DocumentObject::StdReturn;}catch(const std::exception& e){for(auto* o:getInList())if(auto* b=dynamic_cast<BuilderOutput*>(o))b->invalidate();return new App::DocumentObjectExecReturn(diagnostic(e.what(),getNameInDocument()),this);}catch(...){for(auto* o:getInList())if(auto* b=dynamic_cast<BuilderOutput*>(o))b->invalidate();return new App::DocumentObjectExecReturn(diagnostic("native record failed",getNameInDocument(),"KernelFailure"),this);}}
 void BuilderRecord::detach(){Guard g(writing);Recorded.setValue(false);PlacementSources.setValues({});}
-BuilderOutput::BuilderOutput(){ADD_PROPERTY_TYPE(OriginRecordIdentity,(Base::Uuid()),"OpenMatrix9",App::Prop_ReadOnly,"Durable recipe slot identity even for unrecorded outputs");ADD_PROPERTY_TYPE(ParentRecord,(nullptr),"OpenMatrix9",App::Prop_ReadOnly,"Durable recipe parent");ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native output ancestor frames without container cycles");ADD_PROPERTY_TYPE(TemplateIndex,(0),"OpenMatrix9",App::Prop_ReadOnly,"Template slot");ADD_PROPERTY(Recorded,(false));ADD_PROPERTY_TYPE(OM9GeometryResult,(""),"OpenMatrix9",App::Prop_ReadOnly,"Immutable native operation evidence for the published Shape");}
+BuilderOutput::BuilderOutput(){ADD_PROPERTY_TYPE(OriginRecordIdentity,(Base::Uuid()),"Lamynus",App::Prop_ReadOnly,"Durable recipe slot identity even for unrecorded outputs");ADD_PROPERTY_TYPE(ParentRecord,(nullptr),"Lamynus",App::Prop_ReadOnly,"Durable recipe parent");ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native output ancestor frames without container cycles");ADD_PROPERTY_TYPE(TemplateIndex,(0),"Lamynus",App::Prop_ReadOnly,"Template slot");ADD_PROPERTY(Recorded,(false));ADD_PROPERTY_TYPE(LamynusGeometryResult,(""),"Lamynus",App::Prop_ReadOnly,"Immutable native operation evidence for the published Shape");}
 BuilderOutput::~BuilderOutput(){changed.disconnect();beforeChanged.disconnect();}
 void BuilderOutput::refreshPlacements(){auto frames=outputFrames(this);Guard g(writing);if(frames!=PlacementSources.getValues())PlacementSources.setValues(frames);}
 void BuilderOutput::setWorldShape(){
@@ -352,7 +352,7 @@ void BuilderOutput::setWorldShape(){
     const auto world=solvedWorld(parts[slot],affine,App::GeoFeature::getGlobalPlacement(record->SourceGem.getValue()),getNameInDocument());
     const auto local=localOutput(world,global,own,getNameInDocument());
     const auto result=resultEvidence(local,input,slot,parts[slot].getShape().ShapeType(),affine,global,own);
-    Shape.setValue(local.shape);OM9GeometryResult.setValue(result);
+    Shape.setValue(local.shape);LamynusGeometryResult.setValue(result);
 }
 void BuilderOutput::onSettingDocument(){Part::Feature::onSettingDocument();changed.disconnect();beforeChanged.disconnect();if(auto* doc=getDocument()){
     beforeChanged=doc->signalBeforeChangeObject.connect([this](const App::DocumentObject& o,const App::Property& p){
@@ -374,14 +374,14 @@ void BuilderOutput::unsetupObject(){changed.disconnect();beforeChanged.disconnec
 void BuilderOutput::onDocumentRestored(){Guard g(writing);Part::Feature::onDocumentRestored();refreshPlacements();}
 void BuilderOutput::stagePreparedShape(const Part::TopoShape& shape,const std::string& result){preparedShape=Prepared{shape,result};}
 void BuilderOutput::clearPreparedShape(){preparedShape.reset();}
-void BuilderOutput::initialize(BuilderRecord* r,unsigned slot,const Part::TopoShape& preparedLocal,const std::string& result){Guard g(writing);ParentRecord.setValue(r);OriginRecordIdentity.setValue(r->RecordIdentity.getValue());TemplateIndex.setValue(slot);Shape.setValue(preparedLocal);OM9GeometryResult.setValue(result);Recorded.setValue(r->Recorded.getValue()&&historyRecordingEnabled(*getDocument()));if(!Recorded.getValue())ParentRecord.setValue(nullptr);refreshPlacements();}
+void BuilderOutput::initialize(BuilderRecord* r,unsigned slot,const Part::TopoShape& preparedLocal,const std::string& result){Guard g(writing);ParentRecord.setValue(r);OriginRecordIdentity.setValue(r->RecordIdentity.getValue());TemplateIndex.setValue(slot);Shape.setValue(preparedLocal);LamynusGeometryResult.setValue(result);Recorded.setValue(r->Recorded.getValue()&&historyRecordingEnabled(*getDocument()));if(!Recorded.getValue())ParentRecord.setValue(nullptr);refreshPlacements();}
 short BuilderOutput::mustExecute()const{return Recorded.getValue()&&isTouched()?1:Part::Feature::mustExecute();}
-App::DocumentObjectExecReturn* BuilderOutput::execute(){if(!Recorded.getValue()||!historyUpdatesEnabled(*getDocument()))return Part::Feature::execute();try{auto* r=dynamic_cast<BuilderRecord*>(ParentRecord.getValue());if(!r||r->getDocument()!=getDocument()||!r->isValid())throw failure("StaleGeometry",getNameInDocument(),"recipe parent missing or invalid");if(!r->Recorded.getValue())return Part::Feature::execute();Guard g(writing);refreshPlacements();if(preparedShape){Shape.setValue(preparedShape->shape);OM9GeometryResult.setValue(preparedShape->result);preparedShape.reset();}else setWorldShape();return Part::Feature::execute();}catch(const std::exception& e){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());OM9GeometryResult.setValue("");return new App::DocumentObjectExecReturn(diagnostic(e.what(),getNameInDocument()),this);}catch(...){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());OM9GeometryResult.setValue("");return new App::DocumentObjectExecReturn(diagnostic("native recompute failed",getNameInDocument(),"KernelFailure"),this);}}
+App::DocumentObjectExecReturn* BuilderOutput::execute(){if(!Recorded.getValue()||!historyUpdatesEnabled(*getDocument()))return Part::Feature::execute();try{auto* r=dynamic_cast<BuilderRecord*>(ParentRecord.getValue());if(!r||r->getDocument()!=getDocument()||!r->isValid())throw failure("StaleGeometry",getNameInDocument(),"recipe parent missing or invalid");if(!r->Recorded.getValue())return Part::Feature::execute();Guard g(writing);refreshPlacements();if(preparedShape){Shape.setValue(preparedShape->shape);LamynusGeometryResult.setValue(preparedShape->result);preparedShape.reset();}else setWorldShape();return Part::Feature::execute();}catch(const std::exception& e){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());LamynusGeometryResult.setValue("");return new App::DocumentObjectExecReturn(diagnostic(e.what(),getNameInDocument()),this);}catch(...){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());LamynusGeometryResult.setValue("");return new App::DocumentObjectExecReturn(diagnostic("native recompute failed",getNameInDocument(),"KernelFailure"),this);}}
 void BuilderOutput::onBeforeChange(const App::Property* p){if(!writing&&!guarded(this)&&!isRecomputing()&&(p==&Shape||p==&Placement||p==&ParentRecord||p==&TemplateIndex)&&historyEditLocked(this))throw Base::RuntimeError("History Lock prevents Builder output edits");Part::Feature::onBeforeChange(p);}
 void BuilderOutput::onChanged(const App::Property* p){if(!writing&&(p==&Shape||p==&Placement||p==&ParentRecord||p==&TemplateIndex))preparedShape.reset();if(!writing&&!guarded(this)&&!isRecomputing()&&Recorded.getValue()&&(p==&Shape||p==&Placement||p==&ParentRecord||p==&TemplateIndex)){warnBrokenHistory(this);detach();}Guard g(writing);Part::Feature::onChanged(p);}
 void BuilderOutput::onUndoRedoFinished(){Part::Feature::onUndoRedoFinished();refreshPlacements();if(Recorded.getValue())touch();}
 void BuilderOutput::detach(){Guard g(writing);Recorded.setValue(false);ParentRecord.setValue(nullptr);PlacementSources.setValues({});}
-void BuilderOutput::invalidate(){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());OM9GeometryResult.setValue("");setError();touch();}
+void BuilderOutput::invalidate(){preparedShape.reset();Guard g(writing);Shape.setValue(Part::TopoShape());LamynusGeometryResult.setValue("");setError();touch();}
 void initializeBuilderHistoryTypes(){BuilderRecord::init();BuilderOutput::init();}
 bool builderHistoryRecorded(App::DocumentObject* o){if(auto* r=dynamic_cast<BuilderRecord*>(o))return r->Recorded.getValue()&&r->SourceGem.getValue();if(auto* b=dynamic_cast<BuilderOutput*>(o))return b->Recorded.getValue()&&b->ParentRecord.getValue();return false;}
 std::vector<App::DocumentObject*> builderHistoryParents(App::DocumentObject* o){if(auto* r=dynamic_cast<BuilderRecord*>(o))return r->SourceGem.getValue()?std::vector<App::DocumentObject*>{r->SourceGem.getValue()}:std::vector<App::DocumentObject*>{};if(auto* b=dynamic_cast<BuilderOutput*>(o))return b->ParentRecord.getValue()?std::vector<App::DocumentObject*>{b->ParentRecord.getValue()}:std::vector<App::DocumentObject*>{};return {};}
@@ -401,14 +401,14 @@ static PyObject* createAPI(PyObject*,PyObject* args){return api([&]()->PyObject*
     for(std::size_t i=0;i<seeds.size();++i){
         const auto row=sourceAttributes(*seeds[i],inputs[i+1]);
         const auto bytes=QJsonDocument(row).toJson(QJsonDocument::Compact).size();
-        if(std::size_t(bytes)+1>om9_prepared_result_limit()-attributeBytes)throw failure("InvalidBasis",identity,"aggregate template metadata exceeds result budget");
+        if(std::size_t(bytes)+1>lamynus_prepared_result_limit()-attributeBytes)throw failure("InvalidBasis",identity,"aggregate template metadata exceeds result budget");
         attributeBytes+=std::size_t(bytes)+1;attributes.append(row);
     }
     const auto attributesRaw=QJsonDocument(attributes).toJson(QJsonDocument::Compact).toStdString();
     metadata(attributesRaw,seeds.size(),identity);
     auto initial=dimensions(gem,&policy);double measured[6]={initial.x,initial.y,initial.z,initial.x,initial.y,initial.z},result[6];
     admission(policy,representation(gemFeature(gem,&policy)->Shape.getShape().getShape()),identity,3,measured);
-    if(!om9_builder_recipe_plan(policy.raw.data(),measured,measured+3,scale!=0,result))throw failure("InvalidBasis",identity,"existing affine plan rejected admitted dimensions");
+    if(!lamynus_builder_recipe_plan(policy.raw.data(),measured,measured+3,scale!=0,result))throw failure("InvalidBasis",identity,"existing affine plan rejected admitted dimensions");
     TopoDS_Compound compound;BRep_Builder builder;builder.MakeCompound(compound);
     for(auto* seed:seeds){auto* f=gemFeature(seed,&policy);auto s=copied(f->Shape.getShape(),seed->getNameInDocument());const auto parent=App::GeoFeature::getGlobalPlacement(seed)*f->Placement.getValue().inverse();s.transformShape((App::GeoFeature::getGlobalPlacement(gem).inverse()*parent).toMatrix(),true);builder.Add(compound,s.getShape());}
     Part::TopoShape stored(compound);borrowedShape(stored,identity+".Templates");
@@ -444,7 +444,7 @@ static PyObject* matchAPI(PyObject*,PyObject* args){return api([&]()->PyObject*{
     auto* source=native(sourcePy);editable(source);gemFeature(source);auto tag=shapeTag(source);auto targets=sequence(targetsPy);auto& doc=*source->getDocument();
     std::vector<BuilderRecord*> records;std::size_t templateCount=0;
     for(auto* o:doc.getObjects())if(auto* r=dynamic_cast<BuilderRecord*>(o);r&&r->SourceGem.getValue()==source){
-        r->validate();const auto count=templates(*r).size();if(!om9_builder_replay_budget(records.size()+1,templateCount+count,targets.size()))throw failure("InvalidBasis",r->getNameInDocument(),"aggregate record/output budget exceeded");templateCount+=count;records.push_back(r);
+        r->validate();const auto count=templates(*r).size();if(!lamynus_builder_replay_budget(records.size()+1,templateCount+count,targets.size()))throw failure("InvalidBasis",r->getNameInDocument(),"aggregate record/output budget exceeded");templateCount+=count;records.push_back(r);
     }
     if(records.empty())throw failure("InvalidBasis",source->getNameInDocument(),"source gem has no supported Builder records");
     std::vector<ObjectSnapshot> inputs{capture(*source)};
@@ -453,17 +453,17 @@ static PyObject* matchAPI(PyObject*,PyObject* args){return api([&]()->PyObject*{
     struct PreparedRecord {Part::TopoShape templates;PreparedOutputs outputs;};
     std::vector<PreparedRecord> prepared;prepared.reserve(records.size()*targets.size());std::size_t resultBytes=0;
     for(auto* target:targets){
-        if(target==source||target->getDocument()!=&doc||!om9_builder_shapes_compatible(tag.c_str(),shapeTag(target).c_str()))throw failure("StaleGeometry",target->getNameInDocument(),"distinct same-shape gem in this document required");
-        for(auto* r:records){auto policy=request(*r);policy.records=records.size();policy.templates=templateCount;policy.targets=targets.size();auto* f=gemFeature(target,&policy);auto d=dimensions(target,&policy),initial=r->InitialDimensions.getValue();double measured[6]={initial.x,initial.y,initial.z,d.x,d.y,d.z},p[6];admission(policy,representation(f->Shape.getShape().getShape()),target->getNameInDocument(),3,measured);if(!om9_builder_recipe_plan(r->Parameters.getValue(),measured,measured+3,r->ScaleToGem.getValue(),p))throw failure("InvalidBasis",target->getNameInDocument(),"existing affine plan rejected target dimensions");auto owned=copied(r->Templates.getShape(),r->getNameInDocument());auto perRecord=policy;perRecord.records=1;perRecord.templates=templates(*r).size();perRecord.targets=1;
+        if(target==source||target->getDocument()!=&doc||!lamynus_builder_shapes_compatible(tag.c_str(),shapeTag(target).c_str()))throw failure("StaleGeometry",target->getNameInDocument(),"distinct same-shape gem in this document required");
+        for(auto* r:records){auto policy=request(*r);policy.records=records.size();policy.templates=templateCount;policy.targets=targets.size();auto* f=gemFeature(target,&policy);auto d=dimensions(target,&policy),initial=r->InitialDimensions.getValue();double measured[6]={initial.x,initial.y,initial.z,d.x,d.y,d.z},p[6];admission(policy,representation(f->Shape.getShape().getShape()),target->getNameInDocument(),3,measured);if(!lamynus_builder_recipe_plan(r->Parameters.getValue(),measured,measured+3,r->ScaleToGem.getValue(),p))throw failure("InvalidBasis",target->getNameInDocument(),"existing affine plan rejected target dimensions");auto owned=copied(r->Templates.getShape(),r->getNameInDocument());auto perRecord=policy;perRecord.records=1;perRecord.templates=templates(*r).size();perRecord.targets=1;
             const EvidenceInputs input{perRecord,capture(*target),doc.getName(),initial,d,
                 static_cast<unsigned>(f->Shape.getShape().getShape().ShapeType()),metadata(r->TemplateAttributes.getStrValue(),perRecord.templates,r->getNameInDocument())};
             auto outputs=prepareOutputs(owned,p,App::GeoFeature::getGlobalPlacement(target),target->getNameInDocument(),input);
-            for(const auto& result:outputs.results){if(result.size()>om9_prepared_result_limit()-resultBytes)throw failure("InvalidBasis",target->getNameInDocument(),"aggregate Match evidence exceeds Rust result budget");resultBytes+=result.size();}
+            for(const auto& result:outputs.results){if(result.size()>lamynus_prepared_result_limit()-resultBytes)throw failure("InvalidBasis",target->getNameInDocument(),"aggregate Match evidence exceeds Rust result budget");resultBytes+=result.size();}
             prepared.push_back({std::move(owned),std::move(outputs)});}
     }
     verify(doc,inputs);editable(source);const auto commitIdentity=publicationIdentity(inputs);PublicationScope publication{doc,{}};
     if(!doc.openTransactionPreservingRedo("Match Builder Attributes"))throw failure("StaleGeometry",source->getNameInDocument(),"Builder publication transaction could not be opened");
-    try{verify(doc,inputs);std::vector<App::DocumentObject*> made;std::vector<BuilderRecord*> newRecords;std::size_t index=0;for(auto* target:targets)for(auto* old:records){const auto& staged=prepared[index++];auto* r=create(target,old->OM9FeatureId.getStrValue(),old->Parameters.getStrValue(),staged.templates,old->InitialDimensions.getValue(),old->ScaleToGem.getValue(),old->TemplateAttributes.getStrValue());restore(r,staged.outputs,publication);made.push_back(r);newRecords.push_back(r);}verify(doc,inputs);publication.recompute(newRecords);verify(doc,inputs);auto py=own(pyList(made));commitPublication(doc,"Match Builder Attributes",commitIdentity);return py.release();}catch(...){doc.abortTransaction();throw;}
+    try{verify(doc,inputs);std::vector<App::DocumentObject*> made;std::vector<BuilderRecord*> newRecords;std::size_t index=0;for(auto* target:targets)for(auto* old:records){const auto& staged=prepared[index++];auto* r=create(target,old->LamynusFeatureId.getStrValue(),old->Parameters.getStrValue(),staged.templates,old->InitialDimensions.getValue(),old->ScaleToGem.getValue(),old->TemplateAttributes.getStrValue());restore(r,staged.outputs,publication);made.push_back(r);newRecords.push_back(r);}verify(doc,inputs);publication.recompute(newRecords);verify(doc,inputs);auto py=own(pyList(made));commitPublication(doc,"Match Builder Attributes",commitIdentity);return py.release();}catch(...){doc.abortTransaction();throw;}
 });}
 }
-void AddBuilderHistoryMethods(PyObject* module){static PyMethodDef methods[]={{"createBuilderRecord",OpenMatrix9Gui::createAPI,METH_VARARGS,"Copy seed geometry into a durable gem-local affine template recipe."},{"restoreBuilderOutputs",OpenMatrix9Gui::restoreAPI,METH_VARARGS,"Explicitly recreate missing native outputs from a durable recipe."},{"matchBuilderAttributes",OpenMatrix9Gui::matchAPI,METH_VARARGS,"Copy all supported recipes to explicitly compatible same-shape gems atomically."},{nullptr,nullptr,0,nullptr}};if(PyModule_AddFunctions(module,methods)<0)throw Base::RuntimeError("Cannot register Builder History API");}
+void AddBuilderHistoryMethods(PyObject* module){static PyMethodDef methods[]={{"createBuilderRecord",LamynusGui::createAPI,METH_VARARGS,"Copy seed geometry into a durable gem-local affine template recipe."},{"restoreBuilderOutputs",LamynusGui::restoreAPI,METH_VARARGS,"Explicitly recreate missing native outputs from a durable recipe."},{"matchBuilderAttributes",LamynusGui::matchAPI,METH_VARARGS,"Copy all supported recipes to explicitly compatible same-shape gems atomically."},{nullptr,nullptr,0,nullptr}};if(PyModule_AddFunctions(module,methods)<0)throw Base::RuntimeError("Cannot register Builder History API");}

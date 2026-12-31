@@ -9,21 +9,21 @@
 #include <fastsignals/signal.h>
 #include <vector>
 #include <string>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CageControl final : public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::CageControl);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::CageControl);
 public:
     CageControl();
     App::PropertyVectorList ControlPoints;
     App::PropertyIntegerList Counts,Degrees;
     App::PropertyFloatList UKnots,VKnots,WKnots,Weights;
-    App::PropertyString OM9FeatureId,SourceMetadata;
+    App::PropertyString LamynusFeatureId,SourceMetadata;
     App::PropertyMatrix ReferenceFrame;
     short mustExecute()const override;
     App::DocumentObjectExecReturn* execute()override;
 };
 class CageBinding final : public App::DocumentObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::CageBinding);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::CageBinding);
 public:
     CageBinding();~CageBinding()override;
     App::PropertyLinkGlobal Control,Captive;
@@ -34,7 +34,7 @@ public:
     App::PropertyIntegerList SourceTriangles;
     App::PropertyMatrix BoundFrame;
     App::PropertyBool AffineBind;
-    App::PropertyString Region,OM9FeatureId;
+    App::PropertyString Region,LamynusFeatureId;
     App::PropertyVector LocalMin,LocalMax;
     App::PropertyFloat Falloff;
     const char* getViewProviderName()const override{return "";}

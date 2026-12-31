@@ -89,7 +89,7 @@ fn data() -> Option<&'static Bundle> {
                         .or_else(|| crate::cage_commands::command(icon))
                         .or_else(|| crate::gumball::command(icon))
                         .map(str::to_owned)
-                        .unwrap_or_else(|| format!("OM9_{icon}")),
+                        .unwrap_or_else(|| format!("LAMYNUS_{icon}")),
                 )
                 .ok()?,
                 icon: CString::new(icon).ok()?,
@@ -108,7 +108,7 @@ fn data() -> Option<&'static Bundle> {
                         .or_else(|| crate::core_notes::caption(icon))
                         .or_else(|| crate::history::caption(icon))
                         .or_else(|| crate::cage_commands::caption(icon))
-                        .or_else(|| crate::gumball::command(icon).map(|s|s.trim_start_matches("OM9_")))
+                        .or_else(|| crate::gumball::command(icon).map(|s|s.trim_start_matches("LAMYNUS_")))
                         .unwrap_or_else(|| crate::workspace::caption(icon)),
                 )
                 .ok()?,
@@ -164,16 +164,16 @@ macro_rules! string_getter {
         }
     };
 }
-string_getter!(om9_command_id, id);
-string_getter!(om9_command_menu_text, caption);
-string_getter!(om9_command_tooltip, caption);
-string_getter!(om9_command_icon, icon);
+string_getter!(lamynus_command_id, id);
+string_getter!(lamynus_command_menu_text, caption);
+string_getter!(lamynus_command_tooltip, caption);
+string_getter!(lamynus_command_icon, icon);
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_count() -> usize {
+pub extern "C" fn lamynus_command_count() -> usize {
     data().map_or(0, |d| d.commands.len())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_curve_declared(index:usize)->bool{
+pub extern "C" fn lamynus_native_curve_declared(index:usize)->bool{
     std::panic::catch_unwind(||{
         let Some(id)=command(index).and_then(|c|c.id.to_str().ok()) else{return false;};
         let mut session=crate::curve::CurveSession::default();
@@ -182,11 +182,11 @@ pub extern "C" fn om9_native_curve_declared(index:usize)->bool{
     }).unwrap_or(false)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_workspace_command_count() -> usize {
+pub extern "C" fn lamynus_workspace_command_count() -> usize {
     crate::workspace::ICONS.len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_workspace_command(i: usize) -> usize {
+pub extern "C" fn lamynus_workspace_command(i: usize) -> usize {
     crate::workspace::ICONS
         .get(i)
         .and_then(|icon| {
@@ -198,17 +198,17 @@ pub extern "C" fn om9_workspace_command(i: usize) -> usize {
         .unwrap_or(usize::MAX)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_success(i: usize, effects: u32) -> bool {
+pub extern "C" fn lamynus_command_success(i: usize, effects: u32) -> bool {
     command(i)
         .and_then(|c| c.native.as_ref())
         .and_then(|s| s.to_str().ok())
         .is_some_and(|native| crate::workspace::success(native, effects))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_permissions(i: usize) -> u32 {
+pub extern "C" fn lamynus_command_permissions(i: usize) -> u32 {
     if command(i).and_then(|c|c.icon.to_str().ok()).and_then(crate::gumball::command).is_some(){return 2;}
     if command(i).and_then(|c|c.icon.to_str().ok()).and_then(crate::cage_commands::command).is_some() { return 5; }
-    if command(i).is_some_and(|c| unsafe { crate::history::om9_history_command_kind(c.icon.as_ptr()) } != 0) {
+    if command(i).is_some_and(|c| unsafe { crate::history::lamynus_history_command_kind(c.icon.as_ptr()) } != 0) {
         return 1;
     }
     if command(i)
@@ -239,7 +239,7 @@ pub extern "C" fn om9_command_permissions(i: usize) -> u32 {
     {
         return 1;
     }
-    match crate::core_3dm::om9_3dm_operation(i) {
+    match crate::core_3dm::lamynus_3dm_operation(i) {
         1 => return 1,
         2 | 3 | 5 | 6 | 7 => return 0,
         4 => return 1,
@@ -266,31 +266,31 @@ pub extern "C" fn om9_command_permissions(i: usize) -> u32 {
         .map_or(0, crate::workspace::permissions)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_native_id(i: usize) -> *const c_char {
+pub extern "C" fn lamynus_command_native_id(i: usize) -> *const c_char {
     ptr(command(i).and_then(|c| c.native.as_ref()))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_execute(i: usize) -> *const c_char {
-    om9_command_native_id(i)
+pub extern "C" fn lamynus_command_execute(i: usize) -> *const c_char {
+    lamynus_command_native_id(i)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_is_active(i: usize) -> bool {
-    !om9_command_native_id(i).is_null()
+pub extern "C" fn lamynus_command_is_active(i: usize) -> bool {
+    !lamynus_command_native_id(i).is_null()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_count() -> usize {
+pub extern "C" fn lamynus_sidebar_group_count() -> usize {
     data().map_or(0, |d| d.catalog.groups.len())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_title(g: usize) -> *const c_char {
+pub extern "C" fn lamynus_sidebar_group_title(g: usize) -> *const c_char {
     ptr(data().and_then(|d| d.titles.get(g)))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_color(g: usize) -> *const c_char {
+pub extern "C" fn lamynus_sidebar_group_color(g: usize) -> *const c_char {
     ptr(data().and_then(|d| d.colors.get(g)))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_kind(g: usize) -> u32 {
+pub extern "C" fn lamynus_sidebar_group_kind(g: usize) -> u32 {
     data()
         .and_then(|d| d.catalog.groups.get(g))
         .map_or(u32::MAX, |g| match g.kind {
@@ -300,11 +300,11 @@ pub extern "C" fn om9_sidebar_group_kind(g: usize) -> u32 {
         })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_item_count(g: usize) -> usize {
+pub extern "C" fn lamynus_sidebar_group_item_count(g: usize) -> usize {
     data().and_then(|d| d.groups.get(g)).map_or(0, Vec::len)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_group_item_command(g: usize, i: usize) -> usize {
+pub extern "C" fn lamynus_sidebar_group_item_command(g: usize, i: usize) -> usize {
     data()
         .and_then(|d| d.groups.get(g))
         .and_then(|v| v.get(i))
@@ -312,29 +312,29 @@ pub extern "C" fn om9_sidebar_group_item_command(g: usize, i: usize) -> usize {
         .unwrap_or(usize::MAX)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_quick_count() -> usize {
+pub extern "C" fn lamynus_sidebar_quick_count() -> usize {
     data().map_or(0, |d| d.quick.len())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_quick_command(i: usize) -> usize {
+pub extern "C" fn lamynus_sidebar_quick_command(i: usize) -> usize {
     data()
         .and_then(|d| d.quick.get(i))
         .copied()
         .unwrap_or(usize::MAX)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_selected_group() -> usize {
+pub extern "C" fn lamynus_sidebar_selected_group() -> usize {
     state().lock().ok().map_or(0, |s| s.selected_group)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_select_group(g: usize) -> bool {
+pub extern "C" fn lamynus_sidebar_select_group(g: usize) -> bool {
     state()
         .lock()
         .ok()
-        .is_some_and(|mut s| s.select_group(g, om9_sidebar_group_count()))
+        .is_some_and(|mut s| s.select_group(g, lamynus_sidebar_group_count()))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_section_flags(i: usize) -> u32 {
+pub extern "C" fn lamynus_sidebar_section_flags(i: usize) -> u32 {
     state()
         .lock()
         .ok()
@@ -342,39 +342,39 @@ pub extern "C" fn om9_sidebar_section_flags(i: usize) -> u32 {
         .map_or(0, |s| u32::from(s.visible) | (u32::from(s.collapsed) << 1))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_set_section(i: usize, visible: bool, collapsed: bool) -> bool {
+pub extern "C" fn lamynus_sidebar_set_section(i: usize, visible: bool, collapsed: bool) -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|mut s| s.set_section(i, visible, collapsed))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_reset() {
+pub extern "C" fn lamynus_sidebar_reset() {
     if let Ok(mut s) = state().lock() {
         s.reset();
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_record_execution(i: usize, success: bool) {
+pub extern "C" fn lamynus_sidebar_record_execution(i: usize, success: bool) {
     if command(i).is_some()
         && let Ok(mut s) = state().lock()
     {
-        s.record_repeatable_execution(i, success, om9_command_repeatable(i));
+        s.record_repeatable_execution(i, success, lamynus_command_repeatable(i));
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_history_count() -> usize {
+pub extern "C" fn lamynus_sidebar_history_count() -> usize {
     state().lock().ok().map_or(0, |s| s.history.len())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_repeat_candidate() -> usize {
+pub extern "C" fn lamynus_command_repeat_candidate() -> usize {
     state().lock().ok().and_then(|s| s.repeat_candidate()).unwrap_or(usize::MAX)
 }
-/// OM9 restart policy v1: geometry/measurement sessions with fresh inputs.
+/// Lamynus restart policy v1: geometry/measurement sessions with fresh inputs.
 /// File, undo, delete, selection, view, preference and unknown commands do not
 /// replace the candidate. Native availability is revalidated by the caller.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_command_repeatable(i: usize) -> bool {
+pub extern "C" fn lamynus_command_repeatable(i: usize) -> bool {
     command(i).is_some_and(|command| {
         let Ok(icon) = command.icon.to_str() else { return false; };
         crate::curve::name(icon).is_some()
@@ -386,7 +386,7 @@ pub extern "C" fn om9_command_repeatable(i: usize) -> bool {
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_sidebar_history_command(i: usize) -> usize {
+pub extern "C" fn lamynus_sidebar_history_command(i: usize) -> usize {
     state()
         .lock()
         .ok()
@@ -394,46 +394,46 @@ pub extern "C" fn om9_sidebar_history_command(i: usize) -> usize {
         .unwrap_or(usize::MAX)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_menu_group_count() -> usize {
-    om9_sidebar_group_count()
+pub extern "C" fn lamynus_menu_group_count() -> usize {
+    lamynus_sidebar_group_count()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_menu_group_title(g: usize) -> *const c_char {
-    om9_sidebar_group_title(g)
+pub extern "C" fn lamynus_menu_group_title(g: usize) -> *const c_char {
+    lamynus_sidebar_group_title(g)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_menu_group_command_count(g: usize) -> usize {
-    om9_sidebar_group_item_count(g)
+pub extern "C" fn lamynus_menu_group_command_count(g: usize) -> usize {
+    lamynus_sidebar_group_item_count(g)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_menu_group_command_id(g: usize, i: usize) -> *const c_char {
-    om9_command_id(om9_sidebar_group_item_command(g, i))
+pub extern "C" fn lamynus_menu_group_command_id(g: usize, i: usize) -> *const c_char {
+    lamynus_command_id(lamynus_sidebar_group_item_command(g, i))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_toolbar_group_count() -> usize {
+pub extern "C" fn lamynus_toolbar_group_count() -> usize {
     1
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_toolbar_group_title(g: usize) -> *const c_char {
+pub extern "C" fn lamynus_toolbar_group_title(g: usize) -> *const c_char {
     if g == 0 {
-        c"OpenMatrix9".as_ptr()
+        c"Lamynus".as_ptr()
     } else {
         ptr::null()
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_toolbar_group_command_count(g: usize) -> usize {
-    if g == 0 { om9_sidebar_quick_count() } else { 0 }
+pub extern "C" fn lamynus_toolbar_group_command_count(g: usize) -> usize {
+    if g == 0 { lamynus_sidebar_quick_count() } else { 0 }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_toolbar_group_command_id(g: usize, i: usize) -> *const c_char {
+pub extern "C" fn lamynus_toolbar_group_command_id(g: usize, i: usize) -> *const c_char {
     if g == 0 {
-        om9_command_id(om9_sidebar_quick_command(i))
+        lamynus_command_id(lamynus_sidebar_quick_command(i))
     } else {
         ptr::null()
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_workbench_activated() {}
+pub extern "C" fn lamynus_workbench_activated() {}
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_workbench_deactivated() {}
+pub extern "C" fn lamynus_workbench_deactivated() {}

@@ -15,11 +15,11 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* text){if(!value)throw ExchangeError(text);}
 static TopoDS_Shell shell(const TopoDS_Shape& shape){TopExp_Explorer it(shape,TopAbs_SHELL);require(it.More(),"Fixture shell");return TopoDS::Shell(it.Current());}
 static double volume(const TopoDS_Shape& shape){GProp_GProps properties;BRepGProp::VolumeProperties(shape,properties,1e-10);return properties.Mass();}
-int main(){try{ON::Begin();int checks=0;QJsonArray evidence;QDir directory(QStringLiteral(OM9_MULTISHELL_DIR));require(QDir().mkpath(directory.path()),"Multi-shell evidence directory");
+int main(){try{ON::Begin();int checks=0;QJsonArray evidence;QDir directory(QStringLiteral(LAMYNUS_MULTISHELL_DIR));require(QDir().mkpath(directory.path()),"Multi-shell evidence directory");
     for(int kind=0;kind<3;++kind)for(int direction:{1,-1}){
         BRep_Builder builder;TopoDS_Shape fixture;
         if(kind==0){TopoDS_Compound group;builder.MakeCompound(group);builder.Add(group,BRepPrimAPI_MakeBox(2,3,4).Shape());builder.Add(group,BRepPrimAPI_MakeBox(gp_Pnt(10,0,0),2,3,4).Shape());fixture=group;}
@@ -56,7 +56,7 @@ int main(){try{ON::Begin();int checks=0;QJsonArray evidence;QDir directory(QStri
             require(native->DataCRC(0)==crc&&native->SolidOrientation()==2,"Native-only orientation classification leaves original graph and cache intact");++checks;
             ON_Brep mirrored(*native);ON_Xform mirror=ON_Xform::IdentityTransformation;mirror[0][0]=-1;transformNativeGeometry(mirrored,mirror);require(mirrored.IsValid()&&mirrored.SolidOrientation()==1&&std::abs(volume(importBrep(mirrored,1e-7))+expected)<1e-6,"Unknown native-only inward cavity reflection yields valid outward material with correct volume");++checks;
             ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);ON_3dmObjectAttributes attributes;model.AddModelGeometryComponent(native.get(),&attributes);
-            auto file=std::filesystem::temp_directory_path()/("om9-inward-cavity-"+std::to_string(kind)+".3dm");require(model.Write(file.c_str(),80,nullptr),"Native-only source fixture");
+            auto file=std::filesystem::temp_directory_path()/("lamynus-inward-cavity-"+std::to_string(kind)+".3dm");require(model.Write(file.c_str(),80,nullptr),"Native-only source fixture");
             auto retained=readArchive(file,0,true);require(retained.items.size()==1&&retained.items[0].retained&&!retained.items[0].representationIssue.empty(),"Preserve-mode native-only BRep retained with reason");++checks;
             bool rejected=false;try{readArchive(file,0,false);}catch(const ExchangeError&){rejected=true;}require(rejected,"Geometry-only import cannot claim native-only cavity is editable");++checks;continue;
         }

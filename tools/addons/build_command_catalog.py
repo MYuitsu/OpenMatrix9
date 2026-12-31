@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Ghép catalog lệnh Matrix 9 cho OM9 từ ba nguồn trong repo OpenMatrix9:
+"""Ghép catalog lệnh Matrix 9 cho Lamynus từ ba nguồn trong repo Lamynus:
 
 1. Resources/menu/layout.json          – nhóm menu (File, Curve, Gems, ...) và thứ tự icon
-2. crates/om9-app/src/icons.rs          – icon!(mã_menu, tên, feature_id, svg)
-3. crates/om9-app/assets/features.json  – feature_id -> tên hiển thị, lệnh gõ (gvGemOnCrv), module
+2. crates/lamynus-app/src/icons.rs          – icon!(mã_menu, tên, feature_id, svg)
+3. crates/lamynus-app/assets/features.json  – feature_id -> tên hiển thị, lệnh gõ (gvGemOnCrv), module
 
-Kết quả: om9_command_catalog.json – mỗi lệnh nằm đúng nhóm của nó, kèm lệnh gõ
+Kết quả: lamynus_command_catalog.json – mỗi lệnh nằm đúng nhóm của nó, kèm lệnh gõ
 nếu biết. Feature không có trên menu được xếp vào nhóm theo `module`.
 
     build_command_catalog.py <repo_root> -o catalog.json
@@ -72,8 +72,8 @@ def norm_name(s: str) -> str:
 
 def build(root: Path) -> dict:
     top, groups = parse_menu(root / "Resources/menu/layout.json")
-    icon_feature = parse_icons(root / "crates/om9-app/src/icons.rs")
-    features = {f["id"]: f for f in json.loads((root / "crates/om9-app/assets/features.json").read_text(encoding="utf-8"))}
+    icon_feature = parse_icons(root / "crates/lamynus-app/src/icons.rs")
+    features = {f["id"]: f for f in json.loads((root / "crates/lamynus-app/assets/features.json").read_text(encoding="utf-8"))}
 
     used_features: set[str] = set()
     out_groups = []
@@ -139,7 +139,7 @@ def build(root: Path) -> dict:
     unique_codes = {c["code"] for g in out_groups for c in g["commands"]}
     return {
         "schema": 1,
-        "note": "Tên lệnh/nhóm lấy từ catalog OpenMatrix9; không chứa mã hay tài nguyên thương mại.",
+        "note": "Tên lệnh/nhóm lấy từ catalog Lamynus; không chứa mã hay tài nguyên thương mại.",
         "totals": {
             "groups": len(out_groups),
             "menu_entries": sum(len(g["commands"]) for g in out_groups),
@@ -156,7 +156,7 @@ def build(root: Path) -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("repo", type=Path)
-    ap.add_argument("-o", type=Path, default=Path("om9_command_catalog.json"))
+    ap.add_argument("-o", type=Path, default=Path("lamynus_command_catalog.json"))
     a = ap.parse_args(argv)
     cat = build(a.repo)
     a.o.write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")

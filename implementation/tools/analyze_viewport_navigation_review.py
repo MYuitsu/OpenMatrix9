@@ -101,10 +101,10 @@ result = {
 }
 source_paths = [
     'implementation/design/M01/VIEWPORT-NAVIGATION-FORENSICS.md',
-    'crates/om9-app/src/ui.rs', 'crates/om9-app/src/frame_pace.rs',
-    'crates/om9-app/src/camera_rig.rs', 'crates/om9-app/src/camera_transition.rs',
-    'crates/om9-app/src/interaction_log.rs', 'crates/om9-app/src/gpu_viewport.rs',
-    'crates/om9-scene/src/camera.rs', 'crates/om9-app/tests/navigation_input.rs',
+    'crates/lamynus-app/src/ui.rs', 'crates/lamynus-app/src/frame_pace.rs',
+    'crates/lamynus-app/src/camera_rig.rs', 'crates/lamynus-app/src/camera_transition.rs',
+    'crates/lamynus-app/src/interaction_log.rs', 'crates/lamynus-app/src/gpu_viewport.rs',
+    'crates/lamynus-scene/src/camera.rs', 'crates/lamynus-app/tests/navigation_input.rs',
     'ref/matrix/decompiled-ui/Matrix/Commands/SetCameraTargetCommand.cs',
     'ref/matrix/decompiled-ui/Matrix/Commands/MouseCallBackHandler.cs',
     'ref/matrix/decompiled-ui/Matrix/Commands/Test/TestVRayDisplay.cs',

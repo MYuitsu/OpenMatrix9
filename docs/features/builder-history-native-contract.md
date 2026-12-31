@@ -30,7 +30,7 @@ aggregate budgets và hợp đồng toàn family còn mở; **RCORE-01 đang tri
 [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-builder-output.md).
 <!-- rhino-core-builder-output-publication-20261011:end -->
 
-This native API is a reusable OpenMatrix9 foundation. It does not enable original
+This native API is a reusable Lamynus foundation. It does not enable original
 setting or cutter commands, and does not claim to implement their parameter solvers.
 
 ## Source evidence
@@ -48,17 +48,17 @@ Verified using installed PyMuPDF against the local reference manuals:
 - The same book, PDF page 273 (printed 499), Gem Cutters & Match Attributes:
   cutter cuts do not follow moved gems; stored cutter settings can be recreated.
 
-Consequently live affine mapping below is an explicit OpenMatrix9 recipe choice,
+Consequently live affine mapping below is an explicit Lamynus recipe choice,
 not a recovered promise that all cutters follow gems. Original per-builder
 defaults, styles UI, interactive handles, arbitrary parameter solving and .mss
 interchange remain outside this foundation.
 
 ## Native interface
 
-`OpenMatrix9Gui.createBuilderRecord(gem, featureId, parametersJson, seedObjects,
-scaleToGem=False)` returns a hidden `OpenMatrix9Gui::BuilderRecord`. Each seed is
+`LamynusGui.createBuilderRecord(gem, featureId, parametersJson, seedObjects,
+scaleToGem=False)` returns a hidden `LamynusGui::BuilderRecord`. Each seed is
 copied; the input objects remain unchanged. Newly created native
-`OpenMatrix9Gui::BuilderOutput` names appear in `record.OutputNames`. Callers may
+`LamynusGui::BuilderOutput` names appear in `record.OutputNames`. Callers may
 remove temporary seed objects inside their own workflow once recording succeeds.
 Seeds must be separate, same-document native Part geometry. Grouped seed geometry
 is mapped through its global frame before copying; existing consumers are untouched.
@@ -71,7 +71,7 @@ survives deletion of every output.
 
 `matchBuilderAttributes(sourceGem, targetGems)` copies every supported durable
 record, retaining each raw parameters string. Source and every target must carry
-the exact same explicit, nonempty `App::PropertyString OM9GemShape` tag. Native
+the exact same explicit, nonempty `App::PropertyString LamynusGemShape` tag. Native
 shape/role/document checks and recipe validation happen before document writes;
 one transaction applies all results and aborts on error. Selecting a subset of
 styles is a future command/UI concern; this programmatic foundation matches all
@@ -98,7 +98,7 @@ restored outputs are permanently unrecorded and have no ParentRecord link.
 ## Versioned recipe and geometry
 
 ```json
-{"schema":1,"evaluator":"om9.affine-template","version":1,
+{"schema":1,"evaluator":"lamynus.affine-template","version":1,
  "settings":{"builder":"bezel","height":1.7},
  "scale":[1,1,1],"offset":[0,0,0]}
 ```
@@ -132,7 +132,7 @@ not a planar gem outline as a substitute.
 Normal dependency graph: gem → record → output. The record contains a SourceGem
 link, templates, raw parameters and an output **name** list, never links back to
 outputs. Outputs contain ParentRecord and immutable slot index. The native type
-namespace imports OpenMatrix9Gui during FCStd restoration without selecting the
+namespace imports LamynusGui during FCStd restoration without selecting the
 workbench. No Python proxy or runtime memory registry is needed to replay it.
 
 History integration uses `builderHistoryRecorded`, `builderHistoryParents` and
@@ -163,7 +163,7 @@ Python is used only for host integration fixtures.
 
 Rust fixture: `rust/tests/builder_history.rs`. Native fixture:
 `tests/builder_history_smoke.FCMacro`, with cold restore selected by
-`OM9_BUILDER_RESTORE_FILE`. Native fixtures assert independently known centroid
+`LAMYNUS_BUILDER_RESTORE_FILE`. Native fixtures assert independently known centroid
 and volume, output deletion/restoration, compatibility all-or-error, multiple
 records, global controls, detach and Undo/Redo, and FCStd persistence.
 `tests/builder_history_groups_smoke.FCMacro` covers native group coordinates,

@@ -1,7 +1,7 @@
 # OM9-L3-01-02-003 — Command Context And Active Document (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/session.rs`. Reuse decision:
+Implementation owner: `standalone/crates/lamynus-app/src/session.rs`. Reuse decision:
 **ADAPT** the single doorway of `gui.rs`; **ADD** the document/view snapshot and
 the cancellation on context loss (see `source_crosswalk.json`).
 
@@ -14,7 +14,7 @@ cancel/refuse without mutation.*
 ```rust
 pub struct CommandContext {
     pub document: DocumentId,
-    pub view: om9_scene::workspace::ViewId,
+    pub view: lamynus_scene::workspace::ViewId,
     pub selection: Vec<ObjectId>,   // typed, in id order
     pub revision: u64,              // document.context_revision
     pub epoch: u64,                 // publication epoch

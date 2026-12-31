@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The rest of the Matrix-style **Gems** menu for OM9: layouts along curves (advanced, list,
+//! The rest of the Matrix-style **Gems** menu for Lamynus: layouts along curves (advanced, list,
 //! multi-row), on surfaces (one by one, pavé fill, pavé builder, pavé sphere, splop), tapered
 //! baguettes, clusters, pavé prongs and azure cutters, layout editing (springs, follow,
 //! control, positioner, gem flow), gem profiles, orienting objects to stones, and styles
 //! (match attributes, save and load).
 //!
-//! Every stone carries an `om9.gem` record, so the setting and cutter builders find it.
-use om9_addon_abi::session::{
+//! Every stone carries an `lamynus.gem` record, so the setting and cutter builders find it.
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, ObjectMatrix, RecordUpdate, Reply, Selected, SelectedMesh,
     TransformOp, Vec3, Want, add, apply, cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save, selected_gems, styles_of};
-use om9_addon_geom::gems::{Cut, Gem, PlacedGem};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::{Path, Target, frame_matrix};
-use om9_addon_geom::{sdf, section};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save, selected_gems, styles_of};
+use lamynus_addon_geom::gems::{Cut, Gem, PlacedGem};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::{Path, Target, frame_matrix};
+use lamynus_addon_geom::{sdf, section};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -103,7 +103,7 @@ impl Interactive for GemTools {
 
 // ---- shared ----------------------------------------------------------------------------------
 
-/// A stone mesh with its `om9.gem` record, placed with `frame`.
+/// A stone mesh with its `lamynus.gem` record, placed with `frame`.
 pub fn stone(gem: &Gem, frame: &Frame, source: &str, material: &str) -> Geo {
     gem.mesh()
         .placed(frame)
@@ -1538,7 +1538,7 @@ fn follow(e: &Event) -> Reply {
             r
         };
     }
-    let (order, closed) = om9_addon_geom::gems::chain(&gems);
+    let (order, closed) = lamynus_addon_geom::gems::chain(&gems);
     let n = order.len();
     let mut frames: Vec<Frame> = gems.iter().map(|g| g.frame).collect();
     for (k, &i) in order.iter().enumerate() {
@@ -1982,10 +1982,10 @@ pub fn apply_styles(
             pick: None,
             settings,
         };
-        let r = if <om9_settings::Settings as Interactive>::SESSION_COMMANDS
+        let r = if <lamynus_settings::Settings as Interactive>::SESSION_COMMANDS
             .contains(&code.as_str())
         {
-            <om9_settings::Settings as Interactive>::step(&ev)
+            <lamynus_settings::Settings as Interactive>::step(&ev)
         } else if <gem_cutter::GemCutter as Interactive>::SESSION_COMMANDS.contains(&code.as_str())
         {
             <gem_cutter::GemCutter as Interactive>::step(&ev)
@@ -2114,7 +2114,7 @@ fn match_attributes(e: &Event) -> Reply {
     .preview(create)
 }
 
-/// The folder for style files: the `style_folder` setting, else `OM9 Styles` in the home folder.
+/// The folder for style files: the `style_folder` setting, else `Lamynus Styles` in the home folder.
 pub fn style_folder(e: &Event) -> std::path::PathBuf {
     let set = e.text("style_folder", "");
     if !set.trim().is_empty() {
@@ -2123,7 +2123,7 @@ pub fn style_folder(e: &Event) -> std::path::PathBuf {
     let home = std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .unwrap_or_default();
-    std::path::Path::new(&home).join("OM9 Styles")
+    std::path::Path::new(&home).join("Lamynus Styles")
 }
 
 fn style_file(e: &Event) -> std::path::PathBuf {
@@ -2133,7 +2133,7 @@ fn style_file(e: &Event) -> std::path::PathBuf {
         .filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_')
         .collect();
     style_folder(e).join(format!(
-        "{}.om9style",
+        "{}.lamynusstyle",
         if name.is_empty() { "1" } else { &name }
     ))
 }
@@ -2174,7 +2174,7 @@ fn save_style(e: &Event) -> Reply {
             ));
     }
     let g = src.gem.as_ref().unwrap();
-    let doc = json!({"om9_style": 1, "cut": g.get("cut"), "material": g.get("material"), "styles": styles});
+    let doc = json!({"lamynus_style": 1, "cut": g.get("cut"), "material": g.get("material"), "styles": styles});
     let written = std::fs::create_dir_all(file.parent().unwrap_or(std::path::Path::new(".")))
         .and_then(|_| std::fs::write(&file, serde_json::to_vec_pretty(&doc).unwrap_or_default()));
     match written {

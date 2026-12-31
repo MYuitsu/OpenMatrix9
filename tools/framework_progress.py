@@ -2,15 +2,15 @@
 
 Read-only. Prints how many component features of each framework are accepted.
 A component counts as accepted when its `implementation_status` is no longer
-`not_implemented_on_standalone_om9`. This reports catalog status only; it is not
+`not_implemented_on_standalone_lamynus`. This reports catalog status only; it is not
 runtime or semantic acceptance evidence.
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
-NOT_DONE = "not_implemented_on_standalone_om9"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
+NOT_DONE = "not_implemented_on_standalone_lamynus"
 
 
 def main():

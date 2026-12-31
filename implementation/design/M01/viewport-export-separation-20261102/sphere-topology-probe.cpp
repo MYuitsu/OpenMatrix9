@@ -40,7 +40,7 @@
 #include <cstring>
 #include <limits>
 #include "sphere-certificate-experiment.hxx"
-#include "../../../../crates/om9-kernel/src/axis_box_certificate.hxx"
+#include "../../../../crates/lamynus-kernel/src/axis_box_certificate.hxx"
 
 template <size_t Capacity> class FixedStreamBuffer : public std::streambuf {
  std::array<char,Capacity> bytes_{};
@@ -531,7 +531,7 @@ int main(int argc,char** argv) {
   std::printf("product sphere bounded bytes binary=%zu text=%zu\n",bounded_actual.size(),bounded_actual_text.size());
   if (argc>2) {
    std::ifstream box_file(argv[2],std::ios::binary); TopoDS_Shape product_box; BRepTools::Read(product_box,box_file,builder);
-   auto box=om9_axis_box::make_operand(product_box); if (box.IsNull()) return 20;
+   auto box=lamynus_axis_box::make_operand(product_box); if (box.IsNull()) return 20;
    const auto before_sphere=binary_brep_without_mesh(actual),before_box=binary_brep_without_mesh(product_box);
    const auto before_uv=uv_cache_values(actual); const auto center=carrier.Location();
    gp_Ax2 rotated(center,gp_Dir(1,0,0),gp_Dir(0,0,-1));

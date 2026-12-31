@@ -7,7 +7,7 @@
 #include <filesystem>
 #include <Standard_Failure.hxx>
 #include <algorithm>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static QJsonArray point(const ON_3dPoint& p){return {p.x,p.y,p.z};}
 int main(int argc,char**argv){try{
     if(argc!=3)throw std::runtime_error("source.3dm output.json required");

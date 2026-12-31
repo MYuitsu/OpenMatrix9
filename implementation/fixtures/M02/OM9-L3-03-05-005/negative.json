@@ -6,8 +6,8 @@
   "oracle": "Object hidden không hiển thị dù selected cũ và mode switch không mất selected IDs",
   "expected": "No document mutation, no invented gem material, no disabled category hiding model geometry, and a safe schema fallback.",
   "evidence": [
-    "om9-app selection_overlay: 8 passed",
-    "om9-app display_modes: 3 passed"
+    "lamynus-app selection_overlay: 8 passed",
+    "lamynus-app display_modes: 3 passed"
   ],
   "status": "PASS"
 }

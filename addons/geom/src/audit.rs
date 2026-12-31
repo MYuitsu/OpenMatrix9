@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Shape audit (tests only use it): when `OM9_AUDIT_DIR` is set, a test records the input
+//! Shape audit (tests only use it): when `LAMYNUS_AUDIT_DIR` is set, a test records the input
 //! and output curves of a command run as sampled polylines, one JSON line per run, so the
 //! shapes can be drawn and compared with what the command is documented to make.
-use om9_addon_abi::session::{Geo, Vec3};
+use lamynus_addon_abi::session::{Geo, Vec3};
 use std::io::Write;
 
 /// Displayed points of a curve: a polyline's own corners, other curves densely sampled.
@@ -27,9 +27,9 @@ pub fn polyline_of(g: &Geo) -> Vec<Vec3> {
     }
 }
 
-/// Write one run to `$OM9_AUDIT_DIR/<file>-<test>-<n>.json` (no-op without the variable).
+/// Write one run to `$LAMYNUS_AUDIT_DIR/<file>-<test>-<n>.json` (no-op without the variable).
 pub fn record(file: &str, test: &str, command: &str, inputs: &[Geo], outputs: &[Geo]) {
-    let Ok(dir) = std::env::var("OM9_AUDIT_DIR") else {
+    let Ok(dir) = std::env::var("LAMYNUS_AUDIT_DIR") else {
         return;
     };
     let line = serde_json::json!({

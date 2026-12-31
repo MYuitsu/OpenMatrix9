@@ -10,12 +10,12 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-import OpenMatrix9Gui as OM
+import LamynusGui as OM
 from PySide6 import QtCore
 
-sys.path.insert(0, os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, probe=Fault.__file__, checks=[], observations=[])
 
 def check(name, value):
@@ -24,8 +24,8 @@ def check(name, value):
 def gem(doc, name, width):
     obj = doc.addObject('Part::Feature', name)
     obj.Shape = Part.makeBox(width, 2, 4)
-    obj.addProperty('App::PropertyString', 'OM9GemShape')
-    obj.OM9GemShape = 'round'
+    obj.addProperty('App::PropertyString', 'LamynusGemShape')
+    obj.LamynusGemShape = 'round'
     return obj
 
 def snapshot(doc):
@@ -35,7 +35,7 @@ def snapshot(doc):
         getattr(obj, 'Parameters', None), repr(getattr(obj, 'OutputNames', None)),
         getattr(getattr(obj, 'SourceGem', None), 'Name', None),
         getattr(getattr(obj, 'ParentRecord', None), 'Name', None),
-        getattr(obj, 'OM9GeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
+        getattr(obj, 'LamynusGeometryResult', None)) for obj in doc.Objects), doc.UndoCount, doc.RedoCount
 
 def run_case(kind, stage, baseline):
     doc = App.newDocument('BuilderCommit' + kind + stage)
@@ -45,7 +45,7 @@ def run_case(kind, stage, baseline):
         seed = doc.addObject('Part::Feature', 'Seed')
         seed.Shape = Part.makeLine(App.Vector(0, 0, 0), App.Vector(1, 0, 0))
         witness = doc.addObject('App::FeaturePython', 'Witness')
-        recipe = json.dumps(dict(schema=1, evaluator='om9.affine-template', version=1,
+        recipe = json.dumps(dict(schema=1, evaluator='lamynus.affine-template', version=1,
                                  settings={}, scale=[1, 1, 1]))
         target = None
         if kind != 'Create':
@@ -117,7 +117,7 @@ def run_case(kind, stage, baseline):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         baseline = {}
         for kind in ['Create', 'Restore', 'Match']:
             for stage in ['early', 'before', 'close']:

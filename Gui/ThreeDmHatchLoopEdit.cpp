@@ -25,7 +25,7 @@
 #include <TopoDS.hxx>
 #include <TopoDS_Wire.hxx>
 #include <gp_Pln.hxx>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 void keys(const QJsonObject& o,QStringList allowed){if(o.size()!=allowed.size())throw ExchangeError("Incomplete native Hatch loop fields");for(auto k:o.keys())if(!allowed.contains(k))throw ExchangeError("Unknown native Hatch loop field: "+k.toStdString());}
 double number(QJsonValue v){if(!v.isDouble()||!std::isfinite(v.toDouble()))throw ExchangeError("Nonfinite/non-numeric native Hatch loop field");return v.toDouble();}
@@ -111,7 +111,7 @@ QJsonObject hatchLoopFields(const ON_Hatch& hatch){validateHatchRhino5Data(hatch
 void preflightHatchLoopFields(const QJsonValue& value){
     if(!value.isObject())throw ExchangeError("Invalid Hatch loop basis input: expected object");
     const auto raw=QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact);
-    const auto status=om9_hatch_loop_input(reinterpret_cast<const unsigned char*>(raw.constData()),static_cast<std::size_t>(raw.size()));
+    const auto status=lamynus_hatch_loop_input(reinterpret_cast<const unsigned char*>(raw.constData()),static_cast<std::size_t>(raw.size()));
     if(status!=0){const char* reason=status==2?"malformed or oversized input":status==3?"invalid schema or unsupported curve":status==4?"invalid control points, weights, knots or domain":"invalid input bytes";throw ExchangeError(std::string("Invalid Hatch loop basis input: ")+reason);}
 }
 void applyHatchLoopFields(ON_Hatch& hatch,const QJsonValue& value){

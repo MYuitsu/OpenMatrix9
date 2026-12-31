@@ -4,8 +4,8 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/project_manager.rs",
-    "crates/om9-app/src/ui/chrome.rs"
+    "crates/lamynus-app/src/project_manager.rs",
+    "crates/lamynus-app/src/ui/chrome.rs"
   ],
   "tests": "project_manager 8 passed; project_manager_ui 3 passed",
   "manual_reference": "Matrix8 Book 1 pp48-56/79-86",

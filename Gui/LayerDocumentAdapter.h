@@ -4,7 +4,7 @@
 #include <vector>
 #include <cstdint>
 namespace App { class Document; class DocumentObject; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void registerLayerDocumentTypes();
 // Geometry-free canonical controller foundation. All plans/guards are Rust;
 // FreeCAD object/property lifetimes and command-owned transactions stay native.

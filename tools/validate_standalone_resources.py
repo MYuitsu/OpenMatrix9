@@ -30,10 +30,10 @@ def run(arguments, expected):
 
 def main():
     commands = []
-    command, output = run(["-p", "om9-app", "--test", "cold_reopen"], 9)
+    command, output = run(["-p", "lamynus-app", "--test", "cold_reopen"], 9)
     commands.append(command)
-    rows = [json.loads(line.split("OM9_RESOURCE_RECEIPT ", 1)[1])
-            for line in output.splitlines() if "OM9_RESOURCE_RECEIPT " in line]
+    rows = [json.loads(line.split("LAMYNUS_RESOURCE_RECEIPT ", 1)[1])
+            for line in output.splitlines() if "LAMYNUS_RESOURCE_RECEIPT " in line]
     expected = {"embedded_resource_cold_reopen", "explicit_schema1_migration",
                 "migration_counter_overflow_preserves_file", "persistent_parameter_fingerprint",
                 "explicit_schema2_migration", "schema3_namespace_tombstone_cold_reopen"}
@@ -67,17 +67,17 @@ def main():
     assert ledger["dispositions"] == ["Edited","Deleted"] and len(ledger["objects"]) == 2
     assert ledger["original_model_mm_per_unit"] == 25.4
     tests = 9
-    for package, suite, count in [("om9-archive", "resource_chunks", 8),
-                                  ("om9-archive", "restore_modules", 6),
-                                  ("om9-core", "embedded_resources", 3),
-                                  ("om9-core", "resource_transactions", 12),
-                                  ("om9-core", "retained_imports", 16),
-                                  ("om9-core", "retained_peak_review", 3),
-                                  ("om9-exchange", "source_preparation_review", 4)]:
+    for package, suite, count in [("lamynus-archive", "resource_chunks", 8),
+                                  ("lamynus-archive", "restore_modules", 6),
+                                  ("lamynus-core", "embedded_resources", 3),
+                                  ("lamynus-core", "resource_transactions", 12),
+                                  ("lamynus-core", "retained_imports", 16),
+                                  ("lamynus-core", "retained_peak_review", 3),
+                                  ("lamynus-exchange", "source_preparation_review", 4)]:
         command, _ = run(["-p", package, "--test", suite], count)
         commands.append(command)
         tests += count
-    command,_=run(["-p","om9-app","--lib","report::tests"],1)
+    command,_=run(["-p","lamynus-app","--lib","report::tests"],1)
     commands.append(command)
     tests+=1
     sources = [p for p in (ROOT / "standalone").rglob("*") if p.is_file()

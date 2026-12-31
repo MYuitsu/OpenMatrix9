@@ -8,14 +8,14 @@
 #include <fastsignals/signal.h>
 #include <vector>
 #include <optional>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class BuilderRecord final : public App::DocumentObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::BuilderRecord);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::BuilderRecord);
 public:
     BuilderRecord(); ~BuilderRecord() override;
     App::PropertyLinkGlobal SourceGem;
     App::PropertyLinkListHidden PlacementSources;
-    App::PropertyString OM9FeatureId, Parameters, GemShapeTag, TemplateAttributes;
+    App::PropertyString LamynusFeatureId, Parameters, GemShapeTag, TemplateAttributes;
     App::PropertyStringList OutputNames;
     App::PropertyVector InitialDimensions;
     App::PropertyPlacement InitialFrame;
@@ -41,7 +41,7 @@ private:
     void refreshPlacements();
 };
 class BuilderOutput final : public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::BuilderOutput);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::BuilderOutput);
 public:
     BuilderOutput(); ~BuilderOutput() override;
     App::PropertyLinkGlobal ParentRecord;
@@ -49,7 +49,7 @@ public:
     App::PropertyInteger TemplateIndex;
     App::PropertyBool Recorded;
     App::PropertyUUID OriginRecordIdentity;
-    App::PropertyString OM9GeometryResult;
+    App::PropertyString LamynusGeometryResult;
     short mustExecute() const override;
     App::DocumentObjectExecReturn* execute() override;
     void onBeforeChange(const App::Property*) override;

@@ -10,7 +10,7 @@
 class SoSeparator;
 #include <fastsignals/signal.h>
 class QDockWidget;class QLineEdit;class QLabel;class QEvent;class QPlainTextEdit;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CommandConsole;
 class CurveController final:public QObject {
 public:

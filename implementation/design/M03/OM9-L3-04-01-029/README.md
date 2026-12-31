@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-029`
 - Authored script: `! _Splop`
 - Menu: Transform ▸ Splop (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -36,7 +36,7 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_029_splop_wraps_the_selection_onto_the_surface`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_029_splop_wraps_the_selection_onto_the_surface`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: 10 x 10 plane at z=0, curve (1,1,2)->(3,1,2) -> the ends land on (1,1,0) and (3,1,0), one Undo entry.

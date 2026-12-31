@@ -15,7 +15,7 @@
 #include <string_view>
 #include <type_traits>
 #include <vector>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 struct Text {const std::uint8_t* bytes;std::size_t length;};
 struct Material {double colors[4][4],shininess,transparency;Text text[3];};
@@ -25,8 +25,8 @@ static_assert(sizeof(Text)==16&&alignof(Text)==8);
 static_assert(std::is_standard_layout_v<Material>&&sizeof(Material)==192&&alignof(Material)==8&&offsetof(Material,text)==144);
 static_assert(std::is_standard_layout_v<AttributesInput>&&sizeof(AttributesInput)==120&&alignof(AttributesInput)==8&&offsetof(AttributesInput,materials)==104);
 static_assert(sizeof(JsonSummary)==16&&alignof(JsonSummary)==8);
-extern "C" JsonSummary om9_source_attributes_json(AttributesInput,std::uint8_t*,std::size_t);
-extern "C" std::uint32_t om9_source_attribute_counts(std::size_t,std::size_t);
+extern "C" JsonSummary lamynus_source_attributes_json(AttributesInput,std::uint8_t*,std::size_t);
+extern "C" std::uint32_t lamynus_source_attribute_counts(std::size_t,std::size_t);
 Text text(const std::string& s){return {reinterpret_cast<const std::uint8_t*>(s.data()),s.size()};}
 Text typeName(std::string_view s){return {reinterpret_cast<const std::uint8_t*>(s.data()),s.size()};}
 }
@@ -44,14 +44,14 @@ QJsonObject sourceAttributes(App::DocumentObject& object,const ObjectSnapshot& s
         }
     }
     input.count=nativeMaterials?nativeMaterials->size():0;
-    if(om9_source_attribute_counts(input.count,0))throw std::runtime_error("Source appearance exceeds owned attribute budget");
+    if(lamynus_source_attribute_counts(input.count,0))throw std::runtime_error("Source appearance exceeds owned attribute budget");
     // Preflight live string lengths before allocating the native ABI vector.
     std::size_t bytes=0;
     auto account=[&](Text t){
         if(t.length>65536||t.length>std::numeric_limits<std::size_t>::max()-bytes)
             throw std::runtime_error("Source attribute text exceeds owned budget");
         bytes+=t.length;
-        if(om9_source_attribute_counts(input.count,bytes))throw std::runtime_error("Source attributes exceed owned aggregate budget");
+        if(lamynus_source_attribute_counts(input.count,bytes))throw std::runtime_error("Source attributes exceed owned aggregate budget");
     };
     for(const auto t:input.text)account(t);
     if(nativeMaterials)for(const auto& m:*nativeMaterials){account(text(m.uuid));account(text(m.image));account(text(m.imagePath));}
@@ -64,10 +64,10 @@ QJsonObject sourceAttributes(App::DocumentObject& object,const ObjectSnapshot& s
         copy.text[0]=text(m.uuid);copy.text[1]=text(m.image);copy.text[2]=text(m.imagePath);materials.push_back(copy);
     }
     input.materials=materials.data();
-    const auto query=om9_source_attributes_json(input,nullptr,0);
+    const auto query=lamynus_source_attributes_json(input,nullptr,0);
     if(query.status||query.needed>8*1024*1024)throw std::runtime_error("Rust rejected native source attributes (status "+std::to_string(query.status)+")");
     QByteArray json(static_cast<int>(query.needed),'\0');
-    const auto copied=om9_source_attributes_json(input,reinterpret_cast<std::uint8_t*>(json.data()),query.needed);
+    const auto copied=lamynus_source_attributes_json(input,reinterpret_cast<std::uint8_t*>(json.data()),query.needed);
     if(copied.status||copied.needed!=query.needed)throw std::runtime_error("Rust could not copy source attributes atomically");
     QJsonParseError error;const auto parsed=QJsonDocument::fromJson(json,&error);
     if(error.error!=QJsonParseError::NoError||!parsed.isObject())throw std::runtime_error("Invalid Rust source attributes JSON");

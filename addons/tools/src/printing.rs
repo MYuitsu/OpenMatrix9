@@ -4,11 +4,11 @@
 //! overhang & hanging-island analysis, automatic support placement, click-to-add manual supports,
 //! and integrated watertight auto-repair.
 use crate::{mesh_repair, solids, to_mesh};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Reply, Vec3, Want, add, cross, dist, norm, scale, sub, unit,
 };
-use om9_addon_geom::mesh::{self, Mesh};
-use om9_addon_geom::shapes;
+use lamynus_addon_geom::mesh::{self, Mesh};
+use lamynus_addon_geom::shapes;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::f64::consts::TAU;

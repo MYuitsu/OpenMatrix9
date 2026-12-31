@@ -4,7 +4,7 @@
 //! raised to a common degree and laid end to end (knots repeated `degree` times at the joins,
 //! so the shape is unchanged).
 use crate::{Piece, composite_quadratic};
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, norm, scale, sub};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, norm, scale, sub};
 
 fn unit3(v: Vec3) -> Option<Vec3> {
     let l = norm(v);

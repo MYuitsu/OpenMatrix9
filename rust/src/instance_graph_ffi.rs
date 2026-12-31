@@ -4,11 +4,11 @@
 use crate::instance_graph::{self as model,Node};
 use crate::support_snapshot_ffi::{JsonSummary,output_valid,copy_json};
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_instance_graph_counts(nodes:usize,depth:usize)->u32 {u32::from(!model::counts_allowed(nodes,depth))}
+pub extern "C" fn lamynus_instance_graph_counts(nodes:usize,depth:usize)->u32 {u32::from(!model::counts_allowed(nodes,depth))}
 /// # Safety
 /// Input/output must satisfy the caller storage and lifetime obligations above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_instance_graph_json(nodes:*const Node,count:usize,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_instance_graph_json(nodes:*const Node,count:usize,output:*mut u8,capacity:usize)->JsonSummary {
     let error=|status|JsonSummary{status,..Default::default()};
     if !output_valid(output,capacity){return error(1002);}
     if !model::counts_allowed(count,1)||nodes.is_null()||(nodes as usize)%std::mem::align_of::<Node>()!=0

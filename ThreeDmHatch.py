@@ -1,21 +1,21 @@
 """Persistent native Hatch fields; boundary BRep/Coin data is derived display."""
 import hashlib,json,math,os,tempfile
 MAX_LOOPS=32*1024*1024
-PROPERTIES=('OM9HatchOrigin','OM9HatchXAxis','OM9HatchYAxis','OM9HatchBasePoint',
-            'OM9HatchRotation','OM9HatchScale','OM9HatchPattern')
-def is_adapter(obj):return 'OM9HatchSchema' in obj.PropertiesList
+PROPERTIES=('LamynusHatchOrigin','LamynusHatchXAxis','LamynusHatchYAxis','LamynusHatchBasePoint',
+            'LamynusHatchRotation','LamynusHatchScale','LamynusHatchPattern')
+def is_adapter(obj):return 'LamynusHatchSchema' in obj.PropertiesList
 def fields(obj,record=None):
-    if not is_adapter(obj) or obj.OM9HatchSchema!=1 or not obj.isDerivedFrom('App::FeaturePython'):
+    if not is_adapter(obj) or obj.LamynusHatchSchema!=1 or not obj.isDerivedFrom('App::FeaturePython'):
         raise RuntimeError('Hatch adapter has no supported current-field schema')
-    saved=json.loads(getattr(obj,'OM9SourceRecord','{}'))
+    saved=json.loads(getattr(obj,'LamynusSourceRecord','{}'))
     if record is not None and saved!=record:raise RuntimeError('Hatch source record differs from verified archive')
     native=record if record is not None else saved
-    baseline=json.loads(obj.OM9HatchBaseline)
+    baseline=json.loads(obj.LamynusHatchBaseline)
     if native and (native.get('class_name')!='ON_Hatch' or baseline!=native.get('hatch_current')):
         raise RuntimeError('Hatch baseline differs from native source record')
-    choices=json.loads(obj.OM9HatchPatternChoices)
-    owner=getattr(obj,'OM9ArchiveOwner',None)
-    if owner is not None and choices!=json.loads(owner.OM9ArchiveManifest).get('hatch_pattern_choices'):
+    choices=json.loads(obj.LamynusHatchPatternChoices)
+    owner=getattr(obj,'LamynusArchiveOwner',None)
+    if owner is not None and choices!=json.loads(owner.LamynusArchiveManifest).get('hatch_pattern_choices'):
         raise RuntimeError('Hatch pattern choices differ from source archive')
     import FreeCAD as App
     origin,x,y=[getattr(obj,p) for p in PROPERTIES[:3]]
@@ -24,16 +24,16 @@ def fields(obj,record=None):
     else:
         z=x.cross(y)
         plane=list(origin)+list(x)+list(y)+list(z)+list(z)+[-z.dot(origin)]
-    base=list(obj.OM9HatchBasePoint)
-    angle=obj.OM9HatchRotation.Value
+    base=list(obj.LamynusHatchBasePoint)
+    angle=obj.LamynusHatchRotation.Value
     rotation=baseline['rotation'] if angle==math.degrees(baseline['rotation']) else math.radians(angle)
-    scale=obj.OM9HatchScale
+    scale=obj.LamynusHatchScale
     if base[2]!=0 or scale<=0 or not all(math.isfinite(v) for v in plane+base+[rotation,scale]):
         raise RuntimeError('Invalid Hatch plane/base/rotation/positive scale')
     # Native writer repeats frame validation without silently normalizing axes.
     if abs(x.Length-1)>1e-10 or abs(y.Length-1)>1e-10 or abs(x.dot(y))>1e-10:
         raise RuntimeError('Hatch axes require an orthonormal frame')
-    pattern=next((c['uuid'] for c in choices if c['label']==str(obj.OM9HatchPattern)),None)
+    pattern=next((c['uuid'] for c in choices if c['label']==str(obj.LamynusHatchPattern)),None)
     if pattern is None:raise RuntimeError('Unknown Hatch pattern choice')
     current=dict(plane=plane,base_point=base[:2],rotation=rotation,scale=scale,pattern_uuid=pattern)
     if 'hatch_loop_current' in saved:
@@ -48,18 +48,18 @@ def _encoded(data):
     return raw
 
 def loops(obj,record=None):
-    if record is None:record=json.loads(obj.OM9SourceRecord)
-    if json.loads(obj.OM9SourceRecord)!=record:raise RuntimeError('Hatch loop source record differs from archive')
+    if record is None:record=json.loads(obj.LamynusSourceRecord)
+    if json.loads(obj.LamynusSourceRecord)!=record:raise RuntimeError('Hatch loop source record differs from archive')
     baseline=record.get('hatch_loop_current')
     if baseline is None:raise RuntimeError('Source has no editable native Hatch loop baseline')
-    if getattr(obj,'OM9HatchLoopSchema',None)!=1:raise RuntimeError('Unsupported Hatch loop host schema')
-    if hashlib.sha256(_encoded(baseline)).hexdigest()!=obj.OM9HatchLoopBaselineHash:
+    if getattr(obj,'LamynusHatchLoopSchema',None)!=1:raise RuntimeError('Unsupported Hatch loop host schema')
+    if hashlib.sha256(_encoded(baseline)).hexdigest()!=obj.LamynusHatchLoopBaselineHash:
         raise RuntimeError('Hatch loop baseline differs from native source record')
     try:
         from ThreeDmStorage import read
-        raw=read(obj,'OM9HatchLoopFile',MAX_LOOPS)
+        raw=read(obj,'LamynusHatchLoopFile',MAX_LOOPS)
         if len(raw)>MAX_LOOPS:raise RuntimeError('Hatch loop file exceeds 32 MiB')
-        if hashlib.sha256(raw).hexdigest()!=obj.OM9HatchLoopHash:raise RuntimeError('Hatch loop file digest differs')
+        if hashlib.sha256(raw).hexdigest()!=obj.LamynusHatchLoopHash:raise RuntimeError('Hatch loop file digest differs')
         data=json.loads(raw)
     except (OSError,ValueError,AttributeError) as error:raise RuntimeError('Cannot read embedded Hatch loop data') from error
     if not isinstance(data,dict) or data.get('schema_version')!=1 or set(data)!= {'schema_version','loops'}:
@@ -70,8 +70,8 @@ def loops(obj,record=None):
 
 def _store_loops(obj,raw):
     from ThreeDmStorage import write
-    write(obj,'OM9HatchLoopFile',raw,MAX_LOOPS)
-    obj.OM9HatchLoopHash=hashlib.sha256(raw).hexdigest()
+    write(obj,'LamynusHatchLoopFile',raw,MAX_LOOPS)
+    obj.LamynusHatchLoopHash=hashlib.sha256(raw).hexdigest()
 
 def update_loops(obj,data):
     raw=_encoded(data);current=fields(obj);current['loops']=data
@@ -81,7 +81,7 @@ def update_loops(obj,data):
 
 def edit_loops_ui(obj):
     """Edit detached native values; commit only after native preflight, in one undo."""
-    import FreeCAD as App,OpenMatrix9Gui as native
+    import FreeCAD as App,LamynusGui as native
     doc=obj.Document
     if doc is None or App.ActiveDocument!=doc:raise RuntimeError('Activate the Hatch document before editing')
     native.validateDocument(doc.Name)
@@ -114,37 +114,37 @@ def bind(obj,record,choices):
     import FreeCAD as App
     from ThreeDmArchiveState import _property
     data=record['hatch_current'];plane=data['plane']
-    _property(obj,'Integer','OM9HatchSchema',1)
-    _property(obj,'String','OM9HatchBaseline',json.dumps(data,sort_keys=True))
-    _property(obj,'String','OM9HatchPatternChoices',json.dumps(choices,sort_keys=True))
+    _property(obj,'Integer','LamynusHatchSchema',1)
+    _property(obj,'String','LamynusHatchBaseline',json.dumps(data,sort_keys=True))
+    _property(obj,'String','LamynusHatchPatternChoices',json.dumps(choices,sort_keys=True))
     for name,value in zip(PROPERTIES[:4],(plane[:3],plane[3:6],plane[6:9],data['base_point']+[0])):
         _property(obj,'Vector',name,App.Vector(*value));obj.setEditorMode(name,0)
-    _property(obj,'Angle','OM9HatchRotation',math.degrees(data['rotation']));obj.setEditorMode('OM9HatchRotation',0)
-    _property(obj,'Float','OM9HatchScale',data['scale']);obj.setEditorMode('OM9HatchScale',0)
-    _property(obj,'Enumeration','OM9HatchPattern',[c['label'] for c in choices])
-    obj.OM9HatchPattern=next(c['label'] for c in choices if c['uuid']==data['pattern_uuid']);obj.setEditorMode('OM9HatchPattern',0)
+    _property(obj,'Angle','LamynusHatchRotation',math.degrees(data['rotation']));obj.setEditorMode('LamynusHatchRotation',0)
+    _property(obj,'Float','LamynusHatchScale',data['scale']);obj.setEditorMode('LamynusHatchScale',0)
+    _property(obj,'Enumeration','LamynusHatchPattern',[c['label'] for c in choices])
+    obj.LamynusHatchPattern=next(c['label'] for c in choices if c['uuid']==data['pattern_uuid']);obj.setEditorMode('LamynusHatchPattern',0)
     if 'hatch_loop_current' in record:
         raw=_encoded(record['hatch_loop_current'])
-        _property(obj,'Integer','OM9HatchLoopSchema',1)
-        _property(obj,'String','OM9HatchLoopBaselineHash',hashlib.sha256(raw).hexdigest())
+        _property(obj,'Integer','LamynusHatchLoopSchema',1)
+        _property(obj,'String','LamynusHatchLoopBaselineHash',hashlib.sha256(raw).hexdigest())
         from ThreeDmStorage import bind
-        bind(obj,'OM9HatchLoopFile',raw,MAX_LOOPS)
-        _property(obj,'String','OM9HatchLoopHash','')
+        bind(obj,'LamynusHatchLoopFile',raw,MAX_LOOPS)
+        _property(obj,'String','LamynusHatchLoopHash','')
         _store_loops(obj,raw)
     obj.ViewObject.Proxy=ViewProvider(obj.ViewObject)
 def boundary(obj):
     return _boundary(obj,fields(obj))
 
 def _boundary(obj,current):
-    import OpenMatrix9Gui as native,Part
+    import LamynusGui as native,Part
     from ThreeDmArchiveState import load_archive_state
-    owner=obj.OM9ArchiveOwner;loaded=load_archive_state(owner);manifest=loaded['manifest']
-    record=next(r for r in manifest['records'] if r['source_uuid']==obj.OM9SourceUUID)
+    owner=obj.LamynusArchiveOwner;loaded=load_archive_state(owner);manifest=loaded['manifest']
+    record=next(r for r in manifest['records'] if r['source_uuid']==obj.LamynusSourceUUID)
     fields(obj,record)  # Verify host provenance even for a proposed loop overlay.
     request=dict(snapshot=loaded['snapshot'],archive_sha256=manifest['archive_sha256'],scale_mm=manifest['scale_mm'],
                  source_uuid=record['source_uuid'],hatch_fields=current)
-    if hasattr(obj,'OM9BlockMemberPlacement'):request['geometry_matrix']=list(obj.OM9BlockMemberPlacement.toMatrix().A)
-    with tempfile.TemporaryDirectory(prefix='om9-hatch-boundary-') as staging:
+    if hasattr(obj,'LamynusBlockMemberPlacement'):request['geometry_matrix']=list(obj.LamynusBlockMemberPlacement.toMatrix().A)
+    with tempfile.TemporaryDirectory(prefix='lamynus-hatch-boundary-') as staging:
         row=json.loads(native.hatchBoundary3dm(json.dumps(request,allow_nan=False),staging))
         shape=Part.Shape();shape.read(row['brep'])
         if shape.isNull() or not shape.isValid():raise RuntimeError('Invalid derived native Hatch boundary')
@@ -159,15 +159,15 @@ class ViewProvider:
         if not hasattr(self,'Object'):return
         obj=self.Object
         try:
-            signature=json.dumps(dict(fields=fields(obj),placement=list(obj.OM9BlockMemberPlacement.toMatrix().A),
-                                     color=list(getattr(obj,'OM9Color',[0.7,0.7,0.7]))),sort_keys=True,allow_nan=False)
+            signature=json.dumps(dict(fields=fields(obj),placement=list(obj.LamynusBlockMemberPlacement.toMatrix().A),
+                                     color=list(getattr(obj,'LamynusColor',[0.7,0.7,0.7]))),sort_keys=True,allow_nan=False)
             if self.cache==signature:return
             shape=boundary(obj)
             from pivy import coin
             coords=[];counts=[]
             for edge in shape.Edges:
                 points=edge.discretize(Deflection=0.05);coords.extend(tuple(p) for p in points);counts.append(len(points))
-            color=coin.SoBaseColor();color.rgb.setValue(*list(getattr(obj,'OM9Color',[0.7,0.7,0.7]))[:3])
+            color=coin.SoBaseColor();color.rgb.setValue(*list(getattr(obj,'LamynusColor',[0.7,0.7,0.7]))[:3])
             positions=coin.SoCoordinate3();positions.point.setValues(0,coords)
             lines=coin.SoLineSet();lines.numVertices.setValues(0,counts)
             self.root.removeAllChildren()

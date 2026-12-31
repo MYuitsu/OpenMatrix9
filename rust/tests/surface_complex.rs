@@ -1,4 +1,4 @@
-use openmatrix9_rust::{surface_complex::capture,topology_snapshot::{Face,Loop,Snapshot,Use}};
+use lamynus_rust::{surface_complex::capture,topology_snapshot::{Face,Loop,Snapshot,Use}};
 fn triangles(rows:&[[u64;3]])->(Vec<Face>,Vec<Loop>,Vec<Use>){
  let mut f=Vec::new();let mut l=Vec::new();let mut u=Vec::new();
  for (i,t) in rows.iter().enumerate(){

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
 #include "SolidReferences.h"
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Synchronous GUI/GIL reader of builtin native properties. Counts are admitted
 // by Rust before private point storage; no unbounded Python geometry lists.
 std::vector<SolidPoint> nativeFitPoints(App::Document&,const std::string& name,

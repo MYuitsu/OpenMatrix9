@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 int checks=0;
 void check(bool value,const char* message){++checks;if(!value)throw std::runtime_error(message);}
@@ -20,7 +20,7 @@ const NativeLayerRow& layer(const ExchangeModel& model,const std::string& path){
 }
 }
 int main(){try{
-    ON::Begin();const auto directory=std::filesystem::path(OM9_LAYER_FIXTURES);std::filesystem::create_directories(directory);
+    ON::Begin();const auto directory=std::filesystem::path(LAMYNUS_LAYER_FIXTURES);std::filesystem::create_directories(directory);
     ONX_Model native;native.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);
     NativeLayerTable table;
     auto parent=row("Parent");parent.rgb={14,37,211};parent.locked=true;
@@ -31,7 +31,7 @@ int main(){try{
     auto indexes=writeNativeLayerTable(native,table);
     ON_Point first(1,2,3),second(4,5,6);ON_3dmObjectAttributes a,b;
     a.m_name=L"inherited";a.m_layer_index=indexes.at(child.id);a.SetColorSource(ON::color_from_layer);a.SetMode(ON::normal_object);a.SetVisible(true);a.m_color=ON_Color(17,18,19);
-    b.m_name=L"own";b.m_layer_index=indexes.at(working.id);b.SetColorSource(ON::color_from_object);b.SetMode(ON::locked_object);b.SetVisible(false);b.SetUserString(L"OpenMatrix9.Locked",L"1");b.m_color=ON_Color(23,24,25);
+    b.m_name=L"own";b.m_layer_index=indexes.at(working.id);b.SetColorSource(ON::color_from_object);b.SetMode(ON::locked_object);b.SetVisible(false);b.SetUserString(L"Lamynus.Locked",L"1");b.m_color=ON_Color(23,24,25);
     auto firstRef=native.AddModelGeometryComponent(&first,&a);auto secondRef=native.AddModelGeometryComponent(&second,&b);
     check(!secondRef.IsEmpty()&&ON_ModelGeometryComponent::Cast(secondRef.ModelComponent())->Attributes(nullptr)->IsValid(),"Inserted hidden+legacy-lock fixture is valid");
     char firstId[37]{};ON_UuidToString(firstRef.ModelComponent()->Id(),firstId);
@@ -90,7 +90,7 @@ int main(){try{
     ONX_Model signedNative;check(signedNative.Read(signedPath.c_str(),nullptr),"Read signed native fixture");
     ONX_ModelComponentIterator signedObjects(signedNative,ON_ModelComponent::Type::ModelGeometry);
     for(auto c=signedObjects.FirstComponent();c;c=signedObjects.NextComponent()){
-        auto object=ON_ModelGeometryComponent::Cast(c);if(object->Attributes(nullptr)->Mode()==ON::idef_object){ON_wString tag;check(!object->Attributes(nullptr)->GetUserString(L"OpenMatrix9.LayerObjectId",tag),"Generated definition member carries no transfer tag");}
+        auto object=ON_ModelGeometryComponent::Cast(c);if(object->Attributes(nullptr)->Mode()==ON::idef_object){ON_wString tag;check(!object->Attributes(nullptr)->GetUserString(L"Lamynus.LayerObjectId",tag),"Generated definition member carries no transfer tag");}
     }
     ExchangeModel palette;palette.layerTable=table;
     const auto palettePath=directory/"layer-palette.3dm";writeArchive5(palette,palettePath);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
-use om9_addon_geom::mesh::cuboid;
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_geom::mesh::cuboid;
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -457,7 +457,7 @@ fn join_history_requires_host_and_never_consumes_parents() {
 
 #[test]
 fn image_trace_finds_a_dark_square() {
-    let dir = std::env::temp_dir().join(format!("om9-trace-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lamynus-trace-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("sq.pgm");
     let (w, h) = (20usize, 20usize);
@@ -668,7 +668,7 @@ fn object_checker_brep_and_join_curves() {
             solid: true,
             display: None,
         }),
-        mesh: Some(om9_addon_abi::session::SelectedMesh {
+        mesh: Some(lamynus_addon_abi::session::SelectedMesh {
             vertices: vec![[0., 0., 0.], [2., 0., 0.], [0., 2., 0.], [0., 0., 2.]],
             triangles: vec![[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
         }),
@@ -1124,7 +1124,7 @@ fn mesh_mapper_uses_both_guide_layouts_and_keeps_source() {
 
 #[test]
 fn center_line_projects_to_curved_nurbs_and_rejects_off_surface_guides() {
-    let surface = om9_addon_geom::fit::surface_on_grid(
+    let surface = lamynus_addon_geom::fit::surface_on_grid(
         &[
             vec![[0., -1., 0.], [0., 0., 1.], [0., 1., 0.]],
             vec![[4., -1., 0.], [4., 0., 1.], [4., 1., 0.]],
@@ -1422,7 +1422,7 @@ fn blend_support_modes_recompute_after_picks_and_close_all_meshes() {
             let m=mesh_of(g);
             assert!(m.is_closed() && m.volume()>0.);
             assert!((m.vertices[0][0].abs()-1.).abs()<1e-8);
-            assert!((om9_addon_abi::session::dist(m.vertices[0],m.vertices[1])-0.6).abs()<1e-8);
+            assert!((lamynus_addon_abi::session::dist(m.vertices[0],m.vertices[1])-0.6).abs()<1e-8);
         }
     }
     e.settings.insert("pr_arm_length".into(),json!(3.1));
@@ -1528,4 +1528,28 @@ fn cylinder_support_reuses_signed_dimensions_and_rejects_invalid_stage() {
     let invalid=Tools::step(&e).unwrap();
     assert!(invalid.error.is_some() && invalid.create.is_empty());
     assert_eq!(invalid.state["cylinder_stage"],"diameter");
+}
+
+#[test]
+fn profile_fit_centers_asymmetric_input_on_bottom_midpoint() {
+    // Non-uniform samples put the loop centroid to the right of the box midpoint.
+    let source = curve("outline", vec![
+        [1., 2., 0.], [9., 2., 0.], [9., 4., 0.], [8., 5., 0.], [1., 5., 0.],
+    ], true);
+    for (origin, base) in [(true, [0., 0., 0.]), (false, [5., 2., 0.])] {
+        let result = run(
+            PROFILE, vec![source.clone()],
+            json!({"prof_fit": true, "prof_width": 4., "prof_height": 2., "prof_origin": origin}),
+            vec![Input::Enter],
+        );
+        let nc = lamynus_addon_geom::exact::Nc::from_geo(&result.create[0]).unwrap();
+        let pts: Vec<_> = nc.points.into_iter().map(lamynus_addon_geom::exact::euclid).collect();
+        let lo = pts.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min);
+        let hi = pts.iter().map(|p| p[0]).fold(f64::NEG_INFINITY, f64::max);
+        let bottom = pts.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+        let top = pts.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
+        assert!((hi - lo - 4.).abs() < 1e-8 && (top - bottom - 2.).abs() < 1e-8);
+        assert!(dist([(lo + hi) / 2., bottom, 0.], base) < 1e-8,
+            "Origin={origin} bounds {lo}..{hi}, bottom={bottom}");
+    }
 }

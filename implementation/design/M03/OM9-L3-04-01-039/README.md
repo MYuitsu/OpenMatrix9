@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-039`
 - Authored script: `! _MoveUVN`
 - Menu: Transform ▸ MoveUVN (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Control-net owner: `crates/om9-core/src/deform.rs::move_uvn`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Control-net owner: `crates/lamynus-core/src/deform.rs::move_uvn`
 
 ## What the row does
 
@@ -50,8 +50,8 @@ gate, and M08 remains responsible for its acceptance.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_039`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_039`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden cases: the flat 10 x 10 plane lifts every pole to `z = 1` with a normal offset of 1,
 and a U offset of 2 slides every pole two along `+X` while Y and Z stay put; a solid is refused

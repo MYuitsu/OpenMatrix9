@@ -24,8 +24,8 @@ the session plan and summarized here; this file is linked from `OM9-L2-01-06/L2.
 4. **P3 — off-thread scene preparation + upload budget**: no UI freeze while opening.
 5. **P4 — GPU cluster culling**, only if 500k still misses its gate.
 
-Each phase stops when its gate is met; `OM9_VIEWPORT_RENDERER=auto|batch|instanced|cluster` is the
-rollback switch. `OM9_VIEWPORT_LOD=auto|<triangles>` remains the display-LOD override.
+Each phase stops when its gate is met; `LAMYNUS_VIEWPORT_RENDERER=auto|batch|instanced|cluster` is the
+rollback switch. `LAMYNUS_VIEWPORT_LOD=auto|<triangles>` remains the display-LOD override.
 
 ## Measured
 
@@ -33,7 +33,7 @@ rollback switch. `OM9_VIEWPORT_LOD=auto|<triangles>` remains the display-LOD ove
 | --- | --- | --- | --- |
 | Before P1a | ~55 s | 8.06 GB | full detail, one scene per view, chunk at device max |
 | After P1a | **20 s** | **7.05 GB** | same scene; chunk classes + one write per chunk |
-| With `OM9_VIEWPORT_LOD=1200` (before P1a) | ~55 s | 4.55 GB | 60 fps orbit/zoom/pan |
+| With `LAMYNUS_VIEWPORT_LOD=1200` (before P1a) | ~55 s | 4.55 GB | 60 fps orbit/zoom/pan |
 | With camera audit (LOD) | — | — | orbit 16.7, zoom 16.6, pan 16.7 ms median |
 
 P1a did not touch geometry or shaders; the remaining 7.05 GB is the four per-view copies that P1b
@@ -57,7 +57,7 @@ Display LOD is a rendering detail, never a document change. Accuracy rules:
   is exceeded: accuracy is hard, the triangle budget is soft.
 - Lock open boundaries, cluster-group boundaries and sharp edges (> 30 degrees) during QEM; preserve
   gem facet planes (normal deviation <= 1 degree) and thin components (< 0.5 mm).
-- `OM9_VIEWPORT_LOD=auto` remains a fallback for the legacy `SceneBatch` path only. The target renderer
+- `LAMYNUS_VIEWPORT_LOD=auto` remains a fallback for the legacy `SceneBatch` path only. The target renderer
   chooses LOD per instance from cluster `error_world` and the per-class pixel threshold.
 - Picking, selection and export keep the full-resolution CPU scene.
 

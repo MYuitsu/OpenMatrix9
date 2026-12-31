@@ -2,7 +2,7 @@
 
 Tiers (deliberately blunt, because "usable" must not be inflated):
 
-  A_PORT_REFERENCE  real domain code whose behaviour OM9 must reproduce; the algorithm
+  A_PORT_REFERENCE  real domain code whose behaviour Lamynus must reproduce; the algorithm
                     can be re-derived from it, but the code is commercial so it is
                     described, never copied.
   B_NAME_REFERENCE  real code, but generic plumbing or UI mechanics; useful for naming
@@ -17,7 +17,7 @@ explicit table for the folders already judged by reading.
 import json
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 CENSUS = json.loads((ROOT / "build" / "ref-ui-subdir-census.json").read_text(encoding="utf-8"))
 
 # Judgements made by reading, not by keyword. Anything matching these prefixes is
@@ -71,7 +71,7 @@ def tier_for(project, folder, row):
 
 
 def main():
-    out = {"schema": "om9.ref_ui_tiers.v1", "projects": {}}
+    out = {"schema": "lamynus.ref_ui_tiers.v1", "projects": {}}
     for project, data in CENSUS["projects"].items():
         if data.get("missing"):
             continue

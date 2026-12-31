@@ -42,7 +42,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 struct NativeAxis {std::size_t degree;const double* knots;std::size_t knot_count;const std::size_t* multiplicities;std::size_t multiplicity_count;std::uint32_t periodic;double domain[2];};
 struct NativeCurve {const std::array<double,3>* poles;std::size_t pole_count;const double* weights;std::size_t weight_count;NativeAxis axis;};
@@ -58,16 +58,16 @@ static_assert(sizeof(NativeAxis)==64 && alignof(NativeAxis)==8 && offsetof(Nativ
 static_assert(sizeof(NativeCurve)==96 && alignof(NativeCurve)==8 && offsetof(NativeCurve,axis)==32);
 static_assert(sizeof(NativeSurface)==176 && alignof(NativeSurface)==8 && offsetof(NativeSurface,axes)==48);
 static_assert(std::is_standard_layout_v<JsonSummary> && sizeof(JsonSummary)==16 && alignof(JsonSummary)==8 && offsetof(JsonSummary,needed)==8);
-extern "C" JsonSummary om9_support_curve_json(NativeCurve,unsigned char*,std::size_t);
-extern "C" JsonSummary om9_support_surface_json(NativeSurface,unsigned char*,std::size_t);
-extern "C" JsonSummary om9_support_bezier_curve_json(NativeCurve,unsigned char*,std::size_t);
-extern "C" JsonSummary om9_support_bezier_surface_json(NativeSurface,unsigned char*,std::size_t);
-extern "C" JsonSummary om9_support_analytic_json(AnalyticInput,unsigned char*,std::size_t);
-extern "C" JsonSummary om9_support_tree_json(NativeSupportTree,unsigned char*,std::size_t);
-extern "C" std::uint32_t om9_support_tree_depth(std::size_t);
-extern "C" std::uint32_t om9_support_counts(std::size_t,std::size_t,std::size_t,std::size_t,std::uint32_t);
-extern "C" std::uint32_t om9_support_payload(std::size_t,std::size_t);
-extern "C" std::uint32_t om9_topology_domain(double,double);
+extern "C" JsonSummary lamynus_support_curve_json(NativeCurve,unsigned char*,std::size_t);
+extern "C" JsonSummary lamynus_support_surface_json(NativeSurface,unsigned char*,std::size_t);
+extern "C" JsonSummary lamynus_support_bezier_curve_json(NativeCurve,unsigned char*,std::size_t);
+extern "C" JsonSummary lamynus_support_bezier_surface_json(NativeSurface,unsigned char*,std::size_t);
+extern "C" JsonSummary lamynus_support_analytic_json(AnalyticInput,unsigned char*,std::size_t);
+extern "C" JsonSummary lamynus_support_tree_json(NativeSupportTree,unsigned char*,std::size_t);
+extern "C" std::uint32_t lamynus_support_tree_depth(std::size_t);
+extern "C" std::uint32_t lamynus_support_counts(std::size_t,std::size_t,std::size_t,std::size_t,std::uint32_t);
+extern "C" std::uint32_t lamynus_support_payload(std::size_t,std::size_t);
+extern "C" std::uint32_t lamynus_topology_domain(double,double);
 QJsonObject uninspected(const char* reason) {
     return {{"geometry_data",QJsonValue(QJsonValue::Null)},{"geometry_data_status",reason}};
 }
@@ -79,7 +79,7 @@ template<class Read> QJsonObject payload(Read read,std::size_t& used,const char*
     const auto query=read(nullptr,0);
     if(query.status==1000)return uninspected("serialized_companion_limit");
     if(query.status||query.reserved||!query.needed)throw std::runtime_error("Rust rejected owned support JSON query (status "+std::to_string(query.status)+")");
-    if(om9_support_payload(used,query.needed))return uninspected("aggregate_companion_limit");
+    if(lamynus_support_payload(used,query.needed))return uninspected("aggregate_companion_limit");
     QByteArray buffer;buffer.resize(static_cast<qsizetype>(query.needed));
     const auto result=read(reinterpret_cast<unsigned char*>(buffer.data()),static_cast<std::size_t>(buffer.size()));
     if(result.status||result.reserved||result.needed!=query.needed)throw std::runtime_error("Rust rejected owned support JSON output");
@@ -115,7 +115,7 @@ template<class Adaptor> bool readCurve(Adaptor& a,AnalyticInput& i) {
     }
 }
 QJsonObject analyticPayload(const AnalyticInput& i,std::size_t& used) {
-    return payload([&](unsigned char* out,std::size_t size){return om9_support_analytic_json(i,out,size);},used,"copied_validated_analytic");
+    return payload([&](unsigned char* out,std::size_t size){return lamynus_support_analytic_json(i,out,size);},used,"copied_validated_analytic");
 }
 bool readSurface(const Handle(Geom_Surface)& surface,AnalyticInput& i) {
     GeomAdaptor_Surface a(surface);i.dimension=3;
@@ -136,18 +136,18 @@ QJsonObject analyticSurface(const Handle(Geom_Surface)& surface,std::size_t& use
 }
 QJsonObject curvePayload(const ThreeDm::BasisContract::CurveBasisData& b,std::size_t& used,bool bezier) {
     const NativeCurve input{b.poles.data(),b.poles.size(),b.weights.empty()?nullptr:b.weights.data(),b.weights.size(),axis(b.axis)};
-    return payload([&](unsigned char* out,std::size_t size){return bezier?om9_support_bezier_curve_json(input,out,size):om9_support_curve_json(input,out,size);},
+    return payload([&](unsigned char* out,std::size_t size){return bezier?lamynus_support_bezier_curve_json(input,out,size):lamynus_support_curve_json(input,out,size);},
                    used,bezier?"copied_validated_bezier":"copied_validated_basis");
 }
 QJsonObject surfacePayload(const ThreeDm::BasisContract::SurfaceBasisData& b,std::size_t& used,bool bezier) {
     const NativeSurface input{b.poles.data(),b.poles.size(),b.weights.empty()?nullptr:b.weights.data(),b.weights.size(),b.uCount,b.vCount,{axis(b.axes[0]),axis(b.axes[1])}};
-    return payload([&](unsigned char* out,std::size_t size){return bezier?om9_support_bezier_surface_json(input,out,size):om9_support_surface_json(input,out,size);},
+    return payload([&](unsigned char* out,std::size_t size){return bezier?lamynus_support_bezier_surface_json(input,out,size):lamynus_support_surface_json(input,out,size);},
                    used,bezier?"copied_validated_bezier":"copied_validated_basis");
 }
 template<class Curve> QJsonObject bezierCurve(const Curve& curve,std::size_t& used) {
     const int poles=curve->NbPoles();
     if(poles<=0)throw std::runtime_error("Invalid Bezier support counts");
-    if(om9_support_counts(poles,0,2,0,0))return uninspected("basis_companion_limit");
+    if(lamynus_support_counts(poles,0,2,0,0))return uninspected("basis_companion_limit");
     return curvePayload(ThreeDm::BasisContract::checkedBasis(curve),used,true);
 }
 void nativeDomain(DerivedNode& node,unsigned index,double value) {
@@ -159,7 +159,7 @@ void nativeDomain(DerivedNode& node,unsigned index,double value) {
 template<class Curve> bool curveLeaf(const Curve& curve,int knots,bool bezier,NativeSupportTree& input,ThreeDm::BasisContract::CurveBasisData& storage) {
     const int poles=curve->NbPoles();
     if(poles<=0||knots<=0)throw std::runtime_error("Invalid derived curve basis counts");
-    if(om9_support_counts(poles,0,knots,0,0))return false;
+    if(lamynus_support_counts(poles,0,knots,0,0))return false;
     storage=ThreeDm::BasisContract::checkedBasis(curve);
     input.leaf_kind=bezier?4:2;
     input.curve={storage.poles.data(),storage.poles.size(),storage.weights.empty()?nullptr:storage.weights.data(),storage.weights.size(),axis(storage.axis)};
@@ -168,7 +168,7 @@ template<class Curve> bool curveLeaf(const Curve& curve,int knots,bool bezier,Na
 template<class Surface> bool surfaceLeaf(const Surface& surface,int uk,int vk,bool bezier,NativeSupportTree& input,ThreeDm::BasisContract::SurfaceBasisData& storage) {
     const int u=surface->NbUPoles(),v=surface->NbVPoles();
     if(u<=0||v<=0||uk<=0||vk<=0)throw std::runtime_error("Invalid derived surface basis counts");
-    if(om9_support_counts(u,v,uk,vk,1))return false;
+    if(lamynus_support_counts(u,v,uk,vk,1))return false;
     storage=ThreeDm::BasisContract::checkedBasis(surface);
     input.leaf_kind=bezier?5:3;
     input.surface={storage.poles.data(),storage.poles.size(),storage.weights.empty()?nullptr:storage.weights.data(),storage.weights.size(),storage.uCount,storage.vCount,{axis(storage.axes[0]),axis(storage.axes[1])}};
@@ -181,7 +181,7 @@ QJsonObject derivedPayload(Handle(Geom_Curve) curve,Handle(Geom2d_Curve) uv,Hand
     std::array<DerivedNode,16> nodes{};NativeSupportTree input{};
     input.dimension=uv.IsNull()?3:2;input.nodes=nodes.data();input.analytic.dimension=input.dimension;
     auto push=[&](std::uint32_t kind) -> DerivedNode& {
-        if(om9_support_tree_depth(input.node_count+1))throw std::runtime_error("Excessively nested derived supporting geometry");
+        if(lamynus_support_tree_depth(input.node_count+1))throw std::runtime_error("Excessively nested derived supporting geometry");
         auto& n=nodes[input.node_count++];n.kind=kind;n.dimension=input.dimension;
         if(!surface.IsNull()){double a,b,c,d;surface->Bounds(a,b,c,d);nativeDomain(n,0,a);nativeDomain(n,1,b);nativeDomain(n,2,c);nativeDomain(n,3,d);}
         else if(!uv.IsNull()){nativeDomain(n,0,uv->FirstParameter());nativeDomain(n,1,uv->LastParameter());}
@@ -230,7 +230,7 @@ QJsonObject derivedPayload(Handle(Geom_Curve) curve,Handle(Geom2d_Curve) uv,Hand
         else {input.leaf_kind=1;GeomAdaptor_Curve a(curve);if(!readCurve(a,input.analytic))return uninspected("uninspected_support_type");}
     }
     if(!accepted)return uninspected("basis_companion_limit");
-    return payload([&](unsigned char* out,std::size_t size){return om9_support_tree_json(input,out,size);},used,"copied_validated_derived");
+    return payload([&](unsigned char* out,std::size_t size){return lamynus_support_tree_json(input,out,size);},used,"copied_validated_derived");
 }
 bool isDerived(const Handle(Geom_Surface)& surface) {
     return !Handle(Geom_OffsetSurface)::DownCast(surface).IsNull() || !Handle(Geom_SurfaceOfLinearExtrusion)::DownCast(surface).IsNull() || !Handle(Geom_SurfaceOfRevolution)::DownCast(surface).IsNull();
@@ -255,7 +255,7 @@ QJsonObject curveSupportSnapshot(const Handle(Geom_Curve)& original,std::size_t&
     if(!spline.IsNull()){
         const int poles=spline->NbPoles(),knots=spline->NbKnots();
         if(poles<=0||knots<=0)throw std::runtime_error("Invalid3D curve support counts");
-        if(om9_support_counts(poles,0,knots,0,0))return uninspected("basis_companion_limit");
+        if(lamynus_support_counts(poles,0,knots,0,0))return uninspected("basis_companion_limit");
         return copyCurveSupport(ThreeDm::BasisContract::checkedBasis(spline),used);
     }
     GeomAdaptor_Curve a(curve);AnalyticInput i{};i.dimension=3;
@@ -282,7 +282,7 @@ QJsonObject curveSupportSnapshot(const Handle(Geom2d_Curve)& original,std::size_
     }
     const int poles=spline->NbPoles(),knots=spline->NbKnots();
     if(poles<=0||knots<=0)throw std::runtime_error("Invalid pcurve support counts");
-    if(om9_support_counts(poles,0,knots,0,0))return uninspected("basis_companion_limit");
+    if(lamynus_support_counts(poles,0,knots,0,0))return uninspected("basis_companion_limit");
     const auto data=ThreeDm::BasisContract::checkedBasis(spline);
     return copyCurveSupport(data,used);
 }
@@ -291,7 +291,7 @@ QJsonObject faceSupportSnapshot(const TopoDS_Face& face,std::size_t& used) {
     auto surface=BRep_Tool::Surface(face,nativeLocation);
     if(surface.IsNull())throw std::runtime_error("Missing face supporting geometry");
     double u0,u1,v0,v1;BRepTools::UVBounds(face,u0,u1,v0,v1);
-    if(om9_topology_domain(u0,u1)||om9_topology_domain(v0,v1))throw std::runtime_error("Invalid face UV restriction domain");
+    if(lamynus_topology_domain(u0,u1)||lamynus_topology_domain(v0,v1))throw std::runtime_error("Invalid face UV restriction domain");
     QJsonObject result=uninspected("uninspected_support_type");
     result["native_class"]=surface->DynamicType()->Name();
     result["uv_domain"]=QJsonArray{QJsonArray{u0,u1},QJsonArray{v0,v1}};
@@ -311,7 +311,7 @@ QJsonObject faceSupportSnapshot(const TopoDS_Face& face,std::size_t& used) {
     if(!bezier.IsNull()) {
         const int u=bezier->NbUPoles(),v=bezier->NbVPoles();
         if(u<=0||v<=0)throw std::runtime_error("Invalid Bezier surface counts");
-        const auto data=om9_support_counts(u,v,2,2,1)?uninspected("basis_companion_limit"):
+        const auto data=lamynus_support_counts(u,v,2,2,1)?uninspected("basis_companion_limit"):
             surfacePayload(ThreeDm::BasisContract::checkedBasis(bezier),used,true);
         for(auto it=data.begin();it!=data.end();++it)result[it.key()]=it.value();
         return result;
@@ -325,7 +325,7 @@ QJsonObject faceSupportSnapshot(const TopoDS_Face& face,std::size_t& used) {
     const int u=spline->NbUPoles(),v=spline->NbVPoles(),uk=spline->NbUKnots(),vk=spline->NbVKnots();
     if(u<=0||v<=0||uk<=0||vk<=0)throw std::runtime_error("Invalid face support counts");
     QJsonObject data;
-    if(om9_support_counts(u,v,uk,vk,1))data=uninspected("basis_companion_limit");
+    if(lamynus_support_counts(u,v,uk,vk,1))data=uninspected("basis_companion_limit");
     else {
         const auto b=ThreeDm::BasisContract::checkedBasis(spline);
         data=surfacePayload(b,used,false);

@@ -2,7 +2,7 @@
 //! Closed triangle meshes for add-ons (gems, prongs, bezels, cutters, primitives), built in a
 //! local frame and placed with [`Frame`]. Every builder returns outward-facing triangles, so the
 //! enclosed volume is positive.
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dot, norm, scale, sub, unit};
 use std::f64::consts::TAU;
 
 /// A triangle mesh in local or world millimetres.

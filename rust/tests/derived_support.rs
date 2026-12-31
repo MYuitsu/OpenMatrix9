@@ -1,7 +1,7 @@
-use openmatrix9_rust::analytic_support::AnalyticInput;
-use openmatrix9_rust::derived_support::{DerivedNode,LeafInput,Tree};
-use openmatrix9_rust::derived_support_ffi::{NativeSupportTree,om9_support_tree_json};
-use openmatrix9_rust::nurbs_basis::{Axis,CurveBasis};
+use lamynus_rust::analytic_support::AnalyticInput;
+use lamynus_rust::derived_support::{DerivedNode,LeafInput,Tree};
+use lamynus_rust::derived_support_ffi::{NativeSupportTree,lamynus_support_tree_json};
+use lamynus_rust::nurbs_basis::{Axis,CurveBasis};
 
 fn line(dim:u32)->AnalyticInput {
     AnalyticInput{kind:1,dimension:dim,origin:[2.,3.,0.],axes:[[1.,0.,0.],[0.;3],[0.;3]],radii:[0.;2],extra:0.}
@@ -31,7 +31,7 @@ fn nested_signed_offset_extrusion_keeps_owned_basis_and_trim_order() {
 
 #[test]
 fn abi_typed_basis_leaves_retain_controls_and_reject_invalid_basis_atomically() {
-    use openmatrix9_rust::nurbs_basis_ffi::{NativeAxis,NativeCurve,NativeSurface};
+    use lamynus_rust::nurbs_basis_ffi::{NativeAxis,NativeCurve,NativeSurface};
     let knots=[0.,1.];let mult=[2,2];let poles=[[2.,0.,0.],[4.,3.,0.]];
     let grid=[[0.,0.,0.],[0.,1.,0.],[1.,0.,0.],[1.,1.,1.]];
     let a=NativeAxis{degree:1,knots:knots.as_ptr(),knot_count:2,multiplicities:mult.as_ptr(),multiplicity_count:2,periodic:0,domain:[0.,1.]};
@@ -39,7 +39,7 @@ fn abi_typed_basis_leaves_retain_controls_and_reject_invalid_basis_atomically() 
     let s=NativeSurface{poles:grid.as_ptr(),pole_count:4,weights:std::ptr::null(),weight_count:0,u_count:2,v_count:2,axes:[a,a]};
     for (kind,n,want) in [(2,node(1),"nurbs_curve"),(4,node(1),"bezier_curve"),(3,node(2),"nurbs_surface"),(5,node(2),"bezier_surface")] {
         let mut input=NativeSupportTree::analytic(line(3),&n,1);input.leaf_kind=kind;input.curve=c;input.surface=s;
-        let call=|i,out,cap|unsafe{om9_support_tree_json(i,out,cap)};
+        let call=|i,out,cap|unsafe{lamynus_support_tree_json(i,out,cap)};
         let q=call(input,std::ptr::null_mut(),0);assert_eq!(q.status,0);
         let mut bytes=vec![0x5a;q.needed+1];assert_eq!(call(input,bytes.as_mut_ptr(),q.needed).status,0);assert_eq!(bytes[q.needed],0x5a);
         let json=std::str::from_utf8(&bytes[..q.needed]).unwrap();assert!(json.contains(want));assert!(json.contains(if kind==2||kind==4{"[[2,0,0],[4,3,0]]"}else{"[[0,0,0],[0,1,0],[1,0,0],[1,1,1]]"}));
@@ -87,7 +87,7 @@ fn ffi_query_copy_is_atomic_and_rejects_wrapper_envelopes_before_leaf() {
     assert_eq!((std::mem::size_of::<DerivedNode>(),std::mem::align_of::<DerivedNode>()),(104,8));
     assert_eq!((std::mem::size_of::<NativeSupportTree>(),std::mem::align_of::<NativeSupportTree>()),(424,8));
     let n=[node(4)];let mut i=NativeSupportTree::analytic(line(3),n.as_ptr(),1);
-    let call=|i,out,cap|unsafe{om9_support_tree_json(i,out,cap)};
+    let call=|i,out,cap|unsafe{lamynus_support_tree_json(i,out,cap)};
     let q=call(i,std::ptr::null_mut(),0);assert_eq!(q.status,0);
     let mut out=vec![0x5a;q.needed+1];assert_eq!(call(i,out.as_mut_ptr(),q.needed).status,0);assert_eq!(out[q.needed],0x5a);
     assert!(std::str::from_utf8(&out[..q.needed]).unwrap().contains("\"kind\":\"revolution\""));let before=out.clone();

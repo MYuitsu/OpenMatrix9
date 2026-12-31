@@ -8,13 +8,13 @@ import traceback
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 from PySide6 import QtCore, QtGui, QtWidgets
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import check_mnemonics
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 
@@ -49,7 +49,7 @@ def start(doc, command, objects):
     Gui.runCommand(command)
     events()
     enter()
-    d = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9SurfaceOptions')
+    d = next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusSurfaceOptions')
               if d.isVisible()), None)
     check(command + ': options open', d is not None)
     shortcuts={'Closed':'C','SectionMode':'S','History':'H','DynamicPreview':'D','Preview':'V','Automatic':'U','Natural':'N'}
@@ -66,13 +66,13 @@ def control(d, cls, name):
 
 def accept(d):
     buttons = d.findChild(QtWidgets.QDialogButtonBox)
-    status = d.findChild(QtWidgets.QLabel, 'OM9SurfaceStatus')
+    status = d.findChild(QtWidgets.QLabel, 'LamynusSurfaceStatus')
     check('valid preview: ' + status.text(), buttons.button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
     buttons.button(QtWidgets.QDialogButtonBox.Ok).click()
     events()
 
 def output(doc):
-    matches = [o for o in doc.Objects if hasattr(o, 'OM9FeatureId')]
+    matches = [o for o in doc.Objects if hasattr(o, 'LamynusFeatureId')]
     check('one valid native output', len(matches) == 1 and matches[0].Shape.isValid()
           and bool(matches[0].Shape.Faces) and not matches[0].Shape.Solids)
     return matches[0]
@@ -99,13 +99,13 @@ def persistence(doc, obj, label):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
-        result['native_module'] = OpenMatrix9Gui.__file__
-        if os.environ.get('OM9_TEST_NATIVE_DIR'):
-            check('isolated native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve() == Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
+        result['native_module'] = LamynusGui.__file__
+        if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+            check('isolated native module loaded',Path(LamynusGui.__file__).parent.resolve() == Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         check('native command console', console is not None)
         # Width changes 5 -> 9; the arch starts with height 2.
         for maintain in (True, False):
@@ -116,15 +116,15 @@ def run():
             arc = Part.Arc(App.Vector(0,0,0), App.Vector(2.5,2,0), App.Vector(5,0,0)).toShape()
             section = feature(doc, 'Arch', arc)
             doc.recompute()
-            d = start(doc, 'OM9_SurfaceSweepSweep2Rails', [a,b,section])
-            height = control(d, QtWidgets.QCheckBox, 'OM9MaintainHeight')
+            d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', [a,b,section])
+            height = control(d, QtWidgets.QCheckBox, 'LamynusMaintainHeight')
             height.setChecked(maintain)
             events()
-            dynamic = control(d, QtWidgets.QCheckBox, 'OM9SurfaceDynamicPreview')
+            dynamic = control(d, QtWidgets.QCheckBox, 'LamynusSurfaceDynamicPreview')
             dynamic.setChecked(False)
             events()
             check('hidden preview leaves document unchanged', len(doc.Objects) == 3)
-            preview_button = control(d, QtWidgets.QPushButton, 'OM9SurfacePreviewButton')
+            preview_button = control(d, QtWidgets.QPushButton, 'LamynusSurfacePreviewButton')
             preview_button.click()
             events()
             check('manual preview leaves dynamic setting off', not dynamic.isChecked() and len(doc.Objects) == 3)
@@ -145,8 +145,8 @@ def run():
             sections = [feature(doc, 'Section' + str(i), Part.makeLine(App.Vector(0,y,z), App.Vector(4,y,z)))
                         for i,(y,z) in enumerate([(0,0),(2,1),(0,5)])]
             doc.recompute()
-            d = start(doc, 'OM9_SurfaceLoft', sections)
-            combo = control(d, QtWidgets.QComboBox, 'OM9LoftStyle')
+            d = start(doc, 'LAMYNUS_SurfaceLoft', sections)
+            combo = control(d, QtWidgets.QComboBox, 'LamynusLoftStyle')
             index = combo.findText(style)
             check('Loft style exposed: ' + style, index >= 0)
             combo.setCurrentIndex(index)
@@ -172,16 +172,16 @@ def run():
         b.Placement = App.Placement(App.Vector(), App.Rotation(App.Vector(0,0,1),90))
         doc.recompute()
         originals = [o.Shape.exportBrepToString() for o in (a,b)]
-        d = start(doc, 'OM9_SurfaceLoft', [a,b])
-        table = d.findChild(QtWidgets.QTableWidget, 'OM9SurfaceInputs')
-        control(d, QtWidgets.QPushButton, 'OM9SurfaceAutomaticSeams').click()
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [a,b])
+        table = d.findChild(QtWidgets.QTableWidget, 'LamynusSurfaceInputs')
+        control(d, QtWidgets.QPushButton, 'LamynusSurfaceAutomaticSeams').click()
         events()
         seam = table.cellWidget(1,2)
         check('Automatic aligns rotated closed profile seam', abs(seam.value()-.75) < .01)
         enter('Natural')
         check('CMD Natural restores original seam', seam.value() == 0)
         enter('Automatic')
-        style=d.findChild(QtWidgets.QComboBox,'OM9LoftStyle')
+        style=d.findChild(QtWidgets.QComboBox,'LamynusLoftStyle')
         style.setCurrentIndex(style.findText('Loose'))
         events()
         accept(d)
@@ -195,8 +195,8 @@ def run():
             sections.append(feature(doc,'Square',Part.makePolygon([App.Vector(x,y,z) for x,y in [(0,0),(4,0),(4,4),(0,4),(0,0)]])))
         doc.recompute()
         originals=[o.Shape.exportBrepToString() for o in sections]
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        table=d.findChild(QtWidgets.QTableWidget,'OM9SurfaceInputs')
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        table=d.findChild(QtWidgets.QTableWidget,'LamynusSurfaceInputs')
         for row in range(2):table.cellWidget(row,2).setValue(.125)
         events();accept(d);obj=output(doc)
         check('multi-edge seam splitting preserves prism area',abs(obj.Shape.Area-80)<1e-4)
@@ -212,9 +212,9 @@ def run():
             sections.append(feature(doc,'Section',curve.toShape()))
         doc.recompute()
         originals = [o.Shape.exportBrepToString() for o in sections]
-        d = start(doc, 'OM9_SurfaceLoft', sections)
-        control(d, QtWidgets.QSpinBox, 'OM9SectionPointCount').setValue(7)
-        control(d, QtWidgets.QComboBox, 'OM9SectionMode').setCurrentIndex(1)
+        d = start(doc, 'LAMYNUS_SurfaceLoft', sections)
+        control(d, QtWidgets.QSpinBox, 'LamynusSectionPointCount').setValue(7)
+        control(d, QtWidgets.QComboBox, 'LamynusSectionMode').setCurrentIndex(1)
         events()
         accept(d)
         obj = output(doc)
@@ -227,8 +227,8 @@ def run():
         doc=App.newDocument('UniformKnots')
         sections=[feature(doc,'Section',Part.makeLine(App.Vector(0,i%3,i*i),App.Vector(4,i%3,i*i))) for i in range(6)]
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        combo=control(d,QtWidgets.QComboBox,'OM9LoftStyle')
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        combo=control(d,QtWidgets.QComboBox,'LamynusLoftStyle')
         combo.setCurrentIndex(combo.findText('Uniform'));events();accept(d)
         obj=output(doc)
         surface=obj.Shape.Faces[0].Surface
@@ -242,9 +242,9 @@ def run():
         doc.UndoMode=1
         sections=[feature(doc,'Section',Part.makeCircle(3,App.Vector(0,0,z))) for z in (0,5)]
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        control(d,QtWidgets.QSpinBox,'OM9SectionPointCount').setValue(12)
-        control(d,QtWidgets.QComboBox,'OM9SectionMode').setCurrentIndex(1);events();accept(d)
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        control(d,QtWidgets.QSpinBox,'LamynusSectionPointCount').setValue(12)
+        control(d,QtWidgets.QComboBox,'LamynusSectionMode').setCurrentIndex(1);events();accept(d)
         obj=output(doc)
         check('periodic Rebuild produces closed profile boundaries',all(edge.isClosed() for edge in obj.Shape.Edges if edge.Length>10))
         persistence(doc,obj,'ClosedRebuild')
@@ -252,9 +252,9 @@ def run():
         sections=[feature(doc,'Section',Part.makeLine(App.Vector(0,3*math.cos(i*math.pi/3),3*math.sin(i*math.pi/3)),
                   App.Vector(4,3*math.cos(i*math.pi/3),3*math.sin(i*math.pi/3)))) for i in range(6)]
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        combo=d.findChild(QtWidgets.QComboBox,'OM9LoftStyle');combo.setCurrentIndex(combo.findText('Uniform'))
-        control(d,QtWidgets.QCheckBox,'OM9ClosedLoft').setChecked(True);events();accept(d)
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        combo=d.findChild(QtWidgets.QComboBox,'LamynusLoftStyle');combo.setCurrentIndex(combo.findText('Uniform'))
+        control(d,QtWidgets.QCheckBox,'LamynusClosedLoft').setChecked(True);events();accept(d)
         obj=output(doc)
         check('Uniform closed direction is periodic',obj.Shape.Faces[0].Surface.isVPeriodic())
         check('Uniform periodic interpolates all sections',all(Part.Vertex(p).distToShape(obj.Shape)[0]<1e-4
@@ -267,11 +267,11 @@ def run():
             curve.buildFromPolesMultsKnots([App.Vector(i,i%2,z) for i in range(6)], [4,1,1,4],[0,.2,.8,1],False,3)
             sections.append(feature(doc,'Section',curve.toShape()))
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        combo=d.findChild(QtWidgets.QComboBox,'OM9LoftStyle');combo.setCurrentIndex(combo.findText('Uniform'));events()
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        combo=d.findChild(QtWidgets.QComboBox,'LamynusLoftStyle');combo.setCurrentIndex(combo.findText('Uniform'));events()
         ok=d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
         check('Uniform rejects nonuniform U knots without output',not ok.isEnabled() and len(doc.Objects)==2)
-        control(d,QtWidgets.QComboBox,'OM9SectionMode').setCurrentIndex(1);events()
+        control(d,QtWidgets.QComboBox,'LamynusSectionMode').setCurrentIndex(1);events()
         check('Uniform recovers through explicit Rebuild',ok.isEnabled());accept(d);output(doc)
         App.closeDocument(doc.Name)
         doc=App.newDocument('UniformRational')
@@ -281,8 +281,8 @@ def run():
             curve.buildFromPolesMultsKnots([App.Vector(i,i%2,z) for i in range(4)],[4,4],[0,1],False,3,weights)
             sections.append(feature(doc,'Rational',curve.toShape()))
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',sections)
-        combo=d.findChild(QtWidgets.QComboBox,'OM9LoftStyle');combo.setCurrentIndex(combo.findText('Uniform'));events();accept(d)
+        d=start(doc,'LAMYNUS_SurfaceLoft',sections)
+        combo=d.findChild(QtWidgets.QComboBox,'LamynusLoftStyle');combo.setCurrentIndex(combo.findText('Uniform'));events();accept(d)
         obj=output(doc)
         check('Uniform rational net interpolates weighted profiles',all(Part.Vertex(p).distToShape(obj.Shape)[0]<1e-4
               for section in sections for p in section.Shape.discretize(17)))
@@ -292,8 +292,8 @@ def run():
         a=feature(doc,'A',Part.makeLine(App.Vector(0,0,0),App.Vector(4,0,0)))
         b=feature(doc,'B',Part.makeLine(App.Vector(0,0,5),App.Vector(3,1,5)))
         doc.recompute()
-        d=start(doc,'OM9_SurfaceLoft',[a,b])
-        style=d.findChild(QtWidgets.QComboBox,'OM9LoftStyle')
+        d=start(doc,'LAMYNUS_SurfaceLoft',[a,b])
+        style=d.findChild(QtWidgets.QComboBox,'LamynusLoftStyle')
         style.setCurrentIndex(style.findText('Developable'))
         events()
         ok=d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
@@ -318,19 +318,19 @@ def run():
         doc.recompute()
         chain_start_count=len(doc.Objects)
         Gui.Selection.clearSelection()
-        Gui.runCommand('OM9_SurfaceSweepSweep1Rail')
+        Gui.runCommand('LAMYNUS_SurfaceSweepSweep1Rail')
         events()
         enter('ChainEdges')
         enter(a.Name)
         enter(bad.Name)
         enter()
         enter('Undo')
-        check('disconnected chain remains editable', 'Chain Edges' in str(console.property('om9Prompt')) and len(doc.Objects)==chain_start_count)
+        check('disconnected chain remains editable', 'Chain Edges' in str(console.property('lamynusPrompt')) and len(doc.Objects)==chain_start_count)
         enter(b.Name)
         enter()
         enter(section.Name)
         enter()
-        d=next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9SurfaceOptions') if d.isVisible()),None)
+        d=next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions') if d.isVisible()),None)
         check('chain followed by profile opens options',d is not None)
         accept(d)
         obj=output(doc)
@@ -348,16 +348,16 @@ def run():
                 rotated=shape.copy();rotated.rotate(App.Vector(),App.Vector(0,0,1),180)
                 last=feature(doc,'Last',rotated)
                 sources=[a,first,last]
-                command='OM9_SurfaceSweepSweep1Rail'
+                command='LAMYNUS_SurfaceSweepSweep1Rail'
             else:
                 b=feature(doc,'RailB',Part.makeCircle(9))
                 first=feature(doc,'First',Part.makeLine(App.Vector(5,0,0),App.Vector(9,0,0)))
                 last=feature(doc,'Last',Part.makeLine(App.Vector(-5,0,0),App.Vector(-9,0,0)))
                 sources=[a,b,first,last]
-                command='OM9_SurfaceSweepSweep2Rails'
+                command='LAMYNUS_SurfaceSweepSweep2Rails'
             doc.recompute()
             d=start(doc,command,sources)
-            closed=control(d,QtWidgets.QCheckBox,'OM9ClosedSweep')
+            closed=control(d,QtWidgets.QCheckBox,'LamynusClosedSweep')
             check('Closed Sweep available after two sections on closed rails',closed.isEnabled())
             closed.setChecked(True)
             events()
@@ -372,7 +372,7 @@ def run():
         result['ok'] = False
         result['error'] = traceback.format_exc()
         if 'console' in globals() and console:
-            result['prompt'] = str(console.property('om9Prompt'))
+            result['prompt'] = str(console.property('lamynusPrompt'))
             result['transcript'] = console.toPlainText()[-5000:]
     finally:
         (out / 'results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')

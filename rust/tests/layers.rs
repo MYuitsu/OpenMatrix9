@@ -1,4 +1,4 @@
-use openmatrix9_rust::layers::{self, LayerError, LayerSnapshot, Selection};
+use lamynus_rust::layers::{self, LayerError, LayerSnapshot, Selection};
 
 fn snapshot(index: i32) -> LayerSnapshot {
     LayerSnapshot {
@@ -105,27 +105,27 @@ fn document_snapshots_do_not_share_selection_or_style() {
 #[test]
 fn ffi_rejects_null_oversize_and_invalid_utf8_and_agrees_with_policy() {
     unsafe {
-        assert_eq!(layers::om9_layer_parse_selection(std::ptr::null(), 0), -1);
+        assert_eq!(layers::lamynus_layer_parse_selection(std::ptr::null(), 0), -1);
         assert_eq!(
-            layers::om9_layer_parse_selection(b"Layer=5".as_ptr(), usize::MAX),
+            layers::lamynus_layer_parse_selection(b"Layer=5".as_ptr(), usize::MAX),
             -1
         );
         assert_eq!(
-            layers::om9_layer_parse_selection(b"Circle".as_ptr(), usize::MAX),
+            layers::lamynus_layer_parse_selection(b"Circle".as_ptr(), usize::MAX),
             -2
         );
-        assert_eq!(layers::om9_layer_parse_selection([255u8].as_ptr(), 1), -1);
-        assert_eq!(layers::om9_layer_parse_selection(b"Layer=5".as_ptr(), 7), 5);
+        assert_eq!(layers::lamynus_layer_parse_selection([255u8].as_ptr(), 1), -1);
+        assert_eq!(layers::lamynus_layer_parse_selection(b"Layer=5".as_ptr(), 7), 5);
     }
     assert_eq!(
-        layers::om9_layer_output_status(5, true, true, false, 0., 0., 0.),
+        layers::lamynus_layer_output_status(5, true, true, false, 0., 0., 0.),
         LayerError::Locked as i32
     );
     assert_eq!(
-        layers::om9_layer_output_status(5, true, false, false, 0., 0., 0.),
+        layers::lamynus_layer_output_status(5, true, false, false, 0., 0., 0.),
         0
     );
-    assert!(layers::om9_layer_name(0).is_null());
-    assert!(layers::om9_layer_default_color(32, 3).is_nan());
-    assert_eq!(layers::om9_layer_root_color(1), 130. / 255.);
+    assert!(layers::lamynus_layer_name(0).is_null());
+    assert!(layers::lamynus_layer_default_color(32, 3).is_nan());
+    assert_eq!(layers::lamynus_layer_root_color(1), 130. / 255.);
 }

@@ -76,4 +76,4 @@
 
 - Không tuyên bố đã có human review hoặc đã đóng gate M04-UI cho phần panel.
 - Không tuyên bố mọi vật liệu thực tế có density chính xác; registry là reference.
-- Không sửa status trong cây `OM9_Milestones`.
+- Không sửa status trong cây `Lamynus_Milestones`.

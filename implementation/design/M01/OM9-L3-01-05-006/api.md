@@ -10,7 +10,7 @@ translation moves z to 5..9 without changing the 400 volume; a 90 degree turn ke
 
 ## Test
 
-`crates/om9-kernel/tests/l2_01_05.rs::a_transform_moves_the_box_and_keeps_its_volume` (cùng 18 test khác của crate).
+`crates/lamynus-kernel/tests/l2_01_05.rs::a_transform_moves_the_box_and_keeps_its_volume` (cùng 18 test khác của crate).
 
 ## Ca âm
 
@@ -18,5 +18,5 @@ a non-finite scale is refused by the bridge guard
 
 ## Nguồn
 
-Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
+Crate sản phẩm `crates/lamynus-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
 `G00-02` đóng. OCCT pin `8.0.1` (`native/occt/pin.json`).

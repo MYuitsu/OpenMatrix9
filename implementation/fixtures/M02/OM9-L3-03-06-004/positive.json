@@ -6,7 +6,7 @@
   "oracle": "Hai pixel cách 100px map thành 25mm, scale quad =0.25mm/pixel",
   "expected": "The documented reference-image behavior with asset/model integrity preserved.",
   "evidence": [
-    "om9-app pictureframe unit: 6 passed"
+    "lamynus-app pictureframe unit: 6 passed"
   ],
   "status": "PASS"
 }

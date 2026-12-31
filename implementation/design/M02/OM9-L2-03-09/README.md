@@ -1,7 +1,7 @@
 # M02 `OM9-L2-03-09` — Febe Matrix F6 Context Actions
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-03-09` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-03-09` (M02)
 
 ## Factory menu validation, November 2026
 
@@ -27,7 +27,7 @@ F6 existed only as a fixed Line/Point/File popup. Added the typed context adapte
 | `-002` | General mode | registry actions | f6 unit 7, `f6_context` 2 |
 | `-003` | Curve/surface | registered disabled M03 | f6 unit 7 |
 | `-004` | Gem/report | registered disabled M05 | f6 unit 7 |
-| `-005` | Custom menu | `CustomMenu`, `om9.f6.v1` | f6 unit 7, `f6_context` 2 |
+| `-005` | Custom menu | `CustomMenu`, `lamynus.f6.v1` | f6 unit 7, `f6_context` 2 |
 | `-006` | Builder prefill | `BuilderPrefill`, provider gate | f6 unit 7 |
 | `-007` | Floating pin/position | `F6WindowPreference::clamp` | f6 unit 7 |
 | `-008` | Disabled actions | availability + `add_enabled` | f6 unit 7 |
@@ -36,9 +36,9 @@ F6 existed only as a fixed Line/Point/File popup. Added the typed context adapte
 
 | Suite | Result | Log |
 |---|---:|---|
-| `om9-app f6 unit` | **7 passed** | `implementation/evidence/M02/2026-10-22-f6-unit.log` |
-| `om9-app f6_context` | **2 passed** | `implementation/evidence/M02/2026-10-22-f6-context.log` |
-| `om9-app --features gpu-sphere --lib` | **168 passed** | `implementation/evidence/M02/2026-10-22-f6-app-lib.log` |
+| `lamynus-app f6 unit` | **7 passed** | `implementation/evidence/M02/2026-10-22-f6-unit.log` |
+| `lamynus-app f6_context` | **2 passed** | `implementation/evidence/M02/2026-10-22-f6-context.log` |
+| `lamynus-app --features gpu-sphere --lib` | **168 passed** | `implementation/evidence/M02/2026-10-22-f6-app-lib.log` |
 | `cargo fmt --all -- --check` | exit 0 | `implementation/evidence/M02/2026-10-22-app-fmt.log` |
 | App/workspace clippy | exit 0 | `implementation/evidence/M02/2026-10-22-app-clippy-final.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-f6-public-source-audit.log` |

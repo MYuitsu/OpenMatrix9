@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-01-10.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-01-10.source_crosswalk.v1",
   "l3_id": "OM9-L3-01-10-008",
   "owner_l2_id": "OM9-L2-01-10",
   "date": "2026-10-22",
@@ -39,11 +39,11 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-kernel",
+    "crate": "lamynus-kernel",
     "files": [
-      "crates/om9-kernel/src/editing.rs",
-      "crates/om9-kernel/src/editing_bridge.cpp",
-      "crates/om9-kernel/tests/l2_01_10.rs"
+      "crates/lamynus-kernel/src/editing.rs",
+      "crates/lamynus-kernel/src/editing_bridge.cpp",
+      "crates/lamynus-kernel/tests/l2_01_10.rs"
     ],
     "symbols": [
       "editing::boolean",
@@ -63,7 +63,7 @@
   "rationale": "The editing adapter is new code against the pinned OCCT 8.0.1 API (BRepAlgoAPI_*, BRepFilletAPI_*, BRepOffsetAPI_*, BRepBuilderAPI_Sewing/ShapeFix). QymCAD's boolean/blend/shell modules are thin typed asks over a native C ABI with a different naming system, so no code is copied; only the ABI idea (typed request in, complete result out) is aligned.",
   "not_reused": [
     "QymCAD Roles/GeoName naming for generated faces and edges.",
-    "QymCAD native C ABI: the adapters are our own in crates/om9-kernel/src/editing_bridge.cpp."
+    "QymCAD native C ABI: the adapters are our own in crates/lamynus-kernel/src/editing_bridge.cpp."
   ],
   "l3_scope": "extract a face, unjoin the body and rejoin it"
 }

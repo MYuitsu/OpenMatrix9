@@ -12,3 +12,6 @@ CMakeLists.txt text eol=lf
 *.ps1 text eol=lf
 *.FCMacro text eol=lf
 .gitattributes text eol=lf
+*.lamx binary
+*.lamstyle text eol=lf
+*_Milestones/**/reference/** export-ignore

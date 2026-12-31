@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Giao diện Matrix9"
+  short_description: "Tương tác menu, CMD, viewport và Project Manager"
+  default_prompt: "Dùng $lamynus-ui để hiện thực đúng UI Matrix9 mô tả trong milestone specs; QymCAD chỉ là code mẫu/routine bên trong."

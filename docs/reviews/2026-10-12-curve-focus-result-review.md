@@ -41,7 +41,7 @@ build, Cargo test or native host; source review is not runtime acceptance.
 
 Runtime57 warm focus30/30 and independent cold focus12/12 were executed by root.
 A new dedicated fixture targets exact Focus1/Focus2 names at their nonempty
-OM9GeometryResult callback: geometry, placement, construction, result, units,
+LamynusGeometryResult callback: geometry, placement, construction, result, units,
 role, feature identity, parent and main sibling mutation, plus native
 commit/abort/reopen. It passed130/130,26 callbacks once, full document/Undo
 restoration and executable prior native Redo. These named runtime observations

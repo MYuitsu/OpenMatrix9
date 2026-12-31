@@ -3,7 +3,7 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,time,tempfile,traceback,statistics,importlib.util,hashlib,ctypes
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'runs':[],'mesh_bind':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'runs':[],'mesh_bind':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -17,8 +17,8 @@ def memory():
     return {'working_set_bytes':counters.WorkingSetSize,'process_peak_working_set_bytes':counters.PeakWorkingSetSize}
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm,Mesh,Part
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native,ThreeDm,Mesh,Part
+        Gui.activateWorkbench('LamynusWorkbench')
         backup=Path('H:/FreeCAD-src/build/clipboard-source-backup-20261009/ThreeDm.py')
         spec=importlib.util.spec_from_file_location('oldbinder',backup);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
         doc=App.newDocument('ProfileMesh');mesh=doc.addObject('Mesh::Feature','Mesh')
@@ -48,8 +48,8 @@ def run():
         for mode in ['serial','thirty','sixty']:
             for i in range(6):
                 with tempfile.TemporaryDirectory() as staging:
-                    if mode=='sixty':os.environ.pop('OM9_MODELING_WORKERS',None)
-                    else:os.environ['OM9_MODELING_WORKERS']=str(1 if mode=='serial' else max(1,int(limits['available']*.3)))
+                    if mode=='sixty':os.environ.pop('LAMYNUS_MODELING_WORKERS',None)
+                    else:os.environ['LAMYNUS_MODELING_WORKERS']=str(1 if mode=='serial' else max(1,int(limits['available']*.3)))
                     cpu_start=time.process_time();start=time.perf_counter();data=json.loads(native.prepareModeling3dm(str(ring),staging));elapsed=time.perf_counter()-start;cpu_seconds=time.process_time()-cpu_start;limits=data['workers']
                     signature=[]
                     for row in data['items']:
@@ -58,7 +58,7 @@ def run():
                     if expected is None:expected=signature
                     check('ring serial equivalence '+mode+' '+str(i),signature==expected)
                     report['runs'].append({'mode':mode,'warmup':i==0,'seconds':elapsed,'workers':data['workers'],'timings':data['timings'],'cpu_seconds':cpu_seconds,'cpu_percent_of_available':100*cpu_seconds/elapsed/limits['available'],'memory':memory()})
-        os.environ.pop('OM9_MODELING_WORKERS',None)
+        os.environ.pop('LAMYNUS_MODELING_WORKERS',None)
         check('ring immutable source unchanged',hashlib.sha256(ring.read_bytes()).hexdigest()==ring_sha)
         for field in ['mesh_bind','runs']:
             report[field+'_summary']={}

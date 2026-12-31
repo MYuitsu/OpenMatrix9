@@ -7,91 +7,91 @@
       "macro": "modeling_baseline_smoke.FCMacro",
       "ok": true,
       "checks": 3,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\modeling_baseline_smoke-1\\b9c81c296101412c96a445b11cfcab13"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\modeling_baseline_smoke-1\\b9c81c296101412c96a445b11cfcab13"
     },
     {
       "macro": "modeling_exchange_smoke.FCMacro",
       "ok": true,
       "checks": 32,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\modeling_exchange_smoke-1\\069d10ba33554eecbed8dcca4f267c91"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\modeling_exchange_smoke-1\\069d10ba33554eecbed8dcca4f267c91"
     },
     {
       "macro": "modeling_workers_smoke.FCMacro",
       "ok": true,
       "checks": 9,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\modeling_workers_smoke-1\\b54c748f8f144459ad12aca195277d52"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\modeling_workers_smoke-1\\b54c748f8f144459ad12aca195277d52"
     },
     {
       "macro": "modeling_menu_smoke.FCMacro",
       "ok": true,
       "checks": 6,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\modeling_menu_smoke-1\\1079b87a693a41159a4df5dbd496899d"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\modeling_menu_smoke-1\\1079b87a693a41159a4df5dbd496899d"
     },
     {
       "macro": "modeling_container_smoke.FCMacro",
       "ok": true,
       "checks": 8,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\modeling_container_smoke-1\\56f229119da74a038c574196c8471d79"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\modeling_container_smoke-1\\56f229119da74a038c574196c8471d79"
     },
     {
       "macro": "three_dm_exchange_menu_smoke.FCMacro",
       "ok": true,
       "checks": 18,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\three_dm_exchange_menu_smoke-1\\151c2f9ce42f46b3a3ddcdb003956f06"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\three_dm_exchange_menu_smoke-1\\151c2f9ce42f46b3a3ddcdb003956f06"
     },
     {
       "macro": "three_dm_import_workers_smoke.FCMacro",
       "ok": true,
       "checks": 9,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\three_dm_import_workers_smoke-1\\842b7e21f96349589f49dfaf972c437c"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\three_dm_import_workers_smoke-1\\842b7e21f96349589f49dfaf972c437c"
     },
     {
       "macro": "three_dm_plugin_storage_smoke.FCMacro",
       "ok": true,
       "checks": 18,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\three_dm_plugin_storage_smoke-1\\9328571c19b843d0bf9edc0a4679d5ea"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\three_dm_plugin_storage_smoke-1\\9328571c19b843d0bf9edc0a4679d5ea"
     },
     {
       "macro": "three_dm_legacy_payload_exchange_smoke.FCMacro",
       "ok": true,
       "checks": 6,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\three_dm_legacy_payload_exchange_smoke-1\\ce5aea8838464f07ab3356eb322504a5"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\three_dm_legacy_payload_exchange_smoke-1\\ce5aea8838464f07ab3356eb322504a5"
     },
     {
       "macro": "three_dm_preservation_ring_smoke.FCMacro",
       "ok": true,
       "checks": 10,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\three_dm_preservation_ring_smoke-1\\9bc08e45711b4df9ac770e908a846533"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\three_dm_preservation_ring_smoke-1\\9bc08e45711b4df9ac770e908a846533"
     },
     {
       "macro": "cad_wireframe_smoke.FCMacro",
       "ok": true,
       "checks": 25,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\cad_wireframe_smoke-1\\807b4e7ab58240a68404824b1c508d27"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\cad_wireframe_smoke-1\\807b4e7ab58240a68404824b1c508d27"
     },
     {
       "macro": "curve_spline_smoke.FCMacro",
       "ok": true,
       "checks": 40,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\curve_spline_smoke-1\\55cc2404d75d49a797b8164ff88df2a8"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\curve_spline_smoke-1\\55cc2404d75d49a797b8164ff88df2a8"
     },
     {
       "macro": "surface_commands_smoke.FCMacro",
       "ok": true,
       "checks": 96,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\surface_commands_smoke-1\\c6dd5fcf33c54cf487acdde0d657f7c6"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\surface_commands_smoke-1\\c6dd5fcf33c54cf487acdde0d657f7c6"
     },
     {
       "macro": "solid_commands_smoke.FCMacro",
       "ok": true,
       "checks": 69,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\solid_commands_smoke-1\\5dc27701b83749f3812c8d37fb9a6253"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\solid_commands_smoke-1\\5dc27701b83749f3812c8d37fb9a6253"
     },
     {
       "macro": "edit_commands_smoke.FCMacro",
       "ok": true,
       "checks": 115,
-      "artifact": "H:\\FreeCAD-src\\build\\om9-publish-20261008\\build\\edit_commands_smoke-1\\834daacc335f488f91ba64eb06148ea6"
+      "artifact": "H:\\FreeCAD-src\\build\\lamynus-publish-20261008\\build\\edit_commands_smoke-1\\834daacc335f488f91ba64eb06148ea6"
     }
   ],
   "runtime_checks": 464,
@@ -113,20 +113,20 @@
   "remaining_full_exchange_packages": 7,
   "remaining_total_test_batches": null,
   "final_runtime_sha256": {
-    "bin/OpenMatrix9Gui.pyd": "d022635f7827f9b346041b613f2f99e477c93c91e84d256fa0c7ec82d0c0bf0f",
-    "bin/OM9ThreeDmImportWorker.exe": "c7373ee5c9eda15ab75b63ea43aa91646f8751697b2b31c4ed2295ca529ce299",
-    "Mod/OpenMatrix9/Init.py": "ee2c053b90358712f1164e4fb0702040d46bcba79b95e36b0d97cdb6fa950af7",
-    "Mod/OpenMatrix9/InitGui.py": "3f8e657a7a6af7943699d495dcb2dc7b2c0b1fd4a2f26310ec8a4cfa9d208f2f",
-    "Mod/OpenMatrix9/ThreeDm.py": "059a8825b12cf2635d69636634fabeaf95303559855be41a17df2dc33f550698",
-    "Mod/OpenMatrix9/ThreeDmArchiveState.py": "1588bf8639f69ed319017d34f4ee10947106da97a9113e8747f63c991c0a9c57",
-    "Mod/OpenMatrix9/ThreeDmHatch.py": "6ab6266323688165607b4cbff7cde21da4097714e17d8fdb0c3ff6d0bd563d38",
-    "Mod/OpenMatrix9/ThreeDmMigration.py": "12925fc3739c35eaaa06ca77730c29dfcccf7cd026da262f82658950d3e7a713",
-    "Mod/OpenMatrix9/ThreeDmModeling.py": "05467c9785e9525766164c0ea400d6fa55d580354106314de7db4166f3ebd967",
-    "Mod/OpenMatrix9/ThreeDmNativeFields.py": "75df1f7720b1193b3582c9e5ee2180e9dfb2d0f537a80c29db2d01288b63a539",
-    "Mod/OpenMatrix9/ThreeDmPointCloud.py": "daa37635ab67b2d2ff38fdea15e9e553d27054b776a8f9b71de7b7a38b48cce6",
-    "Mod/OpenMatrix9/ThreeDmStorage.py": "3ce0c279f8dbca5d1e6d7b60c72607e0fc4016a5ef1a8c4d2617d9e84c8ebc28",
-    "Mod/OpenMatrix9/ThreeDmTextDot.py": "d345d8c5f4e58a7270e622f88fed28ce94f9856137d0c5b50c2b16575a544537",
-    "Mod/OpenMatrix9/ThreeDmUpgrade.py": "5fcf9e048f914175136dd489709e82e22adafc512d9369a6773aa701da3d25a6"
+    "bin/LamynusGui.pyd": "d022635f7827f9b346041b613f2f99e477c93c91e84d256fa0c7ec82d0c0bf0f",
+    "bin/LamynusThreeDmImportWorker.exe": "c7373ee5c9eda15ab75b63ea43aa91646f8751697b2b31c4ed2295ca529ce299",
+    "Mod/Lamynus/Init.py": "ee2c053b90358712f1164e4fb0702040d46bcba79b95e36b0d97cdb6fa950af7",
+    "Mod/Lamynus/InitGui.py": "3f8e657a7a6af7943699d495dcb2dc7b2c0b1fd4a2f26310ec8a4cfa9d208f2f",
+    "Mod/Lamynus/ThreeDm.py": "059a8825b12cf2635d69636634fabeaf95303559855be41a17df2dc33f550698",
+    "Mod/Lamynus/ThreeDmArchiveState.py": "1588bf8639f69ed319017d34f4ee10947106da97a9113e8747f63c991c0a9c57",
+    "Mod/Lamynus/ThreeDmHatch.py": "6ab6266323688165607b4cbff7cde21da4097714e17d8fdb0c3ff6d0bd563d38",
+    "Mod/Lamynus/ThreeDmMigration.py": "12925fc3739c35eaaa06ca77730c29dfcccf7cd026da262f82658950d3e7a713",
+    "Mod/Lamynus/ThreeDmModeling.py": "05467c9785e9525766164c0ea400d6fa55d580354106314de7db4166f3ebd967",
+    "Mod/Lamynus/ThreeDmNativeFields.py": "75df1f7720b1193b3582c9e5ee2180e9dfb2d0f537a80c29db2d01288b63a539",
+    "Mod/Lamynus/ThreeDmPointCloud.py": "daa37635ab67b2d2ff38fdea15e9e553d27054b776a8f9b71de7b7a38b48cce6",
+    "Mod/Lamynus/ThreeDmStorage.py": "3ce0c279f8dbca5d1e6d7b60c72607e0fc4016a5ef1a8c4d2617d9e84c8ebc28",
+    "Mod/Lamynus/ThreeDmTextDot.py": "d345d8c5f4e58a7270e622f88fed28ce94f9856137d0c5b50c2b16575a544537",
+    "Mod/Lamynus/ThreeDmUpgrade.py": "5fcf9e048f914175136dd489709e82e22adafc512d9369a6773aa701da3d25a6"
   },
   "source_sha256": {
     "CMakeLists.txt": "ef8544fc249d9b28241c6adb3a5525e752ae7b0ba6fcb259f494094d4cc34d61",
@@ -148,7 +148,7 @@
     "cmake/PolyEdgeArchive.cmake": "3ee783f7f07ee38394b8d6e376df71a290896c5b94307d96978733a93753e8a0",
     "cmake/RdkDocumentArchive.cmake": "503929ec4e9f933775dc6b50157606a3812d03e291b8e0fa769fd11478c0be0e",
     "cmake/StandaloneSDK.cmake": "8be47156799bfb37474def394bc86b92b1a0be423f5513e4c4ec0482d5c3b670",
-    "Gui/AppOpenMatrix9Gui.cpp": "b2b998da09fe3ae2a3d174ce1cdaa5e38ab04ea38901be3e33e1efa16f75a5e4",
+    "Gui/AppLamynusGui.cpp": "b2b998da09fe3ae2a3d174ce1cdaa5e38ab04ea38901be3e33e1efa16f75a5e4",
     "Gui/CadPresentation.cpp": "b69662f7f937ca0afec39865d8f4e9dbbb1ce3a97540d1c751ed3077a9bd35f7",
     "Gui/CadPresentation.h": "ea02b4557b83d5f91cd79c3e73711048b8bdbb4ca3948d94ca79aa25d52d7f5d",
     "Gui/CameraState.h": "fa88b4ba59fe93aa279dc572fba7a4880b65e3c258d0c3456d710c31e05e91b4",
@@ -344,8 +344,8 @@
     "tests/native/rhino5_reader/hatch_loop_inventory.h": "5363f65ca46fc4ace7997e29fa22c6e1036b84895a4ed7c7c32e56d12448dc3c",
     "tests/native/rhino5_reader/hatch_reader.cpp": "dabb21d9f53bebead4da29a54c8ed1688af34e7833c708cff31241601358fe18",
     "tests/native/rhino5_reader/point_cloud_reader.cpp": "793e1c48a1a2ab64b111acaf4087020c2c7c99580f4c14cdac5fe42385311f3c",
-    "skills/openmatrix9-workflow/scripts/reference_index.py": "0ec2eaeb743ddd20875762d848e8bda19d2423b083e6caa3ba06382d04ea476d",
-    "skills/openmatrix9-icons/scripts/audit_icons.py": "8a4b92ee536ef9458fbba0c9669e7a2cb2a6a5e7b5245bd681b7f6cc614045d0",
+    "skills/lamynus-workflow/scripts/reference_index.py": "0ec2eaeb743ddd20875762d848e8bda19d2423b083e6caa3ba06382d04ea476d",
+    "skills/lamynus-icons/scripts/audit_icons.py": "8a4b92ee536ef9458fbba0c9669e7a2cb2a6a5e7b5245bd681b7f6cc614045d0",
     "rust/src/commands.rs": "8a77b387ba1dadb1eb5386c7551b83952c0d45ffb80fead29dee9599c1409ffb",
     "rust/src/command_completion.rs": "2d846bb135fb97d75ec970a4e483232d5a37b15c3ecad5e0e8c3a7f22fa4ca01",
     "rust/src/core_3dm.rs": "e5b3f368058bb903818ddd128b23770b1de40f02c1c51e74ca78a365789ce18a",

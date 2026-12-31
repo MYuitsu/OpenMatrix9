@@ -27,7 +27,7 @@ namespace {
 Gui::View3DInventor* view(){auto* doc=Gui::Application::Instance->activeDocument();return doc?dynamic_cast<Gui::View3DInventor*>(doc->getActiveView()):nullptr;}
 const char* units[]={"mm","cm","m","in","ft"};
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CoreDistance& CoreDistance::instance(){static auto* controller=new CoreDistance;return *controller;}
 CoreDistance::CoreDistance():QObject(qApp){
     deletedConnection=App::GetApplication().signalDeleteDocument.connect([this](const App::Document& doc){if(document==&doc)cancel();});
@@ -35,10 +35,10 @@ CoreDistance::CoreDistance():QObject(qApp){
     qApp->installEventFilter(this);auto* timer=new QTimer(this);timer->setInterval(100);
     connect(timer,&QTimer::timeout,this,[this]{if(running&&!valid())cancel();});timer->start();
 }
-bool CoreDistance::handles(std::size_t index){auto* name=om9_command_id(index);return name&&(QString::fromUtf8(name)=="Distance"||QString::fromUtf8(name)=="Angle");}
+bool CoreDistance::handles(std::size_t index){auto* name=lamynus_command_id(index);return name&&(QString::fromUtf8(name)=="Distance"||QString::fromUtf8(name)=="Angle");}
 bool CoreDistance::available()const{
     auto* doc=App::GetApplication().getActiveDocument();auto* gui=Gui::Application::Instance->activeDocument();
-    return enabled&&doc&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&view()&&om9AlterView(doc);
+    return enabled&&doc&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&view()&&lamynusAlterView(doc);
 }
 bool CoreDistance::active()const{return running;}
 bool CoreDistance::valid()const{return document==App::GetApplication().getActiveDocument()&&available();}
@@ -64,7 +64,7 @@ bool CoreDistance::start(std::size_t index){
         document=App::GetApplication().getActiveDocument();
         coordinateContext=captureCoordinateContext(*document,view());
         command=index;unit=0;running=true;
-        measuringAngle=QString::fromUtf8(om9_command_id(index))=="Angle";
+        measuringAngle=QString::fromUtf8(lamynus_command_id(index))=="Angle";
         qApp->installEventFilter(this);CoreMouse::instance().prioritize();prompt(measuringAngle?"Angle: Start of first line":"Distance: Pick first point or enter x,y,z; Unit=mm/cm/m/in/ft; Esc cancels");
     }catch(const std::exception& error){cancel();CoreSnaps::clearTransient();prompt(QString::fromUtf8(error.what()));}
     catch(...){cancel();CoreSnaps::clearTransient();prompt("Cannot start measurement input");}
@@ -82,28 +82,28 @@ void CoreDistance::finish(const CoordinateInput& input,const QString& message){
             .arg(static_cast<unsigned>(index+1)).arg(value.x,0,'g',15).arg(value.y,0,'g',15).arg(value.z,0,'g',15));
     }
     if(!checkContext())return;
-    Gui::getMainWindow()->setProperty("om9MeasurementReport",QString::fromUtf8(report.data(),static_cast<qsizetype>(report.size())));
+    Gui::getMainWindow()->setProperty("lamynusMeasurementReport",QString::fromUtf8(report.data(),static_cast<qsizetype>(report.size())));
     for(const auto& line:transcript){Base::Console().message("{}\n",line.toUtf8().constData());CurveController::instance().logMessage(line);}
     Base::Console().message("{}\n",message.toUtf8().constData());
-    om9_sidebar_record_execution(command,true);cancel();prompt(message);
+    lamynus_sidebar_record_execution(command,true);cancel();prompt(message);
 }
 void CoreDistance::point(const CoordinateInput& input){
     if(!checkContext())return;
     if(input.kind!=CoordinateValueKind::Point)throw std::runtime_error("Expected a point for measurement");
     const auto& value=input.point;
-    if(!std::isfinite(om9_measure_distance(value.x,value.y,value.z,value.x,value.y,value.z,0))){prompt(measuringAngle?"Angle: Invalid point coordinates":"Distance: Invalid point coordinates");return;}
+    if(!std::isfinite(lamynus_measure_distance(value.x,value.y,value.z,value.x,value.y,value.z,0))){prompt(measuringAngle?"Angle: Invalid point coordinates":"Distance: Invalid point coordinates");return;}
     if(measuringAngle){
-        if(angleCount==1||angleCount==3){const auto& start=anglePoints[angleCount-1];if(om9_measure_distance(start.x,start.y,start.z,value.x,value.y,value.z,0)<=1e-12){prompt("Angle: Line must have a nonzero length; pick its end again");return;}}
+        if(angleCount==1||angleCount==3){const auto& start=anglePoints[angleCount-1];if(lamynus_measure_distance(start.x,start.y,start.z,value.x,value.y,value.z,0)<=1e-12){prompt("Angle: Line must have a nonzero length; pick its end again");return;}}
         const char* messages[]={"Angle: Start of first line","Angle: End of first line","Angle: Start of second line","Angle: End of second line"};
         if(angleCount<3){accepted.push_back(input);anglePoints[angleCount++]=value;CoreSnaps::acceptedPoint(true);prompt(messages[angleCount]);return;}
         double points[12];for(unsigned int i=0;i<4;++i)for(unsigned int j=0;j<3;++j)points[i*3+j]=(i==3?value:anglePoints[i])[j];
-        const auto angle=om9_measure_angle(points);
+        const auto angle=lamynus_measure_angle(points);
         if(!std::isfinite(angle)){prompt("Angle: Invalid line; pick its end again");return;}
         const auto message=QString("Angle: %1 degrees").arg(angle,0,'g',15);
         finish(input,message);return;
     }
     if(!hasFirst){accepted.push_back(input);first=value;hasFirst=true;CoreSnaps::acceptedPoint(true);prompt("Distance: Pick second point or enter x,y,z; Unit=mm/cm/m/in/ft");return;}
-    const auto distance=om9_measure_distance(first.x,first.y,first.z,value.x,value.y,value.z,unit);
+    const auto distance=lamynus_measure_distance(first.x,first.y,first.z,value.x,value.y,value.z,unit);
     if(!std::isfinite(distance)){prompt("Distance: Invalid measurement");return;}
     const auto message=QString("Distance: %1 %2").arg(distance,0,'g',15).arg(units[unit]);
     finish(input,message);

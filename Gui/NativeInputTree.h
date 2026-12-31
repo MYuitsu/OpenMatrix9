@@ -2,7 +2,7 @@
 #pragma once
 #include "ThreeDmGeometry.h"
 #include <cstddef>
-namespace OpenMatrix9Gui::ThreeDm::InputTree {
+namespace LamynusGui::ThreeDm::InputTree {
 struct Summary {std::size_t nodes=0,bytes=0;};
 // Borrowed live initialized immutable native owners for one synchronous call.
 // No native geometry copy/evaluation/output constructor. Rust owns traversal

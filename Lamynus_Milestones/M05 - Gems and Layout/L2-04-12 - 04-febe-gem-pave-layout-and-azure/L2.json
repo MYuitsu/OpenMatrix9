@@ -1,0 +1,184 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-12",
+  "milestone": "M05",
+  "title": "04-febe-gem-pave-layout-and-azure",
+  "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
+  "scope": "Auto Pavé/Pavé/Azure layout",
+  "source_original_path": "specs/05-ms05-gems-and-layout/04-febe-gem-pave-layout-and-azure/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-12",
+    "milestone_id": "M05",
+    "module_path": "specs/05-ms05-gems-and-layout/04-febe-gem-pave-layout-and-azure/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/12-febe-gem-pave-layout-and-azure/",
+    "scope": "Auto Pavé/Pavé/Azure layout",
+    "exclude": "Không duplicate gem placement primitive.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          451,
+          464
+        ],
+        "pdf_pages_1based": [
+          225,
+          238
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-04-10"
+    ],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M05-UI",
+    "l3_count": 8,
+    "l3_catalog_path": "specs/05-ms05-gems-and-layout/04-febe-gem-pave-layout-and-azure/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-12-001",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-001 - Auto Pave Builder/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-002",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-002 - Manual Pave Builder/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-003",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-003 - Pave Azure Builder/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-004",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-004 - Pave Prong Layout/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-005",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-005 - Pave Sphere Layout/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-006",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-006 - Gem Springs And Relaxation/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-007",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-007 - Pave Region Controls And Preview/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-12-008",
+      "file": "M05 - Gems and Layout/L2-04-12 - 04-febe-gem-pave-layout-and-azure/L3-008 - Pave History Geometry Refresh/l3.json",
+      "target_implementation_milestone": "M05"
+    }
+  ],
+  "l4_status": "AUTOMATED_EVIDENCE_READY_MANUAL_GATE_OPEN",
+  "planned_l4_count_m05": 24,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-12",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M05",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Audit Rust service và evidence đúng L3; phần có xuất public adapter, phần thiếu triển khai shared service + SDK theo Gems/Settings/Cutters/Advanced Jewelry cùng lượt.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-12-001",
+      "OM9-L3-04-12-002",
+      "OM9-L3-04-12-003",
+      "OM9-L3-04-12-004",
+      "OM9-L3-04-12-005",
+      "OM9-L3-04-12-006",
+      "OM9-L3-04-12-007",
+      "OM9-L3-04-12-008"
+    ]
+  },
+  "runtime_implementation": {
+    "reset_session_limits_2026_11_04": {
+      "status": "PARTIAL_CHECKS_PASSED",
+      "evidence": "docs/validation/2026-11-04-interactive-ram-transition.md#pavé-reset-uses-session-limits",
+      "scope": "Reset uses active Controller limits and retains preview on refusal",
+      "limitations": "Desktop click and large-data tests, and complete preview memory admission remain open"
+    },
+    "date": "2026-10-28",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+    "scope": "Auto/Manual Pavé, Azure, Prong, Sphere, Gem Springs, region/preview controls and the persisted pavé history refresh: typed plans in lamynus-core::gem_pave, six builder commands plus the region/preview and refresh behaviour in lamynus-app, and one-transaction Apply/Undo.",
+    "owner": {
+      "crates": [
+        "lamynus-core",
+        "lamynus-app"
+      ],
+      "tests": [
+        "crates/lamynus-core/tests/gem_pave.rs",
+        "crates/lamynus-app/tests/gem_pave_panel.rs"
+      ]
+    },
+    "evidence": [
+      "implementation/evidence/M05/OM9-L2-04-12/observed.json",
+      "implementation/evidence/M05/OM9-L2-04-12/README.md",
+      "implementation/evidence/M05/OM9-L2-04-12/core-gem-pave.log",
+      "implementation/evidence/M05/OM9-L2-04-12/app-gem-pave-panel.log",
+      "implementation/evidence/M05/OM9-L2-04-12/workspace-check.log",
+      "implementation/evidence/M05/OM9-L2-04-12/clippy-gem-pave-lib.log",
+      "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md",
+      "implementation/evidence/M05/OM9-L2-04-12/workspace-all-targets-blocked.log",
+      "implementation/evidence/M05/OM9-L2-04-12/clippy-strict-blocked.log"
+    ],
+    "notes": "Pavé/azure/prong/sphere/spring plans are typed and reuse lamynus_core::gem/surface_kernel; không duplicate gem placement primitive. Auto/Manual nhận curve attractor, closed edge curves và saved styles. Azure profiles là curve kín, prong curves là marker; metal cutting/prong solids thuộc M06/M07. Feature lamynus.gem.pave giữ host, params, child GemIds/UVs, manual count và source ids; Refresh resolve source, báo conflict thay vì bỏ stone. Sphere có Radius/Count viewport handles. Gate M05-UI của 8 L3 còn mở; checklist thủ công ở MANUAL_UI_CHECKLIST.md, không có chữ ký reviewer. Scoped lib/test checks pass; full workspace-all-targets và strict clippy đang bị chặn bởi module cutters/gem_cutters concurrent (log blocked giữ exit 1, không báo PASS giả).",
+    "l3_coverage": {
+      "OM9-L3-04-12-001": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-002": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-003": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-004": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-005": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-006": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-007": "automated_verified_manual_gate_open",
+      "OM9-L3-04-12-008": "automated_verified_manual_gate_open"
+    },
+    "l4": {
+      "planned": 24,
+      "artifacts": 24,
+      "receipts": [
+        "OM9-L4-12-001-03",
+        "OM9-L4-12-002-03",
+        "OM9-L4-12-003-03",
+        "OM9-L4-12-004-03",
+        "OM9-L4-12-005-03",
+        "OM9-L4-12-006-03",
+        "OM9-L4-12-007-03",
+        "OM9-L4-12-008-03"
+      ]
+    },
+    "manual_ui_checklist": "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md"
+  }
+}

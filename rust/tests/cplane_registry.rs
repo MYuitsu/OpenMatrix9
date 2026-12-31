@@ -1,5 +1,5 @@
-use openmatrix9_rust::coordinates::Frame;
-use openmatrix9_rust::cplanes::{self, NamedPlane, Registry};
+use lamynus_rust::coordinates::Frame;
+use lamynus_rust::cplanes::{self, NamedPlane, Registry};
 
 fn translated(x: f64) -> Frame {
     Frame::new([x, 20., 30.], [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]]).unwrap()
@@ -222,9 +222,9 @@ fn native_boundary_copies_values_and_rejects_invalid_planes_without_mutation() {
     let mut output = [0.; 12];
     let mut revision = 0;
     unsafe {
-        assert!(!cplanes::om9_cplane_ensure(doc, view, std::ptr::null()));
-        assert!(cplanes::om9_cplane_ensure(doc, view, frame.as_ptr()));
-        assert!(cplanes::om9_cplane_read(
+        assert!(!cplanes::lamynus_cplane_ensure(doc, view, std::ptr::null()));
+        assert!(cplanes::lamynus_cplane_ensure(doc, view, frame.as_ptr()));
+        assert!(cplanes::lamynus_cplane_read(
             doc,
             view,
             output.as_mut_ptr(),
@@ -234,10 +234,10 @@ fn native_boundary_copies_values_and_rejects_invalid_planes_without_mutation() {
         let first_revision = revision;
         let mut invalid = frame;
         invalid[9] = -1.;
-        assert!(!cplanes::om9_cplane_set(doc, view, invalid.as_ptr()));
+        assert!(!cplanes::lamynus_cplane_set(doc, view, invalid.as_ptr()));
         invalid[0] = f64::NAN;
-        assert!(!cplanes::om9_cplane_set(doc, view, invalid.as_ptr()));
-        assert!(cplanes::om9_cplane_read(
+        assert!(!cplanes::lamynus_cplane_set(doc, view, invalid.as_ptr()));
+        assert!(cplanes::lamynus_cplane_read(
             doc,
             view,
             output.as_mut_ptr(),
@@ -247,17 +247,17 @@ fn native_boundary_copies_values_and_rejects_invalid_planes_without_mutation() {
         assert_eq!(revision, first_revision);
         let mut second = frame;
         second[0] = 40.;
-        assert!(cplanes::om9_cplane_set(doc, view, second.as_ptr()));
-        assert!(cplanes::om9_cplane_previous(doc, view));
-        assert!(cplanes::om9_cplane_read(
+        assert!(cplanes::lamynus_cplane_set(doc, view, second.as_ptr()));
+        assert!(cplanes::lamynus_cplane_previous(doc, view));
+        assert!(cplanes::lamynus_cplane_read(
             doc,
             view,
             output.as_mut_ptr(),
             std::ptr::null_mut()
         ));
         assert_eq!(output, frame);
-        assert!(cplanes::om9_cplane_next(doc, view));
-        assert!(cplanes::om9_cplane_read(
+        assert!(cplanes::lamynus_cplane_next(doc, view));
+        assert!(cplanes::lamynus_cplane_read(
             doc,
             view,
             output.as_mut_ptr(),
@@ -265,8 +265,8 @@ fn native_boundary_copies_values_and_rejects_invalid_planes_without_mutation() {
         ));
         assert_eq!(output, second);
         assert!(revision > first_revision);
-        cplanes::om9_cplane_drop_document(doc);
-        assert!(!cplanes::om9_cplane_read(
+        cplanes::lamynus_cplane_drop_document(doc);
+        assert!(!cplanes::lamynus_cplane_read(
             doc,
             view,
             output.as_mut_ptr(),
@@ -282,13 +282,13 @@ fn native_named_records_roundtrip_atomically_and_small_buffers_are_not_written()
     let frame = [10., 20., 30., 0., 1., 0., 0., 0., 1., 1., 0., 0.];
     let name = CString::new("Ring plane").unwrap();
     unsafe {
-        assert!(cplanes::om9_cplane_ensure(document, 1, frame.as_ptr()));
-        let id = cplanes::om9_cplane_named_save(document, 1, name.as_ptr());
+        assert!(cplanes::lamynus_cplane_ensure(document, 1, frame.as_ptr()));
+        let id = cplanes::lamynus_cplane_named_save(document, 1, name.as_ptr());
         assert_ne!(id, 0);
         let mut saved_id = 0;
         let mut saved_frame = [0.; 12];
         let mut small = [b'x' as i8; 2];
-        let size = cplanes::om9_cplane_named_read(
+        let size = cplanes::lamynus_cplane_named_read(
             document,
             0,
             &mut saved_id,
@@ -301,7 +301,7 @@ fn native_named_records_roundtrip_atomically_and_small_buffers_are_not_written()
         assert_eq!(small, [b'x' as i8; 2]);
         let mut label = vec![0_i8; size];
         assert_eq!(
-            cplanes::om9_cplane_named_read(
+            cplanes::lamynus_cplane_named_read(
                 document,
                 0,
                 &mut saved_id,
@@ -316,33 +316,33 @@ fn native_named_records_roundtrip_atomically_and_small_buffers_are_not_written()
         let names = [name.as_ptr(), name.as_ptr()];
         let mut frames = frame.to_vec();
         frames.extend(frame);
-        assert!(!cplanes::om9_cplane_named_import(
+        assert!(!cplanes::lamynus_cplane_named_import(
             document,
             ids.as_ptr(),
             names.as_ptr(),
             frames.as_ptr(),
             2
         ));
-        assert_eq!(cplanes::om9_cplane_named_count(document), 1);
-        cplanes::om9_cplane_drop_document(document);
-        assert!(cplanes::om9_cplane_named_import(
+        assert_eq!(cplanes::lamynus_cplane_named_count(document), 1);
+        cplanes::lamynus_cplane_drop_document(document);
+        assert!(cplanes::lamynus_cplane_named_import(
             document,
             &id,
             names.as_ptr(),
             frame.as_ptr(),
             1
         ));
-        assert!(cplanes::om9_cplane_ensure(document, 1, frame.as_ptr()));
-        assert!(cplanes::om9_cplane_named_restore(document, 1, id));
+        assert!(cplanes::lamynus_cplane_ensure(document, 1, frame.as_ptr()));
+        assert!(cplanes::lamynus_cplane_named_restore(document, 1, id));
         let mut output = [0.; 12];
-        assert!(cplanes::om9_cplane_read(
+        assert!(cplanes::lamynus_cplane_read(
             document,
             1,
             output.as_mut_ptr(),
             std::ptr::null_mut()
         ));
         assert_eq!(output, frame);
-        cplanes::om9_cplane_drop_document(document);
+        cplanes::lamynus_cplane_drop_document(document);
     }
 }
 
@@ -350,12 +350,12 @@ fn native_named_records_roundtrip_atomically_and_small_buffers_are_not_written()
 fn native_three_point_rejects_bad_input_without_writing_output() {
     let mut output = [99.; 12];
     unsafe {
-        assert!(!cplanes::om9_cplane_three_points(
+        assert!(!cplanes::lamynus_cplane_three_points(
             [0., 0., 0., 1., 0., 0., 2., 0., 0.].as_ptr(),
             output.as_mut_ptr()
         ));
         assert_eq!(output, [99.; 12]);
-        assert!(cplanes::om9_cplane_three_points(
+        assert!(cplanes::lamynus_cplane_three_points(
             [10., 20., 30., 10., 22., 30., 10., 21., 33.].as_ptr(),
             output.as_mut_ptr()
         ));

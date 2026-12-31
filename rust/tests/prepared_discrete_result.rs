@@ -1,4 +1,4 @@
-use openmatrix9_rust::prepared_result::assemble;
+use lamynus_rust::prepared_result::assemble;
 fn request(mesh:bool)->String {
  let data=if mesh {r#"{"representation":"mesh","kind":"mesh","coordinates":"native_local_with_locations","points_xyz":[[0,0,0],[2,0,0],[0,3,0]],"triangles":[[0,1,2]],"native_discrete_location":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"native_storage_precision":"float32","source_archive_mesh":{"vertices":[[0,0,0],[2,0,0],[0,3,0]],"faces":[[0,1,2,2]]}}"#} else {r#"{"representation":"point_cloud","coordinates":"native_local","current_fields":{"schema_version":1,"points":[[10000000.00000001,2,3],[4,5,6]],"normals":[[0,0,1],[0,1,0]],"colors":[20,40,60,0,80,100,120,10],"values":[0.25,0.75],"plane":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ordered":true,"has_plane":false},"native_storage_precision":"float64"}"#};
  let ownership=if mesh{"private_native_copy"}else{"private_plain_copy"};
@@ -42,7 +42,7 @@ fn explicit_units_keep_full_revision_for_owned_discrete_results(){
 }
 #[test]
 fn native_segment_indices_use_the_rust_scalar_policy(){
- use openmatrix9_rust::prepared_cad::om9_prepared_binding_field as field;
+ use lamynus_rust::prepared_cad::lamynus_prepared_binding_field as field;
  assert_eq!(field(9,6,0.,1),0);assert_eq!(field(9,6,9.,10),0);
  for value in [-1.,0.5,10.] {assert_eq!(field(9,6,value,10),3);}
  assert_eq!(field(9,6,0.,0),3);assert_eq!(field(9,6,f64::NAN,10),4);

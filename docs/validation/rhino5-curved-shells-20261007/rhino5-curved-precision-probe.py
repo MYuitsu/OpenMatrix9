@@ -35,7 +35,7 @@ def measure(path,wanted):
             row['default_volume_error_mm3']=float(mass.VolumeError)
         finally:mass.Dispose()
         for epsilon in PRECISIONS:
-            print('OM9 precision '+os.path.basename(path)+' tolerance '+str(epsilon))
+            print('Lamynus precision '+os.path.basename(path)+' tolerance '+str(epsilon))
             # This overload exists in the installed Rhino5 RhinoCommon.xml.
             # Improve integration accuracy; do not alter the acceptance threshold.
             volume=float(brep.GetVolume(epsilon,epsilon))
@@ -47,7 +47,7 @@ def measure(path,wanted):
         return row
     finally:model.Dispose()
 
-print('OM9 Rhino5 curved precision started (read-only)')
+print('Lamynus Rhino5 curved precision started (read-only)')
 try:
     active=Rhino.RhinoDoc.ActiveDoc
     before_document=(active.DocumentId,active.Modified,active.Path,len(list(active.Objects)))
@@ -68,5 +68,5 @@ except Exception:
     result['error']=traceback.format_exc();print(result['error'])
 finally:
     with open(REPORT,'wb') as stream:stream.write(json.dumps(result,ensure_ascii=True,indent=2).encode('ascii'))
-    print('OM9 Rhino5 curved precision output: '+REPORT)
-    print('OM9 Rhino5 curved precision completed: '+str(result['ok']))
+    print('Lamynus Rhino5 curved precision output: '+REPORT)
+    print('Lamynus Rhino5 curved precision completed: '+str(result['ok']))

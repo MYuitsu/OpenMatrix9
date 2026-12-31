@@ -1,6 +1,6 @@
 import json, os, sys, time
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client, DEBUG_EXE
+from lamynus_mcp_client import Client, DEBUG_EXE
 c=Client(DEBUG_EXE)
 def call(label, fn, *args, **kw):
     t=time.perf_counter(); r=fn(*args,**kw); elapsed=time.perf_counter()-t

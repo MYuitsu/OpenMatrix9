@@ -1,5 +1,5 @@
-use om9_rhino_layer::{prepare, receive};
-use openmatrix9_rust::{layer_codec::encode_snapshot, layer_state::*};
+use lamynus_rhino_layer::{prepare, receive};
+use lamynus_rust::{layer_codec::encode_snapshot, layer_state::*};
 use serde_json::Value;
 
 fn source() -> LayerSnapshotV1 {
@@ -48,7 +48,7 @@ fn bindings() -> Vec<u8> {
     br#"[{"physical_id":"archive-ring","source_id":"ring"}]"#.to_vec()
 }
 fn destination() -> LayerSnapshotV1 {
-    let mut d = LayerSnapshotV1::empty("OM9");
+    let mut d = LayerSnapshotV1::empty("Lamynus");
     d.generation = 9007199254740993;
     let mut l = source().layers[0].clone();
     l.source_id = "existing".into();

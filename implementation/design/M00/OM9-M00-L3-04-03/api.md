@@ -2,8 +2,8 @@
 
 ## 1. Biên giới
 
-`om9-exchange` đọc `.3dm` bằng openNURBS pin `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`, chuyển sang
-`om9-core::geometry` (`NurbsCurve`, `NurbsSurface`, `Mesh`, `Cloud`, `Curve`), và **không** giữ object
+`lamynus-exchange` đọc `.3dm` bằng openNURBS pin `eb92af3ba1806b0a34a99aba0d3bda83e3d46083`, chuyển sang
+`lamynus-core::geometry` (`NurbsCurve`, `NurbsSurface`, `Mesh`, `Cloud`, `Curve`), và **không** giữ object
 openNURBS nào sau khi import xong.
 
 ## 2. Round-trip đã đo

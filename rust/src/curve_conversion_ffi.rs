@@ -59,7 +59,7 @@ pub struct DependencySummary {
     pub host_point_residual: f64,
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_parameter_dependency(input: DependencyInput) -> DependencySummary {
+pub extern "C" fn lamynus_curve_parameter_dependency(input: DependencyInput) -> DependencySummary {
     let fail = |status| DependencySummary {
         status,
         ..Default::default()
@@ -90,11 +90,11 @@ pub extern "C" fn om9_curve_parameter_dependency(input: DependencyInput) -> Depe
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_conversion_query_limit() -> usize {
+pub extern "C" fn lamynus_curve_conversion_query_limit() -> usize {
     MAX_QUERIES
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_conversion_mapped_parameter(
+pub extern "C" fn lamynus_curve_conversion_mapped_parameter(
     input: NativeConversionInput,
     parameter: f64,
     success: u32,
@@ -116,7 +116,7 @@ pub extern "C" fn om9_curve_conversion_mapped_parameter(
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_conversion_preflight(
+pub extern "C" fn lamynus_curve_conversion_preflight(
     input: NativeConversionInput,
     count: usize,
 ) -> u32 {
@@ -126,7 +126,7 @@ pub extern "C" fn om9_curve_conversion_preflight(
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_conversion_request(
+pub extern "C" fn lamynus_curve_conversion_request(
     input: NativeConversionInput,
     parameter: f64,
 ) -> u32 {
@@ -136,7 +136,7 @@ pub extern "C" fn om9_curve_conversion_request(
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_conversion_observation(
+pub extern "C" fn lamynus_curve_conversion_observation(
     input: NativeConversionInput,
     row: NativeObservation,
 ) -> QuerySummary {

@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-022`
 - Authored script: `! _ReleaseFromCage`
 - Menu: Transform ▸ Cage Editing ▸ ReleaseFromCage
-- Body: `crates/om9-app/src/session/transform/cage.rs`
-- Kernel owner: `crates/om9-core/src/cage.rs`
+- Body: `crates/lamynus-app/src/session/transform/cage.rs`
+- Kernel owner: `crates/lamynus-core/src/cage.rs`
 
 ## What the row does
 
@@ -32,13 +32,13 @@ Every point is resolved through the CPlane captured at start.
 ## Milestone ownership
 
 Early implementation inside the M03 bridge of an owner that the milestone tree assigns to M08:
-the cage kernel (`cage::box_cage`, `Cage::invert`, `cage::displacement`) and the `om9.cage`
+the cage kernel (`cage::box_cage`, `Cage::invert`, `cage::displacement`) and the `lamynus.cage`
 extension slot carry the behaviour; M08 still owns its acceptance and the row keeps its own
 manual gate.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu {row["test"]}`
-- `cargo test -p om9-core --lib cage`
+- `cargo test -p lamynus-app --test transform_menu {row["test"]}`
+- `cargo test -p lamynus-core --lib cage`
 
 The golden case: {row["golden"]}.

@@ -3,20 +3,20 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,traceback,tempfile
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import ThreeDm,ThreeDmModeling,ThreeDmPointCloud,Part,Mesh,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('MixedWorkingContainer')
+        import ThreeDm,ThreeDmModeling,ThreeDmPointCloud,Part,Mesh,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('MixedWorkingContainer')
         part=doc.addObject('App::Part','Container');part.Placement.Base=App.Vector(100,5,0)
         curve=doc.addObject('Part::Feature','Curve');curve.Shape=Part.makeLine(App.Vector(),App.Vector(10,0,0));curve.Placement.Base=App.Vector(20,0,0);part.addObject(curve)
         mesh=doc.addObject('Mesh::Feature','Mesh');mesh.Mesh=Mesh.Mesh([[(0,0,0),(1,0,0),(0,1,0)]]);part.addObject(mesh)
         source=out/'cloud-source.3dm'
-        fixture=Path(os.environ.get('OM9_MODELING_FIXTURES','H:/FreeCAD-src/build/3dm-preserve-native/modeling-fixtures'))/'mm.3dm'
-        objects=ThreeDm.import_file(str(fixture),doc,mode='modeling');cloud=next(o for o in objects if o.OM9GeometryKind==5);part.addObject(cloud)
+        fixture=Path(os.environ.get('LAMYNUS_MODELING_FIXTURES','H:/FreeCAD-src/build/3dm-preserve-native/modeling-fixtures'))/'mm.3dm'
+        objects=ThreeDm.import_file(str(fixture),doc,mode='modeling');cloud=next(o for o in objects if o.LamynusGeometryKind==5);part.addObject(cloud)
         doc.recompute()
         expanded=ThreeDmModeling.working_selection([part])
         check('App Part expands every CAD mesh and cloud member',expanded==[curve,mesh,cloud])
@@ -29,10 +29,10 @@ def run():
             mesh_row=next(row for row in rows if 'vertices' in row)
             check('mesh parent transform applied once',all(p[0]>=100 and p[1]>=5 for p in mesh_row['vertices']))
         verify=App.newDocument('MixedDecoded');imported=ThreeDm.import_file(str(target),verify,mode='modeling')
-        received=next(o for o in imported if o.OM9GeometryKind==5)
-        check('cloud parent transform applied once',(received.OM9CloudPoints[0]-App.Vector(101,7,3)).Length<1e-9)
+        received=next(o for o in imported if o.LamynusGeometryKind==5)
+        check('cloud parent transform applied once',(received.LamynusCloudPoints[0]-App.Vector(101,7,3)).Length<1e-9)
         App.setActiveDocument(doc.Name)
-        curve.addProperty('App::PropertyString','OM9Capability');curve.OM9Capability='retained'
+        curve.addProperty('App::PropertyString','LamynusCapability');curve.LamynusCapability='retained'
         protected=out/'protected.3dm';protected.write_bytes(b'unchanged')
         try:ThreeDm.export_file(str(protected),[part],modeling=True)
         except RuntimeError:check('retained child refuses whole selected container',True)

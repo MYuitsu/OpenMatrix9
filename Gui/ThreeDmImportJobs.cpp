@@ -10,7 +10,7 @@
 #include <QThread>
 #include <memory>
 #include <map>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 QJsonArray stagePreservedArchive(const std::filesystem::path& source,const std::filesystem::path& staging,double scale,bool members,const ONX_Model* native,bool working){
     // SDK models remain serial in the host. Workers use separate address spaces:
     // openNURBS SubD serial numbers and diagnostic counters are process globals.
@@ -28,20 +28,20 @@ QJsonArray stagePreservedArchive(const std::filesystem::path& source,const std::
         }
     }
     if(roots.size()>1000000)throw ExchangeError("3DM object limit exceeded");
-    const bool overridePresent=qEnvironmentVariableIsSet("OM9_3DM_WORKERS");
-    bool parsed=false;const auto requested=qgetenv("OM9_3DM_WORKERS").toLongLong(&parsed);
-    const auto planned=om9_3dm_import_worker_count(QThread::idealThreadCount(),roots.size(),
+    const bool overridePresent=qEnvironmentVariableIsSet("LAMYNUS_3DM_WORKERS");
+    bool parsed=false;const auto requested=qgetenv("LAMYNUS_3DM_WORKERS").toLongLong(&parsed);
+    const auto planned=lamynus_3dm_import_worker_count(QThread::idealThreadCount(),roots.size(),
         std::filesystem::file_size(source),overridePresent,parsed?requested:-1);
-    if(!planned)throw ExchangeError("OM9_3DM_WORKERS must be a positive integer no greater than 2147483647");
+    if(!planned)throw ExchangeError("LAMYNUS_3DM_WORKERS must be a positive integer no greater than 2147483647");
     const int workers=static_cast<int>(planned);
     auto base=staging/(members?"definitions":"geometry");std::filesystem::create_directory(base);
     if(workers==1){auto model=readArchive(source,scale,!working,members,"",working);QJsonArray rows;int index=0;for(auto& item:model.items){auto row=encodeExchangeItem(item,base,index++);row["tolerance"]=model.tolerance;rows.append(row);}return rows;}
-    const auto pluginRoot=qEnvironmentVariable("OM9_PLUGIN_ROOT");
-    QString executable=(pluginRoot.isEmpty()?QCoreApplication::applicationDirPath():QDir(pluginRoot).filePath("bin"))+"/OM9ThreeDmImportWorker";
+    const auto pluginRoot=qEnvironmentVariable("LAMYNUS_PLUGIN_ROOT");
+    QString executable=(pluginRoot.isEmpty()?QCoreApplication::applicationDirPath():QDir(pluginRoot).filePath("bin"))+"/LamynusThreeDmImportWorker";
 #ifdef _WIN32
     executable+=".exe";
 #endif
-    if(!QFile::exists(executable))throw ExchangeError("3DM import worker is missing; reinstall OM9 or set OM9_3DM_WORKERS=1");
+    if(!QFile::exists(executable))throw ExchangeError("3DM import worker is missing; reinstall Lamynus or set LAMYNUS_3DM_WORKERS=1");
     struct Jobs {std::vector<std::unique_ptr<QProcess>> processes;~Jobs(){for(auto& p:processes)if(p->state()!=QProcess::NotRunning){p->kill();p->waitForFinished(-1);}}} jobs;
     QElapsedTimer elapsed;elapsed.start();std::vector<QString> outputs;
     for(int w=0;w<workers;++w){

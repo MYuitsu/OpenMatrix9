@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-034`
 - Authored script: `! _Shear`
 - Menu: Transform ▸ Shear (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -39,8 +39,8 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_034_shear_slides_the_section_along_the_picked_direction`
-- `cargo test -p om9-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_034_shear_slides_the_section_along_the_picked_direction`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: path (0,1,0)->(10,1,0), base (0,0,0), measure (1,0,0), shear (0,1,0), factor 0.5 -> the far end sits at (10,6,0) and the curve is still a line, one Undo entry.

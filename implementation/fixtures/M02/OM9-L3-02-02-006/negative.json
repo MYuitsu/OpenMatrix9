@@ -6,8 +6,8 @@
   "oracle": "Bật cả chế độ không tạo điểm 3D lệch khỏi CPlane do thứ tự xử lý",
   "expected": "A typed error or unchanged state; no document mutation and no cross-view CPlane leak.",
   "evidence": [
-    "om9-app cplane_coordinate_input: 10 passed",
-    "om9-app chrome_actions: 13 passed"
+    "lamynus-app cplane_coordinate_input: 10 passed",
+    "lamynus-app chrome_actions: 13 passed"
   ],
   "status": "PASS"
 }

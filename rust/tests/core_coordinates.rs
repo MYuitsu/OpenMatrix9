@@ -1,6 +1,6 @@
 //! Hand-computed RCORE-03 Cartesian fixtures, exercised through real Curve commands.
-use openmatrix9_rust::coordinates::{Frame, PointInput, PointKind};
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::coordinates::{Frame, PointInput, PointKind};
+use lamynus_rust::curve::{CurveSession, Effect};
 
 const ORIGIN: [f64; 3] = [10., 20., 30.];
 const AXES: [[f64; 3]; 3] = [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]];
@@ -150,7 +150,7 @@ fn parsed_points_keep_the_original_syntax_frame_and_relative_base() {
 fn coordinate_conversion_applies_length_units_once_before_the_frame_transform() {
     let frame = Frame::new(ORIGIN, AXES).unwrap();
     let point = PointInput::parse("1,2cm,3mm", |text| {
-        openmatrix9_rust::units::parse_length(text, 25.4).map_err(|error| error.to_string())
+        lamynus_rust::units::parse_length(text, 25.4).map_err(|error| error.to_string())
     })
     .unwrap()
     .resolve(frame, None)
@@ -222,7 +222,7 @@ fn cancel_and_restart_do_not_reuse_previous_coordinates_or_construction_frame() 
 
 #[test]
 fn t01_t02_box_and_sphere_use_the_same_explicit_frame_grammar() {
-    use openmatrix9_rust::solid::{Effect, Kind, Session};
+    use lamynus_rust::solid::{Effect, Kind, Session};
     for kind in [Kind::Box, Kind::Sphere] {
         for (input, expected) in [
             ("1,2,3", [13., 21., 32.]),
@@ -251,7 +251,7 @@ fn t01_t02_box_and_sphere_use_the_same_explicit_frame_grammar() {
 
 #[test]
 fn t03_box_and_sphere_relative_input_uses_the_previous_world_point() {
-    use openmatrix9_rust::solid::{Effect, Kind, Session};
+    use lamynus_rust::solid::{Effect, Kind, Session};
     for (input, expected_box, expected_sphere) in [
         ("r1,2,3", [1., 2., 4.], [14.5, 21.5, 33.]),
         ("R1,2,3", [1., 2., 4.], [14.5, 21.5, 33.]),

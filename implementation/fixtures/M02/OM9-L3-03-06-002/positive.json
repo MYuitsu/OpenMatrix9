@@ -6,7 +6,7 @@
   "oracle": "Move/scale quad theo viewport, bounding rect và anchor nhất quán",
   "expected": "The documented reference-image behavior with asset/model integrity preserved.",
   "evidence": [
-    "om9-app pictureframe unit: 6 passed"
+    "lamynus-app pictureframe unit: 6 passed"
   ],
   "status": "PASS"
 }

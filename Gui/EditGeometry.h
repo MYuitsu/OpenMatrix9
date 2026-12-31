@@ -8,7 +8,7 @@
 #include <string>
 #include <set>
 #include <functional>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 using EditShape=std::shared_ptr<CurvePyRef>;
 using EditShapes=std::vector<EditShape>;
 struct EditInput {std::string name,signature;EditShape shape;bool mesh=false;EditShapes components;ObjectSnapshot guard;Phase3Snapshot phase3Guard;};

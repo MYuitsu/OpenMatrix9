@@ -1,7 +1,7 @@
 # OM9-L3-01-01-007 — Global Status And Error Surface (typed API)
 
 Owner module `OM9-L2-01-01`. Implementation owner:
-`standalone/crates/om9-app/src/status_surface.rs` (the surface) and
+`standalone/crates/lamynus-app/src/status_surface.rs` (the surface) and
 `src/ui/chrome.rs` (the always-visible line). Reuse decision: **ADAPT**
 QymCAD's "the operation tells the status what happened" threading and its
 `Bottom` slot kind; **ADD** severity, acknowledgement and the bounded tail (see

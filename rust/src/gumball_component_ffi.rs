@@ -11,7 +11,7 @@ use std::panic::catch_unwind;
 /// output must be aligned and writable for twelve doubles. These regions
 /// must not overlap. A null output cannot be cleared and returns status 1.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_component_frame(
+pub unsafe extern "C" fn lamynus_gumball_component_frame(
     points: *const [f64; 3],
     point_count: usize,
     triangles: *const [u32; 3],

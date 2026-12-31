@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{geometry_frame::IDENTITY, solid::{SolidPublicationFrame, om9_solid_publication_frame}};
+use lamynus_rust::{geometry_frame::IDENTITY, solid::{SolidPublicationFrame, lamynus_solid_publication_frame}};
 
 fn compare(expected: [f64; 16], actual: [f64; 16]) -> u32 {
-    om9_solid_publication_frame(SolidPublicationFrame { expected, actual })
+    lamynus_solid_publication_frame(SolidPublicationFrame { expected, actual })
 }
 
 #[test]

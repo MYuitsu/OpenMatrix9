@@ -1,6 +1,6 @@
 # Extended coordinate grammar and phase routing review
 
-Independent read-only review on 2026-10-09, against baseline `349203d` and the uncommitted increment in `H:/FreeCAD-src/Mod/OpenMatrix9`. Scope: `rust/src/{coordinates.rs,coordinate_input.rs,curve.rs,solid.rs}` and `rust/tests/{extended_coordinates.rs,coordinate_input.rs,extended_coordinate_sessions.rs}`. Read `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, and `docs/superpowers/plans/2026-10-09-rhino-core-extended-input.md`. Reviewed dependency code only where needed to understand the scoped callers. This reviewer changed no production source, test source, Git state, or configuration; built no binaries and launched no UI. This report is the only written deliverable.
+Independent read-only review on 2026-10-09, against baseline `349203d` and the uncommitted increment in `H:/FreeCAD-src/Mod/Lamynus`. Scope: `rust/src/{coordinates.rs,coordinate_input.rs,curve.rs,solid.rs}` and `rust/tests/{extended_coordinates.rs,coordinate_input.rs,extended_coordinate_sessions.rs}`. Read `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, and `docs/superpowers/plans/2026-10-09-rhino-core-extended-input.md`. Reviewed dependency code only where needed to understand the scoped callers. This reviewer changed no production source, test source, Git state, or configuration; built no binaries and launched no UI. This report is the only written deliverable.
 
 ## Findings and repair disposition
 

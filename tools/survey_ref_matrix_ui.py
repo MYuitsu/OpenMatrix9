@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "ref/matrix/decompiled-ui/Matrix"
 OUT = ROOT / "build" / "ref-matrix-ui-census.json"
 
@@ -63,7 +63,7 @@ def main():
     # also count areas that look like UI
     ui_areas = {k: v for k, v in per_area.items() if "UserInterface" in k or "Commands" in k}
     payload = {
-        "schema": "om9.ref_matrix_ui_census.v1",
+        "schema": "lamynus.ref_matrix_ui_census.v1",
         "per_area": per_area,
         "rhino_base_types": dict(base_counter.most_common(30)),
         "class_count": len(class_index),

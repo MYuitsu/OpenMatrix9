@@ -4,7 +4,7 @@ Copy toàn bộ phần dưới khi muốn giao thực thi. Bộ tài liệu hi�
 
 ---
 
-Bạn đang làm trong `H:/OpenMatrix9`. Hãy chuẩn hóa phần Command/tham số của các command khác theo chất lượng tương tác của Polyline, dựa trên bộ đặc tả:
+Bạn đang làm trong `H:/Lamynus`. Hãy chuẩn hóa phần Command/tham số của các command khác theo chất lượng tương tác của Polyline, dựa trên bộ đặc tả:
 
 `implementation/design/M01/command-options-polyline-standard-20261026/`
 
@@ -12,7 +12,7 @@ Mục tiêu là thực hiện đầy đủ scope được audit trong bộ này,
 
 Đọc theo thứ tự:
 
-1. Root `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, `docs/openmatrix9-progress.json` và các skill OM9 đúng stage.
+1. Root `AGENTS.md`, `C:/Users/nguye/.codex/RTK.md`, `docs/lamynus-progress.json` và các skill Lamynus đúng stage.
 2. `README.md`, `SPEC.vi.md` trong thư mục đặc tả.
 3. `COMMAND-MATRIX.vi.md`, `source-inventory.json`.
 4. `OWNER-CARDS.vi.md`, `TASKS.vi.md`, `ACCEPTANCE.csv`.
@@ -20,7 +20,7 @@ Mục tiêu là thực hiện đầy đủ scope được audit trong bộ này,
 
 Hiện trạng cần biết để không bắt đầu sai:
 
-- Đã có `crates/om9-app/src/command_options.rs` và `session/command_options.rs`; đừng tạo interface độc lập thứ hai mà bỏ caller hiện hữu.
+- Đã có `crates/lamynus-app/src/command_options.rs` và `session/command_options.rs`; đừng tạo interface độc lập thứ hai mà bỏ caller hiện hữu.
 - 37 provider + Line + Polyline = 39 nhóm khai báo. Đây không phải tổng số lệnh. Controller có 57 field `_pending`, trong đó 19 ngoài registry; phải audit cả Top11, positional Solid, surface branches và command không dùng pending.
 - Common interface hiện có `label`, `kind`, `shortcut`, activation, nhưng chưa typed current value/run identity đầy đủ; nhiều numeric/text owner còn `Draft("Name=")` bridge, UI còn button row ngoài inline prompt.
 - Polyline là oracle nhưng có giới hạn đã ghi: Helpers tracking, continuously closed preview, Center arc cases và exact mixed-Polycurve 3DM re-export không tự được chứng nhận.
@@ -40,7 +40,7 @@ Các yêu cầu bắt buộc khi code:
 7. Một protected transcript/editor; live row pinned/unwrapped và history độc lập. Inline options có spans từ formatter cùng snapshot; không substring-find Close trong PersistentClose; không giữ đồng thời floating button row cũ.
 8. Unique advertised shortcut theo stage; giữ numeric keys, IME, paste, nonempty draft, popup/other editor focus, key-repeat suppression. Shortcut và snap conflict giải theo owner hợp lệ; không nuốt text đang gõ.
 9. Commit timing theo command. Radius cuối của Circle có thể commit ngay; Polyline finish bằng Enter/Close theo owner. Không ép mọi command thêm Enter thứ hai, không tạo transaction chỉ để đổi option.
-10. Không tạo `standalone/`; build với `CARGO_TARGET_DIR=L:/om9-target` và `-j 2`; mọi shell command prefix `rtk`. Giữ dirty changes, không stage/commit/publish ngoài yêu cầu.
+10. Không tạo `standalone/`; build với `CARGO_TARGET_DIR=L:/lamynus-target` và `-j 2`; mọi shell command prefix `rtk`. Giữ dirty changes, không stage/commit/publish ngoài yêu cầu.
 11. Native verification phải biết PID/path/SHA256/profile của đúng executable. Không đóng/bỏ bản vẽ chưa lưu của người dùng hoặc build đè binary đang chạy. Debug mới không đồng nghĩa release/user install đã cập nhật.
 12. Giữ original IDs/names, unsupported visible-disabled và lý do. Nếu contract/kernel thiếu, ghi đúng blocker của capability; không fake geometry hoặc success.
 

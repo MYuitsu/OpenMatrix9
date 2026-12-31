@@ -3,11 +3,11 @@
 //! a bail from a style library and a wire profile, placed on top of the selected pendant (or
 //! at the CPlane origin). A BUILDERS-panel command like the rest of this crate: every value
 //! comes from the panel (`e.settings`), the viewport shows the real result, Enter creates it
-//! as exact OM9 solids.
+//! as exact Lamynus solids.
 use super::built;
-use om9_addon_abi::session::{Event, Geo, Plane, Selected, Vec3, add, cross, dot, fmt, scale, sub, unit};
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::shapes;
+use lamynus_addon_abi::session::{Event, Geo, Plane, Selected, Vec3, add, cross, dot, fmt, scale, sub, unit};
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::shapes;
 use std::f64::consts::{PI, TAU};
 
 const EPS: f64 = 1e-9;
@@ -300,7 +300,7 @@ fn build_bail_rings(st: &BailState, plane: &Plane, anchor: Vec3, steps: usize) -
 
 
 
-pub(crate) fn bail_creator(e: &Event) -> om9_addon_abi::session::Reply {
+pub(crate) fn bail_creator(e: &Event) -> lamynus_addon_abi::session::Reply {
     let (style, style_label) = match e.text("bl_style", "pear") {
         "rabbit" => ("RabbitEar", "Rabbit Ear"),
         "hidden" => ("HiddenBail", "Hidden"),
@@ -354,7 +354,7 @@ pub(crate) fn bail_creator(e: &Event) -> om9_addon_abi::session::Reply {
         }
         best
     };
-    // B12: Keep a strict >= 0.30 mm castable wire floor (matching om9_addon.toml min = 0.3).
+    // B12: Keep a strict >= 0.30 mm castable wire floor (matching lamynus_addon.toml min = 0.3).
     // Refuse if geometry would require wire < 0.30 mm; otherwise note any reduction explicitly.
     let mut st = st;
     let mut bail_too_tight = false;
@@ -417,10 +417,10 @@ pub(crate) fn bail_creator(e: &Event) -> om9_addon_abi::session::Reply {
         if body.triangles.is_empty() {
             return Err("no bail for these values".into());
         }
-        if matches!(e.input, om9_addon_abi::session::Input::Enter) && super::has_self_intersection(&body) {
+        if matches!(e.input, lamynus_addon_abi::session::Input::Enter) && super::has_self_intersection(&body) {
             return Err("bail wire self-intersects for these dimensions — increase Opening Depth or reduce Height/Thickness".into());
         }
-        // Each loop is an OM9 solid through its rings (the mesh stays as display).
+        // Each loop is an Lamynus solid through its rings (the mesh stays as display).
         let name = format!("Bail {}", st.style);
         let solids = loops
             .iter()

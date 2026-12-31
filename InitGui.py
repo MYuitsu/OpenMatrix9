@@ -5,20 +5,20 @@ import sys
 import FreeCADGui as Gui
 
 
-class OpenMatrix9Workbench(Gui.Workbench):
-    MenuText = "OpenMatrix9"
-    ToolTip = "OpenMatrix9 Jewelry CAD"
+class LamynusWorkbench(Gui.Workbench):
+    MenuText = "Lamynus"
+    ToolTip = "Lamynus Jewelry CAD"
 
     def Initialize(self):
         import Part  # Native Surface History derives from the Part document feature.
-        # Khi user chọn OpenMatrix9 thì load native GUI module.
-        import OpenMatrix9Gui
+        # Khi user chọn Lamynus thì load native GUI module.
+        import LamynusGui
         from ThreeDmArchiveState import ensure_preview_observer
         ensure_preview_observer()
 
     def GetClassName(self):
         # Link Python shell tới native Workbench.
-        return "OpenMatrix9Gui::Workbench"
+        return "LamynusGui::Workbench"
 
     def Activated(self):
         from ThreeDmClipboard import install_shortcuts
@@ -30,13 +30,13 @@ class OpenMatrix9Workbench(Gui.Workbench):
 
 
 # FreeCAD's loader may own __file__; resolve the actual workbench source.
-_om9_root = os.path.dirname(OpenMatrix9Workbench.Initialize.__code__.co_filename)
-os.environ['OM9_PLUGIN_ROOT'] = _om9_root
-_om9_bin = os.path.join(_om9_root, 'bin')
-if os.path.isdir(_om9_bin):
-    sys.path.insert(0, _om9_bin)
-OpenMatrix9Workbench.Icon = os.path.join(
-    _om9_root,
+_lamynus_root = os.path.dirname(LamynusWorkbench.Initialize.__code__.co_filename)
+os.environ['LAMYNUS_PLUGIN_ROOT'] = _lamynus_root
+_lamynus_bin = os.path.join(_lamynus_root, 'bin')
+if os.path.isdir(_lamynus_bin):
+    sys.path.insert(0, _lamynus_bin)
+LamynusWorkbench.Icon = os.path.join(
+    _lamynus_root,
     "Resources", "branding", "workbench.png",
 )
-Gui.addWorkbench(OpenMatrix9Workbench())
+Gui.addWorkbench(LamynusWorkbench())

@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part, Mesh
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 import json, os, traceback, math
 from pathlib import Path
-out=Path(os.environ['OM9_SMOKE_OUTPUT']); result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); result={'checks':[]}
 def check(name,value): result['checks'].append({'name':name,'passed':bool(value)})
 def events(): QtWidgets.QApplication.processEvents()
 def enter(text=''):
@@ -20,8 +20,8 @@ def start(doc,name,items):
     Gui.Selection.clearSelection()
     for o in items: Gui.Selection.addSelection(o)
     enter(name)
-def dialog(): return next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9EditOptions') if w.isVisible()),None)
-def outputs(doc,fid): return [o for o in doc.Objects if getattr(o,'OM9FeatureId','')==fid]
+def dialog(): return next((w for w in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusEditOptions') if w.isVisible()),None)
+def outputs(doc,fid): return [o for o in doc.Objects if getattr(o,'LamynusFeatureId','')==fid]
 def option(name,value): enter(name+'='+value)
 def close(doc): enter('Cancel');App.closeDocument(doc.Name);events()
 def click_world(point):
@@ -34,7 +34,7 @@ def persistence(doc,fid,source_count):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         # A true line extension meets the target at x=0, outside cutter y=[2,4].
         doc=App.newDocument('TrimExtend');doc.UndoMode=1
         a=feature(doc,'A',Part.makeLine(App.Vector(-5,0,0),App.Vector(5,0,0)));b=feature(doc,'B',Part.makeLine(App.Vector(0,2,0),App.Vector(0,4,0)))
@@ -45,7 +45,7 @@ def run():
         doc=App.newDocument('TrimApparent');doc.UndoMode=1
         a=feature(doc,'A',Part.makeLine(App.Vector(-5,0,0),App.Vector(5,0,0)));b=feature(doc,'B',Part.makeLine(App.Vector(0,-5,3),App.Vector(0,5,3)))
         Gui.activeDocument().activeView().viewTop();events();start(doc,'Trim',[a,b]);option('ApparentIntersections','Yes');enter()
-        check('Trim option panel exposes both switches',dialog() is not None and dialog().findChild(QtWidgets.QCheckBox,'OM9EditExtendLines') is not None and dialog().findChild(QtWidgets.QCheckBox,'OM9EditApparentIntersections') is not None)
+        check('Trim option panel exposes both switches',dialog() is not None and dialog().findChild(QtWidgets.QCheckBox,'LamynusEditExtendLines') is not None and dialog().findChild(QtWidgets.QCheckBox,'LamynusEditApparentIntersections') is not None)
         Gui.activeDocument().activeView().viewFront();events();enter('A@3,0,0');enter();found=outputs(doc,'OM9-TOP11-010')
         check('Trim freezes initial view and preserves different curve depths',len(found)==3 and abs(sum(o.Shape.Length for o in found)-15)<1e-6 and sorted(round(o.Shape.CenterOfMass.z,6) for o in found)==[0,3,3])
         check('Trim persists explicit option metadata',bool(found) and all(o.TrimApparentIntersections and not o.TrimExtendLines for o in found))
@@ -56,12 +56,12 @@ def run():
         Gui.activeDocument().activeView().viewTop();events();start(doc,'Trim',[a,b]);option('ApparentIntersections','Yes');enter();enter('A@0,5,0');enter();found=outputs(doc,'OM9-TOP11-010')
         check('Trim projected rational circle preserves analytic arcs',bool(found) and abs(sum(o.Shape.Length for o in found)-(5*math.pi+14))<1e-5 and any(isinstance(e.Curve,Part.Circle) for o in found for e in o.Shape.Edges));close(doc)
         doc=App.newDocument('TrimPerspective')
-        events();Gui.getMainWindow().findChild(QtWidgets.QTabBar,'OM9ViewportTabs').setCurrentIndex(1);events()
+        events();Gui.getMainWindow().findChild(QtWidgets.QTabBar,'LamynusViewportTabs').setCurrentIndex(1);events()
         a=feature(doc,'A',Part.makeLine(App.Vector(1,-5,0),App.Vector(1,5,0)));b=feature(doc,'B',Part.makeLine(App.Vector(-2,0,0),App.Vector(2,0,8)))
         Gui.activeDocument().activeView().setCameraType('Perspective')
         Gui.activeDocument().activeView().setCamera('#Inventor V2.1 ascii\nPerspectiveCamera { position 0 0 20 orientation 0 0 1 0 nearDistance 1 farDistance 100 focalDistance 20 heightAngle 0.6 }');events()
         start(doc,'Trim',[a,b]);option('ApparentIntersections','Yes');option('ExtendLines','Yes');enter();enter('B@-1,0,2');enter();found=outputs(doc,'OM9-TOP11-010')
-        result['perspective_probe']={'camera':Gui.activeDocument().activeView().getCamera(),'prompt':str(console.property('om9Prompt')),'outputs':[{'length':o.Shape.Length,'perspective':o.TrimPerspectiveProjection,'center':tuple(o.Shape.CenterOfMass)} for o in found]}
+        result['perspective_probe']={'camera':Gui.activeDocument().activeView().getCamera(),'prompt':str(console.property('lamynusPrompt')),'outputs':[{'length':o.Shape.Length,'perspective':o.TrimPerspectiveProjection,'center':tuple(o.Shape.CenterOfMass)} for o in found]}
         check('Trim perspective projection preserves rational parameter mapping and depth',bool(found) and abs(sum(o.Shape.Length for o in found)-(10+math.sqrt(80)*7/22))<1e-6 and all(o.TrimPerspectiveProjection for o in found));close(doc)
         doc=App.newDocument('TrimSurfaceOptionGuard');a=feature(doc,'A',Part.makePlane(10,10));b=feature(doc,'B',Part.makeLine(App.Vector(5,-5,3),App.Vector(5,15,3)))
         start(doc,'Trim',[a,b]);option('ApparentIntersections','Yes');enter();enter('A@2,2,0');enter();check('Trim apparent rejects surfaces without modifying inputs',len(doc.Objects)==2 and not outputs(doc,'OM9-TOP11-010'));close(doc)
@@ -73,9 +73,9 @@ def run():
         a=feature(doc,'A',Part.makeLine(App.Vector(-5,0,0),App.Vector(5,0,0)));b=feature(doc,'B',Part.makeLine(App.Vector(0,2,3),App.Vector(0,4,3)))
         events();Gui.activeDocument().activeView().viewTop();events();start(doc,'Trim',[a,b]);enter();panel=dialog()
         check('Trim missing intersections disables acceptance',panel is not None and not panel.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
-        panel.findChild(QtWidgets.QCheckBox,'OM9EditApparentIntersections').setChecked(True);panel.findChild(QtWidgets.QCheckBox,'OM9EditExtendLines').setChecked(True);events();enter('A@3,0,0');enter('Undo');enter()
+        panel.findChild(QtWidgets.QCheckBox,'LamynusEditApparentIntersections').setChecked(True);panel.findChild(QtWidgets.QCheckBox,'LamynusEditExtendLines').setChecked(True);events();enter('A@3,0,0');enter('Undo');enter()
         check('Trim removal Undo prevents empty operation commit',len(doc.Objects)==2 and not outputs(doc,'OM9-TOP11-010'))
-        enter('A@3,0,0');panel.findChild(QtWidgets.QCheckBox,'OM9EditExtendLines').setChecked(False);panel.findChild(QtWidgets.QCheckBox,'OM9EditExtendLines').setChecked(True);events();enter()
+        enter('A@3,0,0');panel.findChild(QtWidgets.QCheckBox,'LamynusEditExtendLines').setChecked(False);panel.findChild(QtWidgets.QCheckBox,'LamynusEditExtendLines').setChecked(True);events();enter()
         check('Trim intersection option changes reset previous removal picks',not outputs(doc,'OM9-TOP11-010') and len(doc.Objects)==2)
         enter('A@3,0,0');enter();found=outputs(doc,'OM9-TOP11-010')
         check('Trim GUI toggles combine apparent and imaginary extension with original depths',len(found)==2 and abs(sum(o.Shape.Length for o in found)-7)<1e-6 and all(o.TrimApparentIntersections and o.TrimExtendLines for o in found));close(doc)
@@ -93,7 +93,7 @@ def run():
         start(doc,'Join',[a,b]);option('Tolerance','0.000000001');enter();enter();check('Join gap 5e-8 mm cannot pass tolerance 1e-9 mm',not outputs(doc,'OM9-TOP11-008') and len(doc.Objects)==2);close(doc)
         doc=App.newDocument('JoinCurvedMidpoint');curve=Part.BezierCurve();curve.setPoles([App.Vector(0,0,0),App.Vector(2,3,0),App.Vector(5,0,0)])
         a=feature(doc,'A',curve.toShape());b=feature(doc,'B',Part.makeLine(App.Vector(5.002,0,0),App.Vector(10,0,0)));original=a.Shape.exportBrepToString()
-        start(doc,'Join',[a,b]);enter();dialog().findChild(QtWidgets.QDoubleSpinBox,'OM9EditTolerance').setValue(.003);events();enter('Cancel')
+        start(doc,'Join',[a,b]);enter();dialog().findChild(QtWidgets.QDoubleSpinBox,'LamynusEditTolerance').setValue(.003);events();enter('Cancel')
         check('Join GUI tolerance preview cancel preserves original curved geometry',len(doc.Objects)==2 and a.Shape.exportBrepToString()==original)
         start(doc,'Join',[a,b]);option('Tolerance','0.003');enter();enter();found=outputs(doc,'OM9-TOP11-008')
         check('Join near curved endpoint uses bounded midpoint BSpline',len(found)==1 and found[0].Shape.isValid() and any(abs(v.Point.x-5.001)<1e-7 and abs(v.Point.y)<1e-7 for v in found[0].Shape.Vertexes) and any(isinstance(e.Curve,Part.BSplineCurve) for e in found[0].Shape.Edges));close(doc)

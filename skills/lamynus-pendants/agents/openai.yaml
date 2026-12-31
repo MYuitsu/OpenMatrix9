@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Mặt dây và charm"
+  short_description: "Dựng mặt dây, mề đay, chữ và khoen treo vừa dây"
+  default_prompt: "Dùng $lamynus-pendants để dựng mặt dây chữ có khoen ẩn và kiểm lối luồn đầu dây."

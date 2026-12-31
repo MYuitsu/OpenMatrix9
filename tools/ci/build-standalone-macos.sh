@@ -13,7 +13,7 @@ export CARGO_BUILD_JOBS=2 CMAKE_BUILD_PARALLEL_LEVEL=2
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-headerpad_max_install_names"
 root="$PWD/build/ci/macos"
 deps="$root/dependencies"
-app="$root/OpenMatrix9.app"
+app="$root/Lamynus.app"
 bin="$app/Contents/MacOS"
 frameworks="$app/Contents/Frameworks"
 resources="$app/Contents/Resources"
@@ -34,10 +34,10 @@ case "${1:-}" in
 esac
 cp -P "$sdk"/lib/*.dylib "$frameworks/"
 
-export OM9_OCCT_SDK="$sdk"
-export OM9_OPENNURBS_INCLUDE="$open"
-export OM9_OPENNURBS_LIB="$(dirname "$(find "$native" -name libopennurbsStatic.a -print -quit)")"
-export OM9_OPENNURBS_ZLIB="$(dirname "$(find "$native" -name libzlib.a -print -quit)")"
+export LAMYNUS_OCCT_SDK="$sdk"
+export LAMYNUS_OPENNURBS_INCLUDE="$open"
+export LAMYNUS_OPENNURBS_LIB="$(dirname "$(find "$native" -name libopennurbsStatic.a -print -quit)")"
+export LAMYNUS_OPENNURBS_ZLIB="$(dirname "$(find "$native" -name libzlib.a -print -quit)")"
 
 # Bundle-only load paths. Rebind dependencies to the paired dylibs in the app.
 relocate() {
@@ -60,32 +60,32 @@ relocate() {
 while IFS= read -r -d '' lib; do
   relocate "$lib" '@loader_path'
 done < <(find "$frameworks" -type f -name '*.dylib' -print0)
-cp "$native/om9-exchange-native" "$bin/"
-relocate "$bin/om9-exchange-native" '@loader_path/../Frameworks'
-shasum -a 256 "$bin/om9-exchange-native" | cut -d ' ' -f 1 > "$resources/om9-exchange-native.sha256"
-python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-kernel --features isolated-brep-worker \
-  --bin om9-brep-restore-worker --bin om9-native-brep-worker
+cp "$native/lamynus-exchange-native" "$bin/"
+relocate "$bin/lamynus-exchange-native" '@loader_path/../Frameworks'
+shasum -a 256 "$bin/lamynus-exchange-native" | cut -d ' ' -f 1 > "$resources/lamynus-exchange-native.sha256"
+python3 tools/cargo_logged.py build --locked --release -j 2 -p lamynus-kernel --features isolated-brep-worker \
+  --bin lamynus-brep-restore-worker --bin lamynus-native-brep-worker
 release="$CARGO_TARGET_DIR/release"
-for worker in om9-brep-restore-worker om9-native-brep-worker; do
+for worker in lamynus-brep-restore-worker lamynus-native-brep-worker; do
   cp "$release/$worker" "$bin/"
   relocate "$bin/$worker" '@loader_path/../Frameworks'
 done
-export OM9_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/om9-brep-restore-worker" | cut -d ' ' -f 1)"
-export OM9_NATIVE_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/om9-native-brep-worker" | cut -d ' ' -f 1)"
-python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-app --bin om9
-cp "$release/om9" "$bin/"
-relocate "$bin/om9" '@loader_path/../Frameworks'
+export LAMYNUS_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/lamynus-brep-restore-worker" | cut -d ' ' -f 1)"
+export LAMYNUS_NATIVE_BREP_WORKER_SHA256="$(shasum -a 256 "$bin/lamynus-native-brep-worker" | cut -d ' ' -f 1)"
+python3 tools/cargo_logged.py build --locked --release -j 2 -p lamynus-app --bin lamynus
+cp "$release/lamynus" "$bin/"
+relocate "$bin/lamynus" '@loader_path/../Frameworks'
 
-python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-addon-matrix --lib
-python3 tools/cargo_logged.py build --locked --release -j 2 -p om9-addons --features native --bin om9-addon
+python3 tools/cargo_logged.py build --locked --release -j 2 -p lamynus-addon-matrix --lib
+python3 tools/cargo_logged.py build --locked --release -j 2 -p lamynus-addons --features native --bin lamynus-addon
 addons="$resources/addons"
-matrix="$addons/om9_matrix"
+matrix="$addons/lamynus_matrix"
 mkdir -p "$matrix"
 ditto addons/matrix/addon "$matrix"
-sed 's/@PLATFORM@/macos-arm64/g; s/@ENTRY@/libom9_matrix.dylib/g' \
-  addons/matrix/addon/om9_addon.toml > "$matrix/om9_addon.toml"
-cp "$release/libom9_matrix.dylib" "$matrix/"
-relocate "$matrix/libom9_matrix.dylib" '@loader_path/../../../Frameworks'
+sed 's/@PLATFORM@/macos-arm64/g; s/@ENTRY@/liblamynus_matrix.dylib/g' \
+  addons/matrix/addon/lamynus_addon.toml > "$matrix/lamynus_addon.toml"
+cp "$release/liblamynus_matrix.dylib" "$matrix/"
+relocate "$matrix/liblamynus_matrix.dylib" '@loader_path/../../../Frameworks'
 ditto addons/ring_sizes "$addons/ring_sizes"
 
 cp LICENSE THIRD_PARTY_NOTICES.md "$resources/"
@@ -96,11 +96,17 @@ cp "$json/LICENSE.MIT" "$resources/nlohmann-json-LICENSE.MIT"
 find "$open" -maxdepth 1 -iname 'license*' -type f -exec cp {} "$resources/" \;
 version="$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')"
 python3 - "$app" "$version" <<'PY'
-import pathlib, plistlib, sys
+import pathlib, plistlib, struct, sys
 app, version = pathlib.Path(sys.argv[1]), sys.argv[2]
+# An ic10 entry stores the original 1024 x 1024 PNG without resampling.
+png = pathlib.Path("Resources/branding/Lamynus-Gold-Icon.png").read_bytes()
+if png[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack_from(">II", png, 16) != (1024, 1024):
+    raise ValueError("Invalid Lamynus Gold PNG")
+icns = struct.pack(">4sI4sI", b"icns", len(png)+16, b"ic10", len(png)+8) + png
+(app / "Contents/Resources/Lamynus.icns").write_bytes(icns)
 with (app / "Contents/Info.plist").open("wb") as out:
-    plistlib.dump(dict(CFBundleExecutable="om9", CFBundleIdentifier="org.openmatrix9.app",
-                      CFBundleName="OpenMatrix9", CFBundlePackageType="APPL",
+    plistlib.dump(dict(CFBundleExecutable="lamynus", CFBundleIdentifier="org.lamynus.app",
+                      CFBundleName="Lamynus", CFBundleIconFile="Lamynus.icns", CFBundlePackageType="APPL",
                       CFBundleShortVersionString=version.split("-")[0],
                       CFBundleVersion=version.split("-")[0],
                       LSMinimumSystemVersion="15.0", NSHighResolutionCapable=True), out)
@@ -112,14 +118,14 @@ done
 codesign --force --sign - "$app"
 dist="$root/packages"
 mkdir "$dist"
-zip="$dist/OpenMatrix9-$version-All-in-One-macOS-arm64.zip"
+zip="$dist/Lamynus-$version-All-in-One-macOS-arm64.zip"
 ditto -c -k --keepParent "$app" "$zip"
 (cd "$dist"; shasum -a 256 ./*.zip > SHA256SUMS.txt; shasum -a 256 -c SHA256SUMS.txt)
 extracted="$root/extracted"
 ditto -x -k "$zip" "$extracted"
-extracted_app="$extracted/OpenMatrix9.app"
+extracted_app="$extracted/Lamynus.app"
 extracted_addons="$extracted_app/Contents/Resources/addons"
 codesign --verify --deep --strict "$extracted_app"
-codesign --verify --strict "$extracted_addons/om9_matrix/libom9_matrix.dylib"
-python3 tools/ci/smoke_all_in_one.py --app "$extracted_app/Contents/MacOS/om9" \
-  --addon-tool "$release/om9-addon" --system-addons "$extracted_addons"
+codesign --verify --strict "$extracted_addons/lamynus_matrix/liblamynus_matrix.dylib"
+python3 tools/ci/smoke_all_in_one.py --app "$extracted_app/Contents/MacOS/lamynus" \
+  --addon-tool "$release/lamynus-addon" --system-addons "$extracted_addons"

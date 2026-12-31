@@ -2,10 +2,10 @@
 """Final inverse release must be included in the native replay verdict."""
 import json,os,sys,traceback,weakref
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
-sys.path.insert(0,os.environ['OM9_REPLAY_RETIREMENT_PROBE']);import OM9ReplayRetirement as probe
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+sys.path.insert(0,os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE']);import LamynusReplayRetirement as probe
 events=[]
 class LastValue:
  def __init__(self,child):self.child=child
@@ -16,7 +16,7 @@ class LastValue:
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench')
+  Gui.activateWorkbench('LamynusWorkbench')
   doc=App.newDocument('LatePythonRelease');doc.UndoMode=1
   child=doc.getObject(probe.create(doc.Name));child.addProperty('App::PropertyPythonObject','Payload')
   child.Payload=LastValue(child);original=weakref.ref(child.Payload);doc.recompute();doc.clearUndos()

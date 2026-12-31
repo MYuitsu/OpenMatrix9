@@ -22,13 +22,13 @@ impl Kind {
         {
             "sweep1"
             | "gvsweephistory"
-            | "om9_surfacesweepsweep1rail"
+            | "lamynus_surfacesweepsweep1rail"
             | "surfacesweepsweep1rail" => Some(Self::Sweep1),
             "sweep2"
             | "gvsweep2history"
-            | "om9_surfacesweepsweep2rails"
+            | "lamynus_surfacesweepsweep2rails"
             | "surfacesweepsweep2rails" => Some(Self::Sweep2),
-            "loft" | "om9_surfaceloft" | "surfaceloft" => Some(Self::Loft),
+            "loft" | "lamynus_surfaceloft" | "surfaceloft" => Some(Self::Loft),
             _ => None,
         }
     }
@@ -81,11 +81,11 @@ pub fn sweep2_contact(sections: usize) -> u32 {
     if sections == 1 { 0 } else { 1 }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_sweep2_contact(sections: usize) -> u32 {
+pub extern "C" fn lamynus_surface_sweep2_contact(sections: usize) -> u32 {
     sweep2_contact(sections)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_options_valid(kind: u32, style: u32, closed: bool) -> bool {
+pub extern "C" fn lamynus_surface_options_valid(kind: u32, style: u32, closed: bool) -> bool {
     let kind = match kind {
         1 => Kind::Sweep1,
         2 => Kind::Sweep2,
@@ -124,7 +124,7 @@ pub fn slash_parameter(pairs: &[(f64, f64)], a: f64) -> Option<f64> {
 /// # Safety
 /// `pairs` has `count*2` readable doubles, or is null when count is zero.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_slash_parameter(
+pub unsafe extern "C" fn lamynus_surface_slash_parameter(
     pairs: *const f64,
     count: usize,
     a: f64,
@@ -146,7 +146,7 @@ pub unsafe extern "C" fn om9_surface_slash_parameter(
 /// # Safety
 /// `xyz` contains `count * 3` readable doubles for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_uniform_spline(
+pub unsafe extern "C" fn lamynus_surface_uniform_spline(
     xyz: *const f64,
     count: usize,
     closed: bool,
@@ -188,7 +188,7 @@ fn frame(a: [f64; 3], b: [f64; 3], t: [f64; 3]) -> Option<([[f64; 3]; 3], f64)> 
     Some(([x, y, z], width))
 }
 /// Single-profile Sweep2 uses similar sections transported between the rails.
-/// This is an OpenMatrix9 decision, not an undocumented Matrix default.
+/// This is an Lamynus decision, not an undocumented Matrix default.
 pub fn transport(
     a0: [f64; 3],
     b0: [f64; 3],
@@ -233,13 +233,13 @@ pub fn transport_with_height(
     Some(m)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_transport(points: *const f64, output: *mut f64) -> bool {
-    unsafe { om9_surface_transport_height(points, false, output) }
+pub unsafe extern "C" fn lamynus_surface_transport(points: *const f64, output: *mut f64) -> bool {
+    unsafe { lamynus_surface_transport_height(points, false, output) }
 }
 /// # Safety
 /// `points` has 18 readable doubles and `output` has 16 writable doubles.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_transport_height(
+pub unsafe extern "C" fn lamynus_surface_transport_height(
     points: *const f64,
     maintain: bool,
     output: *mut f64,
@@ -412,13 +412,13 @@ fn name(ptr: *const c_char) -> Option<String> {
         .map(str::to_owned)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_kind(text: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_surface_kind(text: *const c_char) -> u32 {
     name(text)
         .and_then(|s| Kind::from_name(&s))
         .map_or(0, |k| k as u32)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_start(text: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_surface_start(text: *const c_char) -> bool {
     let Some(kind) = name(text).and_then(|s| Kind::from_name(&s)) else {
         return false;
     };
@@ -428,7 +428,7 @@ pub unsafe extern "C" fn om9_surface_start(text: *const c_char) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_add(key: *const c_char, closed: bool) -> bool {
+pub unsafe extern "C" fn lamynus_surface_add(key: *const c_char, closed: bool) -> bool {
     let Some(key) = name(key) else {
         return false;
     };
@@ -445,40 +445,40 @@ fn change(f: impl FnOnce(&mut Session) -> Result<(), &'static str>) -> bool {
     result.is_ok()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_finish() -> bool {
+pub extern "C" fn lamynus_surface_finish() -> bool {
     change(Session::finish)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_chain_start() -> bool {
+pub extern "C" fn lamynus_surface_chain_start() -> bool {
     change(Session::begin_chain)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_chain_add(key: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_surface_chain_add(key: *const c_char) -> bool {
     let Some(key) = name(key) else {
         return false;
     };
     change(|s| s.chain_edge(&key))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_chain_finish(closed: bool) -> bool {
+pub extern "C" fn lamynus_surface_chain_finish(closed: bool) -> bool {
     change(|s| s.finish_chain(closed))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_undo() -> bool {
+pub extern "C" fn lamynus_surface_undo() -> bool {
     change(Session::undo)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_back() -> bool {
+pub extern "C" fn lamynus_surface_back() -> bool {
     change(Session::back)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_cancel() {
+pub extern "C" fn lamynus_surface_cancel() {
     let mut state = state().lock().unwrap_or_else(|p| p.into_inner());
     state.session = None;
     state.message.clear();
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_phase() -> u32 {
+pub extern "C" fn lamynus_surface_phase() -> u32 {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -487,7 +487,7 @@ pub extern "C" fn om9_surface_phase() -> u32 {
         .map_or(0, |s| s.phase as u32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_surface_count() -> usize {
+pub extern "C" fn lamynus_surface_count() -> usize {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -496,7 +496,7 @@ pub extern "C" fn om9_surface_count() -> usize {
         .map_or(0, Session::count)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_message(buffer: *mut c_char, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_surface_message(buffer: *mut c_char, capacity: usize) -> usize {
     let state = state().lock().unwrap_or_else(|p| p.into_inner());
     let bytes = state.message.as_bytes();
     if !buffer.is_null() && capacity > 0 {

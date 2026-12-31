@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 struct NativeLayerRow {
     std::string id, parentId, name, path;
     std::array<unsigned char,3> rgb{180,180,180};

@@ -7,7 +7,7 @@ from command_console_support import command_input,command_prompt
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtGui,QtWidgets,QtTest
 from pivy import coin
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)
@@ -18,7 +18,7 @@ def cmd(text):
 def run():
     global field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('AngleTest');doc.UndoMode=1;settle()
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('AngleTest');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle();field=command_input(window);prompt=command_prompt(window);action=window.findChild(QtGui.QAction,'Angle')
         check('OM9-MEASURE-001 original Angle command registered',action is not None and action.isEnabled())
         cmd('Angle');check('Angle first line start prompt',prompt.text()=='Angle: Start of first line')
@@ -33,13 +33,13 @@ def run():
         cmd('wr1,0,0');cmd('wr0,2,0');cmd('wr0,0,0')
         check('relative zero second endpoint retains the accepted third point','nonzero length' in prompt.text())
         cmd('wr1,1,0');check('relative Angle advances across all four accepted points',prompt.text()=='Angle: 45 degrees')
-        inputs=json.loads(window.property('om9MeasurementReport'))['inputs']
+        inputs=json.loads(window.property('lamynusMeasurementReport'))['inputs']
         check('Angle report excludes rejected endpoints and preserves relative bases',
             len(inputs)==4 and [value['original_text'] for value in inputs]==['w0,0,0','wr1,0,0','wr0,2,0','wr1,1,0']
             and inputs[2]['previous_world_mm']==[1,0,0] and inputs[3]['previous_world_mm']==[1,2,0]
             and inputs[3]['result']['point_mm']==[2,3,0])
         cmd('Angle');cmd('TwoObjects');check('unimplemented TwoObjects cue reports gap without committing','not implemented' in prompt.text());QtTest.QTest.keyClick(field,QtCore.Qt.Key_Escape);settle();check('Esc cancels Angle',prompt.text()=='Angle cancelled')
-        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(sub);settle()
+        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
         viewer=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer').viewport();center=viewer.rect().center()
         action.trigger();settle()
         for pos in [center-QtCore.QPoint(40,0),center+QtCore.QPoint(40,0),center-QtCore.QPoint(0,40),center+QtCore.QPoint(0,40)]:QtTest.QTest.mouseClick(viewer,QtCore.Qt.LeftButton,pos=pos);settle()

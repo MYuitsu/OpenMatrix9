@@ -1,9 +1,9 @@
 # Actual Rhino 5 / IronPython 2.7, launched in an owned empty document.
 import Rhino,scriptcontext as sc,System,os,json,hashlib,uuid,ntpath,time,traceback,math,ctypes,struct,sys
-root='H:/FreeCAD-src/build/om9-phase3-dev'
+root='H:/FreeCAD-src/build/lamynus-phase3-dev'
 sys.path.insert(0,ntpath.join(root,'tests'))
 from phase12_timing import Timing
-out=os.environ.get('OM9_RHINO_CLIPBOARD_OUTPUT') or 'H:/FreeCAD-src/build/rhino5-clipboard/'+uuid.uuid4().hex
+out=os.environ.get('LAMYNUS_RHINO_CLIPBOARD_OUTPUT') or 'H:/FreeCAD-src/build/rhino5-clipboard/'+uuid.uuid4().hex
 if not os.path.isdir(out):os.makedirs(out)
 report={'checks':[],'cases':[],'rhino_version':str(Rhino.RhinoApp.Version),'pid':os.getpid(),'ok':False}
 owned_document=False
@@ -97,10 +97,10 @@ def wait_process(process,seconds):
         Rhino.RhinoApp.Wait();System.Threading.Thread.Sleep(50)
     return process.HasExited
 def launch_freecad(case_dir,config_file):
-    start=System.Diagnostics.ProcessStartInfo();start.FileName='H:/FreeCAD-src/build/om9-phase3-sdk/bin/FreeCAD.exe'
+    start=System.Diagnostics.ProcessStartInfo();start.FileName='H:/FreeCAD-src/build/lamynus-phase3-sdk/bin/FreeCAD.exe'
     start.UseShellExecute=False;start.CreateNoWindow=True;start.WindowStyle=System.Diagnostics.ProcessWindowStyle.Hidden
     start.Arguments='-u "'+ntpath.join(case_dir,'user.cfg')+'" -s "'+ntpath.join(case_dir,'system.cfg')+'" "'+ntpath.join(root,'tests/modeling_phase3_clipboard_roundtrip.FCMacro')+'"'
-    start.EnvironmentVariables['OM9_SMOKE_OUTPUT']=case_dir;start.EnvironmentVariables['OM9_CLIPBOARD_CASE_JSON']=config_file
+    start.EnvironmentVariables['LAMYNUS_SMOKE_OUTPUT']=case_dir;start.EnvironmentVariables['LAMYNUS_CLIPBOARD_CASE_JSON']=config_file
     start.EnvironmentVariables['FREECAD_USER_HOME']=ntpath.join(case_dir,'profile')
     start.EnvironmentVariables['PATH']='H:/FreeCAD-src/.pixi/envs/default/Library/bin;H:/FreeCAD-src/.pixi/envs/default;'+os.environ['PATH']
     process=System.Diagnostics.Process.Start(start);check('owned FreeCAD roundtrip finished',wait_process(process,180))
@@ -117,11 +117,11 @@ try:
     entries=[{'name':c['name'],'input':c['input']} for c in accepted['accepted_case_bindings']]
     entries.sort(key=lambda entry:entry['name']!='current-ring')
     entries.append({'name':'native-cm','input':'H:/FreeCAD-src/build/clipboard-native/modeling-fixtures/cm.3dm'})
-    case_filter=os.environ.get('OM9_RHINO_CLIPBOARD_CASE_FILTER')
+    case_filter=os.environ.get('LAMYNUS_RHINO_CLIPBOARD_CASE_FILTER')
     if case_filter:
         wanted=set(case_filter.split(','));entries=[entry for entry in entries if entry['name'] in wanted]
         check('requested diagnostic fixtures exist',set(entry['name'] for entry in entries)==wanted)
-    report['module_sha256']=digest('H:/FreeCAD-src/build/om9-phase3-sdk/bin/OpenMatrix9Gui.pyd')
+    report['module_sha256']=digest('H:/FreeCAD-src/build/lamynus-phase3-sdk/bin/LamynusGui.pyd')
     script_files=['tests/rhino5_phase3_clipboard_user.py','tests/rhino5_phase3_clipboard_bootstrap.py','tests/rhino5_modeling_exchange.py','tests/rhino5_modeling_document.py','tests/modeling_phase3_clipboard_roundtrip.FCMacro','tests/modeling_rhino5_saved_reimport.FCMacro','tests/phase12_timing.py']
     report['measurement']='Rhino5 GetArea/GetVolume relative/absolute integration tolerance1e-10; native adaptive SaveAs reimport oracle remains mandatory'
     report['acceptance_scope']='Actual native Copy/Paste/current geometry commands, validity and bounds; unavailable Rhino5 scalar probes recorded separately, all SaveAs outputs require independent native mass/topology reimport before acceptance'
@@ -138,7 +138,7 @@ try:
         roots=list(sc.doc.Objects.GetObjectList(settings))
         sc.doc.Objects.UnselectAll()
         for obj in roots:check('Rhino selects visible unlocked source object',obj.Select(True)>0)
-        trace=Timing(case_timings,entry['name'],'Rhino -> OM9','Copy')
+        trace=Timing(case_timings,entry['name'],'Rhino -> Lamynus','Copy')
         check('actual Rhino CopyToClipboard '+entry['name'],trace.call('total',Rhino.RhinoApp.RunScript,'_CopyToClipboard',False))
         payload=capture();check('actual raw V5 archive header',payload[:24]=='3D Geometry File Format ')
         source_payload=ntpath.join(case_dir,'rhino-copy.3dm')
@@ -150,15 +150,15 @@ try:
         config={'name':entry['name'],'source_count':len(roots),'source_all_root_count':len(all_roots),'selected_ids':[str(o.Id) for o in roots],'rhino_payload_sha256':hashlib.sha256(payload).hexdigest(),'rhino_payload_file':source_payload}
         config_file=ntpath.join(case_dir,'case.json')
         with open(config_file,'w') as stream:json.dump(config,stream,indent=2)
-        trace=Timing(case_timings,entry['name'],'Rhino <-> OM9','Owned OM9 session')
+        trace=Timing(case_timings,entry['name'],'Rhino <-> Lamynus','Owned Lamynus session')
         host=trace.call('startup_workflow_validation_exit',launch_freecad,case_dir,config_file)
         check('FreeCAD bound candidate binary',host['module_sha256']==report['module_sha256'])
-        check('OM9 Copy survives source application exit',hashlib.sha256(capture()).hexdigest()==host['payload_sha256'])
+        check('Lamynus Copy survives source application exit',hashlib.sha256(capture()).hexdigest()==host['payload_sha256'])
         # Clear only this owned document using Rhino commands, retain clipboard.
         sc.doc.Modified=False
         check('Rhino new owned document',Rhino.RhinoApp.RunScript('_-New _None _Enter',False))
         sc.doc.AdjustModelUnitSystem(Rhino.UnitSystem.Millimeters,False)
-        trace=Timing(case_timings,entry['name'],'OM9 -> Rhino','Paste')
+        trace=Timing(case_timings,entry['name'],'Lamynus -> Rhino','Paste')
         check('actual Rhino Paste '+entry['name'],trace.call('total',Rhino.RhinoApp.RunScript,'_Paste',False))
         saved=ntpath.join(case_dir,'rhino-pasted-saved.3dm')
         trace=Timing(case_timings,entry['name'],'Rhino output','SaveAs')
@@ -185,12 +185,12 @@ except:
     try:report['clipboard_failure_state']=clipboard_state()
     except:report['clipboard_diagnostic_error']=traceback.format_exc()
 finally:
-    report['termination_mode']='owned process exits after durable report' if owned_document and os.environ.get('OM9_RHINO_CLIPBOARD_OUTPUT') else 'manual Rhino remains open'
+    report['termination_mode']='owned process exits after durable report' if owned_document and os.environ.get('LAMYNUS_RHINO_CLIPBOARD_OUTPUT') else 'manual Rhino remains open'
     report['command_history_tail']=unicode(Rhino.RhinoApp.CommandHistoryWindowText)[-8000:]
     with open(ntpath.join(out,'rhino5-results.json'),'w') as stream:json.dump(report,stream,indent=2)
     if owned_document:sc.doc.Modified=False
     print('Rhino5 clipboard: '+str(report['ok'])+'; cases='+str(len(report['cases']))+'; '+out)
-    if owned_document and os.environ.get('OM9_RHINO_CLIPBOARD_OUTPUT'):
+    if owned_document and os.environ.get('LAMYNUS_RHINO_CLIPBOARD_OUTPUT'):
         # Only the dedicated launcher process, after all owned files/reports
         # have closed. Rhino's script thread has no WinForms timer message loop.
         System.Environment.Exit(0)

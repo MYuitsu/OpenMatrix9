@@ -10,17 +10,17 @@
 //! only the holes that stay fully inside the outline, an Edge Margin away from it, are kept.
 //! The plate is Thickness thick, outward from the finger (or inward).
 //!
-//! The result is an exact OM9 solid: the inner and outer cylinders (rational NURBS) trimmed by
+//! The result is an exact Lamynus solid: the inner and outer cylinders (rational NURBS) trimmed by
 //! the outline and the holes, and ruled walls between the two trims. The outer trim of every
 //! loop is the inner one scaled radially (an affine map), so a wall's two edges are exactly the
 //! face edges. While values change the preview shows the trimmed outlines only (fast); Enter
 //! builds the solid.
 #![allow(clippy::needless_range_loop)]
 use super::{AXIS, body, built, inner_diameter, is_ring_rail};
-use om9_addon_abi::session::{Event, Geo, Input, Selected, Vec3, add, cross, dot, fmt, norm, scale, sub, unit};
-use om9_addon_geom::exact::{self, H, Nc};
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::shapes;
+use lamynus_addon_abi::session::{Event, Geo, Input, Selected, Vec3, add, cross, dot, fmt, norm, scale, sub, unit};
+use lamynus_addon_geom::exact::{self, H, Nc};
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::shapes;
 use std::f64::consts::{PI, TAU};
 
 /// The finger cylinder the gallery lies on, and the frame its (θ, y) coordinates use.
@@ -252,7 +252,7 @@ fn open_through(pts: &[Vec3]) -> Option<Nc> {
     }
     let mut t = vec![0.0];
     for i in 1..pts.len() {
-        t.push(t[i - 1] + om9_addon_abi::session::dist(pts[i - 1], pts[i]).max(1e-12));
+        t.push(t[i - 1] + lamynus_addon_abi::session::dist(pts[i - 1], pts[i]).max(1e-12));
     }
     let total = *t.last().unwrap();
     for v in &mut t {
@@ -422,7 +422,7 @@ pub(crate) fn display(cyl: &Cyl, outline: &[[f64; 2]], holes: &[Vec<[f64; 2]>], 
     }
 }
 
-pub(crate) fn gallery(e: &Event) -> om9_addon_abi::session::Reply {
+pub(crate) fn gallery(e: &Event) -> lamynus_addon_abi::session::Reply {
     let pattern = e.text("gl_pattern", "circle").to_owned();
     let thick = e.number("gl_thickness", 0.8).clamp(0.2, 5.0);
     let outward = e.text("gl_direction", "outward") != "inward";
@@ -567,7 +567,7 @@ mod tests {
             }
             // The loop closes end to start.
             let (a, b) = (curves[0].start(), curves.last().unwrap().end());
-            assert!(om9_addon_abi::session::dist(a, b) < 1e-9);
+            assert!(lamynus_addon_abi::session::dist(a, b) < 1e-9);
         }
     }
 

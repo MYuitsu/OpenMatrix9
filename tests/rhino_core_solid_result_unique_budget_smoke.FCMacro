@@ -1,9 +1,9 @@
 """Distinct selected-point snapshots must remain admissible after budget rejection."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
     console.setFocus()
@@ -13,7 +13,7 @@ def enter(console,text):
 def run():
     doc=None
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         doc=App.newDocument('SolidResultUniqueBudget');doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01)
         source=doc.addObject('Part::Feature','Source')
         source.Shape=Part.makeCompound([Part.Vertex(App.Vector(math.cos(i*.01),math.sin(i*.01),0)) for i in range(1000)])
@@ -32,7 +32,7 @@ def run():
         check('rejected selection changes no document or native Undo Redo',before==(tuple(o.Name for o in doc.Objects),doc.UndoCount,doc.RedoCount))
         # Release one complete accepted batch, leaving ample output/result room.
         enter(console,'Undo');Gui.Selection.clearSelection();enter(console,'');obj=doc.getObject('Sphere')
-        value=json.loads(getattr(obj,'OM9GeometryResult','{}')) if obj else {}
+        value=json.loads(getattr(obj,'LamynusGeometryResult','{}')) if obj else {}
         recipe=value.get('operation_context',{}).get('construction',{});refs=value.get('operation_context',{}).get('source_refs',[])
         check('rejected batch never enters Rust and Undo removes one whole accepted batch',bool(value) and len(recipe.get('accepted_points',[]))==2+accepted-1 and len(refs)==accepted-1)
         check('existing admitted evidence still creates one native solid transaction',obj is not None and obj.Shape.isValid() and obj.Shape.isClosed() and abs(obj.Shape.Volume-4*math.pi/3)<1e-6 and doc.UndoCount==before[1]+1)

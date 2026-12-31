@@ -6,8 +6,8 @@
   "oracle": "Mixed selection không ép về Gem sai; unknown semantic chọn General",
   "expected": "A disabled action with a reason; no false Gem mode, no stub success, no dispatch or document mutation.",
   "evidence": [
-    "om9-app f6 unit: 7 passed",
-    "om9-app f6_context: 2 passed"
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
   ],
   "status": "PASS"
 }

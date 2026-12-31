@@ -4,7 +4,7 @@
 #include <array>
 #include <map>
 #include <optional>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 using SolidPoint=std::array<double,3>;
 struct CurveNativeSource;
 struct SolidCurveReference {EditInput input; EditShape edge; std::string sub;std::shared_ptr<const CurveNativeSource> curveEvidence;};

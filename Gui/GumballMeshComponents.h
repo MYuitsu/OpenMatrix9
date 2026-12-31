@@ -10,7 +10,7 @@
 namespace Gui { class View3DInventor; }
 class SoSeparator;
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 enum class GumballMeshComponentKind { WholeMesh, Vertex, Edge };
 
 // Owned GUI-thread observations. Native Mesh point/facet IDs are zero based
@@ -19,7 +19,7 @@ enum class GumballMeshComponentKind { WholeMesh, Vertex, Edge };
 struct GumballMeshComponentPick {
     std::string documentName;
     std::string objectName;
-    std::string subelement; // OM9MeshVertex:N / OM9MeshEdge:A:B; empty = whole Mesh.
+    std::string subelement; // LamynusMeshVertex:N / LamynusMeshEdge:A:B; empty = whole Mesh.
     GumballMeshComponentKind kind=GumballMeshComponentKind::WholeMesh;
     std::uint32_t first=0;
     std::uint32_t second=0;

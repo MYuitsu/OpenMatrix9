@@ -6,20 +6,20 @@ coordinates/font rasterization are a preview, never the export geometry.
 import json
 import math
 
-PROPERTIES = dict(point='OM9TextDotPoint', primary_text='OM9TextDotText',
-                  secondary_text='OM9TextDotSecondaryText', font_face='OM9TextDotFont',
-                  height_in_points='OM9TextDotHeight', bold='OM9TextDotBold',
-                  italic='OM9TextDotItalic', always_on_top='OM9TextDotAlwaysOnTop',
-                  transparent='OM9TextDotTransparent')
+PROPERTIES = dict(point='LamynusTextDotPoint', primary_text='LamynusTextDotText',
+                  secondary_text='LamynusTextDotSecondaryText', font_face='LamynusTextDotFont',
+                  height_in_points='LamynusTextDotHeight', bold='LamynusTextDotBold',
+                  italic='LamynusTextDotItalic', always_on_top='LamynusTextDotAlwaysOnTop',
+                  transparent='LamynusTextDotTransparent')
 
 def is_adapter(obj):
-    return 'OM9TextDotSchema' in obj.PropertiesList
+    return 'LamynusTextDotSchema' in obj.PropertiesList
 
 def fields(obj, record=None):
-    if not is_adapter(obj) or obj.OM9TextDotSchema != 1 or not obj.isDerivedFrom('App::FeaturePython'):
+    if not is_adapter(obj) or obj.LamynusTextDotSchema != 1 or not obj.isDerivedFrom('App::FeaturePython'):
         raise RuntimeError('TextDot adapter has no supported current-field schema')
     if record is not None and (record.get('class_name') != 'ON_TextDot' or
-                               json.loads(obj.OM9SourceRecord) != record):
+                               json.loads(obj.LamynusSourceRecord) != record):
         raise RuntimeError('TextDot native source record differs from verified archive')
     result = {key: getattr(obj, prop) for key, prop in PROPERTIES.items()}
     result['point'] = list(result['point'])
@@ -39,7 +39,7 @@ def bind(obj, record, scale):
     import FreeCAD as App
     from ThreeDmArchiveState import _property
     data = record['text_dot']
-    _property(obj, 'Integer', 'OM9TextDotSchema', 1)
+    _property(obj, 'Integer', 'LamynusTextDotSchema', 1)
     for key, name in PROPERTIES.items():
         value = data[key]
         kind = 'String'
@@ -72,12 +72,12 @@ class ViewProvider:
         obj = self.Object
         try:
             data = fields(obj)
-            point = obj.OM9BlockMemberPlacement.multVec(obj.OM9TextDotPoint) if hasattr(obj, 'OM9BlockMemberPlacement') else obj.OM9TextDotPoint
+            point = obj.LamynusBlockMemberPlacement.multVec(obj.LamynusTextDotPoint) if hasattr(obj, 'LamynusBlockMemberPlacement') else obj.LamynusTextDotPoint
             self.translation.translation.setValue(*point)
             self.text.string.setValues(0, data['primary_text'].split('\n'))
             self.font.name = data['font_face']
             self.font.size = data['height_in_points']
-            self.color.rgb.setValue(*list(getattr(obj, 'OM9Color', (0.7, 0.7, 0.7)))[:3])
+            self.color.rgb.setValue(*list(getattr(obj, 'LamynusColor', (0.7, 0.7, 0.7)))[:3])
             self.root.removeAllChildren()
             self.root.addChild(self.top if data['always_on_top'] else self.content)
         except (AttributeError, RuntimeError, ValueError):

@@ -1,5 +1,5 @@
-use openmatrix9_rust::phase2_curve::{Basis, join_options, validate_wire};
-use openmatrix9_rust::phase2_session::{
+use lamynus_rust::phase2_curve::{Basis, join_options, validate_wire};
+use lamynus_rust::phase2_session::{
     CurveSession, RebuildInput, RebuildOptions, RebuildSession, Witness,
 };
 fn basis() -> Basis {

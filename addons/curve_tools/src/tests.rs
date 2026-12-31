@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::SelectedMesh;
-use om9_addon_geom::eval_geo;
-use om9_addon_geom::mesh::{Mesh, cuboid, sphere};
+use lamynus_addon_abi::session::SelectedMesh;
+use lamynus_addon_geom::eval_geo;
+use lamynus_addon_geom::mesh::{Mesh, cuboid, sphere};
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>) -> Event {
@@ -39,13 +39,13 @@ fn step_rec(e: &Event) -> Result<Reply, String> {
     Ok(r)
 }
 
-/// Shape audit: record the run's input and output curves (see `om9_addon_geom::audit`).
+/// Shape audit: record the run's input and output curves (see `lamynus_addon_geom::audit`).
 fn audit(command: &str, selection: &[Selected], r: &Reply) {
     let inputs: Vec<Geo> = selection.iter().filter_map(|s| s.exact.clone()).collect();
     let mut outputs = r.create.clone();
     outputs.extend(r.replace.iter().map(|x| x.geo.clone()));
     let test = std::thread::current().name().unwrap_or("").to_owned();
-    om9_addon_geom::audit::record("curve_tools", &test, command, &inputs, &outputs);
+    lamynus_addon_geom::audit::record("curve_tools", &test, command, &inputs, &outputs);
 }
 
 fn pt(p: Vec3) -> Input {
@@ -141,7 +141,7 @@ fn rebuild_and_refit_keep_the_shape() {
     }
     assert!(r.messages.iter().any(|m| m.contains("maximum deviation")), "{:?}", r.messages);
     // Open curve: the ends stay, the count is exact; DeleteInput=No adds a new curve.
-    let s = curve("s", om9_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap(), false);
+    let s = curve("s", lamynus_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap(), false);
     let r = run(REBUILD, vec![s.clone()], vec![Input::Option { name: "PointCount".into(), value: Some("6".into()) }, Input::Option { name: "DeleteInput".into(), value: Some("No".into()) }, Input::Enter]);
     assert!(r.replace.is_empty());
     let Geo::Nurbs { points, .. } = &r.create[0] else { panic!() };
@@ -150,6 +150,40 @@ fn rebuild_and_refit_keep_the_shape() {
     let r = run(REFIT, vec![c], vec![Input::Enter]);
     for p in nurbs::samples(&r.replace[0].geo, 300) {
         assert!((norm(p) - 5.0).abs() < 0.002, "{}", norm(p));
+    }
+}
+
+#[test]
+fn divide_selection_enter_does_not_accept_the_segment_count() {
+    let mut e = interactive_event(DIVIDE, vec![]);
+    e.selection = vec![line("l", [0.; 3], [10., 0., 0.])];
+    let prompt = advance(&mut e, Input::Enter);
+    assert!(!prompt.done && prompt.create.is_empty());
+    assert_eq!(prompt.prompt, "Number of segments <10>");
+    let result = advance(&mut e, num(5.));
+    assert!(result.done);
+    assert_eq!(result.create.len(), 6);
+}
+
+#[test]
+fn section_postselection_and_exact_line_crossings() {
+    let mut e = interactive_event(SECTION, vec![]);
+    e.selection = vec![
+        line("cross", [-2., 1., 0.], [5., 1., 0.]),
+        line("end", [-1., 2., 0.], [0., 2., 0.]),
+        line("outside", [1., 3., 0.], [2., 3., 0.]),
+        line("coplanar", [0., 0., 0.], [0., 4., 0.]),
+    ];
+    let prompt = advance(&mut e, Input::Enter);
+    assert!(!prompt.done && prompt.prompt.starts_with("Start of section"));
+    advance(&mut e, pt([0., -1., 0.]));
+    advance(&mut e, pt([0., 5., 0.]));
+    let result = advance(&mut e, Input::Enter);
+    assert!(result.done);
+    assert_eq!(result.create.len(), 2);
+    for (i, item) in result.create.iter().enumerate() {
+        let Geo::Point { point } = item else { panic!("expected a crossing") };
+        assert!(dist(*point, [0., i as f64 + 1., 0.]) < 1e-12);
     }
 }
 
@@ -187,9 +221,9 @@ fn convert_to_lines_and_arcs() {
         let mid = scale(add(w[0], w[1]), 0.5);
         assert!(5.0 - norm(mid) <= 0.0101, "{}", 5.0 - norm(mid));
     }
-    let s = curve("s", om9_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap(), false);
+    let s = curve("s", lamynus_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap(), false);
     let r = run(TO_LINES, vec![s.clone()], vec![Input::Option { name: "Output".into(), value: Some("Arcs".into()) }, Input::Enter]);
-    let src = om9_addon_geom::pick::CurveRef::of(&s).unwrap();
+    let src = lamynus_addon_geom::pick::CurveRef::of(&s).unwrap();
     for p in nurbs::samples(&r.replace[0].geo, 300) {
         assert!(dist(src.closest(p).1, p) < 0.011);
     }
@@ -284,8 +318,8 @@ fn match_moves_the_picked_end_onto_the_other_curve() {
     assert!(dist(p, [-10.0, 0.0, 0.0]) < 1e-3, "other end kept: {p:?}");
     assert!(dist(q, [1.0, 6.0, 0.0]) < 1e-9, "{q:?}");
     // Tangent and curvature continue the arc (leaving its start backwards: -y).
-    let c = om9_addon_geom::pick::CurveRef::of(&curve("m", g.clone(), false)).unwrap();
-    let end = om9_addon_geom::blend::end_of(&c, 1.0, true);
+    let c = lamynus_addon_geom::pick::CurveRef::of(&curve("m", g.clone(), false)).unwrap();
+    let end = lamynus_addon_geom::blend::end_of(&c, 1.0, true);
     assert!(dist(end.d[0], [0.0, 1.0, 0.0]) < 1e-4, "{:?}", end.d[0]);
     assert!(dist(end.d[1], [0.5, 0.0, 0.0]) < 2e-2, "{:?}", end.d[1]);
 }
@@ -323,7 +357,7 @@ fn offset_prompts_and_polyline_corners() {
     let sharp = go(&[("Distance", "2")]);
     assert!(matches!(&sharp[0], Geo::Polyline { points, .. } if points == &vec![[0.0, -2.0, 0.0], [12.0, -2.0, 0.0], [12.0, 10.0, 0.0]]), "{sharp:?}");
     let round = go(&[("Distance", "2"), ("Corner", "Round")]);
-    let rc = om9_addon_geom::pick::CurveRef::of(&curve("r", round[0].clone(), false)).unwrap();
+    let rc = lamynus_addon_geom::pick::CurveRef::of(&curve("r", round[0].clone(), false)).unwrap();
     assert!((dist(rc.closest([12.0, -2.0, 0.0]).1, [10.0, 0.0, 0.0]) - 2.0).abs() < 1e-6, "round corner at distance 2");
     assert!((length(&round[0]) - (10.0 + 10.0 + std::f64::consts::PI)).abs() < 1e-2, "{}", length(&round[0]));
     let chamfer = go(&[("Distance", "2"), ("Corner", "Chamfer")]);
@@ -347,10 +381,10 @@ fn offset_prompts_and_polyline_corners() {
 
 #[test]
 fn offset_of_a_free_curve_stays_within_tolerance() {
-    let g = om9_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap();
+    let g = lamynus_addon_geom::interpolate(&[[0.0; 3], [3.0, 2.0, 0.0], [6.0, -1.0, 0.0], [10.0, 1.0, 0.0]], 3, false).unwrap();
     let c = curve("s", g, false);
     let r = run(OFFSET, vec![c.clone()], vec![num(0.5), pt([3.0, 5.0, 0.0])]);
-    let src = om9_addon_geom::pick::CurveRef::of(&c).unwrap();
+    let src = lamynus_addon_geom::pick::CurveRef::of(&c).unwrap();
     for p in nurbs::samples(&r.create[0], 200) {
         let d = dist(src.closest(p).1, p);
         assert!((d - 0.5).abs() < 2e-3, "{d}");
@@ -498,7 +532,7 @@ fn fillet_corners_rounds_a_square() {
     ];
     let mut pts = sq.clone();
     pts.push(sq[0]);
-    let g = om9_addon_geom::control_curve(&pts, 1).unwrap();
+    let g = lamynus_addon_geom::control_curve(&pts, 1).unwrap();
     let s = curve("sq", g, true);
     let r = run(FILLET_CORNERS, vec![s], vec![num(1.0)]);
     // Perimeter: 4·(10 − 2) + 2π·1.
@@ -683,7 +717,7 @@ fn curve_boolean_of_two_squares() {
             add(c, [-1.0, 1.0, 0.0]),
             add(c, [-1.0, -1.0, 0.0]),
         ];
-        om9_addon_geom::control_curve(&p, 1).unwrap()
+        lamynus_addon_geom::control_curve(&p, 1).unwrap()
     };
     let a = curve("a", sq([0.0; 3]), true);
     let b = curve("b", sq([1.0, 0.0, 0.0]), true);
@@ -695,6 +729,12 @@ fn curve_boolean_of_two_squares() {
     };
     let r = step_rec(&event(CURVE_BOOLEAN, Input::Start, sel.clone())).unwrap();
     assert_eq!(r.prompt, "Click inside the regions to keep. Press Enter when done");
+    let mut post = interactive_event(CURVE_BOOLEAN, vec![]);
+    post.selection = sel.clone();
+    let selected = advance(&mut post, Input::Enter);
+    assert_eq!(selected.prompt, r.prompt);
+    assert_eq!(selected.state, r.state);
+    assert!(!selected.done && selected.create.is_empty());
     assert_eq!(r.options.iter().map(|o| o.name.as_str()).collect::<Vec<_>>(), ["DeleteInput", "CombineRegions", "AllRegions"]);
     let perimeter = |g: &Geo| length(g);
     // The left part only: a 1 × 2 rectangle.
@@ -1056,7 +1096,7 @@ fn through_points_interpolates_extend_to_point_and_rebuild_to_master() {
         .collect();
     let r = run(THROUGH_POINTS, pts, vec![Input::Option { name: "CurveType".into(), value: Some("Interpolated".into()) }, Input::Enter]);
     let c = curve("c", r.create[0].clone(), false);
-    let cr = om9_addon_geom::pick::CurveRef::of(&c).unwrap();
+    let cr = lamynus_addon_geom::pick::CurveRef::of(&c).unwrap();
     for p in [[2.0, 2.0, 0.0], [4.0, 0.0, 0.0]] {
         assert!(dist(cr.closest(p).1, p) < 1e-6, "passes through {p:?}");
     }
@@ -1087,7 +1127,7 @@ fn through_points_interpolates_extend_to_point_and_rebuild_to_master() {
     }
     assert!(finished, "Extend finished");
     // Rebuild SelectMasterCurve: the curves take the master's point count and degree.
-    let master = curve("m", om9_addon_geom::control_curve(&[[0.0, 5.0, 0.0], [1.0, 6.0, 0.0], [2.0, 5.0, 0.0], [3.0, 6.0, 0.0], [4.0, 5.0, 0.0]], 2).unwrap(), false);
+    let master = curve("m", lamynus_addon_geom::control_curve(&[[0.0, 5.0, 0.0], [1.0, 6.0, 0.0], [2.0, 5.0, 0.0], [3.0, 6.0, 0.0], [4.0, 5.0, 0.0]], 2).unwrap(), false);
     let mut e = event(REBUILD, Input::Start, vec![l.clone()]);
     let r = step_rec(&e).unwrap();
     assert!(r.options.iter().any(|o| o.name == "SelectMasterCurve"));
@@ -1344,7 +1384,7 @@ fn curve_angle_keys_and_soft_edit_measurement() {
     for (key, degrees) in [("A", 9.), ("D", 10.)] {
         advance(&mut e, Input::Text { text: key.into() });
         let c: Collected = load(&e);
-        assert!(matches!(c.answers[0], om9_addon_geom::cmd::Answer::Number(a) if a == degrees));
+        assert!(matches!(c.answers[0], lamynus_addon_geom::cmd::Answer::Number(a) if a == degrees));
     }
     assert!(advance(&mut e, pt([0.; 3])).done);
     let mut e = interactive_event(SOFT_EDIT, vec![line("l", [0.; 3], [20., 0., 0.])]);
@@ -1401,12 +1441,12 @@ fn curve_direction_and_full_use_the_two_views() {
 fn curve_edge_picks_limit_duplication_and_keep_the_parent_solid() {
     let mut body = solid("box", cuboid([-10.; 3], [10.; 3]));
     let first = Geo::Line { start: [-10., 0., 0.], end: [0.; 3] };
-    body.sub.push(om9_addon_abi::session::SubPick {
+    body.sub.push(lamynus_addon_abi::session::SubPick {
         edge: Some(3), exact: Some(first.clone()), ..Default::default()
     });
     let mut e = interactive_event(DUP_EDGE, vec![body.clone()]);
     assert_eq!(advance(&mut e, Input::Enter).create, vec![first]);
-    body.sub.push(om9_addon_abi::session::SubPick {
+    body.sub.push(lamynus_addon_abi::session::SubPick {
         edge: Some(4),
         exact: Some(Geo::Line { start: [5., 5., 0.], end: [5., 15., 0.] }),
         ..Default::default()
@@ -1416,4 +1456,101 @@ fn curve_edge_picks_limit_duplication_and_keep_the_parent_solid() {
     let r = advance(&mut e, Input::Enter);
     assert!(r.done && r.replace.is_empty() && r.delete.is_empty());
     assert_eq!(r.create.len(), 1);
+}
+
+#[test]
+fn rebuild_marks_the_worst_original_sample_only_while_previewing() {
+    let src = curve("bent", Geo::Polyline {
+        points: vec![[-5.,0.,0.],[0.,5.,0.],[5.,0.,0.]],
+        closed: false,
+    }, false);
+    let mut e = event(REBUILD, Input::Start, vec![src]);
+    let mut reply = step_rec(&e).unwrap();
+    let option = |name: &str, value: &str| Input::Option { name:name.into(), value:Some(value.into()) };
+    for input in [option("Degree","1"),option("PointCount","2")] {
+        e.state = reply.state;
+        e.input = input;
+        reply = step_rec(&e).unwrap();
+    }
+    assert!(matches!(&reply.preview[..], [Geo::Line {..}, Geo::Point {point}] if dist(*point,[0.,5.,0.])<1e-6),"{:?}",reply.preview);
+    assert!(reply.prompt.contains("Maximum deviation: 5"),"{}",reply.prompt);
+    e.state = reply.state;
+    e.input = option("Preview","No");
+    reply = step_rec(&e).unwrap();
+    assert!(reply.preview.is_empty());
+    assert!(!reply.prompt.contains("Maximum deviation"));
+    for n in ["3.5","1000000000"] {
+        let mut invalid = e.clone();
+        invalid.state = reply.state.clone();
+        invalid.input = option("PointCount",n);
+        invalid.state = step_rec(&invalid).unwrap().state;
+        invalid.input = Input::Enter;
+        let r = step_rec(&invalid).unwrap();
+        assert!(r.error.is_some() && !r.done && r.replace.is_empty());
+    }
+    e.state = reply.state;
+    e.input = Input::Enter;
+    reply = step_rec(&e).unwrap();
+    assert!(reply.done && reply.create.is_empty());
+    assert!(matches!(&reply.replace[..], [lamynus_addon_abi::session::Replacement {geo:Geo::Line {..},..}]));
+}
+
+#[test]
+fn quick_blend_perpendicular_uses_the_picked_face_and_parameter_on_either_side() {
+    use lamynus_addon_abi::session::{unit, sub};
+    let mut face = patch("plane", 2.);
+    face.sub.push(lamynus_addon_abi::session::SubPick {
+        edge: Some(2),
+        exact: Some(Geo::Line {start:[-10.,-10.,2.], end:[10.,-10.,2.]}),
+        ..Default::default()
+    });
+    let other = line("rail", [4.,0.,6.], [4.,3.,6.]);
+    for first in [true, false] {
+        let mut e = interactive_event(BLEND, vec![]);
+        if !first {
+            e.pick = Some([4.,0.,6.]);
+            e.selection = vec![other.clone()];
+            advance(&mut e, Input::Selection);
+        }
+        let r = advance(&mut e, option("Perpendicular"));
+        assert_eq!(r.state["_edge_pick"],true);
+        e.pick = Some([2.,-10.,2.]);
+        let mut ambiguous = face.clone();
+        ambiguous.exact = None;
+        e.selection = vec![ambiguous];
+        assert_eq!(advance(&mut e, Input::Selection).state["_edge_pick"], true);
+        e.selection = vec![face.clone()];
+        let mut r = advance(&mut e, Input::Selection);
+        if first {
+            e.pick = Some([4.,0.,6.]);
+            e.selection = vec![other.clone()];
+            r = advance(&mut e, Input::Selection);
+        }
+        assert!(r.done && r.delete.is_empty() && r.replace.is_empty());
+        let [Geo::Nurbs { points, .. }] = &r.create[..] else { panic!() };
+        let (a,b) = if first { (0,1) } else { (points.len()-1, points.len()-2) };
+        assert!(dist(points[a],[2.,-10.,2.])<1e-6);
+        assert!(dist(unit(sub(points[b],points[a])),[0.,0.,1.])<1e-6);
+    }
+}
+
+#[test]
+fn adjustable_blend_uses_only_available_grips_and_commits_the_visible_curve() {
+    for (order, name) in lamynus_addon_geom::blend::Continuity::NAMES.iter().enumerate() {
+        let mut e = interactive_event(BLEND_ADJ, vec![
+            line("left", [-10.,0.,0.], [0.;3]),
+            line("right", [6.,4.,0.], [6.,10.,0.]),
+        ]);
+        for key in ["Continuity1","Continuity2"] {
+            advance(&mut e, Input::Option { name:key.into(), value:Some(name.to_string()) });
+        }
+        let r = advance(&mut e,option("ShowCurvature"));
+        let Geo::Nurbs { degree, .. } = &r.preview[0] else { panic!() };
+        assert_eq!(*degree, order * 2 + 1);
+        assert_eq!(r.state["_handles"][0].is_null(),order==0);
+        assert_eq!(r.state["_handles"][1].is_null(),order==0);
+        assert_eq!(r.preview.len() > 1,order>0);
+        let made = advance(&mut e,Input::Enter);
+        assert_eq!(made.create,r.preview[..1]);
+    }
 }

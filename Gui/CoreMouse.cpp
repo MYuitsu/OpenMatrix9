@@ -45,7 +45,7 @@
 #include "CoreLayers.h"
 namespace {
 std::vector<App::SubObjectT> selectionTargets(const char* document){
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
     const auto selections=Gui::Selection().getSelection(document,Gui::ResolveMode::NoResolve);
     std::vector<App::SubObjectT> targets;targets.reserve(selections.size());
     for(const auto& selection:selections)targets.emplace_back(selection.pObject,selection.SubName);
@@ -59,18 +59,18 @@ Gui::View3DInventor* containing(QObject* object){
     for(auto* mdi:doc->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(mdi);view&&(widget==view->getViewer()||view->getViewer()->isAncestorOf(widget)))return view;
     return nullptr;
 }
-bool pointTool(){return om9_curve_active()||OpenMatrix9Gui::EditController::instance().active()||OpenMatrix9Gui::SolidController::instance().active()||OpenMatrix9Gui::SurfaceController::instance().active()||OpenMatrix9Gui::CoreDistance::instance().active()||OpenMatrix9Gui::CorePictureFrame::instance().active();}
+bool pointTool(){return lamynus_curve_active()||LamynusGui::EditController::instance().active()||LamynusGui::SolidController::instance().active()||LamynusGui::SurfaceController::instance().active()||LamynusGui::CoreDistance::instance().active()||LamynusGui::CorePictureFrame::instance().active();}
 unsigned int mods(Qt::KeyboardModifiers value){return (value.testFlag(Qt::ShiftModifier)?1U:0U)|(value.testFlag(Qt::ControlModifier)?2U:0U)|(value.testFlag(Qt::AltModifier)?4U:0U)|(value.testFlag(Qt::MetaModifier)?8U:0U);}
 SbVec3f direction(SoCamera* camera){SbVec3f result;camera->orientation.getValue().multVec(SbVec3f(0,0,-1),result);return result;}
 SbVec3f focal(SoCamera* camera){return camera->position.getValue()+direction(camera)*camera->focalDistance.getValue();}
 QPoint position(Gui::View3DInventor* view,QWidget* widget,const QPoint& point){return view->getViewer()->viewport()->mapFrom(widget,point);}
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CoreMouse& CoreMouse::instance(){static auto* instance=new CoreMouse;return *instance;}
 CoreMouse::CoreMouse():QObject(qApp){
     hold=new QTimer(this);hold->setSingleShot(true);connect(hold,&QTimer::timeout,this,[this]{
         if(!target||dragging||button!=2)return;
-        const auto command=[](){for(std::size_t i=0;i<om9_command_count();++i)if(QString::fromUtf8(om9_command_id(i))=="F6")return i;return std::numeric_limits<std::size_t>::max();}();
+        const auto command=[](){for(std::size_t i=0;i<lamynus_command_count();++i)if(QString::fromUtf8(lamynus_command_id(i))=="F6")return i;return std::numeric_limits<std::size_t>::max();}();
         cancel(false);
         CoreKeyboard::instance().execute(command);
     });
@@ -90,7 +90,7 @@ void CoreMouse::cancel(bool rollback){
 void CoreMouse::motion(const QPoint& point){
     auto* viewer=target->getViewer();auto* camera=viewer->getSoRenderManager()->getCamera();if(!camera)return;
     const auto delta=point-last;const float height=float(std::max(1,viewer->viewport()->height()));
-    if(action==1){if(!rubber){rubber=new QRubberBand(QRubberBand::Rectangle,viewer->viewport());rubber->setObjectName("OM9MouseSelection");}rubber->setGeometry(QRect(anchor,point).normalized());rubber->show();}
+    if(action==1){if(!rubber){rubber=new QRubberBand(QRubberBand::Rectangle,viewer->viewport());rubber->setObjectName("LamynusMouseSelection");}rubber->setGeometry(QRect(anchor,point).normalized());rubber->show();}
     else if(action==2){
         const auto volume=camera->getViewVolume(float(viewer->viewport()->width())/height);const auto normal=direction(camera);const auto focus=focal(camera);
         auto world=[&](QPoint p){SbVec3f a,b;volume.projectPointToLine(SbVec2f(float(p.x())/std::max(1,viewer->viewport()->width()-1),1.f-float(p.y())/std::max(1,viewer->viewport()->height()-1)),a,b);const auto ray=b-a;const float den=normal.dot(ray);return std::abs(den)>1e-9f?a+ray*(normal.dot(focus-a)/den):focus;};
@@ -105,7 +105,7 @@ void CoreMouse::motion(const QPoint& point){
     last=point;
 }
 void CoreMouse::select(const QPoint& point,bool rectangle){
-    auto* doc=App::GetApplication().getActiveDocument();if(!doc||!om9AlterSelection(doc))return;
+    auto* doc=App::GetApplication().getActiveDocument();if(!doc||!lamynusAlterSelection(doc))return;
     auto* viewer=target->getViewer();const char* name=doc->getName();
     if(rectangle){
         const auto previous=selectionTargets(name);
@@ -117,7 +117,7 @@ void CoreMouse::select(const QPoint& point,bool rectangle){
         if(point.x()>=anchor.x()){
             const QRect rect=QRect(anchor,point).normalized();auto selected=selectionTargets(name);
             for(const auto& selection:selected){if((modifiers&1)&&std::find(previous.begin(),previous.end(),selection)!=previous.end())continue;auto* object=selection.getObject();if(!object)continue;auto* provider=dynamic_cast<Gui::ViewProviderDocumentObject*>(target->getGuiDocument()->getViewProvider(object));if(!provider)continue;
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
                 auto bounds=provider->getBoundingBox(selection.getSubName().c_str(),true,target);
                 if(!selection.getSubName().empty() && Part::Feature::hasShapeOwner(object,selection.getSubName().c_str()))
                     bounds=Part::Feature::getTopoShape(object,Part::ShapeOption::NeedSubElement|Part::ShapeOption::ResolveLink|Part::ShapeOption::Transform,selection.getSubName().c_str()).getBoundBox();
@@ -128,7 +128,7 @@ void CoreMouse::select(const QPoint& point,bool rectangle){
                 const auto volume=viewer->getSoRenderManager()->getCamera()->getViewVolume(float(viewer->viewport()->width())/std::max(1,viewer->viewport()->height()));
                 double x0=1e20,y0=1e20,x1=-1e20,y1=-1e20;
                 for(int c=0;c<8;++c){SbVec3f p;volume.projectToScreen(SbVec3f(float(c&1?bounds.MaxX:bounds.MinX),float(c&2?bounds.MaxY:bounds.MinY),float(c&4?bounds.MaxZ:bounds.MinZ)),p);double x=p[0]*(viewer->viewport()->width()-1),y=(1-p[1])*(viewer->viewport()->height()-1);x0=std::min(x0,x);x1=std::max(x1,x);y0=std::min(y0,y);y1=std::max(y1,y);}
-                if(!om9_mouse_window_contains(rect.left(),rect.top(),rect.right(),rect.bottom(),x0,y0,x1,y1))Gui::Selection().rmvSelection(name,object->getNameInDocument(),selection.getSubName().c_str());
+                if(!lamynus_mouse_window_contains(rect.left(),rect.top(),rect.right(),rect.bottom(),x0,y0,x1,y1))Gui::Selection().rmvSelection(name,object->getNameInDocument(),selection.getSubName().c_str());
             }
         }
         return;
@@ -143,12 +143,12 @@ void CoreMouse::select(const QPoint& point,bool rectangle){
 }
 void CoreMouse::confirm(){
     if(pointTool()||CurveController::instance().pendingInput()){CurveController::instance().acceptInput();return;}
-    const auto command=om9_command_repeat_candidate();
-    if(command<om9_command_count()&&om9NativeCommandAvailable(command))om9ExecuteNativeCommand(command);
+    const auto command=lamynus_command_repeat_candidate();
+    if(command<lamynus_command_count()&&lamynusNativeCommandAvailable(command))lamynusExecuteNativeCommand(command);
 }
 void CoreMouse::recent(){
-    if(popup)delete popup.data();popup=new QMenu(Gui::getMainWindow());popup->setObjectName("OM9MouseHistory");
-    for(std::size_t i=0;i<om9_sidebar_history_count();++i){const auto command=om9_sidebar_history_command(i);auto* item=popup->addAction(QString::fromUtf8(om9_command_menu_text(command)));item->setEnabled(om9NativeCommandAvailable(command));connect(item,&QAction::triggered,this,[command]{om9_sidebar_record_execution(command,om9ExecuteNativeCommand(command));});}
+    if(popup)delete popup.data();popup=new QMenu(Gui::getMainWindow());popup->setObjectName("LamynusMouseHistory");
+    for(std::size_t i=0;i<lamynus_sidebar_history_count();++i){const auto command=lamynus_sidebar_history_command(i);auto* item=popup->addAction(QString::fromUtf8(lamynus_command_menu_text(command)));item->setEnabled(lamynusNativeCommandAvailable(command));connect(item,&QAction::triggered,this,[command]{lamynus_sidebar_record_execution(command,lamynusExecuteNativeCommand(command));});}
     if(popup->isEmpty())popup->addAction("Chưa có lệnh gần đây")->setEnabled(false);popup->popup(QCursor::pos());
 }
 bool CoreMouse::eventFilter(QObject* object,QEvent* event){
@@ -156,7 +156,7 @@ bool CoreMouse::eventFilter(QObject* object,QEvent* event){
     if(event->type()==QEvent::MouseButtonRelease&&releaseView&&unsigned(static_cast<QMouseEvent*>(event)->button())==releaseButton&&containing(object)==releaseView){releaseView=nullptr;releaseButton=0;return true;}
     if(!enabled||Gui::Application::Instance->isClosing())return false;
     if(GumballController::instance().processEvent(object,event))return true;
-    if(object->property("om9GumballEditor").toBool())return false;
+    if(object->property("lamynusGumballEditor").toBool())return false;
     if(target&&(event->type()==QEvent::ApplicationDeactivate||(event->type()==QEvent::UngrabMouse&&containing(object)==target))){cancel(false);return false;}
     if(event->type()==QEvent::FocusIn){if(containing(object))prioritize();return false;}
     if(target&&(target->getGuiDocument()!=Gui::Application::Instance->activeDocument()))cancel();
@@ -166,7 +166,7 @@ bool CoreMouse::eventFilter(QObject* object,QEvent* event){
     if(!CoreKeyboard::inputContext(object)){return false;}
     auto* doc=App::GetApplication().getActiveDocument();if(!doc)return false;
     if(event->type()==QEvent::Wheel){
-        auto* wheel=static_cast<QWheelEvent*>(event);if(!om9AlterView(doc))return true;
+        auto* wheel=static_cast<QWheelEvent*>(event);if(!lamynusAlterView(doc))return true;
         Gui::getMainWindow()->setActiveWindow(view);auto* camera=view->getViewer()->getSoRenderManager()->getCamera();if(!camera)return true;
         const double steps=wheel->angleDelta().y()?double(wheel->angleDelta().y())/120.:double(wheel->pixelDelta().y())/40.;
         if(wheel->modifiers()==Qt::AltModifier)camera->position=camera->position.getValue()+direction(camera)*float(steps*camera->focalDistance.getValue()*0.1);
@@ -182,27 +182,27 @@ bool CoreMouse::eventFilter(QObject* object,QEvent* event){
         if(CoreViewControls::instance().toolActive())return false;
         const auto buttons=unsigned(mouse->button()),keys=mods(mouse->modifiers());
         if(buttons==1&&view->getGuiDocument()->getInEdit())return false;
-        auto selected=om9_mouse_action(buttons,keys,dynamic_cast<SoPerspectiveCamera*>(view->getViewer()->getSoRenderManager()->getCamera())!=nullptr);
-        if(buttons==4){const auto prefs=App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Mouse");const auto mode=prefs->GetInt("MiddleButtonAction",0);if(mode==1)selected=keys==2?4:keys==4?3:2;else if(mode==2)selected=keys==2?4:keys==1?2:3;else if(mode==3)return false;}
+        auto selected=lamynus_mouse_action(buttons,keys,dynamic_cast<SoPerspectiveCamera*>(view->getViewer()->getSoRenderManager()->getCamera())!=nullptr);
+        if(buttons==4){const auto prefs=App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/Lamynus/Mouse");const auto mode=prefs->GetInt("MiddleButtonAction",0);if(mode==1)selected=keys==2?4:keys==4?3:2;else if(mode==2)selected=keys==2?4:keys==1?2:3;else if(mode==3)return false;}
         if(buttons==1&&pointTool()&&selected!=4)return false;
         if(selected==0)return false;
         cancel(false);target=view;action=selected;button=buttons;modifiers=keys;anchor=last=point;
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
         originalCamera=cameraState(view->getViewer());
 #else
         originalCamera=view->getCamera();
 #endif
         view->getViewer()->viewport()->grabMouse();
-        if(button==2){const auto prefs=App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Mouse");hold->start(std::clamp(int(prefs->GetInt("ContextMenuDelay",500)),100,5000));}
+        if(button==2){const auto prefs=App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/Lamynus/Mouse");hold->start(std::clamp(int(prefs->GetInt("ContextMenuDelay",500)),100,5000));}
         return true;
     }
     if(!target||target!=view)return false;
     if(event->type()==QEvent::MouseMove){
         if(!(unsigned(mouse->buttons())&button)){cancel(false);return false;}
         if(longClick)return true;
-        if(!dragging&&!om9_mouse_moved(anchor.x(),anchor.y(),point.x(),point.y(),4.))return true;
+        if(!dragging&&!lamynus_mouse_moved(anchor.x(),anchor.y(),point.x(),point.y(),4.))return true;
         dragging=true;hold->stop();
-        if((action==1&&!om9AlterSelection(doc))||(action!=1&&!om9AlterView(doc))){cancel();return true;}
+        if((action==1&&!lamynusAlterSelection(doc))||(action!=1&&!lamynusAlterView(doc))){cancel();return true;}
         motion(point);return true;
     }
     if(unsigned(mouse->button())!=button)return true;
@@ -210,7 +210,7 @@ bool CoreMouse::eventFilter(QObject* object,QEvent* event){
     if(dragging&&action==1)select(point,true);else if(clicked&&released==1&&!pointTool())select(point,false);
     cancel(false);
     releaseView=nullptr;releaseButton=0;
-    if(clicked&&released==2&&om9AlterDocument(doc))confirm();
+    if(clicked&&released==2&&lamynusAlterDocument(doc))confirm();
     if(clicked&&released==4&&operation==8)recent();return true;
 }
 }

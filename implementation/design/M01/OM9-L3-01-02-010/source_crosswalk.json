@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-02-010-01",
   "l3_id": "OM9-L3-01-02-010",
   "l3_title": "Command Event And Observer API",
@@ -15,7 +15,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -26,8 +26,8 @@
         "gui.rs:34 report: crate::gui::report_problem::ReportDraft::default()"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "QymCAD does report progress and trouble — through one status STRING and a problem report — which is the idea OM9 keeps: the run tells the program what happened. What is missing is structure and safety: there are no typed events, no order, no observer seam, and a listener that fails has no defined consequence for the run it is watching.",
-      "om9_owner": "standalone/crates/om9-app/src/command_events.rs + session.rs"
+      "what_is_missing": "QymCAD does report progress and trouble — through one status STRING and a problem report — which is the idea Lamynus keeps: the run tells the program what happened. What is missing is structure and safety: there are no typed events, no order, no observer seam, and a listener that fails has no defined consequence for the run it is watching.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/command_events.rs + session.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -37,7 +37,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No event or notification surface at all.",
-      "om9_owner": "standalone/crates/om9-app/src/command_events.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/command_events.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -47,7 +47,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Parameter state, not run events.",
-      "om9_owner": "standalone/crates/om9-app/src/command_events.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/command_events.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -57,13 +57,13 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only; the log and the seam are pure Rust.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
     "status_surface.rs owned the user-visible line and its bounded tail (OM9-L3-01-01-007), and transcript.rs owned the typed history",
     "session.rs reported nothing structured: a run's steps were visible only through prompt() and the document",
-    "om9-core/src/transaction.rs has an internal observer concept for the coordinator, but nothing at the command level"
+    "lamynus-core/src/transaction.rs has an internal observer concept for the coordinator, but nothing at the command level"
   ],
   "gap_found_by_this_task": [
     "There was no typed event at all: no Started/Progress/Warn/Finished, no ordering, and no way for a listener to watch a run.",
@@ -74,6 +74,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-02-010/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-02-010/negative.json",
-    "standalone/crates/om9-app/tests/command_events_surface.rs"
+    "standalone/crates/lamynus-app/tests/command_events_surface.rs"
   ]
 }

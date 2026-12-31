@@ -3,7 +3,7 @@ import json,os,traceback,uuid,copy
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -13,7 +13,7 @@ def reject(work):
     return False
 def run():
     try:
-        import OpenMatrix9Gui as native,Part
+        import LamynusGui as native,Part
         fixture=Path(native.__file__).parents[2]/'layer-abi'/'retained-layer-fixtures'/'retained-layer-block.3dm'
         inventory=json.loads(native.inspect3dm(str(fixture)))
         (out/'source-inventory.json').write_text(json.dumps(inventory,indent=2),encoding='utf-8')
@@ -42,7 +42,7 @@ def run():
         check('retained block definition and member survive',len(rows)==2 and rows[root['source_uuid']]['class_name']=='ON_InstanceRef' and rows[member['source_uuid']]==member)
         check('retained inherited color remains native ByParent context',current['items'][0]['color']==[101,102,103])
         tags={row['key']:row['value'] for row in rows[root['source_uuid']]['attribute_user_strings']}
-        check('retained object lock stays own false with binding tag',tags['OpenMatrix9.Locked']=='0' and tags['OpenMatrix9.LayerObjectId']=='handoff-root')
+        check('retained object lock stays own false with binding tag',tags['Lamynus.Locked']=='0' and tags['Lamynus.LayerObjectId']=='handoff-root')
         original=target.read_bytes();bad=copy.deepcopy(request);bad['selected'][0]['layer_object_id']='unknown'
         check('bad retained binding rejects atomically',reject(lambda:native.writePreserved3dm(json.dumps(bad),str(target))) and target.read_bytes()==original)
         bad=copy.deepcopy(request);bad['layer_session']['version']=2
@@ -88,8 +88,8 @@ def run():
             value=Part.Shape();value.read(item['brep']);checks.append(round(value.Vertexes[0].Point.x,8))
         check('namespace current instance transforms both survive',sorted(checks)==[11,21])
         multiRoots=[row for row in multiInventory['records'] if row['role']=='top-level'];multiTags=[{tag['key']:tag['value'] for tag in row['attribute_user_strings']} for row in multiRoots]
-        check('logical UUID binding survives physical namespace remap',{tags['OpenMatrix9.LayerObjectId'] for tags in multiTags}=={'handoff-root',root['source_uuid']})
-        check('two namespace object own flags stay separate',any(tags['OpenMatrix9.Locked']=='1' for tags in multiTags) and any(tags['OpenMatrix9.Locked']=='0' for tags in multiTags))
+        check('logical UUID binding survives physical namespace remap',{tags['Lamynus.LayerObjectId'] for tags in multiTags}=={'handoff-root',root['source_uuid']})
+        check('two namespace object own flags stay separate',any(tags['Lamynus.Locked']=='1' for tags in multiTags) and any(tags['Lamynus.Locked']=='0' for tags in multiTags))
         check('native ByParent uses each current root color',sorted(tuple(item['color']) for item in multiRead['items'])==[(55,66,77),(101,102,103)])
         baseline=multiTarget.read_bytes();bad=copy.deepcopy(multi);bad['layer_session']['snapshot']['objects'].append(dict(secondOwn,id='unused-global-object'))
         check('extra global metadata cannot vanish during namespace partition',reject(lambda:native.writePreserved3dm(json.dumps(bad),str(multiTarget))) and multiTarget.read_bytes()==baseline)

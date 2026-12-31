@@ -1,7 +1,7 @@
 # OM9-L3-01-02-005 — Command Option Parser (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/option_parser.rs`. Reuse
+Implementation owner: `standalone/crates/lamynus-app/src/option_parser.rs`. Reuse
 decision: **ADAPT** the keyed typed parameter table of `qymcad-ui-state`; **ADD**
 the textual option language with units and named refusals
 (see `source_crosswalk.json`).

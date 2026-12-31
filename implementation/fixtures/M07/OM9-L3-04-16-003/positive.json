@@ -1,5 +1,5 @@
 {
-  "schema": "om9.fixture.positive.v1",
+  "schema": "lamynus.fixture.positive.v1",
   "l3": "OM9-L3-04-16-003",
   "recorded_at": "2026-10-28",
   "feature": "BuilderGemCutterLibrary",
@@ -17,7 +17,7 @@
     {
       "case": "the committed record",
       "input": "Preset=Brite then Enter",
-      "expect": "om9.cutter payload has kind=gem_cutter_library and seat=\"Brite Cutter\""
+      "expect": "lamynus.cutter payload has kind=gem_cutter_library and seat=\"Brite Cutter\""
     }
   ]
 }

@@ -23,15 +23,15 @@ class GumballUI:
         if sub is None:
             import FreeCAD as App
             state=self.native.gumballState()
-            sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==state['source_slot'] and s.widget().property('om9DocumentName')==App.ActiveDocument.Name)
+            sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==state['source_slot'] and s.widget().property('lamynusDocumentName')==App.ActiveDocument.Name)
         container=sub.widget()
         viewport=next(w for w in container.findChildren(QtOpenGLWidgets.QOpenGLWidget)
-                      if w.property('om9GumballViewport'))
+                      if w.property('lamynusGumballViewport'))
         self._viewport_refs=(area,sub,container,viewport)
         return viewport
 
     def command(self, text):
-        console = self.main_window.findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = self.main_window.findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         console.setFocus()
         QtTest.QTest.keyClicks(console, text)
         QtTest.QTest.keyClick(console, QtCore.Qt.Key_Return)
@@ -55,7 +55,7 @@ class GumballUI:
             import os
             from pathlib import Path
             from pivy import coin
-            output=coin.SoOutput();output.openFile(str(Path(os.environ['OM9_SMOKE_OUTPUT'])/'missing-handle.iv'))
+            output=coin.SoOutput();output.openFile(str(Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])/'missing-handle.iv'))
             action=coin.SoWriteAction(output);action.apply(Gui.activeDocument().activeView().getSceneGraph());output.closeFile()
             raise AssertionError({'missing_handle':name,'state':self.native.gumballState(),'handles':rows,'viewport':[self.viewport.width(),self.viewport.height(),self.viewport.devicePixelRatioF()],'camera':Gui.activeDocument().activeView().getCamera()})
         return QtCore.QPoint(row['x'], row['y'])
@@ -66,7 +66,7 @@ class GumballUI:
         viewport.setFocus()
         QtTest.QTest.mouseClick(viewport, QtCore.Qt.LeftButton, modifiers, pos)
         self.settle()
-        field = next(w for w in self.main_window.findChildren(QtWidgets.QLineEdit, 'OM9GumballNumeric')
+        field = next(w for w in self.main_window.findChildren(QtWidgets.QLineEdit, 'LamynusGumballNumeric')
                      if w.isVisible())
         QtTest.QTest.keyClicks(field, value)
         QtTest.QTest.keyClick(field, QtCore.Qt.Key_Return)
@@ -94,7 +94,7 @@ class GumballUI:
         self.settle()
 
     def transcript(self):
-        return self.main_window.findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript').toPlainText()
+        return self.main_window.findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript').toPlainText()
 
 
 def durable_facts(obj):
@@ -103,9 +103,9 @@ def durable_facts(obj):
     facts = {'name': obj.Name, 'type': obj.TypeId, 'label': obj.Label,
              'members': [o.Name for o in getattr(obj, 'Group', [])],
              'source': getattr(getattr(obj, 'LinkedObject', None), 'Name', None),
-             'copy_id': getattr(obj, 'OM9GumballIdentity', None),
-             'source_uuid': getattr(obj, 'OM9SourceUUID', None),
-             'layer': getattr(obj, 'OM9OutputLayerIndex', 0),
+             'copy_id': getattr(obj, 'LamynusGumballIdentity', None),
+             'source_uuid': getattr(obj, 'LamynusSourceUUID', None),
+             'layer': getattr(obj, 'LamynusOutputLayerIndex', 0),
              'visible': obj.ViewObject.Visibility,
              'selectable': getattr(obj.ViewObject, 'Selectable', True)}
     if 'Placement' in obj.PropertiesList:
@@ -119,7 +119,7 @@ def durable_facts(obj):
         facts['topology'] = [len(shape.Vertexes),len(shape.Edges),len(shape.Faces),len(shape.Solids)]
         facts['curve_type'] = type(shape.Edges[0].Curve).__name__ if shape.Edges else None
         facts['valid'] = shape.isValid()
-    if hasattr(obj, 'OM9GumballReport'):
+    if hasattr(obj, 'LamynusGumballReport'):
         import json
-        facts['provenance'] = json.loads(obj.OM9GumballReport)
+        facts['provenance'] = json.loads(obj.LamynusGumballReport)
     return facts

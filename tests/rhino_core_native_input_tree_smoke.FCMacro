@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,hashlib,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[],'module':None}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[],'module':None}
 def sha(value):return hashlib.sha256(value).hexdigest()
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
@@ -16,7 +16,7 @@ def snapshot(doc):
          'shape':sha(obj.Shape.exportBrepToString().encode())} for obj in doc.Objects]}
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as native
         report['module']=str(Path(native.__file__).resolve())
         doc=App.newDocument('NativeInputTree');doc.UndoMode=1
         doc.openTransaction('Fixture sources')

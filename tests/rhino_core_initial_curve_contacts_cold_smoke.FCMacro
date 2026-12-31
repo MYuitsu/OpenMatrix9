@@ -4,20 +4,20 @@ import json,os,traceback,zipfile,xml.etree.ElementTree as ET
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(checks=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(checks=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM;report['module']=OM.__file__
-  warm=Path(os.environ['OM9_INITIAL_CONTACTS_ARCHIVES']);records=json.loads((warm/'results.json').read_text())['records'];archive=warm/'initial_contacts.FCStd'
+  Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM;report['module']=OM.__file__
+  warm=Path(os.environ['LAMYNUS_INITIAL_CONTACTS_ARCHIVES']);records=json.loads((warm/'results.json').read_text())['records'];archive=warm/'initial_contacts.FCStd'
   with zipfile.ZipFile(archive)as z:xml=ET.fromstring(z.read('Document.xml'))
   doc=App.openDocument(str(archive));check('Cold host opens all three initial contact outputs',len(records)==3 and all(doc.getObject(row['name'])is not None for row in records))
   for row in records:
    name=row['case'];child=doc.getObject(row['name']);value=json.loads(row['raw']);event=next(e for e in value['accepted_input_events']if e.get('kind')=='native_solution')
    properties=next(node for node in xml.findall('.//ObjectData/Object')if node.attrib.get('name')==row['name']).find('Properties')
-   archived={p.attrib['name']:p.find('String').attrib['value'] for p in properties.findall('Property')if p.attrib['name']in ['OM9CurveConstruction','OM9GeometryResult']}
-   check(name+' actual FCStd XML retains exact construction result bytes',archived['OM9CurveConstruction']==row['raw'] and archived['OM9GeometryResult']==row['result'])
-   check(name+' cold native properties retain exact evidence',child.OM9CurveConstruction==row['raw'] and child.OM9GeometryResult==row['result'])
+   archived={p.attrib['name']:p.find('String').attrib['value'] for p in properties.findall('Property')if p.attrib['name']in ['LamynusCurveConstruction','LamynusGeometryResult']}
+   check(name+' actual FCStd XML retains exact construction result bytes',archived['LamynusCurveConstruction']==row['raw'] and archived['LamynusGeometryResult']==row['result'])
+   check(name+' cold native properties retain exact evidence',child.LamynusCurveConstruction==row['raw'] and child.LamynusGeometryResult==row['result'])
    check(name+' cold native shape is valid and closed',child.Shape.isValid() and child.Shape.isClosed())
    center=App.Vector(*event['center']);normal=App.Vector(*event['normal']);radius=event['radius'];valid=True
    for i,fraction in enumerate(event['resolved_contact_fractions']):

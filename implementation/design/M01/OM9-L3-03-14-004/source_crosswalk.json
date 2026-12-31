@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-03-14-004-01",
   "l3_id": "OM9-L3-03-14-004",
   "l3_title": "Select All Objects By Layer",
@@ -11,7 +11,7 @@
   "positive_oracle": "Select all objects in active layer returns exactly its editable objects",
   "negative_oracle": "Hidden/locked objects must respect selectable policy without silent override",
   "behaviour_reference": {
-    "source": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
+    "source": "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
     "quote": "selecting things you need to use all at once",
     "decision": "One gesture selects the layer's usable objects: visible, unlocked and pickable. Hidden or locked objects are left out, never silently included."
   },
@@ -30,7 +30,7 @@
       ],
       "decision": "ADAPT",
       "what_is_missing": "A gesture gathers what it may use in one step; QymCAD has no layer selection.",
-      "om9_owner": "crates/om9-app/src/session/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/session/layers.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -40,7 +40,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layer surface.",
-      "om9_owner": "crates/om9-app/src/ui/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -50,7 +50,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No selection policy.",
-      "om9_owner": "crates/om9-core/src/model.rs"
+      "lamynus_owner": "crates/lamynus-core/src/model.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -60,7 +60,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "crates/om9-core/Cargo.toml"
+      "lamynus_owner": "crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -75,6 +75,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-03-14-004/positive.json",
     "implementation/fixtures/M01/OM9-L3-03-14-004/negative.json",
-    "crates/om9-app/tests/layer_select_by_layer.rs"
+    "crates/lamynus-app/tests/layer_select_by_layer.rs"
   ]
 }

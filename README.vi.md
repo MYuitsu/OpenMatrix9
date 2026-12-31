@@ -1,4 +1,5 @@
 <h1 align="center">
+  <img src="Resources/branding/Lamynus-Gold-Icon.png" width="96" height="96" alt=""><br>
   Lamynus
 </h1>
 
@@ -24,13 +25,46 @@
 
 **Bản phát triển trên Windows x64** đã được thử với thao tác lưu, mở lại và trao đổi dữ liệu 3DM. Giải nén toàn bộ gói Lamynus, sau đó chạy `Start-Lamynus.cmd` hoặc `lamynus.exe` trong thư mục `Lamynus`.
 
-Bản phát triển này chưa có trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Nếu dùng gói đã công bố, hãy làm theo hướng dẫn đi kèm đúng phiên bản.
+[Mã nguồn và kết quả kiểm thử Windows](docs/validation/2026-12-31-lamynus-source.md) đã có trên nhánh chính. Bản này chưa có trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Nếu dùng gói đã công bố, hãy làm theo hướng dẫn đi kèm đúng phiên bản.
 
-Xem [hướng dẫn biên dịch trên Windows](tools/ci/README.md#windows-standalone-build) nếu bạn dùng mã nguồn của nhánh này.
+| Hệ điều hành | Tệp khởi động trong gói Lamynus |
+| --- | --- |
+| Windows x64 | `Start-Lamynus.cmd` |
+| macOS 15+ · Apple Silicon | `Lamynus.app` |
+| Ubuntu 24.04 x64 | `Lamynus/lamynus` |
+
+Ubuntu cần phiên đồ họa, GPU được hỗ trợ và `zenity` để hiển thị hộp thoại tệp. [Kết quả kiểm thử Lamynus](docs/validation/2026-12-31-lamynus-lamx.md).
+
+<details>
+<summary>Biên dịch từ mã nguồn</summary>
+
+Sau khi cài Rust và [các thư viện cần thiết](tools/ci/README.md#windows-standalone-build), chạy lệnh sau tại thư mục gốc của dự án.
+
+```sh
+python tools/cargo_logged.py build --release --bin lamynus -j 2
+```
+
+Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/`.
+
+</details>
+
+**Menu trái** mở với Menu chính phía trên Lịch sử. Hàng File–Reset nằm trên cùng. Lịch sử giữ tối đa chín lệnh gần nhất cùng Undo và Redo trên một hàng. Chọn độ chi tiết và chế độ hiển thị ngay trên thanh Display. Ngay dưới Info & Settings, chọn một trong 12 nhóm ở cột trái rồi chọn lệnh trong lưới 5 × 4 bên phải. Hai hàng trải hết chiều ngang phía trên Layers chứa 11 lệnh nhanh và nút F6. Thu gọn Main Menu để ẩn cả hàng trên và khối lệnh. Nếu bạn đã lưu bố cục riêng, ứng dụng giữ bố cục đó. Dùng **View → Lamynus Menus → Reset Menus** để trở về mặc định.
 
 <a id="progress"></a>
 
 ## Tiến độ kỹ thuật
+
+[Thao tác chuột trong Main Menu](docs/validation/2026-12-30-menu-mouse.md) đã đối chiếu 289 vị trí biểu tượng với CMD và kiểm nhấp phải ở 273 lời nhắc đầu. Có kiểm kết quả riêng cho 11 thao tác Transform, gọi lại cạnh Fillet Edge, điều khiển khung nhìn, Custom, Reset, Utilities, Measure và Cluster. Chưa kiểm đủ các bước chọn và kéo của mọi lệnh.
+
+[Kiểm tra File và Utilities](docs/validation/2026-12-30-menu-mouse.md#user-library) gồm thư viện, sửa mesh, áp mesh lên mặt, độ sâu GPU, Make2D, yêu cầu mở Stuller, chuẩn bị ảnh in, sửa cạnh và tách mặt lỗi. Khi bật tiện ích trang sức trên Windows, 65/66 biểu tượng hàng trên thuộc phạm vi có xử lý. Còn System 6 HD 3 View, máy in và kiểm đủ thao tác trên desktop.
+
+[Kiểm tra hình học bằng chuột và CMD](docs/validation/2026-12-30-menu-mouse.md#curve-surface-solid) đối chiếu tọa độ mẫu của 13 lệnh Curve, lớp và kết quả của Rebuild và FitCrv, ba lệnh Surface và thể tích chín khối cơ bản, kể cả Undo và Redo.
+
+[Blend và BlendCrv](docs/validation/2026-12-30-menu-mouse.md#blend-và-blendcrv) đã được thử bằng menu và CMD, gồm kéo tay nắm, chọn cạnh, cắt và nối. Đường nối riêng giữa hai đường nguồn chính xác có thể cập nhật theo nguồn sau khi mở lại dự án.
+
+[Phím Enter trong vùng vẽ và dòng lệnh](docs/validation/2026-12-29-default-enter.md) đã được kiểm tra ở bước nhập đầu tiên của 349 lệnh thuộc 11 nhóm công cụ.
+
+[Kiểm thử Enter cho Polyline](docs/validation/2026-12-29-polyline-enter.md) gồm mở từ biểu tượng Curve, chọn đỉnh và kết thúc đường mở khi nhận sự kiện nhả phím hoặc ký tự xuống dòng đi kèm Enter.
 
 Xem [hướng dẫn chuột và phím tắt Surface](addons/matrix/addon/surface-input.md) để nhập số, xác nhận bằng Enter hoặc chuột phải và kéo tay nắm. [Bảng đối chiếu từng lệnh](docs/validation/surface-matrix8-9-input-audit.md) ghi tài liệu tham khảo và các bước cần kiểm tra thủ công.
 
@@ -54,12 +88,14 @@ Khi gặp lỗi ghép cạnh tại đường nối hoặc lỗi nội suy đư�
 
 | Hạng mục | Tiến độ đến 13/12/2026 |
 | :--- | :--- |
+| [Thử xoay nhẫn pavé](docs/validation/2026-12-30-pave-orbit.md) | Phóng lớn Perspective với 15 đá. Shaded làm mịn lưới thân nhẫn và chấu, giữ mặt cắt đá và cạnh sắc. Wireframe vẫn hiện cạnh đa giác. |
+| [Xoay và hiển thị viewport](docs/validation/2026-12-29-viewport-motion-materials.md) | Light giữ độ phân giải gốc và MSAA 4× khi xoay. Menu từng ô có Ghosted, X-Ray, Plastic, Shiny Plastic, Artistic, Ice, Render View với bóng OptiX khi khả dụng và False Object để tìm mặt hoặc khối hở. |
 | [Hiển thị viewport](docs/validation/2026-12-13-grid-ghosted.md) | F7 bật/tắt lưới ở ô hiện hành. Display → Show Grid áp dụng cho cả bốn ô. Ghosted cho thấy cạnh phía sau mặt bán trong suốt. Đã kiểm bằng ảnh GPU ngoài màn hình với hai khối mesh chồng nhau. |
 | [Thiết kế nhẫn](addons/tools/src/tests.rs) | Chọn từ 14 kiểu tiết diện, chỉnh đường dẫn và đổi ni nhẫn mà vẫn giữ phần đầu nhẫn và chấu. |
 | [Bố trí đá](docs/validation/2026-11-29-gems-current-run.md) | Đặt từng viên đá, xếp đá dọc đường cong hoặc trên bề mặt. |
 | [Điêu khắc](docs/validation/2026-12-03-sculpt-panel-latency.md) | Phản chiếu nét cọ theo trục của vật thể và hoàn tác cả nét trong một bước. Khi kéo cọ liên tục, độ trễ hiển thị vẫn vượt mục tiêu 33 ms. |
 | [Chuẩn bị sản xuất](addons/tools/src/tests.rs) | [Metal Weights](docs/validation/2026-11-17-metal-weights-source-routing.md) ước tính khối lượng theo vật liệu. Mesh Repair hợp nhất các phần giao nhau và 3D Printer tạo trụ đỡ. |
-| [Trao đổi dữ liệu](docs/validation/2026-11-13-large-trim-support.md) | Mẫu mặt NURBS đã cắt vẫn giữ được lỗ khi lưu và mở lại dự án, xuất STL và xuất rồi nhập lại 3DM. |
+| [Trao đổi dữ liệu](docs/validation/2026-12-31-lamynus-lamx.md) | Đã lưu và mở lại khối hộp trong `.lamx`, xuất `.3dm` rồi nhập lại thành dự án mới. |
 
 **Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho bảng Builder. [Kiểm thử tích hợp Builder và TSClay](docs/validation/2026-12-17-pr11-integration.md) bao gồm 18 lệnh Builder, trong đó có cả hai lệnh MillWork, MillArea, Bail Creator và Gallery. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận bố cục trên màn hình và vận hành máy Revo.
 

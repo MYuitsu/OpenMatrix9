@@ -13,5 +13,5 @@
 
 - `python implementation/tools/fetch_occt.py --verify-only` → mọi digest khớp.
 - `python implementation/tools/audit_milestone_tree.py` → 0 findings.
-- `python tools/om9_milestone_dashboard.py` → sinh được view.
+- `python tools/lamynus_milestone_dashboard.py` → sinh được view.
 - Thiếu: CI record, clean-checkout release build, cold-start test, attestation.

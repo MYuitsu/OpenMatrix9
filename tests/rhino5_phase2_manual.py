@@ -1,6 +1,6 @@
 # Actual owned Rhino 5 / IronPython 2.7 document gate.
 import Rhino,scriptcontext as sc,System,os,json,ntpath,time,traceback,hashlib,math
-out=os.environ['OM9_RHINO_PHASE2_OUTPUT'];root='H:/FreeCAD-src/build/om9-perf-dev'
+out=os.environ['LAMYNUS_RHINO_PHASE2_OUTPUT'];root='H:/FreeCAD-src/build/lamynus-perf-dev'
 report={'checks':[],'cases':[],'ok':False,'rhino_version':str(Rhino.RhinoApp.Version),'pid':os.getpid()}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
@@ -11,10 +11,10 @@ def wait(process,seconds):
     while not process.HasExited and time.time()-start<seconds:Rhino.RhinoApp.Wait();System.Threading.Thread.Sleep(50)
     return process.HasExited
 def launch(case_dir,config):
-    runtime=os.environ.get('OM9_RHINO_PHASE2_RUNTIME','H:/FreeCAD-src/build/om9-perf-sdk')
+    runtime=os.environ.get('LAMYNUS_RHINO_PHASE2_RUNTIME','H:/FreeCAD-src/build/lamynus-perf-sdk')
     info=System.Diagnostics.ProcessStartInfo();info.FileName=ntpath.join(runtime,'bin/FreeCAD.exe');info.UseShellExecute=False;info.CreateNoWindow=True;info.WindowStyle=System.Diagnostics.ProcessWindowStyle.Hidden
     info.Arguments='-u "'+ntpath.join(case_dir,'user.cfg')+'" -s "'+ntpath.join(case_dir,'system.cfg')+'" "'+ntpath.join(root,'tests/modeling_phase2_rhino_roundtrip.FCMacro')+'"'
-    info.EnvironmentVariables['OM9_SMOKE_OUTPUT']=case_dir;info.EnvironmentVariables['OM9_PHASE2_CASE']=config;info.EnvironmentVariables['FREECAD_USER_HOME']=ntpath.join(case_dir,'profile');info.EnvironmentVariables['PATH']='H:/FreeCAD-src/.pixi/envs/default/Library/bin;H:/FreeCAD-src/.pixi/envs/default;'+os.environ['PATH']
+    info.EnvironmentVariables['LAMYNUS_SMOKE_OUTPUT']=case_dir;info.EnvironmentVariables['LAMYNUS_PHASE2_CASE']=config;info.EnvironmentVariables['FREECAD_USER_HOME']=ntpath.join(case_dir,'profile');info.EnvironmentVariables['PATH']='H:/FreeCAD-src/.pixi/envs/default/Library/bin;H:/FreeCAD-src/.pixi/envs/default;'+os.environ['PATH']
     process=System.Diagnostics.Process.Start(info);check('owned FreeCAD process finishes',wait(process,180));check('owned FreeCAD exit zero',process.ExitCode==0)
     with open(ntpath.join(case_dir,'results.json'),'r') as stream:data=json.load(stream)
     check('FreeCAD phase2 workflow '+case_dir,data.get('ok'));return data
@@ -70,4 +70,4 @@ try:
 except:report['error']=traceback.format_exc()
 with open(ntpath.join(out,'rhino5-results.json'),'w') as stream:json.dump(report,stream,indent=2)
 Rhino.RhinoApp.WriteLine('Phase2 Rhino gate: '+str(report['ok'])+'; '+ntpath.join(out,'rhino5-results.json'))
-if os.environ.get('OM9_RHINO_PHASE2_OUTPUT'):System.Environment.Exit(0 if report['ok'] else 1)
+if os.environ.get('LAMYNUS_RHINO_PHASE2_OUTPUT'):System.Environment.Exit(0 if report['ok'] else 1)

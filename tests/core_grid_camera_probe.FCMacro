@@ -6,12 +6,12 @@ from command_console_support import command_input,command_prompt
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets,QtGui,QtTest
 from pivy import coin
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'views':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'views':[]}
 def settle():
     loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(350,loop.quit);loop.exec();QtCore.QCoreApplication.sendPostedEvents(None,QtCore.QEvent.DeferredDelete)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('GridCameraProbe');settle()
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('GridCameraProbe');settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle();area=window.findChild(QtWidgets.QMdiArea)
         field=command_input(window)
         def command(text):
@@ -24,9 +24,9 @@ def run():
             if modifier==QtCore.Qt.ControlModifier:QtTest.QTest.keyRelease(target,QtCore.Qt.Key_Control)
             settle()
         for slot in range(4):
-            sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==slot);area.setActiveSubWindow(sub);settle()
+            sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==slot);area.setActiveSubWindow(sub);settle()
             view=Gui.activeDocument().activeView();camera=view.getCameraOrientation()
-            search=coin.SoSearchAction();search.setName('OM9ConstructionGrid');search.apply(view.getSceneGraph());grid=search.getPath().getTail() if search.getPath() else None
+            search=coin.SoSearchAction();search.setName('LamynusConstructionGrid');search.apply(view.getSceneGraph());grid=search.getPath().getTail() if search.getPath() else None
             camera=view.getCameraNode()
             before=camera.position.getValue();right=camera.orientation.getValue().multVec(coin.SbVec3f(1,0,0));origin_before=camera.getViewVolume(1.5).projectToScreen(coin.SbVec3f(0,0,0)).getValue()
             view.saveImage(str(out/('grid-'+str(slot)+'-before.png')),600,400,'Current')

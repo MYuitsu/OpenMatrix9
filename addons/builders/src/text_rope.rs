@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Curve-driven jewelry builders: Text on Curve, Rope, and Jump Ring.
 use super::{AXIS, HandleSpec, built_with, curves, on_rail, ring_radius};
-use om9_addon_abi::session::{Event, Geo, Vec3, add, cross, dot, fmt, scale, sub, unit};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::Path;
-use om9_addon_geom::shapes;
+use lamynus_addon_abi::session::{Event, Geo, Vec3, add, cross, dot, fmt, scale, sub, unit};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::Path;
+use lamynus_addon_geom::shapes;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 const RED: [u8; 3] = [242, 68, 68];
@@ -63,8 +63,8 @@ fn extrude_stroke(pts: &[Vec3], dir: Vec3, stroke_w: f64, depth: f64, both_sides
     mesh::sweep(pts, false, up, &sec)
 }
 
-pub(super) fn text_on_curve(e: &Event) -> om9_addon_abi::session::Reply {
-    let text = e.text("toc_text", "OM9").to_owned();
+pub(super) fn text_on_curve(e: &Event) -> lamynus_addon_abi::session::Reply {
+    let text = e.text("toc_text", "Lamynus").to_owned();
     let font_other = e.text("toc_font_other", "").trim().to_owned();
     let font_name = if font_other.is_empty() {
         e.text("toc_font", "Arial").to_owned()
@@ -412,7 +412,7 @@ fn pipe_with_cap(path: &[Vec3], closed: bool, r: f64, segs: usize, cap: &str) ->
     Some(m)
 }
 
-pub(super) fn rope(e: &Event) -> om9_addon_abi::session::Reply {
+pub(super) fn rope(e: &Event) -> lamynus_addon_abi::session::Reply {
     let count = e.number("rope_strands", 3.0).round().clamp(1.0, 6.0) as usize;
     let wire = e.number("rope_wire", 0.6).max(0.1);
     let has_twists = e.settings.contains_key("rope_twists");
@@ -476,7 +476,7 @@ pub(super) fn rope(e: &Event) -> om9_addon_abi::session::Reply {
     )
 }
 
-pub(super) fn jump_ring(e: &Event) -> om9_addon_abi::session::Reply {
+pub(super) fn jump_ring(e: &Event) -> lamynus_addon_abi::session::Reply {
     let rail_kind = e.text("jr_rail_profile", "round").to_owned();
     let bend = e.number("jr_curve_bend", 0.6);
     let has_rail_axes =

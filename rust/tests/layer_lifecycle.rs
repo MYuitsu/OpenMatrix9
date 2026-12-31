@@ -1,4 +1,4 @@
-use openmatrix9_rust::{layer_document::default_document, layer_lifecycle::*, layer_state::*};
+use lamynus_rust::{layer_document::default_document, layer_lifecycle::*, layer_state::*};
 #[path = "common/layers.rs"]
 mod common;
 use common::{object, snapshot};
@@ -7,7 +7,7 @@ use common::{object, snapshot};
 fn legacy_reconciliation_preserves_custom_palette_and_known_own_states() {
     let mut before = default_document("custom").unwrap();
     before.layers.truncate(1);
-    before.layers[0].source_id = "om9-legacy-layer-2".into();
+    before.layers[0].source_id = "lamynus-legacy-layer-2".into();
     before.layers[0].rgb = [93, 94, 95];
     before.active_layer = Some(before.layers[0].source_id.clone());
     before = plan_observed(&before, &["known".into()]).unwrap().after;
@@ -132,14 +132,14 @@ fn legacy_reconciliation_matches_full_paths_without_recoloring_existing_layers()
 #[test]
 fn created_objects_inherit_current_layer_and_color_without_geometry_input() {
     let mut before = default_document("doc").unwrap();
-    before.active_layer = Some("om9-preset-5".into());
+    before.active_layer = Some("lamynus-preset-5".into());
     let plan = plan_observed(&before, &["new-line".into(), "new-solid".into()]).unwrap();
     assert_eq!(before.objects.len(), 0);
     assert_eq!(plan.before, before);
     assert_eq!(plan.after.generation, 1);
     assert_eq!(plan.after.layers, before.layers);
     for row in &plan.after.objects {
-        assert_eq!(row.layer_id, "om9-preset-5");
+        assert_eq!(row.layer_id, "lamynus-preset-5");
         assert_eq!(row.color_source, ColorSource::ByLayer);
         assert!(!row.locked && row.visible);
         assert_eq!(row.rgb, before.layers[4].rgb);
@@ -226,7 +226,7 @@ fn legacy_observation_is_conservative_and_preserves_distinct_fullpaths() {
     assert_eq!(state.layers.len(), 36);
     assert_eq!(state.objects.len(), 3);
     assert_ne!(state.objects[0].layer_id, state.objects[1].layer_id);
-    assert_eq!(state.objects[2].layer_id, "om9-preset-1");
+    assert_eq!(state.objects[2].layer_id, "lamynus-preset-1");
     assert!(state.objects[0].locked);
     assert!(!state.objects[1].visible);
     assert!(

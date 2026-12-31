@@ -84,7 +84,7 @@ def process_sample(proc, previous, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/om9.exe"))
+    parser.add_argument("--exe", type=Path, default=(Path(os.environ.get("CARGO_TARGET_DIR", Path(__file__).resolve().parents[1] / "target")) / "release/lamynus.exe"))
     parser.add_argument("--objects", nargs="+", type=int, required=True)
     parser.add_argument("--profiles", nargs="+", choices=["light", "high"], default=["light", "high"])
     parser.add_argument("--no-profile-commit", action="store_true", help="measure desktop without detailed admission stderr timing")
@@ -126,9 +126,9 @@ def main():
             env = os.environ.copy()
             # Matches the previous full-history fixture's retained-object admission allowance.
             # No Undo memory, history depth, or geometry point budget override is introduced.
-            env["OM9_MAX_OBJECTS"] = str(100000 if count <= 16 else 400000)
+            env["LAMYNUS_MAX_OBJECTS"] = str(100000 if count <= 16 else 400000)
             if args.max_points is not None:
-                env["OM9_MAX_POINTS"] = str(args.max_points)
+                env["LAMYNUS_MAX_POINTS"] = str(args.max_points)
             with log.open("w", encoding="utf-8") as stream, samples.open("w", encoding="utf-8") as telemetry:
                 runner = subprocess.Popen([
                     "python", "tools/benchmark_sphere_viewport.py", "--output", str(output),
@@ -151,7 +151,7 @@ def main():
                         failure = audit_failure(output, audit_cursor)
                         if failure is not None:
                             (output / "audit-failure.json").write_text(json.dumps(failure, indent=2), encoding="utf-8")
-                            raise RuntimeError(f"Owned OM9 audit failed: {failure.get('data')}; stopped before further workloads")
+                            raise RuntimeError(f"Owned Lamynus audit failed: {failure.get('data')}; stopped before further workloads")
                         try:
                             children = owner.children(recursive=True)
                         except psutil.NoSuchProcess:
@@ -160,13 +160,13 @@ def main():
                             try:
                                 if child.name().lower() == args.exe.name.lower():
                                     sample, previous[child.pid] = process_sample(child, previous.get(child.pid), tick)
-                                    from om9_window_metrics import windows
+                                    from lamynus_window_metrics import windows
                                     sample["windows"] = windows({child.pid})
                                     row["processes"].append(sample)
                                     if any(w["visible"] and w["hung"] for w in sample["windows"]):
                                         telemetry.write(json.dumps(row) + "\n")
                                         telemetry.flush()
-                                        raise RuntimeError("Owned OM9 audit window is hung; stopped before larger workloads")
+                                        raise RuntimeError("Owned Lamynus audit window is hung; stopped before larger workloads")
                             except (psutil.NoSuchProcess, psutil.AccessDenied):
                                 pass
                         row["gpu"] = command(["nvidia-smi", "--query-gpu=" + ",".join(GPU_FIELDS),

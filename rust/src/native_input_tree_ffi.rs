@@ -21,41 +21,41 @@ unsafe fn apply(gate: *mut Gate, action: impl FnOnce(&mut Gate) -> Result<(), Tr
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_input_tree_init() -> Gate {
+pub extern "C" fn lamynus_input_tree_init() -> Gate {
     Gate::new()
 }
 /// # Safety
 /// Caller storage must satisfy the exclusive live-allocation contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_input_tree_enter(gate: *mut Gate, identity: u64) -> u32 {
+pub unsafe extern "C" fn lamynus_input_tree_enter(gate: *mut Gate, identity: u64) -> u32 {
     // SAFETY: forwarded one-call exclusive borrow obligation.
     unsafe { apply(gate, |g| g.enter(identity)) }
 }
 /// # Safety
 /// Caller storage must satisfy the exclusive live-allocation contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_input_tree_leave(gate: *mut Gate, identity: u64) -> u32 {
+pub unsafe extern "C" fn lamynus_input_tree_leave(gate: *mut Gate, identity: u64) -> u32 {
     // SAFETY: forwarded one-call exclusive borrow obligation.
     unsafe { apply(gate, |g| g.leave(identity)) }
 }
 /// # Safety
 /// Caller storage must satisfy the exclusive live-allocation contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_input_tree_children(gate: *mut Gate, count: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_input_tree_children(gate: *mut Gate, count: usize) -> u32 {
     // SAFETY: forwarded one-call exclusive borrow obligation.
     unsafe { apply(gate, |g| g.children(count)) }
 }
 /// # Safety
 /// Caller storage must satisfy the exclusive live-allocation contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_input_tree_account(gate: *mut Gate, bytes: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_input_tree_account(gate: *mut Gate, bytes: usize) -> u32 {
     // SAFETY: forwarded one-call exclusive borrow obligation.
     unsafe { apply(gate, |g| g.account(bytes)) }
 }
 /// # Safety
 /// Caller storage must satisfy the exclusive live-allocation contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_input_tree_finish(gate: *mut Gate) -> u32 {
+pub unsafe extern "C" fn lamynus_input_tree_finish(gate: *mut Gate) -> u32 {
     // SAFETY: forwarded one-call exclusive borrow obligation.
     unsafe { apply(gate, Gate::finished) }
 }

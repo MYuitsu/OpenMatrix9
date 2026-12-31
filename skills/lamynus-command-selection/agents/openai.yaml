@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Chọn lệnh dựng trang sức"
+  short_description: "Chọn lệnh Lamynus theo hình học và cách chỉnh sửa"
+  default_prompt: "Dùng $lamynus-command-selection để chọn lệnh Lamynus cho từng chi tiết và kiểm tra hình học cùng đường dựng qua MCP."

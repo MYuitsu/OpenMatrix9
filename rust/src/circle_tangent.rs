@@ -425,7 +425,7 @@ pub type NativeEval = unsafe extern "C" fn(*mut std::ffi::c_void, usize, f64, *m
 /// this synchronous call, do not unwind, and write six doubles on success.
 /// No pointer, context, or callback is retained. Output is unchanged on failure.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_spatial_solve(
+pub unsafe extern "C" fn lamynus_circle_spatial_solve(
     constraints: *const f64,
     seeds: *const f64,
     count: usize,
@@ -521,7 +521,7 @@ pub unsafe extern "C" fn om9_circle_spatial_solve(
 /// points has count*3 readable doubles, frame/output have 12 doubles; buffers
 /// do not alias, count 1..30003. Stateless inference for live or History replay.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_plane_frame(
+pub unsafe extern "C" fn lamynus_circle_plane_frame(
     points: *const f64,
     count: usize,
     frame: *const f64,

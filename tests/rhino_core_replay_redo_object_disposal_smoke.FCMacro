@@ -2,16 +2,16 @@
 """Prior Redo owns a detached native object; its destructor can veto replay."""
 import json,os,sys,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
-sys.path.insert(0,os.environ['OM9_REPLAY_RETIREMENT_PROBE']);import OM9ReplayRetirement as probe
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+sys.path.insert(0,os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE']);import LamynusReplayRetirement as probe
 report['probe']=probe.__file__
 def state(doc):return dict(booked=doc.getBookedTransactionID(),pending=doc.HasPendingTransaction,undo=list(doc.UndoNames),redo=list(doc.RedoNames))
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench')
+  Gui.activateWorkbench('LamynusWorkbench')
   for action in ['value','close','remove','clear']:
    doc=App.newDocument('RedoObjectDisposal');doc.UndoMode=1
    child=doc.getObject(probe.create(doc.Name));doc.recompute();doc.clearUndos()

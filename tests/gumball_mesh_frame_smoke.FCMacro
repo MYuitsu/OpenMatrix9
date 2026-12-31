@@ -4,15 +4,15 @@ from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Mesh
 from PySide6 import QtCore,QtWidgets
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-021']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-021']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     ui=None
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballMeshFrame');doc.UndoMode=1
         mesh=doc.addObject('Mesh::Feature','SegmentOwner')
         data=Mesh.Mesh([[App.Vector(0,0,0),App.Vector(0,2,0),App.Vector(0,2,3)],

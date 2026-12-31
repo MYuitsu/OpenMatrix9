@@ -1,7 +1,7 @@
 # OM9-L3-01-02-001 — Command IDs And Alias Registry (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**:
-no manual test). Implementation owner: `standalone/crates/om9-core/src/capability.rs`.
+no manual test). Implementation owner: `standalone/crates/lamynus-core/src/capability.rs`.
 Reuse decision: **ADAPT** the stable-key idea from `qymcad-shell`; **ADD** the
 alias table, the ambiguity rules and the diagnostics (see `source_crosswalk.json`).
 

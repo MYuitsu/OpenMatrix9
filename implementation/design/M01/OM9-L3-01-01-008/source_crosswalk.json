@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-01-008-01",
   "l3_id": "OM9-L3-01-01-008",
   "l3_title": "Builder Panel Docking Slot",
@@ -14,7 +14,7 @@
   "verified_clean": true,
   "verified_utc": "2026-10-16",
   "checkout_note": "As recorded for OM9-L3-01-01-004: the pinned revision is verified in vendor-research/QymCAD; QymCAD/ is not a git checkout here.",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -27,7 +27,7 @@
       ],
       "decision": "ADAPT",
       "what_is_missing": "A keyed place in a strip (the 'reserved area' idea). The shell has no notion of a RESERVED place: nothing stops a workbench from moving, hiding or filling it, and there is no placeholder concept.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs (SectionId::BuilderSlot, is_reserved) + ui/chrome.rs::builder_slot_ui"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs (SectionId::BuilderSlot, is_reserved) + ui/chrome.rs::builder_slot_ui"
     },
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -40,8 +40,8 @@
         "gui.rs:448 comment: carry out what the properties panel asked for, after it has drawn"
       ],
       "decision": "ADD",
-      "what_is_missing": "QymCAD has real builders that own real state. OM9 M01 must reserve the AREA while M04 owns the builders, so the placeholder has to come from the layout model rather than from a builder object.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs + ui/chrome.rs"
+      "what_is_missing": "QymCAD has real builders that own real state. Lamynus M01 must reserve the AREA while M04 owns the builders, so the placeholder has to come from the layout model rather than from a builder object.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs + ui/chrome.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -50,7 +50,7 @@
       "observed_symbols": ["ui-state/src/lib.rs:87 pub fn cmd_val", "ui-state/src/lib.rs:95 pub fn set_thread_params"],
       "decision": "ADD",
       "what_is_missing": "Feature parameter state, not interface placement.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -59,7 +59,7 @@
       "observed_symbols": ["qymcad/Cargo.toml:24 eframe 0.35 (persistence, wgpu)"],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -75,6 +75,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-01-008/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-01-008/negative.json",
-    "standalone/crates/om9-app/tests/builder_slot.rs"
+    "standalone/crates/lamynus-app/tests/builder_slot.rs"
   ]
 }

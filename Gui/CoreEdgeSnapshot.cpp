@@ -14,7 +14,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using Matrix=std::array<double,16>;
 struct Edge {std::uint64_t edge_id,start_vertex,end_vertex;double domain[2],tolerance;std::uint32_t curve_present,degenerate,same_parameter,same_range;Matrix location;};
@@ -24,14 +24,14 @@ struct JsonSummary {std::uint32_t status,reserved;std::size_t needed;};
 static_assert(sizeof(Edge)==192&&alignof(Edge)==8&&offsetof(Edge,location)==64);
 static_assert(sizeof(Vertex)==168&&alignof(Vertex)==8&&offsetof(Vertex,location)==40);
 static_assert(sizeof(Input)==32&&alignof(Input)==8&&sizeof(JsonSummary)==16);
-extern "C" std::uint32_t om9_edge_geometry_counts(std::size_t,std::size_t);
-extern "C" JsonSummary om9_edge_geometry_json(Input,std::uint8_t*,std::size_t);
-extern "C" std::uint32_t om9_support_payload(std::size_t,std::size_t);
+extern "C" std::uint32_t lamynus_edge_geometry_counts(std::size_t,std::size_t);
+extern "C" JsonSummary lamynus_edge_geometry_json(Input,std::uint8_t*,std::size_t);
+extern "C" std::uint32_t lamynus_support_payload(std::size_t,std::size_t);
 Matrix matrix(const TopLoc_Location& value){Matrix out{};const auto& t=value.Transformation();for(int r=1;r<=3;++r)for(int c=1;c<=4;++c)out[(r-1)*4+c-1]=t.Value(r,c);out[15]=1;return out;}
 QJsonValue unknown(){return QJsonValue(QJsonValue::Null);}
 }
 QJsonObject edgeGeometrySnapshot(const TopoDS_Shape& shape,const TopologyShapeMap& edges,const TopologyShapeMap& vertices,std::size_t& used){
- if(om9_edge_geometry_counts(edges.Extent(),vertices.Extent()))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record/retained budget");
+ if(lamynus_edge_geometry_counts(edges.Extent(),vertices.Extent()))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record/retained budget");
  // MapShapes is bounded by the already collected unique rows of this immutable
  // source. Source indices are native enumeration metadata, separate from stable
  // within-snapshot edge/vertex IDs used by the face/pcurve occurrence graph.
@@ -47,10 +47,10 @@ QJsonObject edgeGeometrySnapshot(const TopoDS_Shape& shape,const TopologyShapeMa
   if(curve.IsNull()){first=0;last=0;location=edge.Location();}
   es.push_back({static_cast<std::uint64_t>(i),static_cast<std::uint64_t>(start),static_cast<std::uint64_t>(end),{first,last},BRep_Tool::Tolerance(edge),
    static_cast<std::uint32_t>(!curve.IsNull()),static_cast<std::uint32_t>(BRep_Tool::Degenerated(edge)),static_cast<std::uint32_t>(BRep_Tool::SameParameter(edge)),static_cast<std::uint32_t>(BRep_Tool::SameRange(edge)),matrix(location)});}
- const Input input{es.data(),es.size(),vs.data(),vs.size()};const auto query=om9_edge_geometry_json(input,nullptr,0);
+ const Input input{es.data(),es.size(),vs.data(),vs.size()};const auto query=lamynus_edge_geometry_json(input,nullptr,0);
  if(query.status||query.reserved||!query.needed)throw std::runtime_error("Rust rejected native3D edge/vertex geometry (status "+std::to_string(query.status)+")");
- if(om9_support_payload(used,query.needed))throw std::runtime_error("Edge/vertex numeric payload exceeds shared support budget");
- QByteArray raw(static_cast<qsizetype>(query.needed),'\0');const auto copied=om9_edge_geometry_json(input,reinterpret_cast<std::uint8_t*>(raw.data()),query.needed);
+ if(lamynus_support_payload(used,query.needed))throw std::runtime_error("Edge/vertex numeric payload exceeds shared support budget");
+ QByteArray raw(static_cast<qsizetype>(query.needed),'\0');const auto copied=lamynus_edge_geometry_json(input,reinterpret_cast<std::uint8_t*>(raw.data()),query.needed);
  if(copied.status||copied.reserved||copied.needed!=query.needed)throw std::runtime_error("Rust rejected native3D edge/vertex JSON output");
  QJsonParseError error;const auto parsed=QJsonDocument::fromJson(raw,&error);if(error.error!=QJsonParseError::NoError||!parsed.isObject())throw std::runtime_error("Invalid Rust edge/vertex geometry JSON");
  used+=query.needed;auto result=parsed.object();auto jsonEdges=result["edges_3d"].toArray();auto jsonVertices=result["vertices"].toArray();

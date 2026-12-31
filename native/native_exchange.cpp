@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Owned geometry and selected retained current-state SDK adapters.
-// Run only under the om9-native-owner process/job policy. Rust owns action/unit/
+// Run only under the lamynus-native-owner process/job policy. Rust owns action/unit/
 // identity policy and publication. No plugins, macros or C++ safety claim.
 #include <opennurbs.h>
 #include <json.hpp>
@@ -26,7 +26,7 @@
 #include <io.h>
 #include <share.h>
 #include <bcrypt.h>
-#ifdef OM9_NATIVE_MEMORY_PROFILE
+#ifdef LAMYNUS_NATIVE_MEMORY_PROFILE
 #include <psapi.h>
 #endif
 #elif defined(__APPLE__)
@@ -54,11 +54,11 @@ constexpr uintmax_t max_packet_bytes = 16 * 1024 * 1024, max_archive_bytes = 64 
 constexpr const char* default_layer = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 std::string operation_record = "arguments";
 void require(bool yes, const char* message) { if (!yes) throw std::runtime_error(message); }
-#if defined(OM9_NATIVE_MEMORY_PROFILE) && defined(_WIN32)
+#if defined(LAMYNUS_NATIVE_MEMORY_PROFILE) && defined(_WIN32)
 void memory_sample(const char* stage) {
   PROCESS_MEMORY_COUNTERS_EX counters{}; counters.cb = sizeof(counters);
   if (GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters), sizeof(counters)))
-    std::cerr << "OM9_MEMORY stage=" << stage << " private=" << counters.PrivateUsage
+    std::cerr << "LAMYNUS_MEMORY stage=" << stage << " private=" << counters.PrivateUsage
               << " peak_commit=" << counters.PeakPagefileUsage << " working_set=" << counters.WorkingSetSize << '\n';
 }
 #else
@@ -309,7 +309,7 @@ bool periodic_outer_consistent(const J& knots,size_t degree,size_t poles,const J
 std::unique_ptr<ON_NurbsCurve> short_line_curve(const ON_3dPoint& a,const ON_3dPoint& b,const ON_Interval& d) {
   auto n=std::make_unique<ON_NurbsCurve>(3,false,2,2);
   require(a!=b && n->SetCV(0,a)&&n->SetCV(1,b)&&n->SetKnot(0,d[0])&&n->SetKnot(1,d[1])&&n->IsValid(),"short line NURBS validity");
-  require(n->SetUserString(L"org.openmatrix9.short_line.v1",L"1"),"short line metadata");return n;
+  require(n->SetUserString(L"org.lamynus.short_line.v1",L"1"),"short line metadata");return n;
 }
 std::unique_ptr<ON_Curve> curve(const J& j,size_t depth=0) {
   require(depth<=max_depth && j.is_object() && j.size()==1,"curve variant/depth");
@@ -348,7 +348,7 @@ std::unique_ptr<ON_Curve> curve(const J& j,size_t depth=0) {
       require(periodic_outer_consistent(v["knots"],degree,n,v["domain"]),"unsupported nonperiodic expanded outer knots");
       const auto extra=J::array({v["knots"][0],v["knots"].back()}).dump();
       const ON_wString value(extra.c_str());
-      require(c->SetUserString(L"org.openmatrix9.periodic_outer_knots.v1",value.Array()),"periodic outer knot metadata");
+      require(c->SetUserString(L"org.lamynus.periodic_outer_knots.v1",value.Array()),"periodic outer knot metadata");
     }
     return c;
   }
@@ -386,7 +386,7 @@ std::unique_ptr<ON_Curve> curve(const J& j,size_t depth=0) {
       auto* appended=child.get();require(c->Append(appended),"polycurve append");child.release();
       require(appended->CopyFrom(original.get()),"polycurve restore child");
     }
-    // OM9's polycurve fraction assigns an equal interval to each segment.
+    // Lamynus's polycurve fraction assigns an equal interval to each segment.
     // ON_PolyCurve stores that parent mapping independently of child domains.
     require(c->IsValid(),"native polycurve validity"); return c;
   }
@@ -545,7 +545,7 @@ struct Writer {
   J write(J& p,const std::filesystem::path& output) {
     fields(p,{"schema_version","mode","document"}); require(count(p["schema_version"],1)==1,"unsupported schema version"); require(text(p["mode"])=="geometry_only_current","unsupported export mode");
     auto& d=p["document"]; fields(d,{"id","name","page_unit","tolerance","current_layer","layer_order","layers","entities","definitions","groups","exchange"}); (void)uuid(d["id"]); (void)text(d["name"]);
-    model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON::LengthUnitSystem::Millimeters; model.m_settings.m_PageUnitsAndTolerances.m_unit_system=unit(d["page_unit"]); model.m_properties.m_Application.m_application_name=L"OpenMatrix9 standalone current geometry export";
+    model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON::LengthUnitSystem::Millimeters; model.m_settings.m_PageUnitsAndTolerances.m_unit_system=unit(d["page_unit"]); model.m_properties.m_Application.m_application_name=L"Lamynus standalone current geometry export";
     if(!d["tolerance"].is_null()) {
       const auto& t=d["tolerance"]; fields(t,{"absolute_mm","relative","angular_rad"});
       const double absolute=real(t["absolute_mm"]), relative=real(t["relative"]), angular=real(t["angular_rad"]);
@@ -668,7 +668,7 @@ struct Writer {
 J compact_knots(const ON_NurbsCurve& c) {
   const int n=c.KnotCount(); require(n>0&&static_cast<size_t>(n)<=max_array,"native knot budget"); J values=J::array(); values.push_back(c.Knot(0)); for(int i=0;i<n;++i) values.push_back(c.Knot(i)); values.push_back(c.Knot(n-1));
   ON_wString stored;
-  if(c.GetUserString(L"org.openmatrix9.periodic_outer_knots.v1",stored)) {
+  if(c.GetUserString(L"org.lamynus.periodic_outer_knots.v1",stored)) {
     require(c.IsPeriodic(),"periodic outer knot metadata on nonperiodic curve");
     require(stored.Length()<=128,"periodic outer knot metadata budget");
     const auto extra=J::parse(native_text(stored),nullptr,false); require(!extra.is_discarded(),"invalid periodic outer knot metadata"); array(extra,2);
@@ -682,18 +682,18 @@ J compact_knots(const ON_NurbsCurve& c) {
 bool owned_periodic_userdata_only(const ON_Object& value) {
   const auto* n=ON_NurbsCurve::Cast(&value);if(!n||!n->IsPeriodic())return false;
   const auto* data=value.FirstUserData();if(!data||data->Next()||!ON_UserStringList::Cast(data))return false;
-  ON_ClassArray<ON_UserString> strings;if(value.GetUserStrings(strings)!=1||strings.Count()!=1||strings[0].m_key!=L"org.openmatrix9.periodic_outer_knots.v1")return false;
+  ON_ClassArray<ON_UserString> strings;if(value.GetUserStrings(strings)!=1||strings.Count()!=1||strings[0].m_key!=L"org.lamynus.periodic_outer_knots.v1")return false;
   try { (void)compact_knots(*n);return true; } catch(const std::runtime_error&) { return false; }
 }
 bool short_line_projection(const ON_NurbsCurve& n,ON_3dPoint& a,ON_3dPoint& b) {
-  ON_wString marker;if(!n.GetUserString(L"org.openmatrix9.short_line.v1",marker))return false;
+  ON_wString marker;if(!n.GetUserString(L"org.lamynus.short_line.v1",marker))return false;
   require(marker==L"1" && n.IsValid() && n.Dimension()==3 && n.Degree()==1 && n.CVCount()==2 && !n.IsRational() && !n.IsPeriodic() && n.KnotCount()==2,"invalid short line metadata");
   require(n.GetCV(0,a)&&n.GetCV(1,b)&&a!=b,"invalid short line endpoints");return true;
 }
 bool owned_short_line_userdata_only(const ON_Object& value) {
   const auto* n=ON_NurbsCurve::Cast(&value);if(!n)return false;
   const auto* data=value.FirstUserData();if(!data||data->Next()||!ON_UserStringList::Cast(data))return false;
-  ON_ClassArray<ON_UserString> strings;if(value.GetUserStrings(strings)!=1||strings.Count()!=1||strings[0].m_key!=L"org.openmatrix9.short_line.v1")return false;
+  ON_ClassArray<ON_UserString> strings;if(value.GetUserStrings(strings)!=1||strings.Count()!=1||strings[0].m_key!=L"org.lamynus.short_line.v1")return false;
   try { ON_3dPoint a,b;return short_line_projection(*n,a,b); } catch(const std::runtime_error&) { return false; }
 }
 bool owned_replaceable_userdata_only(const ON_Object& value) {
@@ -701,7 +701,7 @@ bool owned_replaceable_userdata_only(const ON_Object& value) {
 }
 bool contains_periodic_outer_metadata(const ON_Curve& curve,size_t depth=0) {
   require(depth<=max_depth,"periodic metadata curve depth");
-  if(const auto* n=ON_NurbsCurve::Cast(&curve)) { ON_wString value; return n->GetUserString(L"org.openmatrix9.periodic_outer_knots.v1",value); }
+  if(const auto* n=ON_NurbsCurve::Cast(&curve)) { ON_wString value; return n->GetUserString(L"org.lamynus.periodic_outer_knots.v1",value); }
   if(const auto* p=ON_PolyCurve::Cast(&curve)) for(int i=0;i<p->Count();++i) {
     require(p->SegmentCurve(i),"null metadata polycurve segment");
     if(contains_periodic_outer_metadata(*p->SegmentCurve(i),depth+1)) return true;
@@ -710,7 +710,7 @@ bool contains_periodic_outer_metadata(const ON_Curve& curve,size_t depth=0) {
 }
 bool contains_short_line_metadata(const ON_Curve& curve,size_t depth=0) {
   require(depth<=max_depth,"short line metadata curve depth");
-  ON_wString value;if(curve.GetUserString(L"org.openmatrix9.short_line.v1",value))return true;
+  ON_wString value;if(curve.GetUserString(L"org.lamynus.short_line.v1",value))return true;
   if(const auto* p=ON_PolyCurve::Cast(&curve))for(int i=0;i<p->Count();++i) {
     require(p->SegmentCurve(i),"null short line polycurve segment");
     if(contains_short_line_metadata(*p->SegmentCurve(i),depth+1))return true;
@@ -1032,7 +1032,7 @@ J geometry_inventory(const ON_Geometry& g, double source_scale=1.0, bool* repara
   if(const auto* p=ON_Point::Cast(&g))return J{{"Point",point_json(p->point)}};
   if(const auto* c=ON_Curve::Cast(&g)) {
     if(!exact_curve_parameters(*c,0)) {
-      // Unequal spans cannot use OM9's equal-span polycurve. Keep the
+      // Unequal spans cannot use Lamynus's equal-span polycurve. Keep the
       // original parameters only when the SDK certifies the NURBS map.
       ON_NurbsCurve exact;
       const int form=c->GetNurbForm(exact);
@@ -1131,8 +1131,8 @@ J inspect(const std::filesystem::path& path) {
     try { object["geometry"]=geometry_inventory(*g); }
     catch(const std::runtime_error& error) { object["geometry"]=nullptr; object["diagnostics"].push_back(error.what()); }
     if(ON_PointCloud::Cast(g))object["diagnostics"].push_back("cloud hidden flags are runtime-only and absent from native 3DM");
-    if(const auto* c=ON_Curve::Cast(g); c && contains_periodic_outer_metadata(*c)) object["diagnostics"].push_back("expanded periodic outer knots use OM9 user data; external edits may remove or invalidate it");
-    if(const auto* c=ON_Curve::Cast(g); c && contains_short_line_metadata(*c)) object["diagnostics"].push_back("short line uses degree-one NURBS and OM9 user data; external edits may remove or invalidate the metadata");
+    if(const auto* c=ON_Curve::Cast(g); c && contains_periodic_outer_metadata(*c)) object["diagnostics"].push_back("expanded periodic outer knots use Lamynus user data; external edits may remove or invalidate it");
+    if(const auto* c=ON_Curve::Cast(g); c && contains_short_line_metadata(*c)) object["diagnostics"].push_back("short line uses degree-one NURBS and Lamynus user data; external edits may remove or invalidate the metadata");
     if(a->ColorSource()!=ON::color_from_layer&&a->ColorSource()!=ON::color_from_object)object["diagnostics"].push_back("native color source is not represented by owned attributes");
     result["objects"].push_back(std::move(object));
   }
@@ -1546,7 +1546,7 @@ J subd_control_net(const ON_SubD& subd,J& tags,bool& subdivided) {
   for(auto f=fit.FirstFace();f;f=fit.NextFace()) {
     const unsigned n=f->EdgeCount();
     if(n>4) {
-      // OM9's cage mesh accepts triangles and quads. One Catmull-Clark
+      // Lamynus's cage mesh accepts triangles and quads. One Catmull-Clark
       // refinement converts every n-gon to quads without a fan diagonal.
       require(!subdivided && subd.GlobalSubdivideQuadCount()<=max_array/4,"SubD n-gon refinement budget");
       ON_SubD refined(subd);
@@ -1613,7 +1613,7 @@ struct SourceInventory {
   bool projecting() const { return resolution!=nullptr; }
   void configure_units() {
     if(projecting()) {
-      result["schema_version"]=3; result["status"]="source_projected"; result["decoder_policy"]="om9-source-projection-v1";
+      result["schema_version"]=3; result["status"]="source_projected"; result["decoder_policy"]="lamynus-source-projection-v1";
       const bool model=result["units"]["model"]["requires_resolution"].get<bool>() && (*resolution)["model_mm_per_unit"].is_null();
       const bool page=result["units"]["page"]["requires_resolution"].get<bool>() && (*resolution)["page_mm_per_unit"].is_null();
       if(model||page)throw MissingUnits{(model?1:0)|(page?2:0)};
@@ -1898,11 +1898,11 @@ struct SourceInventory {
         if(clip) {
           item["capability"]="clip_surface";
           item["clip"]=std::move(tags);
-          item["diagnostics"].push_back("Clipping plane imported as an editable rectangular surface with source settings. Assigned model planes clip this import in OM9 model views.");
+          item["diagnostics"].push_back("Clipping plane imported as an editable rectangular surface with source settings. Assigned model planes clip this import in Lamynus model views.");
         } else if(subd && !tags.is_null()) {
           item["capability"]="subd_control_net";
           item["subd"]=std::move(tags);
-          item["diagnostics"].push_back("SubD imported as an editable OM9 control cage. Smooth display can differ from Rhino.");
+          item["diagnostics"].push_back("SubD imported as an editable Lamynus control cage. Smooth display can differ from Rhino.");
         } else if(ON_Brep::Cast(g) && item["geometry"].contains("Mesh")) {
           item["capability"]="display_mesh";
           item["diagnostics"].push_back(invalid_brep ? "Invalid source BRep. Displaying complete cached mesh. Original retained in source." : "Scaled BRep failed validation. Displaying the scaled cached mesh. Original retained in source.");
@@ -1911,7 +1911,7 @@ struct SourceInventory {
           item["diagnostics"].push_back("SubD shown as an approximate mesh; original SubD retained in source");
         }
         item["projection_units_basis"]=projecting()?(definition.empty()?(a.m_space==ON::page_space?"resolved_page_units_to_canonical_mm":"resolved_model_units_to_canonical_mm"):"resolved_definition_units_to_canonical_mm"):"archive_model_units_to_canonical_mm";
-        if(!item["userdata"].empty())item["diagnostics"].push_back(item.value("owned_periodic_userdata_only",false)?"OM9 periodic outer-knot userdata is decoded; original source remains retained":item.value("owned_short_line_userdata_only",false)?"OM9 short-line userdata is decoded; original source remains retained":"native geometry userdata is retained in source and omitted from the host representation");
+        if(!item["userdata"].empty())item["diagnostics"].push_back(item.value("owned_periodic_userdata_only",false)?"Lamynus periodic outer-knot userdata is decoded; original source remains retained":item.value("owned_short_line_userdata_only",false)?"Lamynus short-line userdata is decoded; original source remains retained":"native geometry userdata is retained in source and omitted from the host representation");
       } catch(const UnitProjectionError& error) { if(projecting())throw; item["diagnostics"].push_back(error.what()); }
       catch(const std::runtime_error& error) { item["diagnostics"].push_back(error.what()); }
     }
@@ -2130,18 +2130,18 @@ J inventory_source(const std::filesystem::path& path,const J* resolution=nullptr
   out.configure_units();
   const unsigned ov=archive.ArchiveOpenNURBSVersion(); out.result["settings"]=source_settings(settings,version,ov);
   out.archive_version=version; out.opennurbs_version=ov;
-#define OM9_SOURCE_TABLE(C,T,N,B,R,E) source_table<C>(out,archive,Table::T,N,&ON_BinaryArchive::B,[](ON_BinaryArchive& a,C*& p){return a.R(&p);},&ON_BinaryArchive::E)
-  OM9_SOURCE_TABLE(ON_Bitmap,bitmap_table,"images",BeginRead3dmBitmapTable,Read3dmBitmap,EndRead3dmBitmapTable);
-  OM9_SOURCE_TABLE(ON_TextureMapping,texture_mapping_table,"texture_mappings",BeginRead3dmTextureMappingTable,Read3dmTextureMapping,EndRead3dmTextureMappingTable);
-  OM9_SOURCE_TABLE(ON_Material,material_table,"materials",BeginRead3dmMaterialTable,Read3dmMaterial,EndRead3dmMaterialTable);
-  OM9_SOURCE_TABLE(ON_Linetype,linetype_table,"line_patterns",BeginRead3dmLinetypeTable,Read3dmLinetype,EndRead3dmLinetypeTable);
-  OM9_SOURCE_TABLE(ON_Layer,layer_table,"layers",BeginRead3dmLayerTable,Read3dmLayer,EndRead3dmLayerTable);
-  OM9_SOURCE_TABLE(ON_Group,group_table,"groups",BeginRead3dmGroupTable,Read3dmGroup,EndRead3dmGroupTable);
-  OM9_SOURCE_TABLE(ON_DimStyle,dimension_style_table,"dimension_styles",BeginRead3dmDimStyleTable,Read3dmDimStyle,EndRead3dmDimStyleTable);
+#define LAMYNUS_SOURCE_TABLE(C,T,N,B,R,E) source_table<C>(out,archive,Table::T,N,&ON_BinaryArchive::B,[](ON_BinaryArchive& a,C*& p){return a.R(&p);},&ON_BinaryArchive::E)
+  LAMYNUS_SOURCE_TABLE(ON_Bitmap,bitmap_table,"images",BeginRead3dmBitmapTable,Read3dmBitmap,EndRead3dmBitmapTable);
+  LAMYNUS_SOURCE_TABLE(ON_TextureMapping,texture_mapping_table,"texture_mappings",BeginRead3dmTextureMappingTable,Read3dmTextureMapping,EndRead3dmTextureMappingTable);
+  LAMYNUS_SOURCE_TABLE(ON_Material,material_table,"materials",BeginRead3dmMaterialTable,Read3dmMaterial,EndRead3dmMaterialTable);
+  LAMYNUS_SOURCE_TABLE(ON_Linetype,linetype_table,"line_patterns",BeginRead3dmLinetypeTable,Read3dmLinetype,EndRead3dmLinetypeTable);
+  LAMYNUS_SOURCE_TABLE(ON_Layer,layer_table,"layers",BeginRead3dmLayerTable,Read3dmLayer,EndRead3dmLayerTable);
+  LAMYNUS_SOURCE_TABLE(ON_Group,group_table,"groups",BeginRead3dmGroupTable,Read3dmGroup,EndRead3dmGroupTable);
+  LAMYNUS_SOURCE_TABLE(ON_DimStyle,dimension_style_table,"dimension_styles",BeginRead3dmDimStyleTable,Read3dmDimStyle,EndRead3dmDimStyleTable);
   const auto text_status=archive.Archive3dmTableStatus(Table::text_style_table); require(text_status.m_item_count<=max_records,"source text style record budget");
   for(unsigned i=0;i<text_status.m_item_count;++i) { const auto* style=archive.ArchiveTextStyleFromArchiveTextStyleIndex(static_cast<int>(i)); require(style,"source skipped text style record"); out.component(*style); }
   table_receipt(out,archive,Table::text_style_table,"text_styles",text_status.m_item_count);
-#undef OM9_SOURCE_TABLE
+#undef LAMYNUS_SOURCE_TABLE
   operation_record="source render lights"; require(archive.BeginRead3dmLightTable(),"source begin light table"); size_t lights=0;
   for(;;) { ON_Light* pointer=nullptr; ON_3dmObjectAttributes attrs; const int rc=archive.Read3dmLight(&pointer,&attrs); std::unique_ptr<ON_Light> light(pointer);
     if(rc==0) { require(!light,"source end light table record"); break; } require(rc==1&&light,"source failed/skipped light record"); out.object(*light,attrs,Type::RenderLight); ++lights; }
@@ -2195,7 +2195,7 @@ int wmain(int argc, wchar_t** argv) {
 int main(int argc, char** argv) {
 #endif
   try {
-    require(argc>=2,"usage: om9-exchange-native --write packet.json private.3dm | --inspect model.3dm"); const auto mode = std::filesystem::path(argv[1]).string(); J result;
+    require(argc>=2,"usage: lamynus-exchange-native --write packet.json private.3dm | --inspect model.3dm"); const auto mode = std::filesystem::path(argv[1]).string(); J result;
     if(mode=="--write") { require(argc==4,"--write requires packet and unique private output"); operation_record="packet preflight"; auto p=packet(std::filesystem::path(argv[2])); Library library; Writer writer; result=writer.write(p,std::filesystem::path(argv[3])); }
     else if(mode=="--expected-brep-fingerprints") { require(argc==3,"--expected-brep-fingerprints requires held packet"); operation_record="expected BRep packet"; const auto p=packet(std::filesystem::path(argv[2])); Library library; result=expected_brep_fingerprints(p); }
     else if(mode=="--inventory-source" || mode=="--inventory-matrix-gem") { require(argc==3,"source inventory requires archive"); operation_record="source archive"; Library library; matrix_gem_payloads=(mode=="--inventory-matrix-gem"); result=inventory_source(std::filesystem::path(argv[2])); }
@@ -2218,11 +2218,11 @@ int main(int argc, char** argv) {
 #endif
     std::cout<<bytes<<'\n'; return 0;
   } catch(const MissingUnits& units) {
-    std::cerr<<"OM9 native exchange: explicit model/page unit resolution required\n";
+    std::cerr<<"Lamynus native exchange: explicit model/page unit resolution required\n";
     return 40+units.mask;
-  } catch(const std::bad_alloc&) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): allocation refused\n"; return 1; }
-  catch(const std::exception& error) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): "<<error.what()<<'\n'; return 1; }
-  catch(...) { std::cerr<<"OM9 native exchange ("<<operation_record<<"): native exception\n"; return 2; }
+  } catch(const std::bad_alloc&) { std::cerr<<"Lamynus native exchange ("<<operation_record<<"): allocation refused\n"; return 1; }
+  catch(const std::exception& error) { std::cerr<<"Lamynus native exchange ("<<operation_record<<"): "<<error.what()<<'\n'; return 1; }
+  catch(...) { std::cerr<<"Lamynus native exchange ("<<operation_record<<"): native exception\n"; return 2; }
 }
 
 

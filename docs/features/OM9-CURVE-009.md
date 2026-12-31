@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-009](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-009-rebuild.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-009](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-009-rebuild.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-CURVE-009 — Rebuild
 
@@ -25,7 +25,7 @@ transactions. Surface Rebuild is a different, unsupported feature.
 
 ## Evidence
 
-Requested catalog: `OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-009-rebuild.md`.
+Requested catalog: `Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-009-rebuild.md`.
 It describes selection, current PointCount/Degree, Preview and OK.
 Matrix 8 Book 1 printed p.134 / PDF p.144 remains `TODO_EVIDENCE`: its registered
 local PDF is absent. Refit to Tolerance begins at PDF p.145, so p.144 is the
@@ -35,9 +35,9 @@ Supplementary primary documentation, read 2026-10-06:
 [Rhino 5 Rebuild](https://docs.mcneel.com/rhino/5/help/en-us/commands/rebuild.htm).
 It supports specified control-point count/degree, evenly spaced knots,
 DeleteInput, refreshed Preview and reported deviation. It does not establish
-Matrix defaults or the OpenMatrix9 fitting algorithm.
+Matrix defaults or the Lamynus fitting algorithm.
 
-## OpenMatrix9 decisions
+## Lamynus decisions
 
 - Select whole native curve objects before invocation, or select after invocation
   and press Enter. Accept single-edge curves and one connected, complete wire

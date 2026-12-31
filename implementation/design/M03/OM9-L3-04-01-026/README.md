@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-025`
 - Authored script: `! _Array`
 - Menu: Transform ▸ Array (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -36,7 +36,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_026`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_026`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: box 1x1x1 at the world origin, 2 columns, 3 rows, spacing 10 / 20 → six objects in total (source plus five copies).

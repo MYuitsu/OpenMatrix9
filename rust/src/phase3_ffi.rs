@@ -37,7 +37,7 @@ fn code(result: Result<(), Reason>) -> u32 {
     result.err().map_or(0, |e| e as u32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase3_result_count(count: usize) -> u32 {
+pub extern "C" fn lamynus_phase3_result_count(count: usize) -> u32 {
     code(crate::phase3_modeling::validate_result_count(count))
 }
 // SAFETY: caller provides an aligned, initialized slice readable for this call;
@@ -69,7 +69,7 @@ unsafe fn snapshots(pointer: *const SnapshotView, count: usize) -> Result<Vec<Sn
 /// # Safety
 /// `inputs` points to `count` initialized Facts valid until return. No pointer retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase3_capability(
+pub unsafe extern "C" fn lamynus_phase3_capability(
     operation: u32,
     inputs: *const Facts,
     count: usize,
@@ -102,7 +102,7 @@ pub unsafe extern "C" fn om9_phase3_capability(
 /// All byte views and `count` SnapshotViews remain initialized/readable until return.
 /// UTF-8 views are bounded to 4096 bytes, input count to 256. Data is copied into Rust.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase3_request_begin(
+pub unsafe extern "C" fn lamynus_phase3_request_begin(
     document: *const u8,
     length: usize,
     inputs: *const SnapshotView,
@@ -129,7 +129,7 @@ pub unsafe extern "C" fn om9_phase3_request_begin(
 /// # Safety
 /// Same borrowed view requirements as request_begin; no borrowed pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase3_request_validate(
+pub unsafe extern "C" fn lamynus_phase3_request_validate(
     handle: u64,
     document: *const u8,
     length: usize,
@@ -151,7 +151,7 @@ pub unsafe extern "C" fn om9_phase3_request_validate(
     .unwrap_or(Reason::InvalidSnapshot as u32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase3_request_cancel(handle: u64) {
+pub extern "C" fn lamynus_phase3_request_cancel(handle: u64) {
     let _ = catch_unwind(AssertUnwindSafe(|| {
         if let Ok(mut r) = registry().lock() {
             r.requests.remove(&handle);
@@ -161,7 +161,7 @@ pub extern "C" fn om9_phase3_request_cancel(handle: u64) {
 /// # Safety
 /// `output` is writable for `capacity` bytes for this call; no pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase3_message(
+pub unsafe extern "C" fn lamynus_phase3_message(
     reason: u32,
     output: *mut u8,
     capacity: usize,
@@ -192,7 +192,7 @@ pub unsafe extern "C" fn om9_phase3_message(
     length
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase3_surface_options(
+pub extern "C" fn lamynus_phase3_surface_options(
     kind: u32,
     style: u32,
     closed: bool,
@@ -206,13 +206,13 @@ pub extern "C" fn om9_phase3_surface_options(
     ))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase3_join_route(kind: u32) -> bool {
+pub extern "C" fn lamynus_phase3_join_route(kind: u32) -> bool {
     crate::phase3_modeling::join_uses_surface_adapter(
         crate::phase3_modeling::Kind::from_u32(kind)
             .unwrap_or(crate::phase3_modeling::Kind::Unknown),
     )
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase3_kernel_tolerance() -> f64 {
+pub extern "C" fn lamynus_phase3_kernel_tolerance() -> f64 {
     crate::phase3_modeling::KERNEL_TOLERANCE
 }

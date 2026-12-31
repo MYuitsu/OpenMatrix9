@@ -11,8 +11,8 @@ def digest(path):
 native = root / 'docs/validation/2026-10-14-native-retained-current-conversion.json'
 report = json.loads(native.read_text())
 assert len(report['runs']) == 50 and len(report['rejection_cases']) == 40
-assert report['binary_sha256'] == digest(root / 'build/standalone-native/Release/om9-exchange-native.exe')
-assert report['runner_sha256'] == digest(root / 'target/release/om9-native-runner.exe')
+assert report['binary_sha256'] == digest(root / 'build/standalone-native/Release/lamynus-exchange-native.exe')
+assert report['runner_sha256'] == digest(root / 'target/release/lamynus-native-runner.exe')
 for row in report['authored_sources']:
     assert row['sha256'] == digest(root / row['path']), row['path']
 checked = 0
@@ -56,7 +56,7 @@ for path, key in [('native/native_exchange.cpp','source_sha256'),
                   ('native/retained_merge.hpp','header_sha256'),
                   ('native/source_inventory_fixture.cpp','fixture_source_sha256'),
                   ('tools/validate_native_source_inventory.py','validator_sha256'),
-                  ('build/native-source-fixture/Release/om9-source-fixture.exe','fixture_binary_sha256')]:
+                  ('build/native-source-fixture/Release/lamynus-source-fixture.exe','fixture_binary_sha256')]:
     assert source[key] == digest(root/path), path
 for row in source['owner_sources']:
     assert row['sha256'] == digest(root/row['path']), row['path']
@@ -79,7 +79,7 @@ for path, key in [('native/native_exchange.cpp','source_sha256'),
                   ('native/retained_merge.hpp','header_sha256'),
                   ('native/source_inventory_fixture.cpp','fixture_source_sha256'),
                   ('tools/validate_native_source_projection.py','validator_sha256'),
-                  ('build/native-source-fixture/Release/om9-source-fixture.exe','fixture_binary_sha256')]:
+                  ('build/native-source-fixture/Release/lamynus-source-fixture.exe','fixture_binary_sha256')]:
     assert projection[key] == digest(root/path), path
 assert len(projection['operation_receipts']) == 82
 assert all(r['stats']['exited'] and r['stats']['active_processes'] == 0 for r in projection['operation_receipts'])
@@ -107,13 +107,13 @@ assert all(r['exited'] and r['active_processes'] == 0 for r in current['runs'])
 selected = json.loads((root/'docs/validation/2026-10-14-native-retained-current-selected.json').read_text())
 assert selected['total_runs'] == len(selected['runs']) == 107 and selected['expected_rejections'] == 34
 assert (selected['sdk_authored_source_files'],selected['successful_writer_output_files'],selected['authored_valid_stale_cache_output_files'],selected['semantic_scenarios']) == (8,23,7,57)
-for path,key in [('build/standalone-native/Release/om9-exchange-native.exe','binary_sha256'),
+for path,key in [('build/standalone-native/Release/lamynus-exchange-native.exe','binary_sha256'),
                  ('native/native_exchange.cpp','source_sha256'),
                  ('native/retained_merge.hpp','header_sha256'),
                  ('native/retained_current_fixture.cpp','fixture_source_sha256'),
-                 ('build/native-retained-current-fixture/Release/om9-retained-current-fixture.exe','fixture_binary_sha256'),
+                 ('build/native-retained-current-fixture/Release/lamynus-retained-current-fixture.exe','fixture_binary_sha256'),
                  ('tools/validate_native_retained_current.py','validator_sha256'),
-                 ('target/release/om9-native-runner.exe','runner_sha256')]:
+                 ('target/release/lamynus-native-runner.exe','runner_sha256')]:
     assert selected[key] == digest(root/path), path
     checked += 1
 for path,sha in selected['dependencies'].items():
@@ -121,7 +121,7 @@ for path,sha in selected['dependencies'].items():
     checked += 1
 assert all(r['stats']['exited'] and r['stats']['active_processes'] == 0 for r in selected['runs'])
 assert selected['binary_sha256'] == report['binary_sha256']
-ledger = json.loads((root/'OpenMatrix9_Codex_Spec_v2/MIGRATION_LEDGER.json').read_text())
+ledger = json.loads((root/'Lamynus_Codex_Spec_v2/MIGRATION_LEDGER.json').read_text())
 assert ledger['foundation_implementation']['rust_tests_passed'] == workspace['passed']+workspace['ignored']
 assert not ledger['foundation_implementation']['feature_completion_claim']
 assert ledger['target_implementation_count'] == 0

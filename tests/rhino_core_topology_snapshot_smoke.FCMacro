@@ -3,8 +3,8 @@ import json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
-sys.path.insert(0, os.environ['OM9_TEST_NATIVE_DIR'])
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 report = {'checks': [], 'descriptors': {}, 'scope': 'owned face/loop/pcurve observations and edge incidence; not full manifold or Rhino parity'}
 
@@ -15,9 +15,9 @@ def check(name, value):
 
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module'] = native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('TopologySnapshot')
         doc.UndoMode = 1
         def add(name, shape):

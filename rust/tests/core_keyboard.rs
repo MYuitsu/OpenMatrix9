@@ -1,4 +1,4 @@
-use openmatrix9_rust::{core_keyboard, curve::CurveSession};
+use lamynus_rust::{core_keyboard, curve::CurveSession};
 
 #[test]
 fn original_shortcuts_are_unique_and_keep_matrix_targets() {
@@ -22,20 +22,20 @@ fn original_shortcuts_are_unique_and_keep_matrix_targets() {
     assert_eq!(keys.len(), map.len());
     for (i, (key, target)) in map.iter().enumerate() {
         assert_eq!(
-            unsafe { std::ffi::CStr::from_ptr(core_keyboard::om9_keyboard_key(i)) }
+            unsafe { std::ffi::CStr::from_ptr(core_keyboard::lamynus_keyboard_key(i)) }
                 .to_str()
                 .unwrap(),
             *key
         );
         assert_eq!(
-            unsafe { std::ffi::CStr::from_ptr(core_keyboard::om9_keyboard_target(i)) }
+            unsafe { std::ffi::CStr::from_ptr(core_keyboard::lamynus_keyboard_target(i)) }
                 .to_str()
                 .unwrap(),
             *target
         );
     }
-    assert!(core_keyboard::om9_keyboard_key(map.len()).is_null());
-    assert!(core_keyboard::om9_keyboard_target(map.len()).is_null());
+    assert!(core_keyboard::lamynus_keyboard_key(map.len()).is_null());
+    assert!(core_keyboard::lamynus_keyboard_target(map.len()).is_null());
 }
 
 #[test]

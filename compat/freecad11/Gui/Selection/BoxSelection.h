@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Selection traversal from FreeCAD 1.1.4 CommandView.cpp (FreeCAD contributors).
-// Adapted only to receive the OM9 drag rectangle instead of native event callback.
+// Adapted only to receive the Lamynus drag rectangle instead of native event callback.
 #pragma once
 #include <Base/Interpreter.h>
 #include <App/ComplexGeoDataPy.h>
@@ -71,7 +71,7 @@ static std::vector<std::string> getBoxSelection(
             return ret;
         }
         auto data = static_cast<Data::ComplexGeoDataPy*>(pyobj)->getComplexGeoDataPtr();
-        const bool trace=!qgetenv("OM9_STOCK_SELECTION_TRACE").isEmpty();
+        const bool trace=!qgetenv("LAMYNUS_STOCK_SELECTION_TRACE").isEmpty();
         for (auto type : data->getElementTypes()) {
             size_t count = data->countSubElements(type);
             if(trace)Base::Console().message("Stock selection %s %s count=%zu\n",obj->getNameInDocument(),type,count);

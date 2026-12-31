@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Curve math shared by OM9 add-ons (millimetres, world coordinates).
+//! Curve math shared by Lamynus add-ons (millimetres, world coordinates).
 //!
 //! - global cubic interpolation through points (chord-length parameters, averaged knots);
 //! - clamped control-point curves of any degree;
@@ -7,7 +7,7 @@
 //!   (rounded rectangles);
 //! - circles and arcs through three points, arcs from start/end/tangent;
 //! - de Boor evaluation, used by previews and tests.
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 pub mod audit;
 pub mod blend;

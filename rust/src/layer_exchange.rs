@@ -71,18 +71,18 @@ pub(crate) fn choose_active(
         .iter()
         .map(|l| path_key(&l.path_components))
         .collect();
-    let mut name = "OM9 Transfer Work".to_string();
+    let mut name = "Lamynus Transfer Work".to_string();
     let mut suffix = 1_u64;
     while paths.contains(&path_key(&[name.clone()])) {
         suffix = suffix.checked_add(1).ok_or(LayerError::LimitExceeded)?;
-        name = format!("OM9 Transfer Work {suffix}");
+        name = format!("Lamynus Transfer Work {suffix}");
     }
     let mut used = snapshot
         .layers
         .iter()
         .map(|l| l.source_id.clone())
         .collect();
-    let id = fresh_id(&mut used, "om9-layer-", &mut 0)?;
+    let id = fresh_id(&mut used, "lamynus-layer-", &mut 0)?;
     snapshot.layers.push(LayerRow {
         source_id: id.clone(),
         parent_id: None,
@@ -155,7 +155,7 @@ pub fn plan_receive(
             .iter()
             .any(|l| l.source_id == source_layer.source_id)
         {
-            fresh_id(&mut layer_ids, "om9-layer-", &mut sequence)?
+            fresh_id(&mut layer_ids, "lamynus-layer-", &mut sequence)?
         } else {
             source_layer.source_id.clone()
         };
@@ -217,7 +217,7 @@ pub fn plan_receive(
             .ok_or(LayerError::MissingLayer)?
             .clone();
         // Copy/Paste always adds. Source ID is provenance, never an update key.
-        o.id = fresh_id(&mut object_ids, "om9-object-", &mut sequence)?;
+        o.id = fresh_id(&mut object_ids, "lamynus-object-", &mut sequence)?;
         object_mapping.insert(id, o.id.clone());
         after.objects.push(o);
     }

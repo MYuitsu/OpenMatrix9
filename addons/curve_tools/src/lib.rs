@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The rest of the Matrix-style **Curve** menu for OM9 (the drawing commands are in `curves`):
+//! The rest of the Matrix-style **Curve** menu for Lamynus (the drawing commands are in `curves`):
 //! rebuild and refit, blends (quick, adjustable, arc), curves from two views, project,
 //! pullback, intersections, offsets (planar, on surface, normal to surface), isocurves,
 //! fillets and chamfers, UV curves, through points, extend, mark start/end, seam, continue,
 //! divide, curve boolean, tween, duplicate edge/border, cross sections, sketches, curves on
 //! surfaces, curve to lines, section, match, silhouette, wireframe and soft edit.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, Plane, Replacement, Reply, Selected, Vec3, Want,
     add, cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::pick::CurveRef;
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
-use om9_addon_geom::nurbs::{self, Srf};
-use om9_addon_geom::path::{Path, Target};
-use om9_addon_geom::{Piece, composite_quadratic, interpolate, mesh, section, shapes};
+use lamynus_addon_geom::pick::CurveRef;
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use lamynus_addon_geom::nurbs::{self, Srf};
+use lamynus_addon_geom::path::{Path, Target};
+use lamynus_addon_geom::{Piece, composite_quadratic, interpolate, mesh, section, shapes};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -66,6 +66,7 @@ pub const SOFT_EDIT: &str = "CurveCurveEditToolsSoftEdit";
 pub const ARC_BLEND: &str = "CurveBlendCurvesArcBlend";
 
 mod blend;
+pub use blend::{BlendSide, blend_curve};
 mod edit;
 mod extend;
 mod fillet;
@@ -127,9 +128,9 @@ impl Interactive for CurveTools {
     ];
     fn step(e: &Event) -> Result<Reply, String> {
         // Pointer moves of commands whose preview does not follow the pointer reuse the
-        // previous move's reply when nothing else changed (see `om9_addon_geom::memo`).
+        // previous move's reply when nothing else changed (see `lamynus_addon_geom::memo`).
         if STEADY_PREVIEW.contains(&e.command.as_str()) {
-            return om9_addon_geom::memo::steady_hover(e, dispatch);
+            return lamynus_addon_geom::memo::steady_hover(e, dispatch);
         }
         if matches!(e.command.as_str(), BLEND | BLEND_ADJ | ARC_BLEND | CRV2VIEW | CRV2VIEW_HISTORY)
             && e.selection.iter().any(|s| s.sub.iter().any(|p| p.edge.is_some()))
@@ -153,6 +154,15 @@ impl Interactive for CurveTools {
                         kind: "curve".into(),
                         points, closed,
                         exact: Some(g.clone()),
+                        // Preserve the supporting single face for Perpendicular.
+                        // A shared crease has no unambiguous surface normal.
+                        sub: match (&source.exact, e.command.as_str()) {
+                            (Some(face @ (Geo::Trimmed { .. } | Geo::Surface { .. })), BLEND) =>
+                                vec![lamynus_addon_abi::session::SubPick {
+                                    face: Some(0), exact: Some(face.clone()), ..Default::default()
+                                }],
+                            _ => Vec::new(),
+                        },
                         ..Default::default()
                     });
                 }
@@ -186,7 +196,7 @@ fn surfaces(e: &Event) -> Vec<(&Selected, Srf<'_>)> {
         .collect()
 }
 
-/// Dense samples of a selected curve: the exact curve when known, else OM9's samples.
+/// Dense samples of a selected curve: the exact curve when known, else Lamynus's samples.
 fn dense(s: &Selected, n: usize) -> Vec<Vec3> {
     match &s.exact {
         Some(g @ (Geo::Line { .. } | Geo::Circle { .. } | Geo::Arc { .. } | Geo::Nurbs { .. })) => {
@@ -269,6 +279,9 @@ fn resample(points: &[Vec3], closed: bool, n: usize) -> Vec<Vec3> {
 
 // ---- curves from views, projections ---------------------------------------------------------
 
+mod two_views;
+pub use two_views::Projection;
+
 fn from_two_views(e: &Event) -> Reply {
     let history = e.command == CRV2VIEW_HISTORY;
     let mut flow = Flow::new("Crv2View")
@@ -290,7 +303,7 @@ fn from_two_views(e: &Event) -> Reply {
                 .unwrap_or_else(|| if c.yes(&flow, name) { "No" } else { "Yes" }.into());
             c.options.insert(name.clone(), mode);
             c.answers
-                .retain(|a| !matches!(a, om9_addon_geom::cmd::Answer::Point(_)));
+                .retain(|a| !matches!(a, lamynus_addon_geom::cmd::Answer::Point(_)));
             adjusted.state = save(&c);
             adjusted.input = Input::Selection;
         }
@@ -303,61 +316,15 @@ fn from_two_views(e: &Event) -> Reply {
     let make = |c: &Collected| -> Result<Reply, String> {
         let (a, _) = c.curve(0).ok_or("Select first curve")?;
         let (b, _) = c.curve(1).ok_or("Select second curve")?;
-        let samples = |cv: &om9_addon_geom::pick::CurveRef, n: usize| -> Vec<Vec3> {
-            let m = if cv.closed { n } else { n + 1 };
-            (0..m).map(|i| cv.at(i as f64 / n as f64)).collect()
-        };
-        // The flatter curve (least spread along the CPlane normal) is the top view.
-        let spread = |cv: &om9_addon_geom::pick::CurveRef| {
-            let z: Vec<f64> = samples(cv, 64).iter().map(|&p| e.plane.local(p)[2]).collect();
-            z.iter().cloned().fold(f64::MIN, f64::max) - z.iter().cloned().fold(f64::MAX, f64::min)
-        };
-        let (top, front) = if spread(a) <= spread(b) { (a, b) } else { (b, a) };
-        let mut plane=e.plane.clone();
-        if let (Some(p),Some(q))=(c.p(0),c.p(1)) {
-            let dir=cross(plane.normal(),sub(q,p));
-            if norm(dir)<1e-9 {return Err("Direction needs two different points".into());}
-            plane.x=unit(cross(dir,plane.normal()));
-            plane.y=unit(dir);
+        let dir=c.p(0).zip(c.p(1)).map(|(p,q)|sub(q,p));
+        let projection=Projection::infer([a,b],&e.plane,dir)?;
+        let full=history && c.opt(&flow,"Full")=="True";
+        let mut r=finish_curves("Crv2View",projection.build([a,b],full)?)?;
+        if history && a.exact.is_some() && b.exact.is_some() &&
+            !a.id.starts_with("edge:") && !b.id.starts_with("edge:") {
+            r.state=json!({"view_sources":[a.id,b.id],"projection":projection,"full":full});
         }
-        let mut fr: Vec<_> = samples(front, 400)
-            .into_iter()
-            .map(|p| plane.local(p))
-            .collect();
-        if front.closed {
-            fr.push(fr[0]);
-        }
-        let mut upper = Vec::new();
-        let mut lower = Vec::new();
-        for p in samples(top, 200) {
-            let [x, y, _] = plane.local(p);
-            let mut zs = fr.windows(2).filter_map(|w| {
-                let (a, b) = (w[0], w[1]);
-                ((a[0] - x) * (b[0] - x) <= 0. && (b[0] - a[0]).abs() > 1e-12)
-                    .then(|| a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0]))
-            });
-            let Some(first) = zs.next() else { continue };
-            let (lo, hi) = if history {
-                zs.fold((first, first), |(lo, hi), z| (lo.min(z), hi.max(z)))
-            } else {
-                (first, first)
-            };
-            upper.push(plane.at(x, y, hi));
-            lower.push(plane.at(x, y, lo));
-        }
-        if upper.len() < 2 {
-            return Err("The two curves must overlap along the CPlane x axis".into());
-        }
-        let mut geo: Vec<_> = smooth(&upper, top.closed && upper.len() > 3)
-            .into_iter()
-            .collect();
-        if history
-            && c.opt(&flow, "Full") == "True"
-            && upper.iter().zip(&lower).any(|(&a, &b)| dist(a, b) > 1e-8)
-        {
-            geo.extend(smooth(&lower, top.closed && lower.len() > 3));
-        }
-        finish_curves("Crv2View", geo)
+        Ok(r)
     };
     flow.step(
         &adjusted,
@@ -618,7 +585,7 @@ fn isocurve(e: &Event) -> Reply {
         && matches!(text.as_str(), "A" | "D")
     {
         let mut answers: Collected = load(e);
-        if let Some(om9_addon_geom::cmd::Answer::Number(angle)) = answers.answers.first_mut() {
+        if let Some(lamynus_addon_geom::cmd::Answer::Number(angle)) = answers.answers.first_mut() {
             *angle = (*angle + if text == "A" { -1. } else { 1. }).rem_euclid(360.);
             let mut next = e.clone();
             next.input = Input::Selection;
@@ -901,18 +868,18 @@ fn through_points(e: &Event) -> Reply {
         // Rhino: ControlPoint puts the control points on the points, Interpolated makes the
         // curve pass through them (with the Knots spacing).
         let curve = if c.opt(&flow, "CurveType").eq_ignore_ascii_case("Interpolated") {
-            let knots = om9_addon_geom::interp::Knots::parse(c.opt(&flow, "Knots"))
-                .unwrap_or(om9_addon_geom::interp::Knots::Chord);
-            om9_addon_geom::interp::interpolate(
+            let knots = lamynus_addon_geom::interp::Knots::parse(c.opt(&flow, "Knots"))
+                .unwrap_or(lamynus_addon_geom::interp::Knots::Chord);
+            lamynus_addon_geom::interp::interpolate(
                 &order,
                 degree as usize,
                 knots,
                 None,
                 None,
-                om9_addon_geom::interp::Closing::Open,
+                lamynus_addon_geom::interp::Closing::Open,
             )
         } else {
-            om9_addon_geom::control_curve(&order, degree as usize)
+            lamynus_addon_geom::control_curve(&order, degree as usize)
         };
         curve.ok_or_else(|| "No curve through these points".to_owned())
     };
@@ -977,10 +944,10 @@ fn seam(e: &Event) -> Reply {
                     }
                     let n = pts.len();
                     let foot = |a: Vec3, b: Vec3| {
-                        let d = om9_addon_abi::session::sub(b, a);
-                        let l2 = om9_addon_abi::session::dot(d, d).max(1e-300);
-                        let t = (om9_addon_abi::session::dot(om9_addon_abi::session::sub(p, a), d) / l2).clamp(0.0, 1.0);
-                        om9_addon_abi::session::add(a, om9_addon_abi::session::scale(d, t))
+                        let d = lamynus_addon_abi::session::sub(b, a);
+                        let l2 = lamynus_addon_abi::session::dot(d, d).max(1e-300);
+                        let t = (lamynus_addon_abi::session::dot(lamynus_addon_abi::session::sub(p, a), d) / l2).clamp(0.0, 1.0);
+                        lamynus_addon_abi::session::add(a, lamynus_addon_abi::session::scale(d, t))
                     };
                     let k = (0..n).min_by(|&i, &j| {
                         dist(foot(pts[i], pts[(i + 1) % n]), p).total_cmp(&dist(foot(pts[j], pts[(j + 1) % n]), p))
@@ -996,7 +963,7 @@ fn seam(e: &Event) -> Reply {
                     return Some((s.id.clone(), polyline(pts, true)));
                 }
                 // A circle or NURBS curve: only where it starts changes (exact, same shape).
-                let nc = om9_addon_geom::exact::Nc::from_geo(s.exact.as_ref()?)?;
+                let nc = lamynus_addon_geom::exact::Nc::from_geo(s.exact.as_ref()?)?;
                 Some((s.id.clone(), nc.with_seam(nc.closest(p)).to_geo()))
             })
             .collect();
@@ -1038,7 +1005,7 @@ fn continue_curve(e: &Event) -> Reply {
         }
         Input::Enter if !st.points.is_empty() => {
             // Continue from the end picked (the start: the curve runs backwards first).
-            let from_start = om9_addon_geom::pick::CurveRef::picked(e, &[])
+            let from_start = lamynus_addon_geom::pick::CurveRef::picked(e, &[])
                 .and_then(|c| c.1)
                 .is_some_and(|t| t < 0.5);
             let g = if interp {
@@ -1057,7 +1024,7 @@ fn continue_curve(e: &Event) -> Reply {
                     poles.reverse();
                 }
                 poles.extend(&st.points);
-                om9_addon_geom::control_curve(&poles, degree)
+                lamynus_addon_geom::control_curve(&poles, degree)
             };
             return match g {
                 Some(g) => {
@@ -1074,7 +1041,7 @@ fn continue_curve(e: &Event) -> Reply {
         }
         _ => {}
     }
-    let from_start = om9_addon_geom::pick::CurveRef::picked(e, &[])
+    let from_start = lamynus_addon_geom::pick::CurveRef::picked(e, &[])
         .and_then(|c| c.1)
         .is_some_and(|t| t < 0.5);
     let ends = dense(s, 50);
@@ -1085,7 +1052,7 @@ fn continue_curve(e: &Event) -> Reply {
         .unwrap_or_else(|| if from_start { ends[0] } else { *ends.last().unwrap() });
     let mut opts = Vec::new();
     if !st.points.is_empty() {
-        opts.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        opts.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
     }
     Reply::ask("Next point. Press Enter when done", save(&st))
         .with_options(opts)
@@ -1279,7 +1246,7 @@ fn draw_on(e: &Event) -> Reply {
                     }
                     let poles = (s.len() / 4).clamp(4, 64).min(s.len());
                     let fitted = if s.len() > 8 {
-                        om9_addon_geom::interp::fit(&s, poles, 3, closed).or_else(|| smooth(&s, closed))
+                        lamynus_addon_geom::interp::fit(&s, poles, 3, closed).or_else(|| smooth(&s, closed))
                     } else {
                         smooth(&s, closed)
                     };
@@ -1321,15 +1288,15 @@ fn draw_on(e: &Event) -> Reply {
     };
     let mut opts = Vec::new();
     if sketch_options(cmd) && !started {
-        opts.push(om9_addon_abi::session::OptionToken::toggle("Closed", st.closed));
+        opts.push(lamynus_addon_abi::session::OptionToken::toggle("Closed", st.closed));
         if cmd == SKETCH {
-            opts.push(om9_addon_abi::session::OptionToken::toggle("Planar", st.planar));
-            opts.push(om9_addon_abi::session::OptionToken::toggle("OnSurface", st.on_surface));
-            opts.push(om9_addon_abi::session::OptionToken::toggle("OnMesh", st.on_mesh));
+            opts.push(lamynus_addon_abi::session::OptionToken::toggle("Planar", st.planar));
+            opts.push(lamynus_addon_abi::session::OptionToken::toggle("OnSurface", st.on_surface));
+            opts.push(lamynus_addon_abi::session::OptionToken::toggle("OnMesh", st.on_mesh));
         }
     }
     if started {
-        opts.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        opts.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
     }
     let r = Reply::ask(prompt, save(&st))
         .with_options(opts)
@@ -1397,7 +1364,7 @@ fn dispatch(e: &Event) -> Result<Reply, String> {
 /// Keep the exact seam operation for each source, but stage all replacements
 /// together until the user accepts the individual markers.
 fn adjust_seams(e: &Event) -> Reply {
-    use om9_addon_abi::session::OptionToken;
+    use lamynus_addon_abi::session::OptionToken;
     let sources: Vec<_> = curves(e).into_iter().filter(|s| s.closed).collect();
     let refs: Vec<_> = sources.iter().filter_map(|s| CurveRef::of(s)).collect();
     if refs.is_empty() || refs.len() != sources.len() {
@@ -1472,7 +1439,7 @@ fn adjust_seams(e: &Event) -> Reply {
         inner.input = Input::Point { point: handles[i] };
         if let Some(mut item) = seam(&inner).replace.pop() {
             if state["flip"][i] == true
-                && let Some(g) = om9_addon_geom::join::reverse(&item.geo)
+                && let Some(g) = lamynus_addon_geom::join::reverse(&item.geo)
             {
                 item.geo = g;
             }

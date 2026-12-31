@@ -21,7 +21,7 @@ Retained evidence was inspected: `p0-curve-parameters-gates-red.log` records tha
 - Native forms 1 and 2 produce separate direct-candidate and requires-native-map actions. A form-1 action is provenance for the current query, not a global preservation statement.
 - Inputs require finite, strictly increasing domains with finite spans, explicit finite tolerances, and the supported local frame and conversion method. Length and parameter tolerances must be positive. A zero conversion tolerance is retained as API provenance and does not establish exactness.
 - Source requests must lie inside the source domain. Successful mapped and inverse values must lie inside their respective domains. The contract neither wraps closed parameters nor extrapolates them.
-- `validate_mapped_parameter` and `om9_curve_conversion_mapped_parameter` expose a gate for native callers to check a mapping result before passing it to another native mapping or point evaluation. False success flags are rejected before output sentinels are consumed; nonfinite and outside-domain successful outputs also reject. This review confirms the portable gate and tests, not native call ordering.
+- `validate_mapped_parameter` and `lamynus_curve_conversion_mapped_parameter` expose a gate for native callers to check a mapping result before passing it to another native mapping or point evaluation. False success flags are rejected before output sentinels are consumed; nonfinite and outside-domain successful outputs also reject. This review confirms the portable gate and tests, not native call ordering.
 - Observation validation checks mapping status, domains, inverse agreement, all point coordinates, and finite intermediate/native residuals. Chained `hypot` avoids avoidable square-sum overflow. A genuinely nonfinite distance rejects. Raw residuals are diagnostic and can exceed the acceptance tolerance.
 - The query budget of 4096 is checked before allocation or row processing. The aggregate report uses checked reservation, owns copied rows, and returns no partial successful report when a row fails. Its `ConversionReport::uninspected` does not turn sampled agreement into a global map or deviation bound.
 
@@ -40,7 +40,7 @@ The scalar FFI paths do not allocate and contain no input-dependent indexing or 
 The reviewer independently ran the two focused integration targets with an isolated target directory:
 
 ```text
-rtk proxy cargo test --manifest-path H:/FreeCAD-src/Mod/OpenMatrix9/rust/Cargo.toml --target-dir H:/FreeCAD-src/build/curve-parameter-independent-review-target --offline --test curve_conversion --test curve_conversion_ffi
+rtk proxy cargo test --manifest-path H:/FreeCAD-src/Mod/Lamynus/rust/Cargo.toml --target-dir H:/FreeCAD-src/build/curve-parameter-independent-review-target --offline --test curve_conversion --test curve_conversion_ffi
 ```
 
 Result: exit 0; 14 core tests and eight FFI tests passed. The primary Rust target directory was not used by that run. The final formatted sources were then re-read; no additional builds were run for this final review.

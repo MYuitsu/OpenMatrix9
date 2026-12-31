@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore,QtGui,QtWidgets,QtTest
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 # Coin recomputes clipping planes during redraw; preserve the actual view pose/zoom.
 def camera_pose(text):return re.sub(r'  (?:nearDistance|farDistance) [^\n]+\n','',text)
 def same_cameras(cameras):return [camera_pose(c) for c in cameras]==[camera_pose(v.getCamera()) for v in Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor')]
@@ -55,11 +55,11 @@ def run():
     global action,field
     try:
         QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_DontUseNativeDialogs,True)
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CaptureTest');doc.UndoMode=1;settle()
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CaptureTest');doc.UndoMode=1;settle()
         box=doc.addObject('Part::Box','Box');doc.recompute();Gui.Selection.addSelection(box)
         window=Gui.getMainWindow();window.resize(1500,1000);window.show();settle();area=window.findChild(QtWidgets.QMdiArea)
         field=command_input(window)
-        sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==1);area.setActiveSubWindow(sub);settle();command('Zoom_Selected')
+        sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==1);area.setActiveSubWindow(sub);settle();command('Zoom_Selected')
         action=window.findChild(QtGui.QAction,'ViewCaptureToFile');check('original capture action registered',action is not None and action.isEnabled())
         cameras=[v.getCamera() for v in Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor')];undo=doc.UndoCount
         capture();check('menu cancellation writes no image',not list(out.glob('*.png')))
@@ -77,7 +77,7 @@ def run():
         capture(cmd=True);check('CMD cancel preserves saved images',png.is_file() and bmp.is_file() and jpg.is_file())
         result['camera_before']=cameras;result['camera_after']=[v.getCamera() for v in Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor')]
         check('capture preserves camera pose zoom geometry selection and Undo',same_cameras(cameras) and len(doc.Objects)==1 and abs(box.Shape.Volume-1000)<1e-9 and Gui.Selection.getSelection()==[box] and doc.UndoCount==undo)
-        other=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(other);settle();capture(out/'looking-down.png',cmd=True)
+        other=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(other);settle();capture(out/'looking-down.png',cmd=True)
         check('capture follows newly active viewport',not QtGui.QImage(str(out/'looking-down.png')).isNull() and (out/'looking-down.png').read_bytes()!=png.read_bytes())
         area.setActiveSubWindow(sub);settle()
         class Restricted:

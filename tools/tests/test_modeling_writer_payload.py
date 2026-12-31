@@ -43,7 +43,7 @@ class ModelingWriterPayloadTests(unittest.TestCase):
             self.assertEqual(json.loads(writer.request), prepared)
             self.assertLess(len(writer.request.encode()), len(json.dumps(prepared).encode()) * 0.9)
             self.assertEqual(target.read_bytes(), b'owned staged archive')
-            self.assertEqual(list(Path(directory).glob('.om9-*')), [])
+            self.assertEqual(list(Path(directory).glob('.lamynus-*')), [])
 
     def test_failed_writer_preserves_destination_and_cleans_staging(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -52,7 +52,7 @@ class ModelingWriterPayloadTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'native writer refused'):
                 self.module._write_geometry_atomic(Writer(fail=True), self.prepared(), target)
             self.assertEqual(target.read_bytes(), b'previous archive')
-            self.assertEqual(list(Path(directory).glob('.om9-*')), [])
+            self.assertEqual(list(Path(directory).glob('.lamynus-*')), [])
 
 
 if __name__ == '__main__':

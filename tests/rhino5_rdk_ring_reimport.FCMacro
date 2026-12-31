@@ -1,11 +1,11 @@
-"""Actual Rhino 5 SaveAs outputs -> OM9 import -> FCStd save/reopen."""
+"""Actual Rhino 5 SaveAs outputs -> Lamynus import -> FCStd save/reopen."""
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os, json, traceback, hashlib, tempfile
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-report_path = Path(os.environ['OM9_RHINO5_APPLICATION_REPORT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+report_path = Path(os.environ['LAMYNUS_RHINO5_APPLICATION_REPORT'])
 base = report_path.parent.parent
 result = {'checks': [], 'rhino_report': str(report_path), 'cases': [], 'ok': False}
 
@@ -19,8 +19,8 @@ def metrics(objects):
     values = []
     for obj in objects:
         row = dict(name=obj.AcceptanceSourceName, source_uuid=obj.AcceptanceSourceUUID,
-                   host_label=obj.Label, layer=getattr(obj, 'OM9LayerPath', ''),
-                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'OM9Locked', False))
+                   host_label=obj.Label, layer=getattr(obj, 'LamynusLayerPath', ''),
+                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'LamynusLocked', False))
         if hasattr(obj, 'Shape'):
             box = obj.Shape.optimalBoundingBox(False, False)
             row.update(kind='CAD', valid=obj.Shape.isValid(), faces=len(obj.Shape.Faces),
@@ -58,8 +58,8 @@ def import_with_source_identity(path, document):
     # Exercise the same preparation/transaction as import_file. Persist native
     # identity/name only in this test document: generated unique host labels
     # depend on input order and must not replace the actual source name check.
-    import ThreeDm, OpenMatrix9Gui as native
-    with tempfile.TemporaryDirectory(prefix='om9-rhino5-identity-') as staging:
+    import ThreeDm, LamynusGui as native
+    with tempfile.TemporaryDirectory(prefix='lamynus-rhino5-identity-') as staging:
         prepared = ThreeDm._prepare_import(path, staging, 0, 'geometry')
         objects = native.commit3dm(document.Name, prepared)
         if len(objects) != len(prepared):
@@ -73,7 +73,7 @@ def import_with_source_identity(path, document):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm
         proof = json.loads(report_path.read_text(encoding='utf-8'))
         check('Rhino 5 application completed all ten file lifecycles',

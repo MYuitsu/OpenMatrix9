@@ -1,6 +1,6 @@
 # Thứ tự thực thi — đi theo milestone để dễ theo dõi
 
-Ngày: 2026-10-17 · Nguồn số liệu: `MILESTONE_DASHBOARD.md` (sinh từ cây + bằng chứng) và `docs/openmatrix9-progress.json`.
+Ngày: 2026-10-17 · Nguồn số liệu: `MILESTONE_DASHBOARD.md` (sinh từ cây + bằng chứng) và `docs/lamynus-progress.json`.
 
 ## 1. Quy tắc thứ tự (không nhảy cóc)
 
@@ -47,13 +47,13 @@ Tổng: **791 L3** — 38 ✅ / 5 🟡 / 748 ⬜.
 | 1 | ✅ harness `native/occt-rust-proof` + test Rust gọi OCCT (box 400, drilled 349.7345…) | M00-L2-02-L3-01-L4-04 | L3-01 đủ bằng chứng (chờ ký) |
 | 2 | lifetime/threading/error safety: 10k shape, một call/lúc, RSS | M00-L2-02-L3-02 | đóng L3-02 |
 | 3 | numeric invariants: tolerance sweep + `BRepCheck` + volume/area giải tích | M00-L2-02-L3-03 | đóng L3-03 → M00-L2-02 xong |
-| 4 | 7 L3 của B-Rep bridge (handle, topology, transform, fixture, intersection, tessellation, registry) — **tạo `crates/om9-kernel` từ harness** | M01-L2-01-05 | M01 tiến |
+| 4 | 7 L3 của B-Rep bridge (handle, topology, transform, fixture, intersection, tessellation, registry) — **tạo `crates/lamynus-kernel` từ harness** | M01-L2-01-05 | M01 tiến |
 | 5 | GPU viewport 9 L3 (L3-003 lấy mesh từ OCCT) | M01-L2-01-06 | M01 |
 | 6 | 3DM read/write + exchange slices | M01-L2-01-12 / M03 | — |
 
 ## 5. Cách theo dõi
 
-- `MILESTONE_DASHBOARD.md`: trạng thái từng L3 theo bằng chứng (`python tools/om9_milestone_dashboard.py`).
-- `docs/openmatrix9-progress.json`: nhật ký từng phiên (id, bằng chứng, điều chưa chắc, việc kế tiếp).
+- `MILESTONE_DASHBOARD.md`: trạng thái từng L3 theo bằng chứng (`python tools/lamynus_milestone_dashboard.py`).
+- `docs/lamynus-progress.json`: nhật ký từng phiên (id, bằng chứng, điều chưa chắc, việc kế tiếp).
 - `implementation/design/M00/OM9-L2-02/*`: hồ sơ gate OCCT (proof, upgrade gate, offset curve Rust).
 - Bất biến: khi nâng OCCT → chạy `implementation/tools/occt_upgrade_gate.py` trước khi làm bất cứ việc gì khác.

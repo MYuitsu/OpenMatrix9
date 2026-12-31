@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-004](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-004-rectangle.md) · [OM9-CURVE-005](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-005-circle.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-004](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-004-rectangle.md) · [OM9-CURVE-005](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-005-circle.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-CURVE-004 — Rectangle
 
@@ -36,7 +36,7 @@ rectangles. Original command name and icon key remain `Rectangle` and
 ## Source evidence
 
 Matrix 8 Book 1, printed pp.127–128 / PDF pp.137–138, was read on 2026-10-09
-from `OpenMatrix9_Codex_Spec_v1/matrix8_book_1.pdf`. Rectangle begins on PDF137;
+from `Lamynus_Codex_Spec_v1/matrix8_book_1.pdf`. Rectangle begins on PDF137;
 its Rounded options continue on PDF138 before Circle. The source describes
 two opposite corners, a numeric length followed by a corner, Shift square,
 3Point from an edge and opposite side/width, Vertical, Center and Rounded.
@@ -44,7 +44,7 @@ Rounded Arc and Conic have different decomposition; neither is implemented
 by this slice. Exact Matrix defaults for numeric Center dimensions are not
 established by those pages.
 
-## OpenMatrix9 decisions
+## Lamynus decisions
 
 - Start in Corners mode, no fixed Length or Width, sharp corners. Choose
   `3Point`, `Vertical`, `Center` or `Corners` before the first point.
@@ -81,7 +81,7 @@ established by those pages.
 Rust owns mode, dimensions, geometry validation, constraints and session state.
 C++ adapts the resulting five closed polygon coordinates through the typed
 Part API. One root `Part::Feature` contains one valid closed wire with exactly
-four straight edges and `OM9FeatureId=OM9-CURVE-004`. No face/solid is implied.
+four straight edges and `LamynusFeatureId=OM9-CURVE-004`. No face/solid is implied.
 Menu, Curve sidebar and CMD share the handler; the F6 CurveLayout entry uses
 the same command.
 

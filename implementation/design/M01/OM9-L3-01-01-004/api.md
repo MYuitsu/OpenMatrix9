@@ -1,8 +1,8 @@
 # OM9-L3-01-01-004 — Docking Layout Default Restore (typed API)
 
 Owner module `OM9-L2-01-01`. Implementation owner:
-`standalone/crates/om9-app/src/dock_layout.rs` (model) and
-`standalone/crates/om9-app/src/ui.rs` (commands). Reuse decision: **ADAPT**
+`standalone/crates/lamynus-app/src/dock_layout.rs` (model) and
+`standalone/crates/lamynus-app/src/ui.rs` (commands). Reuse decision: **ADAPT**
 `qymcad-shell`'s slot/container idea, **ADD** the versioned default and its
 restore (see `source_crosswalk.json`).
 

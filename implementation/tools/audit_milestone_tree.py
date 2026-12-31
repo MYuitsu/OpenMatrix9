@@ -26,7 +26,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TREE = ROOT / "OM9_Milestones"
+TREE = ROOT / "Lamynus_Milestones"
 REPORT = ROOT / "implementation/design/MILESTONE-TREE-AUDIT.md"
 
 LEVEL_ID = re.compile(r"^OM9-(M\d{2}|Z[A-Z]+)-L([1-4])-(\d{2})(?:-(\d{2}))?(?:-(\d{3}))?$")

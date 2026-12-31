@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix 9 **Transform** menu and Top 11 commands for OM9: Move, Duplicate, Rotate, Rotate 3D,
+//! Matrix 9 **Transform** menu and Top 11 commands for Lamynus: Move, Duplicate, Rotate, Rotate 3D,
 //! Mirror, Scale 3D/2D/1D, Array Polar, Array Linear, Array. Behaviour follows the Matrix /
 //! Rhino command flow (select → base points → preview → Enter), written independently.
 //!
-//! The add-on never touches geometry: it answers with 4×4 matrices; OM9 applies them to the
+//! The add-on never touches geometry: it answers with 4×4 matrices; Lamynus applies them to the
 //! selection (or to copies of it) in one transaction.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     self as s, Event, Input, Interactive, OptionToken, Plane, Reply, TransformOp, Vec3, Want, add,
     cross, dist, dot, fmt, norm, parse_number, scale, sub, unit,
 };
@@ -53,20 +53,43 @@ impl Interactive for Transforms {
         let mut st: State = load(&e.state);
         // Every command starts by making sure something is selected.
         if !st.selected {
-            if e.selection.is_empty() {
+            // Collect Transform menu sources until Enter or right-click.
+            // A preselection at Start is already complete. Top icons such as
+            // Move advance to point input on the first selection update.
+            let collecting = matches!(
+                e.command.as_str(),
+                SCALE3D | SCALE2D | SCALE1D | ROTATE3D | ARRAY_POLAR | ARRAY_LINEAR | ARRAY
+            ) && matches!(e.input, Input::Selection | Input::Option { .. });
+            if e.selection.is_empty() || collecting {
+                // A menu preset or typed option can precede the object picks.
+                let mut options = Vec::new();
+                match e.command.as_str() {
+                    SCALE3D | SCALE2D | SCALE1D | ROTATE3D => {
+                        if let Input::Option { name, value } = &e.input && name == "Copy" {
+                            st.copy = Some(yes(value, st.copy.unwrap_or(false)));
+                        }
+                        options.push(OptionToken::toggle("Copy", st.copy.unwrap_or(false)));
+                    }
+                    ARRAY_POLAR if st.points.is_empty() => {
+                        if matches!(&e.input, Input::Option { name, .. } if name == "Origin") {
+                            st.points.push([0.; 3]);
+                        } else {
+                            options.push(OptionToken::action("Origin"));
+                        }
+                    }
+                    _ => {}
+                }
                 return Ok(Reply::ask(
                     format!("Select objects to {verb}. Press Enter when done"),
                     save(&st),
                 )
+                .with_options(options)
                 .want(Want::Objects)
                 .refuse_if(matches!(e.input, Input::Enter), "Nothing is selected"));
             }
             st.selected = true;
             st.center = Some(selection_center(e));
-            // The selection event only advances to the first real prompt.
-            if !matches!(e.input, Input::Start | Input::Selection | Input::Enter) {
-                // fall through with the input (e.g. a click right after pre-selection)
-            } else {
+            if matches!(e.input, Input::Start | Input::Enter) {
                 return Ok(step_command(e, st, None));
             }
         }
@@ -78,7 +101,7 @@ impl Interactive for Transforms {
 }
 
 #[cfg(feature = "export")]
-om9_addon_abi::export_interactive!(Transforms);
+lamynus_addon_abi::export_interactive!(Transforms);
 
 trait RefuseIf {
     fn refuse_if(self, cond: bool, why: &str) -> Self;
@@ -280,7 +303,7 @@ fn rotate(e: &Event, st: &mut State, input: Option<&Input>, three_d: bool) -> Re
             "Second reference point"
         };
         let mut r = Reply::ask(prompt, save(st))
-            .with_options(vec![OptionToken::toggle("Copy", copy)])
+            .with_options(vec![OptionToken::toggle("Copy", st.copy.unwrap_or(copy))])
             .want(if n == axis_points {
                 Want::Number
             } else {
@@ -356,7 +379,7 @@ fn mirror_cmd(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
             save(st),
         )
         .with_options({
-            let mut o = vec![OptionToken::toggle("Copy", copy)];
+            let mut o = vec![OptionToken::toggle("Copy", st.copy.unwrap_or(copy))];
             if first.is_none() {
                 o.extend([OptionToken::action("XAxis"), OptionToken::action("YAxis")]);
             }
@@ -432,11 +455,12 @@ fn scale_cmd(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
         let prompt = match n {
             0 => "Origin point",
             1 => "Scale factor or first reference point",
+            2 if kind == SCALE1D => "Scale factor or second reference point",
             _ => "Second reference point",
         };
         let mut r = Reply::ask(prompt, save(st))
-            .with_options(vec![OptionToken::toggle("Copy", copy)])
-            .want(if n == 1 { Want::Number } else { Want::Point })
+            .with_options(vec![OptionToken::toggle("Copy", st.copy.unwrap_or(copy))])
+            .want(if n == 1 || (kind == SCALE1D && n == 2) { Want::Number } else { Want::Point })
             .rubber(st.points.first().copied());
         if let (2, Some(h)) = (n, hover) {
             let (o, r1) = (st.points[0], st.points[1]);
@@ -484,8 +508,11 @@ fn scale_cmd(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
                 .unwrap_or_else(|| ask(st, None).refuse("Scale factor must not be 0"))
         }
         Some(Input::Text { text }) => match (parse_number(text), st.points.first().copied()) {
-            (Some(f), Some(o)) if st.points.len() == 1 && f > 0.0 => done(o, f, None)
-                .unwrap_or_else(|| ask(st, None).refuse("Scale factor must not be 0")),
+            (Some(f), Some(o)) if f > 0.0 && (st.points.len() == 1 || kind == SCALE1D) => {
+                let direction = st.points.get(1).map(|p| sub(*p, o));
+                done(o, f, direction)
+                    .unwrap_or_else(|| ask(st, None).refuse("Scale factor must not be 0"))
+            }
             _ => ask(st, None).refuse(format!("Not a scale factor: {text}")),
         },
         Some(Input::Option { name, value }) if name == "Copy" => {
@@ -529,6 +556,9 @@ fn array_polar(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
             } else {
                 Want::Number
             });
+        if st.points.is_empty() {
+            r.options.push(OptionToken::action("Origin"));
+        }
         if let (Some(c), Some(n)) = (st.points.first(), st.count) {
             r.preview_transforms = polar_matrices(e, *c, n, st.angle.unwrap_or(360.0).to_radians());
         }
@@ -556,6 +586,10 @@ fn array_polar(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
     };
     match input {
         None | Some(Input::Hover { .. }) => ask(st),
+        Some(Input::Option { name, .. }) if name == "Origin" && st.points.is_empty() => {
+            st.points.push([0.; 3]);
+            ask(st)
+        }
         Some(Input::Point { point }) if st.points.is_empty() => {
             st.points.push(*point);
             ask(st)
@@ -733,7 +767,7 @@ fn array_rect(e: &Event, st: &mut State, input: Option<&Input>) -> Reply {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::{Selected, apply};
+    use lamynus_addon_abi::session::{Selected, apply};
 
     fn sel() -> Vec<Selected> {
         vec![Selected {
@@ -897,6 +931,22 @@ mod tests {
     }
 
     #[test]
+    fn copy_label_matches_the_current_step_even_without_hover() {
+        let toggle = || Input::Option { name: "Copy".into(), value: None };
+        for command in [SCALE3D, SCALE2D, SCALE1D, ROTATE, ROTATE3D, MIRROR] {
+            let results = run(command, sel(), vec![toggle(), toggle(), Input::Option {
+                name: "Copy".into(), value: Some("Yes".into()),
+            }]);
+            let initial = command == MIRROR;
+            for (reply, yes) in results.iter().zip([initial, !initial, initial, true]) {
+                let token = reply.options.iter().find(|o| o.name == "Copy").unwrap();
+                assert_eq!(token.value.as_deref(), Some(if yes { "Yes" } else { "No" }),
+                    "{command}");
+            }
+        }
+    }
+
+    #[test]
     fn scale_3d_2d_1d() {
         let r = run(SCALE3D, sel(), vec![pt(0.0, 0.0, 0.0), txt("2")]);
         let m = r[2].transform.as_ref().unwrap().matrices[0];
@@ -921,6 +971,16 @@ mod tests {
             close(apply(&m, [1.0, 2.0, 1.0]), [1.0, 5.0, 1.0]),
             "1D along the picked direction"
         );
+        // A typed factor is dimensionless even with a non-unit reference.
+        let r = run(
+            SCALE1D,
+            sel(),
+            vec![pt(1., 1., 0.), pt(1., 4., 0.), txt("0"), txt("2")],
+        );
+        assert_eq!(r[2].want, Want::Number);
+        assert!(r[3].error.is_some() && r[3].transform.is_none());
+        let m = r[4].transform.as_ref().unwrap().matrices[0];
+        assert!(close(apply(&m, [2., 3., 4.]), [2., 5., 4.]));
         let r = run(SCALE3D, sel(), vec![pt(0.0, 0.0, 0.0), txt("0")]);
         assert!(r[2].error.is_some());
     }

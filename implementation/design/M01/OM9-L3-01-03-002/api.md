@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/geometry.rs, crates/om9-archive/src/container.rs`. Reuse decision: **EXTEND the existing GeometryKind with tag/from_tag; EXTEND the container decode error mapping**.
+Implementation owner: `crates/lamynus-core/src/geometry.rs, crates/lamynus-archive/src/container.rs`. Reuse decision: **EXTEND the existing GeometryKind with tag/from_tag; EXTEND the container decode error mapping**.
 
 Oracle — positive: *Sáu loại entity giữ nguyên kind qua serde và qua archive.*
 Negative: *Kind không dựng được phải là Unsupported, không bao giờ hạ cấp âm thầm.*
@@ -24,8 +24,8 @@ impl Document { pub fn geometry_kind(&self, id: ObjectId) -> Result<GeometryKind
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_002 -> 2 passed`
-- `cargo test -p om9-archive --test document_identity_round_trip -> 4 passed`
+- `cargo test -p lamynus-core --test document_graph l3_002 -> 2 passed`
+- `cargo test -p lamynus-archive --test document_identity_round_trip -> 4 passed`
 
 ## 4. Evidence
 

@@ -1,6 +1,6 @@
 # Development release notes — 2026-10-12
 
-[Releases](https://github.com/MYuitsu/OpenMatrix9/releases) · [Tiếng Việt](../../README.vi.md) · [English](../../README.en.md)
+[Releases](https://github.com/MYuitsu/Lamynus/releases) · [Tiếng Việt](../../README.vi.md) · [English](../../README.en.md)
 
 This archive preserves the previous detailed README: command tables, development
 checkpoints, native test counts and limitations. It contains Vietnamese and English
@@ -10,7 +10,7 @@ results belong to the corresponding GitHub Release.
 
 ## Detailed development record
 
-# OpenMatrix9
+# Lamynus
 
 <!-- common-command-mnemonics-20261012:start -->
 2026-10-12: quy tắc gạch chân một ký tự áp dụng qua engine Rust chung cho toàn
@@ -349,7 +349,7 @@ Checked callback publication,foci/History/Rebuild,input sharing/budgets và conv
 *Checkpoint RED lịch sử trước common result Runtime52; xem checkpoint mới phía trên.*
 Task3 common Curve GeometryResult: native witness Runtime50 **RED12/54**,
 actual host exit0,không có fixture exception. Sáu lệnh có geometry/one Undo đúng,
-nhưng thiếu OM9GeometryResult/input snapshots/output CAD master và paired persistence.
+nhưng thiếu LamynusGeometryResult/input snapshots/output CAD master và paired persistence.
 Cohort bridge517/517 giữ riêng;dùng lại solver để bổ sung result và checked publication.
 **RCORE-01 đang triển khai;Task2/3 và mọi yêu cầu gốc giữ nguyên.**
 [Bằng chứng và bước tiếp](../../docs/validation/2026-10-11-rhino-core-curve-result-red.md).
@@ -510,7 +510,7 @@ full Rust808 đạt. Launcher GUI riêng dùng lại SDK; shared App vẫn API12
 DLL native thử nghiệm riêng API19: global28/28, root46/46;
 App602 đạt/2 bỏ qua/0 lỗi trong604 ca,7 disabled. Đã kiểm lỗi lifecycle,
 activation, chuyển thuộc tính lồng và verdict cùng/khác ID bằng RED → GREEN.
-SDK dùng chung vẫn API12; matching OM9 GUI/plugin chưa kiểm chứng.
+SDK dùng chung vẫn API12; matching Lamynus GUI/plugin chưa kiểm chứng.
 **RCORE-01 đang triển khai; toàn bộ yêu cầu gốc giữ nguyên.**
 [Bằng chứng và phần còn mở](../../docs/validation/2026-10-11-rhino-core-isolated-publication.md).
 <!-- rhino-core-isolated-publication-20261011:end -->
@@ -541,7 +541,7 @@ before-commit callback vẫn sửa source/quan sát booking đã đóng.
 <!-- rhino-core-atomic-redo-20261011:start -->
 *Checkpoint lịch sử API9/Runtime18. Phạm vi đã kiểm giữ nguyên; xem hồi quy booking và global finalization mới phía trên.*
 Native giữ Redo thật qua API opt-in và checked rollback nhiều document;
-OM9 Edit dùng lại solver, chuyển sang API này. Runtime18/API9: callback5/5,
+Lamynus Edit dùng lại solver, chuyển sang API này. Runtime18/API9: callback5/5,
 Python23/23; tổng401 checks/13 actual host exits0, full Rust808 đạt.
 Native43/43; App599 đạt/2 bỏ qua/0 lỗi trong601 ca thực thi.
 Bằng chứng này thay trạng thái API/callback còn mở ở checkpoint cũ trong phạm vi
@@ -933,7 +933,7 @@ descriptor chỉ đọc và policy cho inspection/working 3DM. 480 Rust tests;
 
 <!-- rhino-core-extended-input:start -->
 Bổ sung nhập polar/spherical/surveyor, fraction/feet-inch và góc DMS bằng Rust,
-dùng lại bộ dựng hình FreeCAD/OM9 hiện có. Sửa mốc tương đối và Undo của Circle/Sphere.
+dùng lại bộ dựng hình FreeCAD/Lamynus hiện có. Sửa mốc tương đối và Undo của Circle/Sphere.
 **421 Rust tests; 1108 native checks / 21 runs; 49 Python pass,1 skip.**
 P0 toàn bộ còn mở; [phạm vi và bằng chứng](../../docs/validation/2026-10-09-rhino-core-extended-input.md).
 
@@ -967,7 +967,7 @@ các checkpoint bên dưới là bằng chứng riêng của từng phiên bản
 [Tiếng Việt — mục lục và tiến độ theo nhóm](../../README.vi.md) ·
 [English — contents and group progress](../../README.en.md)
 
-![OpenMatrix9 — Open-source Jewelry CAD Workbench](../../Resources/branding/introduction.png)
+![Lamynus — Open-source Jewelry CAD Workbench](../../Resources/branding/introduction.png)
 
 An experimental jewelry CAD workbench for FreeCAD. Rust owns command catalog,
 state and behavior; C++/Qt provides native integration. Unsupported commands
@@ -1005,7 +1005,7 @@ authored catalogs only and cannot restore legacy bitmaps.
 
 ## Ủng hộ phát triển / Donate
 
-Nếu OpenMatrix9 hữu ích với bạn, bạn có thể donate để hỗ trợ phát triển và kiểm
+Nếu Lamynus hữu ích với bạn, bạn có thể donate để hỗ trợ phát triển và kiểm
 thử các chức năng CAD, import/export 3DM và tương thích openNURBS.
 Mọi đóng góp đều tự nguyện. Cảm ơn bạn đã hỗ trợ dự án!
 
@@ -1016,13 +1016,13 @@ Mọi đóng góp đều tự nguyện. Cảm ơn bạn đã hỗ trợ dự án
 
 ## Build và cài đặt
 
-Xem [hướng dẫn build FreeCAD và OpenMatrix9 trên Windows](../../docs/build-windows.md):
+Xem [hướng dẫn build FreeCAD và Lamynus trên Windows](../../docs/build-windows.md):
 
 - **Build cùng FreeCAD từ source**: clone workspace, tích hợp CMake, Pixi, build và chạy.
-- **Build riêng OpenMatrix9**: dùng source/build SDK và dependencies của FreeCAD đã build.
+- **Build riêng Lamynus**: dùng source/build SDK và dependencies của FreeCAD đã build.
 - **Dùng với FreeCAD installer/portable**: yêu cầu ABI/SDK khớp, vị trí `.pyd` và resources, kiểm tra sau cài.
 
-OpenMatrix9 có module native C++/Rust; chỉ clone vào `Mod` chưa đủ.
+Lamynus có module native C++/Rust; chỉ clone vào `Mod` chưa đủ.
 Bản cài FreeCAD thông thường không tự cung cấp SDK để build module này.
 
 <!-- edit-options-validation -->
@@ -1054,7 +1054,7 @@ annotation/custom arrow bị từ chối atomically. Không xác nhận đầy �
 `createBuilderRecord`, `restoreBuilderOutputs` và `matchBuilderAttributes` cung cấp
 durable native record/output và versioned affine-template replay; parameters tồn
 tại sau khi output bị xóa, restore là thao tác tường minh. Match API yêu cầu
-same explicit OM9GemShape và áp toàn bộ supported records atomically. Đây là
+same explicit LamynusGemShape và áp toàn bộ supported records atomically. Đây là
 nền tảng API; original Gem builder solvers, Match styles popup, sliders/handles,
 Styles UI và .mss vẫn chưa có, các original command tương ứng vẫn disabled.
 Rust sở hữu validation/recipe state; C++ là adapter bắt buộc cho FreeCAD document,
@@ -1130,8 +1130,8 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
 | PictureFrame | `ViewBackgroundBitmapPictureFrame` | Đặt ảnh tham chiếu vào không gian làm việc. | 🟢 |
-| RestoreViewports | `ViewRestoreViewports` | Khôi phục bố cục bốn viewport của OM9. | 🟢 |
-| SynchronizeViews | `OthersViewSynchronizeViews` | Đồng bộ các viewport theo quy tắc camera của OM9. | 🟢 |
+| RestoreViewports | `ViewRestoreViewports` | Khôi phục bố cục bốn viewport của Lamynus. | 🟢 |
+| SynchronizeViews | `OthersViewSynchronizeViews` | Đồng bộ các viewport theo quy tắc camera của Lamynus. | 🟢 |
 | Zoom_Dynamic | `ViewZoomZoomDynamic` | Zoom tương tác bằng thao tác kéo chuột. | 🟢 |
 | Zoom_Extents | `ViewZoomZoomExtents` | Zoom để thấy toàn bộ hình học trong viewport. | 🟢 |
 | Zoom_Selected | `ViewZoomZoomSelected` | Zoom tới các đối tượng đang chọn. | 🟢 |
@@ -1317,8 +1317,8 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Extrude Planar Curve Straight | `SolidExtrudePlanarCurveStraight` | Extrude đường kín đồng phẳng theo phương thẳng. | 🔴 |
 | GVDAll Extrude | `SolidGVDAllExtrude` | Extrude theo workflow GVD. | 🔴 |
 | Pipe | `SolidPipe` | Tạo ống theo đường dẫn. | 🔴 |
-| Box Cornerto Corner Height | `SolidBoxCornertoCornerHeight` | Native Box: Corners/Diagonal/3Point/Vertical/Center/Cube, CMD/mouse, preview và persistence. [Phạm vi](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-012-box.md). | 🟢 |
-| Sphere Center Radius | `SolidSphereCenterRadius` | Native Sphere: Center/Diameter, 2/3/4Point/Radius, Vertical, FitPoints, AroundCurve, planar Tangent. [Phạm vi](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-014-sphere.md). | 🟢 |
+| Box Cornerto Corner Height | `SolidBoxCornertoCornerHeight` | Native Box: Corners/Diagonal/3Point/Vertical/Center/Cube, CMD/mouse, preview và persistence. [Phạm vi](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-012-box.md). | 🟢 |
+| Sphere Center Radius | `SolidSphereCenterRadius` | Native Sphere: Center/Diameter, 2/3/4Point/Radius, Vertical, FitPoints, AroundCurve, planar Tangent. [Phạm vi](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-014-sphere.md). | 🟢 |
 | Ellipsoid From Center | `SolidEllipsoidFromCenter` | Tạo ellipsoid từ tâm. | 🔴 |
 | Torus | `SolidTorus` | Tạo khối xuyến. | 🔴 |
 | Cylinder | `SolidCylinder` | Tạo hình trụ. | 🔴 |
@@ -1697,9 +1697,9 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Libraries | `InfoSettingsLibraries` | Quản lý thư viện. | 🔴 |
 | Selection Filter | `InfoSettingsSelectionFilter` | Lọc loại đối tượng được chọn. | 🔴 |
 | Design Report | `InfoSettingsDesignReport` | Tạo báo cáo thiết kế. | 🔴 |
-| Gumball Alignment | `InfoSettingsGumballAlignment` | CPlane/Object/World đã có; [spec mới](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-021-gumball-alignment.md) yêu cầu frame đồng bộ bốn view, chưa triển khai. | 🟡 |
-| Relocate Gumball | `InfoSettingsRelocateGumball` | Đổi pivot bằng CMD/Ctrl đã có; [spec mới](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-022-relocate-gumball.md) yêu cầu Relocate/preview đồng bộ bốn view, chưa triển khai. | 🟡 |
-| Gumball ON | `InfoSettingsGumballON` | Command On/Off và core MSR đã có; [spec theo ảnh/PDF](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-020-gumball.md) yêu cầu hiện cả bốn view và sửa Scale/Plane/Menu. Bản visual hiện chỉ 1/4 overlays. | 🟡 |
+| Gumball Alignment | `InfoSettingsGumballAlignment` | CPlane/Object/World đã có; [spec mới](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-021-gumball-alignment.md) yêu cầu frame đồng bộ bốn view, chưa triển khai. | 🟡 |
+| Relocate Gumball | `InfoSettingsRelocateGumball` | Đổi pivot bằng CMD/Ctrl đã có; [spec mới](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-022-relocate-gumball.md) yêu cầu Relocate/preview đồng bộ bốn view, chưa triển khai. | 🟡 |
+| Gumball ON | `InfoSettingsGumballON` | Command On/Off và core MSR đã có; [spec theo ảnh/PDF](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-020-gumball.md) yêu cầu hiện cả bốn view và sửa Scale/Plane/Menu. Bản visual hiện chỉ 1/4 overlays. | 🟡 |
 | Smart Targets Gumball ON | `InfoSettingsSmartTargetsGumballON` | Bật gizmo cho Smart Targets. | 🔴 |
 | Rhino Smart Track ON | `RhinoSmartTrackON` | Bật tracking thông minh theo catalog. | 🔴 |
 | Rhino History ON | `RhinoHistoryON` | [History policy](../../docs/features/history-native-contract.md): Record/Update/Lock/warning trên Join/Surface/Builder; Cage bindings cập nhật độc lập Record/Update. [Reusable validation](../../docs/validation/2026-10-09-reusable-builder-cage.md). | 🟢 |
@@ -1718,7 +1718,7 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 |---|---|---|---|
 | Import3dm | `FileImport3dm` | Nhập geometry 3DM hoặc giữ snapshot nguồn trong FCStd. | 🟡 |
 | Export3dm | `FileExport3dm` | Xuất geometry được chọn thành archive Rhino5; chưa full preservation. | 🟡 |
-| F6 | `F6` | Mở context menu độc lập của OM9 theo selection. | 🟢 |
+| F6 | `F6` | Mở context menu độc lập của Lamynus theo selection. | 🟢 |
 
 `Custom` và `Reset` là nhóm điều khiển sidebar, không phải nhóm lệnh tạo CAD;
 không được tính thành một lệnh hình học hoàn thành. Danh sách không liệt kê lại
@@ -1801,11 +1801,11 @@ Phạm vi và kiểm chứng bản gộp: [báo cáo modeling exchange](../../do
 |PolyEdge: chia sẻ và kiểm tra tham số|Dùng chung target native; giữ closure và lifetime; giới hạn công việc giữa các root; kiểm tra domain edge/proxy trên Brep box.|✅|
 |PolyEdge: kiểm tra trim cong|Kiểm tra đầu cuối và15 điểm nội miền bằng phép chiếu vật lý rồi đo lại native; thêm seam khép kín và tham số Arc/type2. Giữ riêng giới hạn phép đo.|✅|
 |CurveOnSurface: xuất profile không có C3|30 profile UV Line/Arc/Nurbs/Polyline/PolyCurve trên Nurbs/Plane/Rev/Sum/Extrusion qua API và Open/SaveAs Rhino5; nhập ngược đúng trường native; placement, Undo/Redo, copy/xóa và FCStd đã test.|✅|
-|CurveOnSurface: UV lồng nhau đã kiểm chứng|6 mẫu Line trên UV NURBS 2D bilinear, không rational, hình chữ nhật trong miền: Rhino5 API giữ đủ dữ liệu, nhập ngược đúng trường native; OM9 xuất V5, di chuyển, copy/xóa, Undo/Redo và FCStd đã test; 12 file OM9 xuất qua Open/SaveAs Rhino5, nhập ngược đúng dữ liệu native.|✅|
-|CurveOnSurface: UV shear/rational/bậc cao đã kiểm chứng|90 mẫu UV single-span2x2 không rational/rational dương và4x4 không rational, CV trong miền; 5 kiểu curve con qua API Rhino5 và nhập ngược đủ trường native. OM9 V5/lifecycle đã test; Open/SaveAs180 file OM9 xuất và nhập ngược1.081 kiểm tra đạt.|✅|
+|CurveOnSurface: UV lồng nhau đã kiểm chứng|6 mẫu Line trên UV NURBS 2D bilinear, không rational, hình chữ nhật trong miền: Rhino5 API giữ đủ dữ liệu, nhập ngược đúng trường native; Lamynus xuất V5, di chuyển, copy/xóa, Undo/Redo và FCStd đã test; 12 file Lamynus xuất qua Open/SaveAs Rhino5, nhập ngược đúng dữ liệu native.|✅|
+|CurveOnSurface: UV shear/rational/bậc cao đã kiểm chứng|90 mẫu UV single-span2x2 không rational/rational dương và4x4 không rational, CV trong miền; 5 kiểu curve con qua API Rhino5 và nhập ngược đủ trường native. Lamynus V5/lifecycle đã test; Open/SaveAs180 file Lamynus xuất và nhập ngược1.081 kiểm tra đạt.|✅|
 |CurveOnSurface: UV lồng nhau tổng quát|Còn rational bicubic, bậc/span khác, UV đảo chiều, lồng sâu và các kiểu con khác; các trường chưa được kiểm chứng vẫn bị chặn khi xuất V5.|⬜|
 |Dữ liệu plugin do Rhino5 SaveAs thêm|Giữ đủ archive trong FCStd; chặn xuất chọn lọc khi chưa biết đủ dependency của bảng plugin. Chưa có adapter đầy đủ.|⬜|
-|CurveOnSurface: bảo vệ dữ liệu C3|Rhino5 thực tế bỏ đối tượng có m_c3 trong ba mẫu khớp hình học; OM9 giữ nguồn và từ chối xuất trước khi thay file đích.|✅|
+|CurveOnSurface: bảo vệ dữ liệu C3|Rhino5 thực tế bỏ đối tượng có m_c3 trong ba mẫu khớp hình học; Lamynus giữ nguồn và từ chối xuất trước khi thay file đích.|✅|
 |CurveOnSurface đầy đủ|Còn edit/display, giải quyết/remap tham chiếu, các mapping UV/type, export và kiểm chứng trên Rhino5.|⬜|
 |Full openNURBS|Còn references/UV, multi-shell, annotation, geometry, resources/document/version và integration. [Danh sách còn thiếu](../../docs/validation/2026-10-07-full-opennurbs-gap-audit.md).|⬜|
 
@@ -1815,7 +1815,7 @@ Kiểm tra: native35/35, GUI1910/1910, nhẫn894/894; Rhino5 10/10 vòng mở/l�
 
 Full regression trước đó: FreeCAD1901/1901; native30/30. Rust không đổi, giữ bằng chứng75/75. [Bằng chứng và giới hạn](../../docs/validation/2026-10-07-trim-domain-correspondence.md).
 
-Payload archive/Hatch được plugin lưu trong FCStd, không cần bản sửa core `PropertyFileIncluded`. Project cũ được chuyển có kiểm tra hash và hỗ trợ Undo/Redo; xem [kiểm chứng trên core gốc](../../docs/validation/2026-10-08-plugin-payload-storage.md). Binary OM9 vẫn phải khớp SDK/ABI của bản FreeCAD đang dùng; xem [hướng dẫn build](../../docs/build-windows.md).
+Payload archive/Hatch được plugin lưu trong FCStd, không cần bản sửa core `PropertyFileIncluded`. Project cũ được chuyển có kiểm tra hash và hỗ trợ Undo/Redo; xem [kiểm chứng trên core gốc](../../docs/validation/2026-10-08-plugin-payload-storage.md). Binary Lamynus vẫn phải khớp SDK/ABI của bản FreeCAD đang dùng; xem [hướng dẫn build](../../docs/build-windows.md).
 
 Giao diện trường số Hatch loop qua104 kiểm tra, thao tác hàng CV/knot/point/segment qua103; full regression1479/1479. Còn tạo/đổi kiểu native và rationality, surface/reference/plugin, pattern/render và Rhino5 thực tế. [Phạm vi và bằng chứng](../../docs/validation/2026-10-07-3dm-hatch-loop-rows.md).
 
@@ -1843,7 +1843,7 @@ Refit, Sweep2 G1/G2, Add Slash và Loft tangent matching đã có native geometr
 
 [Hướng dẫn và bảng tra Rhino 5](../../ref/rhino5/README.md) ánh xạ tài liệu gốc,
 Command Help và các bước kiểm chứng sang 12 chương
-[00-rhino-core](../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md).
+[00-rhino-core](../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md).
 Đọc nguồn theo phần chức năng trước khi triển khai và chạy fixture trước khi
 xác nhận tương đương. Đây là ngoại lệ cho tài liệu Rhino 5 được người dùng
 cho phép; code decompile, tài nguyên và tài liệu Matrix vẫn ở kho riêng.
@@ -1883,25 +1883,25 @@ frames và host old-Redo rollback còn mở; chưa claim full original-host pari
 Preserved from public main at commit `fc9fb83f5d5db5c1b55fb35d7790e58c24f5ac36`. Version and host limitations
 below belong to that historical checkpoint.
 
-# OpenMatrix9
+# Lamynus
 
-<!-- om9-install-entry:start -->
+<!-- lamynus-install-entry:start -->
 **Jewelry CAD for FreeCAD · Windows x64**
 
 ### Cài đặt nhanh / Install in 3 steps
 
 1. Cài **[FreeCAD 1.1.4 chính thức](https://github.com/FreeCAD/FreeCAD/releases/tag/1.1.4)** / Install official FreeCAD 1.1.4 and open it once.
-2. Mở **[trang Releases](https://github.com/MYuitsu/OpenMatrix9/releases)**. Trong bản **0.3.4-202610120606**, mở mục **Assets** và tải **OpenMatrix9-0.3.4-202610120606-SetupLauncher-Windows-x64.zip**. / Open Releases, expand Assets and download the SetupLauncher ZIP for this version.
-3. Giải nén ZIP SetupLauncher vào một thư mục rồi bấm **Start-OM9.cmd**: launcher cài OM9, tạo icon **OpenMatrix9** trên Desktop và mở workbench. / Extract the SetupLauncher ZIP, run Start-OM9.cmd, then use the Desktop icon afterwards.
+2. Mở **[trang Releases](https://github.com/MYuitsu/Lamynus/releases)**. Trong bản **0.3.4-202610120606**, mở mục **Assets** và tải **Lamynus-0.3.4-202610120606-SetupLauncher-Windows-x64.zip**. / Open Releases, expand Assets and download the SetupLauncher ZIP for this version.
+3. Giải nén ZIP SetupLauncher vào một thư mục rồi bấm **Start-Lamynus.cmd**: launcher cài Lamynus, tạo icon **Lamynus** trên Desktop và mở workbench. / Extract the SetupLauncher ZIP, run Start-Lamynus.cmd, then use the Desktop icon afterwards.
 
-Giữ thư mục **OpenMatrix9**, **launcher-manifest.json** và các file **Start-OM9** cùng nhau sau khi giải nén gói SetupLauncher. Kiểm tra hai ZIP bằng **SHA256SUMS.txt** trong cùng release. Không cần Rust, Visual Studio hay quyền Administrator để dùng OM9. / Keep the bundled OpenMatrix9 folder, manifest and Start-OM9 files together.
+Giữ thư mục **Lamynus**, **launcher-manifest.json** và các file **Start-Lamynus** cùng nhau sau khi giải nén gói SetupLauncher. Kiểm tra hai ZIP bằng **SHA256SUMS.txt** trong cùng release. Không cần Rust, Visual Studio hay quyền Administrator để dùng Lamynus. / Keep the bundled Lamynus folder, manifest and Start-Lamynus files together.
 
 **Kiểm thử và build:** Gumball đã đạt **30 ca / 955 kiểm tra trên máy** với FreeCAD stock. Theo yêu cầu ngày 12/10/2026, GitHub Actions chỉ build và đóng gói; CI không chạy lại bộ test. Gói tải xuống ghi rõ commit, SHA256 và `tests_executed: false`. [Bằng chứng và quy trình](../../docs/validation/2026-10-12-gumball-main-release.md).
 
 **Bản phát hành:** Releases cung cấp ZIP SetupLauncher để cài tự động, ZIP plugin để cài thủ công và **SHA256SUMS.txt**. Các bản thử được ghi **Pre-release**. Artifact trong Actions dành cho kiểm tra build; tải bản cài đặt ở Releases.
 
 [Hướng dẫn tiếng Việt](../../INSTALL.vi.md) · [English install guide](../../INSTALL.en.md) · [Tiến độ](../../README.vi.md) · [Build from source](../../docs/build-windows.md)
-<!-- om9-install-entry:end -->
+<!-- lamynus-install-entry:end -->
 
 <!-- rhino-core-host-parameter-dependency:start -->
 Đã nghiệm thu fixture T10 cho điểm phụ thuộc Circle/Line: dùng map openNURBS/OCCT
@@ -1974,7 +1974,7 @@ descriptor chỉ đọc và policy cho inspection/working 3DM. 480 Rust tests;
 
 <!-- rhino-core-extended-input:start -->
 Bổ sung nhập polar/spherical/surveyor, fraction/feet-inch và góc DMS bằng Rust,
-dùng lại bộ dựng hình FreeCAD/OM9 hiện có. Sửa mốc tương đối và Undo của Circle/Sphere.
+dùng lại bộ dựng hình FreeCAD/Lamynus hiện có. Sửa mốc tương đối và Undo của Circle/Sphere.
 **421 Rust tests; 1108 native checks / 21 runs; 49 Python pass,1 skip.**
 P0 toàn bộ còn mở; [phạm vi và bằng chứng](../../docs/validation/2026-10-09-rhino-core-extended-input.md).
 
@@ -2008,7 +2008,7 @@ các checkpoint bên dưới là bằng chứng riêng của từng phiên bản
 [Tiếng Việt — mục lục và tiến độ theo nhóm](../../README.vi.md) ·
 [English — contents and group progress](../../README.en.md)
 
-![OpenMatrix9 — Open-source Jewelry CAD Workbench](../../Resources/branding/introduction.png)
+![Lamynus — Open-source Jewelry CAD Workbench](../../Resources/branding/introduction.png)
 
 An experimental jewelry CAD workbench for FreeCAD. Rust owns command catalog,
 state and behavior; C++/Qt provides native integration. Unsupported commands
@@ -2046,7 +2046,7 @@ authored catalogs only and cannot restore legacy bitmaps.
 
 ## Ủng hộ phát triển / Donate
 
-Nếu OpenMatrix9 hữu ích với bạn, bạn có thể donate để hỗ trợ phát triển và kiểm
+Nếu Lamynus hữu ích với bạn, bạn có thể donate để hỗ trợ phát triển và kiểm
 thử các chức năng CAD, import/export 3DM và tương thích openNURBS.
 Mọi đóng góp đều tự nguyện. Cảm ơn bạn đã hỗ trợ dự án!
 
@@ -2057,13 +2057,13 @@ Mọi đóng góp đều tự nguyện. Cảm ơn bạn đã hỗ trợ dự án
 
 ## Build và cài đặt
 
-Xem [hướng dẫn build FreeCAD và OpenMatrix9 trên Windows](../../docs/build-windows.md):
+Xem [hướng dẫn build FreeCAD và Lamynus trên Windows](../../docs/build-windows.md):
 
 - **Build cùng FreeCAD từ source**: clone workspace, tích hợp CMake, Pixi, build và chạy.
-- **Build riêng OpenMatrix9**: dùng source/build SDK và dependencies của FreeCAD đã build.
+- **Build riêng Lamynus**: dùng source/build SDK và dependencies của FreeCAD đã build.
 - **Dùng với FreeCAD installer/portable**: yêu cầu ABI/SDK khớp, vị trí `.pyd` và resources, kiểm tra sau cài.
 
-OpenMatrix9 có module native C++/Rust; chỉ clone vào `Mod` chưa đủ.
+Lamynus có module native C++/Rust; chỉ clone vào `Mod` chưa đủ.
 Bản cài FreeCAD thông thường không tự cung cấp SDK để build module này.
 
 <!-- edit-options-validation -->
@@ -2095,7 +2095,7 @@ annotation/custom arrow bị từ chối atomically. Không xác nhận đầy �
 `createBuilderRecord`, `restoreBuilderOutputs` và `matchBuilderAttributes` cung cấp
 durable native record/output và versioned affine-template replay; parameters tồn
 tại sau khi output bị xóa, restore là thao tác tường minh. Match API yêu cầu
-same explicit OM9GemShape và áp toàn bộ supported records atomically. Đây là
+same explicit LamynusGemShape và áp toàn bộ supported records atomically. Đây là
 nền tảng API; original Gem builder solvers, Match styles popup, sliders/handles,
 Styles UI và .mss vẫn chưa có, các original command tương ứng vẫn disabled.
 Rust sở hữu validation/recipe state; C++ là adapter bắt buộc cho FreeCAD document,
@@ -2171,8 +2171,8 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Tên lệnh / mục menu | Mã catalog | Ý nghĩa | Trạng thái |
 |---|---|---|---|
 | PictureFrame | `ViewBackgroundBitmapPictureFrame` | Đặt ảnh tham chiếu vào không gian làm việc. | 🟢 |
-| RestoreViewports | `ViewRestoreViewports` | Khôi phục bố cục bốn viewport của OM9. | 🟢 |
-| SynchronizeViews | `OthersViewSynchronizeViews` | Đồng bộ các viewport theo quy tắc camera của OM9. | 🟢 |
+| RestoreViewports | `ViewRestoreViewports` | Khôi phục bố cục bốn viewport của Lamynus. | 🟢 |
+| SynchronizeViews | `OthersViewSynchronizeViews` | Đồng bộ các viewport theo quy tắc camera của Lamynus. | 🟢 |
 | Zoom_Dynamic | `ViewZoomZoomDynamic` | Zoom tương tác bằng thao tác kéo chuột. | 🟢 |
 | Zoom_Extents | `ViewZoomZoomExtents` | Zoom để thấy toàn bộ hình học trong viewport. | 🟢 |
 | Zoom_Selected | `ViewZoomZoomSelected` | Zoom tới các đối tượng đang chọn. | 🟢 |
@@ -2358,8 +2358,8 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 | Extrude Planar Curve Straight | `SolidExtrudePlanarCurveStraight` | Extrude đường kín đồng phẳng theo phương thẳng. | 🔴 |
 | GVDAll Extrude | `SolidGVDAllExtrude` | Extrude theo workflow GVD. | 🔴 |
 | Pipe | `SolidPipe` | Tạo ống theo đường dẫn. | 🔴 |
-| Box Cornerto Corner Height | `SolidBoxCornertoCornerHeight` | Native Box: Corners/Diagonal/3Point/Vertical/Center/Cube, CMD/mouse, preview và persistence. [Phạm vi](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-012-box.md). | 🟢 |
-| Sphere Center Radius | `SolidSphereCenterRadius` | Native Sphere: Center/Diameter, 2/3/4Point/Radius, Vertical, FitPoints, AroundCurve, planar Tangent. [Phạm vi](../../OpenMatrix9_Codex_Spec_v1/specs/04-solid/om9-solid-014-sphere.md). | 🟢 |
+| Box Cornerto Corner Height | `SolidBoxCornertoCornerHeight` | Native Box: Corners/Diagonal/3Point/Vertical/Center/Cube, CMD/mouse, preview và persistence. [Phạm vi](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-012-box.md). | 🟢 |
+| Sphere Center Radius | `SolidSphereCenterRadius` | Native Sphere: Center/Diameter, 2/3/4Point/Radius, Vertical, FitPoints, AroundCurve, planar Tangent. [Phạm vi](../../Lamynus_Codex_Spec_v1/specs/04-solid/lamynus-solid-014-sphere.md). | 🟢 |
 | Ellipsoid From Center | `SolidEllipsoidFromCenter` | Tạo ellipsoid từ tâm. | 🔴 |
 | Torus | `SolidTorus` | Tạo khối xuyến. | 🔴 |
 | Cylinder | `SolidCylinder` | Tạo hình trụ. | 🔴 |
@@ -2759,7 +2759,7 @@ Mục xuất hiện trong nhiều nhóm có thể lặp lại, cùng mã luôn c
 |---|---|---|---|
 | Import3dm | `FileImport3dm` | Nhập geometry 3DM hoặc giữ snapshot nguồn trong FCStd. | 🟡 |
 | Export3dm | `FileExport3dm` | Xuất geometry được chọn thành archive Rhino5; chưa full preservation. | 🟡 |
-| F6 | `F6` | Mở context menu độc lập của OM9 theo selection. | 🟢 |
+| F6 | `F6` | Mở context menu độc lập của Lamynus theo selection. | 🟢 |
 
 `Custom` và `Reset` là nhóm điều khiển sidebar, không phải nhóm lệnh tạo CAD;
 không được tính thành một lệnh hình học hoàn thành. Danh sách không liệt kê lại
@@ -2842,11 +2842,11 @@ Phạm vi và kiểm chứng bản gộp: [báo cáo modeling exchange](../../do
 |PolyEdge: chia sẻ và kiểm tra tham số|Dùng chung target native; giữ closure và lifetime; giới hạn công việc giữa các root; kiểm tra domain edge/proxy trên Brep box.|✅|
 |PolyEdge: kiểm tra trim cong|Kiểm tra đầu cuối và15 điểm nội miền bằng phép chiếu vật lý rồi đo lại native; thêm seam khép kín và tham số Arc/type2. Giữ riêng giới hạn phép đo.|✅|
 |CurveOnSurface: xuất profile không có C3|30 profile UV Line/Arc/Nurbs/Polyline/PolyCurve trên Nurbs/Plane/Rev/Sum/Extrusion qua API và Open/SaveAs Rhino5; nhập ngược đúng trường native; placement, Undo/Redo, copy/xóa và FCStd đã test.|✅|
-|CurveOnSurface: UV lồng nhau đã kiểm chứng|6 mẫu Line trên UV NURBS 2D bilinear, không rational, hình chữ nhật trong miền: Rhino5 API giữ đủ dữ liệu, nhập ngược đúng trường native; OM9 xuất V5, di chuyển, copy/xóa, Undo/Redo và FCStd đã test; 12 file OM9 xuất qua Open/SaveAs Rhino5, nhập ngược đúng dữ liệu native.|✅|
-|CurveOnSurface: UV shear/rational/bậc cao đã kiểm chứng|90 mẫu UV single-span2x2 không rational/rational dương và4x4 không rational, CV trong miền; 5 kiểu curve con qua API Rhino5 và nhập ngược đủ trường native. OM9 V5/lifecycle đã test; Open/SaveAs180 file OM9 xuất và nhập ngược1.081 kiểm tra đạt.|✅|
+|CurveOnSurface: UV lồng nhau đã kiểm chứng|6 mẫu Line trên UV NURBS 2D bilinear, không rational, hình chữ nhật trong miền: Rhino5 API giữ đủ dữ liệu, nhập ngược đúng trường native; Lamynus xuất V5, di chuyển, copy/xóa, Undo/Redo và FCStd đã test; 12 file Lamynus xuất qua Open/SaveAs Rhino5, nhập ngược đúng dữ liệu native.|✅|
+|CurveOnSurface: UV shear/rational/bậc cao đã kiểm chứng|90 mẫu UV single-span2x2 không rational/rational dương và4x4 không rational, CV trong miền; 5 kiểu curve con qua API Rhino5 và nhập ngược đủ trường native. Lamynus V5/lifecycle đã test; Open/SaveAs180 file Lamynus xuất và nhập ngược1.081 kiểm tra đạt.|✅|
 |CurveOnSurface: UV lồng nhau tổng quát|Còn rational bicubic, bậc/span khác, UV đảo chiều, lồng sâu và các kiểu con khác; các trường chưa được kiểm chứng vẫn bị chặn khi xuất V5.|⬜|
 |Dữ liệu plugin do Rhino5 SaveAs thêm|Giữ đủ archive trong FCStd; chặn xuất chọn lọc khi chưa biết đủ dependency của bảng plugin. Chưa có adapter đầy đủ.|⬜|
-|CurveOnSurface: bảo vệ dữ liệu C3|Rhino5 thực tế bỏ đối tượng có m_c3 trong ba mẫu khớp hình học; OM9 giữ nguồn và từ chối xuất trước khi thay file đích.|✅|
+|CurveOnSurface: bảo vệ dữ liệu C3|Rhino5 thực tế bỏ đối tượng có m_c3 trong ba mẫu khớp hình học; Lamynus giữ nguồn và từ chối xuất trước khi thay file đích.|✅|
 |CurveOnSurface đầy đủ|Còn edit/display, giải quyết/remap tham chiếu, các mapping UV/type, export và kiểm chứng trên Rhino5.|⬜|
 |Full openNURBS|Còn references/UV, multi-shell, annotation, geometry, resources/document/version và integration. [Danh sách còn thiếu](../../docs/validation/2026-10-07-full-opennurbs-gap-audit.md).|⬜|
 
@@ -2856,7 +2856,7 @@ Kiểm tra: native35/35, GUI1910/1910, nhẫn894/894; Rhino5 10/10 vòng mở/l�
 
 Full regression trước đó: FreeCAD1901/1901; native30/30. Rust không đổi, giữ bằng chứng75/75. [Bằng chứng và giới hạn](../../docs/validation/2026-10-07-trim-domain-correspondence.md).
 
-Payload archive/Hatch được plugin lưu trong FCStd, không cần bản sửa core `PropertyFileIncluded`. Project cũ được chuyển có kiểm tra hash và hỗ trợ Undo/Redo; xem [kiểm chứng trên core gốc](../../docs/validation/2026-10-08-plugin-payload-storage.md). Binary OM9 vẫn phải khớp SDK/ABI của bản FreeCAD đang dùng; xem [hướng dẫn build](../../docs/build-windows.md).
+Payload archive/Hatch được plugin lưu trong FCStd, không cần bản sửa core `PropertyFileIncluded`. Project cũ được chuyển có kiểm tra hash và hỗ trợ Undo/Redo; xem [kiểm chứng trên core gốc](../../docs/validation/2026-10-08-plugin-payload-storage.md). Binary Lamynus vẫn phải khớp SDK/ABI của bản FreeCAD đang dùng; xem [hướng dẫn build](../../docs/build-windows.md).
 
 Giao diện trường số Hatch loop qua104 kiểm tra, thao tác hàng CV/knot/point/segment qua103; full regression1479/1479. Còn tạo/đổi kiểu native và rationality, surface/reference/plugin, pattern/render và Rhino5 thực tế. [Phạm vi và bằng chứng](../../docs/validation/2026-10-07-3dm-hatch-loop-rows.md).
 
@@ -2884,7 +2884,7 @@ Refit, Sweep2 G1/G2, Add Slash và Loft tangent matching đã có native geometr
 
 [Hướng dẫn và bảng tra Rhino 5](../../ref/rhino5/README.md) ánh xạ tài liệu gốc,
 Command Help và các bước kiểm chứng sang 12 chương
-[00-rhino-core](../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md).
+[00-rhino-core](../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md).
 Đọc nguồn theo phần chức năng trước khi triển khai và chạy fixture trước khi
 xác nhận tương đương. Đây là ngoại lệ cho tài liệu Rhino 5 được người dùng
 cho phép; code decompile, tài nguyên và tài liệu Matrix vẫn ở kho riêng.
@@ -2910,8 +2910,8 @@ owners, Mesh edge/vertex/light/camera frames và host old-Redo rollback còn m�
 
 <!-- gumball-core-completion-20261012:start -->
 2026-10-12: OM9-INFO-020/021/022 `implemented` / `validated_supported_slice`;
-`approved_scope_complete=true` for the approved OM9 core scope. Exact30 native
+`approved_scope_complete=true` for the approved Lamynus core scope. Exact30 native
 processes / 955 checks passed against one plugin/host.
-Approved OM9 core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native OM9 Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. Check the exact candidate commit's GitHub Actions run for its stock-host validation result.
+Approved Lamynus core scope completed against the exact30 native suite: native primitive dimensions/expressions, standard FreeCAD Link/Scale with native Lamynus Compound-derived helpers preserving admitted definitions/dependencies/subelements/Body trees and presentation across Undo/Redo/FCStd, bounded native input settling before fresh gestures after Undo with unchanged history and callback cancellation, actual Mesh Ctrl+Shift component picking, typed document Camera/Light physical frames, shared four-view Relocate and process-local cache. Native host limits and unsupported graph/frame cases remain explicit. Clayoo/SmartTargets, Rhino internal roll, full original-host parity, full Render and live host camera widgets are excluded. Check the exact candidate commit's GitHub Actions run for its stock-host validation result.
 [Final native evidence](../../docs/validation/2026-10-12-gumball-core-completion.md).
 <!-- gumball-core-completion-20261012:end -->

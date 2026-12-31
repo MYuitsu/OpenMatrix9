@@ -6,7 +6,7 @@
 #include <QJsonDocument>
 #include <memory>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool b,const char* m){if(!b)throw std::runtime_error(m);}
 static void graphProof(const ArchiveInventory& archive,const QJsonObject& row){
     auto key=row["source_uuid"].toString();require(archive.nativeReferences&&archive.nativeReferences->graphs.contains(key),"Linked graph exposed with lifetime ownership");
@@ -58,7 +58,7 @@ static int lifetimeCases(QDir dir){int count=0;for(auto name:{"curve-child-1-rev
     auto root=ON_CurveOnSurface::Cast(graph->geometry.at(graph->rootUuid).get());auto ref=ON_PolyEdgeCurve::Cast(root->m_c3);require(ref,"Linked lifetime reference");auto before=ref->PointAt(ref->Domain().Mid());archive={};
     require(!source.expired()&&root->IsValid()&&before.DistanceTo(ref->PointAt(ref->Domain().Mid()))<1e-12,"Graph owns targets after inventory/source handles are released");graph.reset();require(source.expired(),"Graph source ownership released without dangling external model handle");++count;
 }return count;}
-int main(){try{ON::Begin();QDir dir(QStringLiteral(OM9_REFERENCE_EVIDENCE_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");QJsonArray cases;
+int main(){try{ON::Begin();QDir dir(QStringLiteral(LAMYNUS_REFERENCE_EVIDENCE_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");QJsonArray cases;
     for(int child=0;child<2;++child)for(bool reversed:{false,true}){
         ONX_Model model;ON_Layer layer;layer.SetName(L"Reference owner");model.AddModelComponent(layer);
         auto target=new ON_LineCurve(ON_3dPoint(0,0,0),ON_3dPoint(1,1,child==0?0:1));target->SetDomain(11,23);if(child==0)target->ChangeDimension(2);

@@ -76,11 +76,11 @@ def analyze(folder, allow_incomplete=False):
     outside = collections.defaultdict(list)
     command_index = None
     for line in trace.with_suffix(".stderr.txt").read_text(errors="replace").splitlines():
-        if line.startswith("OM9_SPHERE_PROFILE begin"):
+        if line.startswith("LAMYNUS_SPHERE_PROFILE begin"):
             command_index = int(re.search(r"index=(\d+)", line)[1])
-        elif line.startswith("OM9_SPHERE_PROFILE end"):
+        elif line.startswith("LAMYNUS_SPHERE_PROFILE end"):
             command_index = None
-        elif line.startswith("OM9_COMMIT_PROFILE"):
+        elif line.startswith("LAMYNUS_COMMIT_PROFILE"):
             for name, value in re.findall(r"\b(\w+_ms)=([\d.]+)", line):
                 value = float(value)
                 phases[name].append(value)

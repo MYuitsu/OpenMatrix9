@@ -1,4 +1,0 @@
-interface:
-  display_name: "OM9 · Dây chuyền và chuỗi"
-  short_description: "Chia bước mắt xích, dây xoắn, chuỗi hạt và kiềng cổ"
-  default_prompt: "Dùng $openmatrix9-chains để tính số mắt theo chiều dài đã trừ khóa và kiểm mẫu hai mắt đan nhau."

@@ -6,7 +6,7 @@
 namespace App { class Document; }
 namespace Gui { class View3DInventor; }
 class QMenu;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Native adapter: view/document lifetime and Coin grid rendering stay in C++.
 // Rust owns validated frames, history and named-plane identities.
 Base::Placement constructionPlane(Gui::View3DInventor*, const Base::Placement& fallback);

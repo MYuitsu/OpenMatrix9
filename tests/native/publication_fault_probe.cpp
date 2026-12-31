@@ -161,6 +161,6 @@ PyMethodDef methods[]={{"arm",arm,METH_VARARGS,nullptr},{"counts",counts,METH_NO
     {"status",status,METH_NOARGS,nullptr},{"clear",disarm,METH_NOARGS,nullptr},
     {"referrers",referrers,METH_NOARGS,nullptr},{"normalized_brep",normalizedBrep,METH_O,nullptr},
     {"solver_fingerprint",solverFingerprint,METH_O,nullptr},{"mutate_output",mutateOutput,METH_VARARGS,nullptr},{nullptr,nullptr,0,nullptr}};
-PyModuleDef module={PyModuleDef_HEAD_INIT,"OM9PublicationFault",nullptr,-1,methods};
+PyModuleDef module={PyModuleDef_HEAD_INIT,"LamynusPublicationFault",nullptr,-1,methods};
 }
-PyMODINIT_FUNC PyInit_OM9PublicationFault() {return PyModule_Create(&module);}
+PyMODINIT_FUNC PyInit_LamynusPublicationFault() {return PyModule_Create(&module);}

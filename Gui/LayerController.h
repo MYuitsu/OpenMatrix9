@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
 #include <QString>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Host lifetimes/selection only. Rust resolves paths, plans and guards changes.
 class LayerController {
 public:

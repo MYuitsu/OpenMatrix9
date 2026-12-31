@@ -3,8 +3,8 @@
 - Owner: `OM9-L3-04-05-006` (Smartflow Pulldown Reference Curves), M08
 - Command id: `OM9-TRANSFORM-015`
 - Menu: Transform ▸ Smart Flow family
-- Body: `crates/om9-app/src/session/transform/flow.rs`
-- Kernel owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/flow.rs`
+- Kernel owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -28,12 +28,12 @@ pulls the selected curves from the target surface down onto the base surface at 
 
 ## Milestone ownership
 
-Early M03 bridge of the M08 owner `OM9-L3-04-05-006`: the flow kernel and the `om9.flow`
+Early M03 bridge of the M08 owner `OM9-L3-04-05-006`: the flow kernel and the `lamynus.flow`
 extension slot carry the behaviour; M08 keeps its acceptance and the row keeps its manual gate.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_015_smart_flow_pulldown_brings_curves_to_the_base`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_015_smart_flow_pulldown_brings_curves_to_the_base`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: curve (1,1,1)->(3,1,3) on the tilted plane, base plane picked -> the ends land on (1,1,0) and (3,1,0).

@@ -67,7 +67,7 @@ to the checks above. Native CAD/exchange command acceptance remains separate.
     if note not in text:
         text = text.replace("Full Matrix9, native family/remapping,", note + "Full Matrix9, native family/remapping,", 1)
     readme.write_text(text, encoding="utf-8")
-    status = ROOT / "OpenMatrix9_Codex_Spec_v2/IMPLEMENTATION_STATUS.md"
+    status = ROOT / "Lamynus_Codex_Spec_v2/IMPLEMENTATION_STATUS.md"
     text = status.read_text(encoding="utf-8").replace("12 ca M9IMG vẫn chưa chạy", "12 ca M9IMG vẫn chưa được nghiệm thu toàn bộ")
     start = text.index("RCORE-00 foundation (2026-10-13):")
     end = text.find("\n\n", start)

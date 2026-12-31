@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
-$source=[IO.Path]::GetFullPath('H:/FreeCAD-src/build/om9-layer-edits/tests/Rhino5LayerCommandProbe.cs')
-$output=[IO.Path]::GetFullPath('H:/FreeCAD-src/build/om9-layer-edits/tests/bin/Rhino5LayerCommandProbe.dll')
+$source=[IO.Path]::GetFullPath('H:/FreeCAD-src/build/lamynus-layer-edits/tests/Rhino5LayerCommandProbe.cs')
+$output=[IO.Path]::GetFullPath('H:/FreeCAD-src/build/lamynus-layer-edits/tests/bin/Rhino5LayerCommandProbe.dll')
 $compiler='C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 $sdk=[IO.Path]::GetFullPath('C:/Program Files/Rhinoceros 5 (64-bit)/System/RhinoCommon.dll')
 New-Item -ItemType Directory -Path (Split-Path $output) -Force | Out-Null

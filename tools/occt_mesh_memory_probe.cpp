@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Standalone diagnostic: isolate OCCT meshing from OM9's Rust snapshot copying.
+// Standalone diagnostic: isolate OCCT meshing from Lamynus's Rust snapshot copying.
 // This is not linked into the product and is never run in the user's window.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN

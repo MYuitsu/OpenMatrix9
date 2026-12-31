@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix 9 **Gem Cutter** (`gvAzureCutter`, Cutters › Gem Cutter) for OM9.
+//! Matrix 9 **Gem Cutter** (`gvAzureCutter`, Cutters › Gem Cutter) for Lamynus.
 //!
 //! One cutter per selected gem, built around the stone and sized in percent of its diameter
 //! (as Matrix does, so one style fits every stone size): an upper cylinder above the girdle,
@@ -8,7 +8,7 @@
 //! be typed on the command line (`GirdleScale=110`).
 //!
 //! The cutter is a closed triangle mesh on the `Cutting` layer; the gems are not changed.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, Reply, Selected, Vec3, Want, add, cross, dot, norm, scale,
     sub, unit,
 };
@@ -154,11 +154,11 @@ pub fn gem_frame(s: &Selected, fallback_axis: Vec3) -> Option<(Vec3, Vec3, Vec3,
 
 /// The cutter of one stone: round stones revolve the profile; fancy cuts (oval, pear,
 /// emerald …) and custom stones scale their girdle outline through the same stations.
-pub fn cutter_for(g: &om9_addon_geom::gems::PlacedGem, p: &Params) -> Geo {
+pub fn cutter_for(g: &lamynus_addon_geom::gems::PlacedGem, p: &Params) -> Geo {
     let d = g.gem.base();
     let stations = profile(d, p);
     let name = format!("Gem Cutter {}", g.gem.size_label());
-    let (vertices, triangles) = if g.gem.cut == om9_addon_geom::gems::Cut::Round {
+    let (vertices, triangles) = if g.gem.cut == lamynus_addon_geom::gems::Cut::Round {
         revolve(g.frame.origin, g.frame.z, g.frame.x, &stations, SEGMENTS)
     } else {
         let o = g.gem.outline(64);
@@ -173,7 +173,7 @@ pub fn cutter_for(g: &om9_addon_geom::gems::PlacedGem, p: &Params) -> Geo {
             .collect();
         let top = g.frame.point([0.0, 0.0, stations[0].1]);
         let bottom = g.frame.point([0.0, 0.0, stations[stations.len() - 1].1]);
-        let m = om9_addon_geom::mesh::ring_stack(&rings, Some(top), Some(bottom));
+        let m = lamynus_addon_geom::mesh::ring_stack(&rings, Some(top), Some(bottom));
         (m.vertices, m.triangles)
     };
     Geo::Mesh {
@@ -190,7 +190,7 @@ fn cutters(e: &Event) -> (Vec<Geo>, usize) {
     let mut out = Vec::new();
     let mut skipped = 0;
     for s in &e.selection {
-        let Some(g) = om9_addon_geom::gems::PlacedGem::from_selected(s, e.plane.normal()) else {
+        let Some(g) = lamynus_addon_geom::gems::PlacedGem::from_selected(s, e.plane.normal()) else {
             skipped += 1;
             continue;
         };
@@ -226,7 +226,7 @@ impl Interactive for GemCutter {
         if matches!(e.input, Input::Enter) {
             let mut r =
                 Reply::finish(geo).say(format!("Gem Cutter: {n} cutters on layer Cutting{note}"));
-            r.records = om9_addon_geom::cmd::remember_style(e);
+            r.records = lamynus_addon_geom::cmd::remember_style(e);
             return Ok(r);
         }
         Ok(Reply::ask(
@@ -241,12 +241,12 @@ impl Interactive for GemCutter {
 }
 
 #[cfg(feature = "export")]
-om9_addon_abi::export_interactive!(GemCutter);
+lamynus_addon_abi::export_interactive!(GemCutter);
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::{Plane, dist};
+    use lamynus_addon_abi::session::{Plane, dist};
 
     fn gem(center: Vec3, d: f64) -> Selected {
         Selected {

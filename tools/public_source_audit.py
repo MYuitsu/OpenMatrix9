@@ -12,9 +12,14 @@ FORBIDDEN_ROOTS={'analysis'}
 FORBIDDEN_SUFFIXES={'.dll','.exe','.pyd','.pdb','.lib','.obj','.pdf','.chm','.frx',
                    '.frm','.vbp','.vbw','.ocx','.tlb','.bin','.3dm','.ghidra'}
 EXCLUDED_DIRS={'.git','build','target','__pycache__','.vs','.idea'}
+LAMYNUS_BRANDING={
+    'launcher/Lamynus.ico': '2843934678984698596635902a651e7c0f711d982fedc6c93c974aff25c77dd0',
+    'Resources/branding/Lamynus-Gold-Icon.png': '17ecbf4ed101ffa6914433fd02eaeaa7e210f8aa77426d56f502d1711e56f5bd',
+    'Resources/branding/Lamynus-Gold-Icon.svg': '243889dde7935f8d9599af297aae1c651272d615f902ebc381e99fff588132f1',
+}
 ALLOWED_RASTERS={'Resources/branding/introduction.png','Resources/branding/workbench.png',
-                 'docs/images/donate/momo-qr.png','om9-window.png'}
-# External reference checkouts are not OM9 public source. Historical milestone
+                 'docs/images/donate/momo-qr.png','lamynus-window.png'}
+# External reference checkouts are not Lamynus public source. Historical milestone
 # reference extracts are private manual material; the strict walk still reports
 # them, while the publish scope skips them until they are moved to the archive.
 PUBLIC_EXCLUDED_PREFIXES=('QymCAD/','vendor-research/')
@@ -57,7 +62,7 @@ def audit_public_reference(file,relative,errors):
     return False
 
 
-def public_candidates(root):
+def public_candidates(root, private_paths=None):
     """Files that can be published: tracked plus untracked, excluding gitignored
     private references and build output. A private local archive therefore does
     not make the public audit fail, while tracked private material still does."""
@@ -74,9 +79,10 @@ def public_candidates(root):
         relative=raw.decode('utf-8','surrogateescape')
         if relative.startswith(PUBLIC_EXCLUDED_PREFIXES):
             continue
-        if relative.startswith('OM9_Milestones/') and '/reference/' in relative:
-            continue
-        if relative.startswith('manuals/'):
+        folded=relative.casefold()
+        if (folded.partition('/')[0].endswith('_milestones') and '/reference/' in folded) or folded.startswith('manuals/'):
+            if private_paths is not None:
+                private_paths.append(relative)
             continue
         paths.append(root/relative)
     return paths
@@ -87,7 +93,10 @@ def audit_file(file,relative,errors):
     if file.is_symlink():
         errors.append('Symlink: '+relative)
         return
-    if file.suffix.lower() in {'.png','.jpg','.jpeg','.bmp','.gif','.webp'} and relative not in ALLOWED_RASTERS:
+    if relative in LAMYNUS_BRANDING:
+        if hashlib.sha256(file.read_bytes()).hexdigest()!=LAMYNUS_BRANDING[relative]:
+            errors.append('Unreviewed Lamynus branding: '+relative)
+    elif file.suffix.lower() in {'.png','.jpg','.jpeg','.bmp','.gif','.webp'} and relative not in ALLOWED_RASTERS:
         if not relative.startswith(PUBLIC_EVIDENCE_PREFIX) or '/reference/' in relative:
             errors.append('Unreviewed raster artifact: '+relative)
     approved_reference=audit_public_reference(file,relative,errors) if in_reference else False
@@ -101,11 +110,16 @@ def audit_file(file,relative,errors):
         errors.append('Non-vector icon: '+relative)
 
 
-def audit(root, strict=False):
+def audit(root, strict=False, publication=False):
     root=Path(root).resolve();errors=[];files=[]
     for folder in FORBIDDEN_ROOTS:
         if (root/folder).exists():errors.append('Private directory: '+folder)
-    candidates=public_candidates(root) if not strict else None
+    private_paths=[]
+    candidates=public_candidates(root,private_paths) if not strict else None
+    if publication and candidates is None:
+        errors.append('Publication review requires the Git index')
+    if publication and private_paths:
+        errors.append(f'Private reference paths in publication scope: {len(private_paths)}')
     if candidates is not None:
         for file in candidates:
             if file.is_symlink() or not file.is_file():
@@ -136,7 +150,7 @@ def audit(root, strict=False):
     for key in ini.sections():
         relative=ini[key].get('image','');file=(resources/relative).resolve()
         if not file.is_relative_to(resources.resolve()):errors.append('Escaping binding: '+key);continue
-        if file.suffix!='.svg' or ini[key].get('source')!='OpenMatrix9-authored-svg':errors.append('Non-authored binding: '+key);continue
+        if file.suffix!='.svg' or ini[key].get('source')!='Lamynus-authored-svg':errors.append('Non-authored binding: '+key);continue
         if not file.is_file():errors.append('Missing asset: '+key);continue
         assets.add(file)
         try:svg=ET.parse(file).getroot()
@@ -151,7 +165,7 @@ def audit(root, strict=False):
         if 'reference_image' in recorded:errors.append('Private reference metadata: '+key)
     for file in (resources/'icons').rglob('*.svg'):
         if file.resolve() not in assets:errors.append('Unbound icon artifact: '+file.relative_to(root).as_posix())
-    return {'source_files':len(files),'icon_bindings':len(ini.sections()),'svg_files':len(assets),'errors':errors}
+    return {'private_reference_paths':len(private_paths), 'source_files':len(files),'icon_bindings':len(ini.sections()),'svg_files':len(assets),'errors':errors}
 
 
 if __name__=='__main__':
@@ -159,5 +173,10 @@ if __name__=='__main__':
     parser.add_argument('--project-root',type=Path,default=Path(__file__).resolve().parents[1])
     parser.add_argument('--strict',action='store_true',
                         help='Audit the whole filesystem, including gitignored private material')
-    args=parser.parse_args();result=audit(args.project_root,args.strict)
+    parser.add_argument('--publication',action='store_true',
+                        help='Reject tracked or publishable milestone references and manuals')
+    args=parser.parse_args()
+    if args.strict and args.publication:
+        parser.error('Choose either --strict or --publication')
+    result=audit(args.project_root,args.strict,args.publication)
     print(json.dumps(result,ensure_ascii=False));raise SystemExit(bool(result['errors']))

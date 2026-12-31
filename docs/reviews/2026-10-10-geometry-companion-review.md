@@ -174,7 +174,7 @@ volume. Default `Shape.Volume=113.04787279841815` remains a recorded observation
 with error `0.04946273081439756`, not accepted numerical accuracy.
 
 Each working route returns one `Part::Feature`, no `Mesh::Feature`, native Solid
-with one solid, OM9 CAD kind 3 and `native-cad` representation. Existing native
+with one solid, Lamynus CAD kind 3 and `native-cad` representation. Existing native
 capabilities report the OCCT/openNURBS working backend; preserved attributes are
 still uninspected. Original source strict BRep/radius/stamp/guard predicates pass
 after export. Imported NURBS sphere radius evidence is explicitly a 17×9 grid

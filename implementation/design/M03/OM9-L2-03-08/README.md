@@ -5,7 +5,7 @@
 - **Delivery date:** 2026-10-23
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Gate:** `manual_test_gate: M03-UI` (no manual gate promoted)
-- **Crates:** `om9-core::{top11,curve_ops,curve_surface_ops}` and `om9-app` (toolbar, controller adapters, grip drag, OCCT BRep dispatch)
+- **Crates:** `lamynus-core::{top11,curve_ops,curve_surface_ops}` and `lamynus-app` (toolbar, controller adapters, grip drag, OCCT BRep dispatch)
 
 ## What was delivered
 
@@ -23,7 +23,7 @@
 - The Top 11 tab lists all eleven original commands with their authored icons.
 - A button is enabled only when the current selection/kind and command state admit it; the tooltip carries the disabled reason. Ring Rail always reports the M04 deferral.
 - Duplicate: pick a base point, then each destination places one copy. While the prompt runs, `Vertical`, `FromLastPoint`, `UseLastDistance` and `UseLastDirection` (or `=Yes/No`) change the placement rules; Enter finishes. `Copy InPlace` copies immediately.
-- Control points / edit points: F10 toggles the display. Control grips cover lines, NURBS, circles (centre + quadrants), every polycurve segment and NURBS surface poles; edit grips cover line/NURBS/circle/polycurve points plus an OM9-specific surface Greville grid. The surface edit grip moves its pole by the drag divided by that pole's rational basis influence, so the point reaches the target while knots, weights, degree and the periodic/reversed record stay unchanged. Drag projects onto the CPlane through the grip and commits one geometry transaction; Esc cancels.
+- Control points / edit points: F10 toggles the display. Control grips cover lines, NURBS, circles (centre + quadrants), every polycurve segment and NURBS surface poles; edit grips cover line/NURBS/circle/polycurve points plus an Lamynus-specific surface Greville grid. The surface edit grip moves its pole by the drag divided by that pole's rational basis influence, so the point reaches the target while knots, weights, degree and the periodic/reversed record stay unchanged. Drag projects onto the CPlane through the grip and commits one geometry transaction; Esc cancels.
 - Move/Rotate collect base/centre/reference points. Mirror copies by default, `Mirror Delete` reflects in place, and typing `3Point` while the Mirror prompt runs (or `Mirror 3Point`) switches to an arbitrary three-point plane; the toolbar default is the two-point vertical plane.
 - Mirror bakes rigid and non-rigid placements: affine circles become rational NURBS ellipses, mesh/cloud normals and winding are transformed, and BRep bodies use the OCCT adapter.
 - Split/Trim accumulate cutting objects until Enter: curve, NURBS surface or BRep. The product default asks OCCT for exact curve/face intersections; the no-default developer build refuses a BRep cutter because it has no exact kernel path. Split cuts at every intersection; Trim then asks for the portion to remove.
@@ -32,9 +32,9 @@
 ## Measured acceptance (this checkout)
 
 ```
-cargo test -p om9-app --no-default-features --lib --test top11
-cargo test -p om9-core --test top11
-cargo test -p om9-app --test top11_brep   # with OCCT DLLs on PATH
+cargo test -p lamynus-app --no-default-features --lib --test top11
+cargo test -p lamynus-core --test top11
+cargo test -p lamynus-app --test top11_brep   # with OCCT DLLs on PATH
 ```
 
 | L3 | Measured |
@@ -50,14 +50,14 @@ Surface edit-point performance is part of the acceptance: a 96x96 grid is evalua
 ## Verification commands
 
 ```
-cargo test -p om9-app --no-default-features --lib --test top11 -j 2
-cargo test -p om9-core --test top11 -j 2
-cargo test -p om9-app --test top11_brep -j 2   # exact OCCT intersections need the DLLs on PATH
+cargo test -p lamynus-app --no-default-features --lib --test top11 -j 2
+cargo test -p lamynus-core --test top11 -j 2
+cargo test -p lamynus-app --test top11_brep -j 2   # exact OCCT intersections need the DLLs on PATH
 cargo check --workspace --all-targets -j 2
-cargo clippy -p om9-core -p om9-app --no-default-features --lib --test top11 -j 2 -- -D warnings
+cargo clippy -p lamynus-core -p lamynus-app --no-default-features --lib --test top11 -j 2 -- -D warnings
 cargo fmt --all -- --check
 python tools/public_source_audit.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 
 ## Evidence layout
@@ -65,12 +65,12 @@ python tools/om9_milestone_dashboard.py
 - `implementation/design/M03/OM9-L3-03-08-00X/{api.md,source_crosswalk.json}`
 - `implementation/fixtures/M03/OM9-L3-03-08-00X/{positive.json,negative.json}`
 - `implementation/evidence/M03/OM9-L3-03-08-00X/` — focused, regression, stress (L3-004), BRep logs (L3-003/004), acceptance and AUTO_ONLY review
-- `implementation/evidence/M03/OM9-L2-03-08/om9-app-regression.log`
+- `implementation/evidence/M03/OM9-L2-03-08/lamynus-app-regression.log`
 
 ## Deliberate limits
 
 - Duplicate has no fifth placement option beyond Vertical/From Last Point/Use Last Distance/Use Last Direction.
-- Surface edit grips are an OM9 extension, not Rhino/Matrix parity; they move a pole and do not reparameterise the surface. Circle quadrant drags resize without rotating the frame.
+- Surface edit grips are an Lamynus extension, not Rhino/Matrix parity; they move a pole and do not reparameterise the surface. Circle quadrant drags resize without rotating the frame.
 - The default build uses OCCT exact curve/face intersections for BRep cutters; the no-default developer build refuses the action rather than approximating display triangles. Cutters must share the target placement.
 - The toolbar Mirror starts with the two-point vertical plane; typing `3Point` resets the picks and switches to an arbitrary plane.
 - Non-rigid circles become NURBS ellipses; mesh winding is corrected by the reflection swap.

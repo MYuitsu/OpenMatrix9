@@ -2,7 +2,7 @@
 #pragma once
 #include "SolidReferences.h"
 #include <QJsonObject>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Independent capture-time values; no Python/native shape owner retained.
 struct SolidSourceEvidence {
     ObjectSnapshot source;

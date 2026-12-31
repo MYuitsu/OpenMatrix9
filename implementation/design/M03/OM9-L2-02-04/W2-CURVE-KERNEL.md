@@ -69,7 +69,7 @@ tạo bản ghi mà phần còn lại của tài liệu sẽ từ chối.
 
 ## Test (21)
 
-`crates/om9-core/tests/curve_build.rs` — đợt 1 (9), đợt 2 (7), đợt 3 (5):
+`crates/lamynus-core/tests/curve_build.rs` — đợt 1 (9), đợt 2 (7), đợt 3 (5):
 
 - chèn knot 1/2/3 lần: số cực và số knot tăng đúng, **hình học không đổi** (so 21 mốc tham số, ≤ 1e-9),
   tham số ngoài domain bị từ chối, `times = 0` là identity;

@@ -6,8 +6,8 @@
   "oracle": "Gizmo origin relocation ngoài object không làm tự thay đổi object position",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app gumball_placement: 4 passed",
-    "om9-app gumball_interaction: 6 passed"
+    "lamynus-app gumball_placement: 4 passed",
+    "lamynus-app gumball_interaction: 6 passed"
   ],
   "status": "PASS"
 }

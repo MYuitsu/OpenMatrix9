@@ -1,12 +1,12 @@
 //! OM9-CURVE-005 advanced construction semantics.
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 fn session() -> CurveSession {
     let mut s = CurveSession::default();
     s.start("Circle").unwrap();
     s
 }
 #[test]
-fn om9_curve_005_radius_after_two_points_chooses_center_side() {
+fn lamynus_curve_005_radius_after_two_points_chooses_center_side() {
     let mut s = session();
     for p in ["3Point", "-3,0,0", "3,0,0", "Radius=5"] {
         s.input(p).unwrap();
@@ -18,7 +18,7 @@ fn om9_curve_005_radius_after_two_points_chooses_center_side() {
     assert_eq!(c.radius, 5.);
 }
 #[test]
-fn om9_curve_005_fit_points_exact_spatial_circle() {
+fn lamynus_curve_005_fit_points_exact_spatial_circle() {
     let mut s = session();
     for p in ["FitPoints", "1,2,6", "5,2,2", "1,2,-2", "-3,2,2"] {
         s.input(p).unwrap();
@@ -29,7 +29,7 @@ fn om9_curve_005_fit_points_exact_spatial_circle() {
     assert!(c.normal[1].abs() > 0.999999);
 }
 #[test]
-fn om9_curve_005_area_point_is_radius_pick_with_area_readout() {
+fn lamynus_curve_005_area_point_is_radius_pick_with_area_readout() {
     let mut s = session();
     for p in ["Area", "0,0", "4,0"] {
         s.input(p).unwrap();
@@ -37,7 +37,7 @@ fn om9_curve_005_area_point_is_radius_pick_with_area_readout() {
     assert_eq!(s.circle().unwrap().radius, 4.);
 }
 #[test]
-fn om9_curve_005_area_hover_reports_measure_without_mutating_session() {
+fn lamynus_curve_005_area_hover_reports_measure_without_mutating_session() {
     let mut s = session();
     s.input("Area").unwrap();
     s.input("0,0").unwrap();
@@ -48,7 +48,7 @@ fn om9_curve_005_area_hover_reports_measure_without_mutating_session() {
     assert_eq!(s.points().len(), 1);
 }
 #[test]
-fn om9_curve_005_deformable_exact_count_degree_periodic_output() {
+fn lamynus_curve_005_deformable_exact_count_degree_periodic_output() {
     let mut s = session();
     for p in ["Deformable=Yes", "Degree=3", "PointCount=12", "0,0", "5"] {
         s.input(p).unwrap();
@@ -63,7 +63,7 @@ fn om9_curve_005_deformable_exact_count_degree_periodic_output() {
     }
 }
 #[test]
-fn om9_curve_005_reference_phases_and_tangent_feedback() {
+fn lamynus_curve_005_reference_phases_and_tangent_feedback() {
     let mut s = session();
     s.input("AroundCurve").unwrap();
     assert_eq!(s.circle_reference_mode(), 1);
@@ -89,7 +89,7 @@ fn om9_curve_005_reference_phases_and_tangent_feedback() {
     );
 }
 #[test]
-fn om9_curve_005_fit_degenerate_and_batch_rejection_do_not_advance() {
+fn lamynus_curve_005_fit_degenerate_and_batch_rejection_do_not_advance() {
     let mut s = session();
     s.input("FitPoints").unwrap();
     s.circle_fit_batch(&[[0.; 3], [1., 0., 0.], [2., 0., 0.]])
@@ -111,7 +111,7 @@ fn om9_curve_005_fit_degenerate_and_batch_rejection_do_not_advance() {
     assert!(s.circle().is_some());
 }
 #[test]
-fn om9_curve_005_from_first_point_and_radius_undo_recover() {
+fn lamynus_curve_005_from_first_point_and_radius_undo_recover() {
     let mut s = session();
     s.input("Tangent").unwrap();
     s.input("FromFirstPoint=Yes").unwrap();
@@ -151,7 +151,7 @@ fn om9_curve_005_from_first_point_and_radius_undo_recover() {
     assert!((s.circle().unwrap().radius - 3.).abs() < 1e-7);
 }
 #[test]
-fn om9_curve_005_tiny_deformable_radius_uses_normalized_internal_samples() {
+fn lamynus_curve_005_tiny_deformable_radius_uses_normalized_internal_samples() {
     let mut s = session();
     for p in ["Deformable=Yes", "0,0", "0.00001"] {
         s.input(p).unwrap();
@@ -163,7 +163,7 @@ fn om9_curve_005_tiny_deformable_radius_uses_normalized_internal_samples() {
     );
 }
 #[test]
-fn om9_curve_005_noisy_tilted_fit_reports_spatial_deviation() {
+fn lamynus_curve_005_noisy_tilted_fit_reports_spatial_deviation() {
     let mut s = session();
     s.input("FitPoints").unwrap();
     let root = 2f64.sqrt();
@@ -188,7 +188,7 @@ fn om9_curve_005_noisy_tilted_fit_reports_spatial_deviation() {
     assert!((0.009..0.011).contains(&fit));
 }
 #[test]
-fn om9_curve_005_cancel_clears_references_and_radius_point_replaces_pending_value() {
+fn lamynus_curve_005_cancel_clears_references_and_radius_point_replaces_pending_value() {
     let mut s = session();
     s.input("Tangent").unwrap();
     s.circle_native_reference([0., 4., 0.], [0.; 3], 3).unwrap();

@@ -14,7 +14,7 @@
 #include <vector>
 #include <memory>
 #include <stdexcept>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 struct ExchangeError:std::runtime_error {using std::runtime_error::runtime_error;};
 struct GeometryRepresentationUnavailable:ExchangeError {
     using ExchangeError::ExchangeError;

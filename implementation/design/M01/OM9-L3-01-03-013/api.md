@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/provenance.rs`. Reuse decision: **ADD a read-only provenance query over the already-retained import metadata (no 3DM decision)**.
+Implementation owner: `crates/lamynus-core/src/provenance.rs`. Reuse decision: **ADD a read-only provenance query over the already-retained import metadata (no 3DM decision)**.
 
 Oracle — positive: *Object nhập báo source name/sha256/native id/index/family/disposition; summary đếm đúng.*
 Negative: *Object tạo native không có provenance; thiếu một mắt bằng chứng thì None; namespace lạ là Missing.*
@@ -26,7 +26,7 @@ impl Document { pub fn provenance(&self, id: ObjectId) -> Option<Provenance>;
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test provenance -> 5 passed (includes the 2000-object x 1000-record scale guard)`
+- `cargo test -p lamynus-core --test provenance -> 5 passed (includes the 2000-object x 1000-record scale guard)`
 
 ## 4. Evidence
 

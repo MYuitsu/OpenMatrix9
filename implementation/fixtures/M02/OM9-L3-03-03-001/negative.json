@@ -6,8 +6,8 @@
   "oracle": "Click đối tượng locked không tạo ID vào selection",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app matrix_selection_sequence: 2 passed",
-    "om9-app acceptance_viewport_selection: 8 passed"
+    "lamynus-app matrix_selection_sequence: 2 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed"
   ],
   "status": "PASS"
 }

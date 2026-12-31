@@ -12,8 +12,8 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-MILESTONES = ROOT / "OM9_Milestones"
+ROOT = Path(__file__).resolve().parents[1]
+MILESTONES = ROOT / "Lamynus_Milestones"
 
 # Per-milestone package definitions: field names differ between packages
 # (M04 uses m04_execution_handoff/planned_l4_count_m04, M03 uses
@@ -125,13 +125,13 @@ def main():
 
     spec = PACKAGES[args.package]
     currentRoot = find_milestone_dir(spec["milestone_dir"])
-    incomingRoot = ROOT / spec["incoming"] / "OpenMatrix9" / spec["milestone_dir"]
+    incomingRoot = ROOT / spec["incoming"] / "Lamynus" / spec["milestone_dir"]
     manifestPath = ROOT / spec["manifest"]
     if not incomingRoot.is_dir():
         raise SystemExit(f"incoming package not extracted: {incomingRoot}")
 
     manifest = {
-        "schema": f"om9.{args.package}.merge_manifest.v1",
+        "schema": f"lamynus.{args.package}.merge_manifest.v1",
         "package": args.package,
         "strategy": "local L1/L2/L3 win; adopt incoming L4-planning members only; add every incoming L4 record",
         "l4_added": [],

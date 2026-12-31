@@ -49,8 +49,8 @@ TopoDS_Shape nativeShape(PyObject* object) {
         throw std::runtime_error("Surface constraints require valid native shapes");
     return shape;
 }
-TopoDS_Edge singleEdge(App::Document& doc,const OpenMatrix9Gui::SurfaceInput& input) {
-    Ref wire(OpenMatrix9Gui::surfaceWire(doc,input));const auto shape=nativeShape(wire.p);
+TopoDS_Edge singleEdge(App::Document& doc,const LamynusGui::SurfaceInput& input) {
+    Ref wire(LamynusGui::surfaceWire(doc,input));const auto shape=nativeShape(wire.p);
     TopExp_Explorer edges(shape,TopAbs_EDGE);
     if(!edges.More())throw std::runtime_error("Empty surface constraint curve");
     auto edge=TopoDS::Edge(edges.Current());edges.Next();
@@ -59,7 +59,7 @@ TopoDS_Edge singleEdge(App::Document& doc,const OpenMatrix9Gui::SurfaceInput& in
     return edge;
 }
 struct Support {TopoDS_Edge edge;TopoDS_Face face;};
-Support support(App::Document& doc,const OpenMatrix9Gui::SurfaceInput& input) {
+Support support(App::Document& doc,const LamynusGui::SurfaceInput& input) {
     if(!input.chain.empty()||input.sub.size()<5||input.sub.compare(0,4,"Edge")!=0
        ||input.sub.find_first_not_of("0123456789",4)!=std::string::npos)
         throw std::runtime_error("Tangency/curvature needs one selected surface EdgeN, with exactly one adjacent face");
@@ -225,7 +225,7 @@ void verify(const TopoDS_Face& face,const std::vector<TopoDS_Edge>& curves,const
     }
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 bool surfaceConstraintHasSupport(App::Document& doc,const SurfaceInput& input)noexcept {
     try{support(doc,input);return true;}catch(...){PyErr_Clear();return false;}
 }

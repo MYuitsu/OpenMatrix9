@@ -10,7 +10,7 @@ pub struct Request{
 
 /// Value-only synchronous bridge; no native owner, caller buffer or pointer.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_rebuild_capability(representation:u32,stage:u32,
+pub extern "C" fn lamynus_native_rebuild_capability(representation:u32,stage:u32,
     input_count:usize,point_count:usize,degree:usize,flags:u32)->u32{
     std::panic::catch_unwind(||{
         let input=match representation{2=>RepresentationKind::Curve,3=>RepresentationKind::Polycurve,
@@ -28,8 +28,8 @@ pub extern "C" fn om9_native_rebuild_capability(representation:u32,stage:u32,
     }).unwrap_or(103)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_rebuild_declared()->bool{
-    om9_native_rebuild_capability(2,1,0,4,3,1)==4
+pub extern "C" fn lamynus_native_rebuild_declared()->bool{
+    lamynus_native_rebuild_capability(2,1,0,4,3,1)==4
 }
 pub(crate) fn policy(operation:OperationId,input:RepresentationKind,r:&Request)
     ->Result<(Backend,&'static [OperationConstraint],&'static str),CapabilityError>{

@@ -2,7 +2,7 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets,QtGui,QtTest
 from pathlib import Path
 import os,json,traceback,hashlib,time
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[], 'pid':os.getpid()}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[], 'pid':os.getpid()}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -11,8 +11,8 @@ def rejected(name,fn):
     except RuntimeError:check(name,True);return
     check(name,False)
 def command(name):
-    field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
-    cursor=field.textCursor();cursor.setPosition(int(field.property('om9InputStart')))
+    field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
+    cursor=field.textCursor();cursor.setPosition(int(field.property('lamynusInputStart')))
     cursor.movePosition(QtGui.QTextCursor.End,QtGui.QTextCursor.KeepAnchor);cursor.insertText(name);field.setTextCursor(cursor);field.setFocus()
     QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return)
 def observe_payload():
@@ -27,8 +27,8 @@ def run():
     global report,iteration
     report={'checks':[], 'pid':os.getpid(), 'iteration':iteration}
     try:
-        import Part,Mesh,ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import Part,Mesh,ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         check('clipboard commands registered',all(c in Gui.listCommands() for c in ['Copy3dm','Paste3dm']))
         import ThreeDmClipboard as clip
         doc=App.newDocument('ClipboardSource');doc.UndoMode=1
@@ -45,13 +45,13 @@ def run():
         check('clipboard includes only current selected objects',len(json.loads(native.inspect3dm(str(source)))['records'])==2)
         App.closeDocument(doc.Name)
         target=App.newDocument('ClipboardTarget');target.UndoMode=1
-        Gui.runCommand('Paste3dm');first=[o for o in target.Objects if hasattr(o,'OM9WorkingUUID')]
+        Gui.runCommand('Paste3dm');first=[o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')]
         check('menu Paste creates independent editable objects',len(first)==2 and all(o.Shape.isValid() for o in first))
         check('current placement survives Copy and source close',next(o for o in first if o.Label=='MovedLine').Shape.BoundBox.XMin==20)
-        command('Paste3dm');second=[o for o in target.Objects if hasattr(o,'OM9WorkingUUID')]
-        check('Command Paste shares handler and creates fresh UUIDs',len(second)==4 and len({o.OM9WorkingUUID for o in second})==4)
-        target.undo();check('one Undo removes one Paste',len([o for o in target.Objects if hasattr(o,'OM9WorkingUUID')])==2)
-        target.redo();check('Redo restores whole Paste',len([o for o in target.Objects if hasattr(o,'OM9WorkingUUID')])==4)
+        command('Paste3dm');second=[o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')]
+        check('Command Paste shares handler and creates fresh UUIDs',len(second)==4 and len({o.LamynusWorkingUUID for o in second})==4)
+        target.undo();check('one Undo removes one Paste',len([o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')])==2)
+        target.redo();check('Redo restores whole Paste',len([o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')])==4)
         command('Copy3dm');check('Command Copy shares native format',observe_payload().startswith(b'3D Geometry File Format '))
         old=observe_payload();opaque=target.addObject('App::FeaturePython','Unsupported');Gui.Selection.clearSelection();Gui.Selection.addSelection(opaque)
         rejected('unsupported Copy fails before publication',clip.copy_selection)
@@ -62,7 +62,7 @@ def run():
         bad=QtCore.QMimeData();bad.setData(clip.MIME,QtCore.QByteArray(b'3D Geometry File Format       50'+b'\0'*100));QtWidgets.QApplication.clipboard().setMimeData(bad)
         rejected('truncated archive fails before commit',clip.paste_selection);check('truncated archive leaves document unchanged',len(target.Objects)==before)
         clip.publish_payload(old)
-        field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript');check('Command input keeps text shortcuts',not clip.shortcut_context(field))
+        field=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript');check('Command input keeps text shortcuts',not clip.shortcut_context(field))
         text=QtWidgets.QLineEdit(Gui.getMainWindow());text.setText('text');text.show();text.selectAll();text.setFocus();QtTest.QTest.keyClick(text,QtCore.Qt.Key_C,QtCore.Qt.ControlModifier)
         check('Ctrl+C in text field copies text',QtWidgets.QApplication.clipboard().text()=='text');text.deleteLater()
         clip.publish_payload(old);Gui.updateGui()
@@ -79,7 +79,7 @@ def run():
             report.setdefault('paste_invocations',[]).append(item)
             try:
                 value=original_paste()
-                item['returned']=[{'name':o.Name,'document':o.Document.Name,'working':hasattr(o,'OM9WorkingUUID'),'type':o.TypeId} for o in value]
+                item['returned']=[{'name':o.Name,'document':o.Document.Name,'working':hasattr(o,'LamynusWorkingUUID'),'type':o.TypeId} for o in value]
                 item['new_last_result']=clip.last_result
                 return value
             except BaseException:
@@ -96,16 +96,16 @@ def run():
         clip.available=original_available
         clip.paste_selection=original_paste
         report['last_result']=clip.last_result
-        report['target_count']=len([o for o in target.Objects if hasattr(o,'OM9WorkingUUID')])
-        report['target_objects']=[{'name':o.Name,'working':hasattr(o,'OM9WorkingUUID'),'type':o.TypeId} for o in target.Objects]
+        report['target_count']=len([o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')])
+        report['target_objects']=[{'name':o.Name,'working':hasattr(o,'LamynusWorkingUUID'),'type':o.TypeId} for o in target.Objects]
         report['active_document']=App.ActiveDocument.Name if App.ActiveDocument else None
         old_file=out/'shortcut-payload.3dm';old_file.write_bytes(old)
         report['shortcut_records']=json.loads(native.inspect3dm(str(old_file)))['records']
         report['report_view']=Gui.getMainWindow().findChild(QtWidgets.QTextEdit,'Report view').toPlainText()
-        check('viewport Ctrl+V uses modeling Paste',len([o for o in target.Objects if hasattr(o,'OM9WorkingUUID')])==6)
+        check('viewport Ctrl+V uses modeling Paste',len([o for o in target.Objects if hasattr(o,'LamynusWorkingUUID')])==6)
         file=out/'clipboard.FCStd';target.saveAs(str(file));App.closeDocument(target.Name)
         QtWidgets.QApplication.clipboard().clear();reopened=App.openDocument(str(file))
-        check('FCStd reopen survives clipboard/staging deletion',len([o for o in reopened.Objects if hasattr(o,'OM9WorkingUUID') and o.Shape.isValid()])==6)
+        check('FCStd reopen survives clipboard/staging deletion',len([o for o in reopened.Objects if hasattr(o,'LamynusWorkingUUID') and o.Shape.isValid()])==6)
         check('clipboard unavailable after clear',not clip.has_geometry())
         report.update(ok=True,module=native.__file__,payload_bytes=len(payload),payload_sha256=hashlib.sha256(payload).hexdigest())
     except Exception:report.update(ok=False,error=traceback.format_exc())

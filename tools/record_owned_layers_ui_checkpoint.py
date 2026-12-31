@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 RECEIPT = "docs/validation/2026-10-14-owned-layers-ui.json"
 REPORT = "docs/validation/2026-10-14-owned-layers-ui.md"
 
@@ -38,7 +38,7 @@ def main():
         assert digest(ROOT / row["screenshot"]["path"]) == row["screenshot"]["sha256"]
     baseline = json.loads((PACKAGE / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and digest(path) == row["sha256"], row["path"]
     passed, ignored, focused = receipt["workspace_passed"], receipt["workspace_ignored"], receipt["focused_tests"]
     nested_peaks = [row["nested_peak"] for row in receipt["scene_allocation_peaks"]]
@@ -122,7 +122,7 @@ Measured: **{passed} workspace tests / {ignored} ignored SDK tests**;
 all-target Clippy and release build passed. Two own-app 1600×1000 native windows
 produced source/binary/screenshot-bound receipts, observed window handles and
 loaded modules, with no descendants or forbidden legacy host dependencies.
-Four bounded cold OM9 children from the workspace suite exited cleanly and
+Four bounded cold Lamynus children from the workspace suite exited cleanly and
 verify owned metadata/schema migration, not interactive save/reopen acceptance.
 Older native SDK/schema-policy receipts retain their historical source checkpoints;
 there is no fresh combined SDK count in this UI batch.
@@ -139,7 +139,7 @@ No full feature/capability/catalog implementation status is promoted.
     (ROOT / REPORT).write_text(report, encoding="utf-8")
     meta = {"scope": "owned_layers_controller_widgets_scene_only", "receipt": "../" + RECEIPT,
             "report": "../" + REPORT, "workspace_tests": passed, "workspace_ignored_sdk": ignored,
-            "focused_subset": focused, "cold_om9_processes": 4, "native_layers_checks": 13,
+            "focused_subset": focused, "cold_lamynus_processes": 4, "native_layers_checks": 13,
             "native_viewport_regression_checks": 6, "full_feature_acceptance": False}
     ledger = PACKAGE / "MIGRATION_LEDGER.json"
     data = json.loads(ledger.read_text(encoding="utf-8"))
@@ -149,7 +149,7 @@ No full feature/capability/catalog implementation status is promoted.
         path = PACKAGE / filename
         data = json.loads(path.read_text(encoding="utf-8"))
         feature = next(f for f in data if f["id"] == "OM9-LAYER-001") if isinstance(data, list) else data["OM9-LAYER-001"]
-        assert feature["implementation_status"] == "not_implemented_on_standalone_om9"
+        assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
         feature["standalone_layers_ui_evidence"] = meta
         write(path, data)
         if filename == "FEATURES.json":
@@ -160,23 +160,23 @@ No full feature/capability/catalog implementation status is promoted.
     screenshot = PACKAGE / "specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md"
     append_once(screenshot, "## Bằng chứng panel Layers — 2026-10-14",
                 "## Bằng chứng panel Layers — 2026-10-14\n\nM9IMG-04 có thêm [bằng chứng panel/CMD/selection/scene](../../../" + REPORT + f"): {passed} workspace tests,13 thao tác Layers qua cửa sổ native và6 hồi quy menu viewport. Advanced rename/color/selective Show còn unavailable; toàn bộ case M9IMG-04 vẫn mở. Bằng chứng schema/policy và menu trước đó ở checkpoint lịch sử; không coi tổng số kiểm tra là số feature đã nghiệm thu.")
-    note = f"Owned Layers widget checkpoint: {passed} workspace tests/{focused} focused subsets;13 actual native Layers checks and6 viewport-menu regressions, four bounded cold OM9 children. [Measured scope](../{REPORT}). Advanced dialogs, other command families and full Layers/M9IMG/RCORE gates remain open; earlier SDK/UI receipts retain historical checkpoints."
+    note = f"Owned Layers widget checkpoint: {passed} workspace tests/{focused} focused subsets;13 actual native Layers checks and6 viewport-menu regressions, four bounded cold Lamynus children. [Measured scope](../{REPORT}). Advanced dialogs, other command families and full Layers/M9IMG/RCORE gates remain open; earlier SDK/UI receipts retain historical checkpoints."
     for path in [PACKAGE / "IMPLEMENTATION_STATUS.md", PACKAGE / "README.md"]:
         append_once(path, "Owned Layers widget checkpoint:", note)
     for path in [ROOT / "README.md", ROOT / "README.en.md"]:
         append_once(path, "Owned Layers widget checkpoint:", note.replace("../" + REPORT, REPORT))
     for name in ["specs/00-rhino-core/00-qymcad-foundation-migration.md", "specs/00-rhino-core/UI_DETAILS.md"]:
         append_once(PACKAGE / name, "Owned Layers widget checkpoint:", note.replace("../" + REPORT, "../../../" + REPORT))
-    progress = ROOT / "docs/openmatrix9-progress.json"
+    progress = ROOT / "docs/lamynus-progress.json"
     data = json.loads(progress.read_text(encoding="utf-8"))
     data["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     item = next(row for row in data["items"] if row.get("key") == "rcore00-standalone-foundation")
-    for path in [RECEIPT, REPORT, "crates/om9-app/src/session/layers.rs", "crates/om9-app/src/ui/layers.rs"]:
+    for path in [RECEIPT, REPORT, "crates/lamynus-app/src/session/layers.rs", "crates/lamynus-app/src/ui/layers.rs"]:
         if path not in item["outputs"]:
             item["outputs"].append(path)
     prefix = "Owned Layers controller/widgets;"
     item["evidence"] = [row for row in item["evidence"] if not row.startswith(prefix)]
-    item["evidence"].append(prefix + f" {passed} workspace/{focused} focused subsets;13 native Layers and6 viewport-menu checks; four bounded cold OM9 children. Atomic lazy current/Assign, owned selection/Hidden/permissions, Point/Line output acceptance and pre-admitted scene cache. Full Layers and RCORE gates remain open; older SDK checkpoints are historical.")
+    item["evidence"].append(prefix + f" {passed} workspace/{focused} focused subsets;13 native Layers and6 viewport-menu checks; four bounded cold Lamynus children. Atomic lazy current/Assign, owned selection/Hidden/permissions, Point/Line output acceptance and pre-admitted scene cache. Full Layers and RCORE gates remain open; older SDK checkpoints are historical.")
     item["next_action"] = "Implement approved Advanced rename/color and selective-Show delayed dialogs with Cancel/stale guards; verify actual controls and cold state, then continue every full RCORE-00/screenshot requirement."
     write(progress, data)
     roadmap = ROOT / "docs/validation/opennurbs-test-roadmap.json"

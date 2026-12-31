@@ -31,7 +31,7 @@ Bốn quyết định thiết kế:
 
 ## Test (7)
 
-`crates/om9-core/tests/history_ops.rs` — chuỗi hai bước `source --first--> middle --second--> top`:
+`crates/lamynus-core/tests/history_ops.rs` — chuỗi hai bước `source --first--> middle --second--> top`:
 
 - graph tươi: không stale, kế hoạch rỗng, `execution_order` = [first, second];
 - đổi `geometry_revision` của source → `first` stale ("source changed"), `mark_stale` trả cả hai theo thứ

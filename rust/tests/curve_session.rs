@@ -1,12 +1,12 @@
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 #[test]
-fn om9_curve_005_starts_the_original_circle_command() {
+fn lamynus_curve_005_starts_the_original_circle_command() {
     let mut s = CurveSession::default();
     assert!(s.start("Circle").is_ok());
     assert!(s.active());
 }
 #[test]
-fn om9_curve_003_typed_repeated_endpoint_preview_matches_sharp_commit() {
+fn lamynus_curve_003_typed_repeated_endpoint_preview_matches_sharp_commit() {
     let mut session = CurveSession::default();
     session.start("InterpCrv").unwrap();
     for p in [
@@ -25,7 +25,7 @@ fn om9_curve_003_typed_repeated_endpoint_preview_matches_sharp_commit() {
     assert_eq!(preview.periodic, committed.periodic);
     for i in 0..=32 {
         assert!(
-            openmatrix9_rust::spline::distance(
+            lamynus_rust::spline::distance(
                 preview.value(i as f64 / 32.),
                 committed.value(i as f64 / 32.)
             ) < 1e-8
@@ -33,7 +33,7 @@ fn om9_curve_003_typed_repeated_endpoint_preview_matches_sharp_commit() {
     }
 }
 #[test]
-fn om9_curve_003_autoclose_preview_matches_periodic_commit() {
+fn lamynus_curve_003_autoclose_preview_matches_periodic_commit() {
     let mut session = CurveSession::default();
     session.start("InterpCrv").unwrap();
     for p in [
@@ -53,7 +53,7 @@ fn om9_curve_003_autoclose_preview_matches_periodic_commit() {
     let committed = session.spline().unwrap();
     for i in 0..=32 {
         assert!(
-            openmatrix9_rust::spline::distance(
+            lamynus_rust::spline::distance(
                 preview.value(i as f64 / 32.),
                 committed.value(i as f64 / 32.)
             ) < 1e-8
@@ -61,7 +61,7 @@ fn om9_curve_003_autoclose_preview_matches_periodic_commit() {
     }
 }
 #[test]
-fn om9_curve_003_accepts_points_options_and_commit() {
+fn lamynus_curve_003_accepts_points_options_and_commit() {
     let mut s = CurveSession::default();
     s.start("InterpCrv").unwrap();
     s.input("Degree=3").unwrap();
@@ -74,7 +74,7 @@ fn om9_curve_003_accepts_points_options_and_commit() {
 }
 
 #[test]
-fn om9_curve_003_close_undo_and_cancel_are_non_destructive() {
+fn lamynus_curve_003_close_undo_and_cancel_are_non_destructive() {
     let mut s = CurveSession::default();
     s.start("InterpCrv").unwrap();
     s.input("0,0").unwrap();
@@ -114,7 +114,7 @@ fn polyline_length_option_prompts_for_value_then_direction() {
 }
 
 #[test]
-fn om9_curve_002_line_commits_two_distinct_points() {
+fn lamynus_curve_002_line_commits_two_distinct_points() {
     let mut s = CurveSession::default();
     s.start("Line").unwrap();
     assert_eq!(s.input("0,0,0").unwrap(), Effect::Waiting);
@@ -122,7 +122,7 @@ fn om9_curve_002_line_commits_two_distinct_points() {
     assert_eq!(s.output(), &[[0., 0., 0.], [3., 4., 0.]]);
 }
 #[test]
-fn om9_curve_001_polyline_enter_and_close() {
+fn lamynus_curve_001_polyline_enter_and_close() {
     let mut s = CurveSession::default();
     s.start("Polyline").unwrap();
     for p in ["0,0,0", "10,0,0", "10,10,0"] {
@@ -138,7 +138,7 @@ fn om9_curve_001_polyline_enter_and_close() {
     assert_eq!(s.output().len(), 2);
 }
 #[test]
-fn om9_curve_002_both_sides_uses_first_point_as_midpoint() {
+fn lamynus_curve_002_both_sides_uses_first_point_as_midpoint() {
     let mut s = CurveSession::default();
     s.start("Line").unwrap();
     s.input("BothSides").unwrap();
@@ -211,8 +211,8 @@ fn relative_points_and_units_are_explicitly_parsed() {
     assert_eq!(s.output(), &[[10., 20., 0.], [13., 24., 0.]]);
 }
 #[test]
-fn om9_viewport_001_typed_coordinates_use_active_plane() {
-    let mut s = openmatrix9_rust::curve::CurveSession::default();
+fn lamynus_viewport_001_typed_coordinates_use_active_plane() {
+    let mut s = lamynus_rust::curve::CurveSession::default();
     s.start("Line").unwrap();
     s.set_frame(
         [0.0; 3],
@@ -225,7 +225,7 @@ fn om9_viewport_001_typed_coordinates_use_active_plane() {
 }
 
 #[test]
-fn om9_curve_001_preview_keeps_clicks_and_applies_constraints_without_commit() {
+fn lamynus_curve_001_preview_keeps_clicks_and_applies_constraints_without_commit() {
     let mut s = CurveSession::default();
     s.start("Polyline").unwrap();
     for p in [[0., 0., 0.], [3., 4., 0.], [8., 4., 0.]] {

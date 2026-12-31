@@ -8,13 +8,13 @@
 //! blends, Chamfer: straight lines; only outside corners), other curves are fitted within
 //! `Tolerance`. The offset lies in the curve's plane (`InCPlane=Yes`: the CPlane).
 //! `BothSides` offsets to both sides; `Cap=Flat|Round` then closes open results.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Reply, Vec3, add, cross, dist, dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::blend::{self, Continuity, End};
-use om9_addon_geom::cmd::{Collected, Flow, Show};
-use om9_addon_geom::join;
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_geom::blend::{self, Continuity, End};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show};
+use lamynus_addon_geom::join;
+use lamynus_addon_geom::pick::CurveRef;
 
 /// The plane normal of a curve (the CPlane normal when it is straight or not planar).
 fn curve_normal(c: &CurveRef, fallback: Vec3) -> Vec3 {
@@ -234,7 +234,7 @@ fn offset_one(c: &CurveRef, n: Vec3, d: f64, corner: Corner, tol: f64) -> Option
     loop {
         let m = if c.closed { count } else { count + 1 };
         let pts: Vec<Vec3> = (0..m).map(|i| at(i as f64 / count as f64)).collect();
-        let g = om9_addon_geom::interpolate(&pts, 3, c.closed)?;
+        let g = lamynus_addon_geom::interpolate(&pts, 3, c.closed)?;
         let fit = CurveRef {
             exact: Some(g.clone()),
             ..c.clone()
@@ -302,8 +302,8 @@ pub(crate) fn offset(e: &Event) -> Reply {
         }
         let ends = |g: &Geo| {
             (
-                om9_addon_geom::eval_geo(g, 0.0),
-                om9_addon_geom::eval_geo(g, 1.0),
+                lamynus_addon_geom::eval_geo(g, 0.0),
+                lamynus_addon_geom::eval_geo(g, 1.0),
             )
         };
         let ((Some(l0), Some(l1)), (Some(r0), Some(r1))) = (ends(&l), ends(&r)) else {

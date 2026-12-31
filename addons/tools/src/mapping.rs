@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_geom::{fit, pick::SurfRef};
+use lamynus_addon_geom::{fit, pick::SurfRef};
 
 fn support(e: &Event) -> Result<SurfRef, String> {
     let mut candidates = e
@@ -95,7 +95,7 @@ pub(super) fn inset(e: &Event) -> Reply {
                 json!({"inset_target":target,"inset_direction":picks,"can_accept":false})).want(Want::Point);
             reply.rubber_from = picks.first().copied();
             if !picks.is_empty() {
-                reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+                reply.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
             }
             return if invalid || matches!(e.input,Input::Enter) { reply.refuse("pick two distinct points") } else { reply };
         }
@@ -194,7 +194,7 @@ pub(super) fn inset(e: &Event) -> Reply {
         reply.state["inset_target"]=json!(id);
         reply.state["inset_direction"]=json!(picks);
         if !reply.done {
-            reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+            reply.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
         }
         if !reply.done && curves(e).is_empty() {
             reply.prompt="Surface Inset: select the closed boundary on the surface, Enter".into();

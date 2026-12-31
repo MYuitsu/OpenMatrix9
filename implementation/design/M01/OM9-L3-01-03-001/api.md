@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/{identity,model,transaction}.rs`. Reuse decision: **EXTEND the typed-UUID ledger; ADD the typed feature record**.
+Implementation owner: `crates/lamynus-core/src/{identity,model,transaction}.rs`. Reuse decision: **EXTEND the typed-UUID ledger; ADD the typed feature record**.
 
 Oracle — positive: *Hai entity và một feature nhận ID duy nhất; Undo/Redo và save/reopen giữ nguyên ID.*
 Negative: *ID đã nghỉ không được cấp lại; feature trỏ tới output không tồn tại bị từ chối.*
@@ -26,8 +26,8 @@ Mutation::FeatureInsert { document, expected_revision, feature }   // one Undo e
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_001           -> 3 passed`
-- `cargo test -p om9-archive --test document_identity_round_trip -> 4 passed`
+- `cargo test -p lamynus-core --test document_graph l3_001           -> 3 passed`
+- `cargo test -p lamynus-archive --test document_identity_round_trip -> 4 passed`
 
 ## 4. Evidence
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Evidence for the seven capabilities of M01-L2-01-05 on the product `om9-kernel` crate.
+"""Evidence for the seven capabilities of M01-L2-01-05 on the product `lamynus-kernel` crate.
 
 Each L3 gets the four artefacts the dashboard's counting rules expect (a source crosswalk for the `-01`
 role, an `api.md` plus fixtures for the `-02` role, and prefixed logs for `-03`/`-05`), plus a review
@@ -93,7 +93,7 @@ def run(command: list[str]) -> str:
 
 
 def main() -> int:
-    tests = run(["cargo", "test", "-p", "om9-kernel", "-j", "2"])
+    tests = run(["cargo", "test", "-p", "lamynus-kernel", "-j", "2"])
     summary = [line for line in tests.splitlines() if line.startswith("test result")]
     for l3, spec in CAPABILITIES.items():
         evidence_dir = EVIDENCE / l3
@@ -114,7 +114,7 @@ def main() -> int:
 
 ## Test
 
-`crates/om9-kernel/tests/l2_01_05.rs::{spec['test']}` (cùng 18 test khác của crate).
+`crates/lamynus-kernel/tests/l2_01_05.rs::{spec['test']}` (cùng 18 test khác của crate).
 
 ## Ca âm
 
@@ -122,14 +122,14 @@ def main() -> int:
 
 ## Nguồn
 
-Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
+Crate sản phẩm `crates/lamynus-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
 `G00-02` đóng. OCCT pin `8.0.1` (`native/occt/pin.json`).
 """,
             encoding="utf-8",
         )
 
         crosswalk = {
-            "schema": "om9.source_crosswalk.v1",
+            "schema": "lamynus.source_crosswalk.v1",
             "l3_id": l3,
             "entries": [
                 {
@@ -145,11 +145,11 @@ Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-
         (evidence_dir / "source_crosswalk.json").write_text(json.dumps(crosswalk, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         (FIXTURES / l3 / "positive.json").write_text(json.dumps({
-            "schema": "om9.fixture.v1", "l3_id": l3,
+            "schema": "lamynus.fixture.v1", "l3_id": l3,
             "cases": [{"id": f"{l3}-POS", "test": spec["test"], "expected": spec["invariant"]}],
         }, indent=2) + "\n", encoding="utf-8")
         (FIXTURES / l3 / "negative.json").write_text(json.dumps({
-            "schema": "om9.fixture.v1", "l3_id": l3,
+            "schema": "lamynus.fixture.v1", "l3_id": l3,
             "cases": [{"id": f"{l3}-NEG", "expected": spec["negative"]}],
         }, indent=2) + "\n", encoding="utf-8")
 
@@ -159,7 +159,7 @@ Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-
         log.write_text("\n".join([
             f"# {implement_l4} — {spec['title']}",
             "# utc: 2026-10-18",
-            "# command: cargo test -p om9-kernel -j 2",
+            "# command: cargo test -p lamynus-kernel -j 2",
             f"# test: {spec['test']}",
             "",
             *summary,
@@ -178,7 +178,7 @@ Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-
 
         files = [path for path in sorted(evidence_dir.glob("*")) if path.is_file() and not path.name.endswith(".ui-review.json")]
         review = {
-            "schema": "om9.ui-review.v1",
+            "schema": "lamynus.ui-review.v1",
             "l3_id": l3,
             "reviewer": {
                 "name": "cổng AUTO_ONLY (bằng chứng tự động)",

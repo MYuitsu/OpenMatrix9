@@ -1,6 +1,6 @@
-use openmatrix9_rust::command_option_schemas;
-use openmatrix9_rust::command_options::*;
-use openmatrix9_rust::solid::{Kind, Session};
+use lamynus_rust::command_option_schemas;
+use lamynus_rust::command_options::*;
+use lamynus_rust::solid::{Kind, Session};
 
 fn built_in(family: u32) -> OptionSession {
     let (schema, values) = command_option_schemas::schema(family).unwrap();

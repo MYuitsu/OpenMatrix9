@@ -3,17 +3,17 @@ import json,os,tempfile,traceback
 from pathlib import Path
 from PySide6 import QtCore
 from pivy import coin
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm
-        doc=App.newDocument('PointCloudViewport');roots=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-native-point-cloud-mm.3dm'),doc,mode='preserve');cloud=next(o for o in roots if o.OM9SourceClass=='ON_PointCloud' and not o.OM9CloudValues)
+        doc=App.newDocument('PointCloudViewport');roots=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-native-point-cloud-mm.3dm'),doc,mode='preserve');cloud=next(o for o in roots if o.LamynusSourceClass=='ON_PointCloud' and not o.LamynusCloudValues)
         for obj in doc.Objects:obj.ViewObject.Visibility=False
-        cloud.OM9CloudPoints=[App.Vector(-1,-1,0),App.Vector(1,1,0),App.Vector(-1,1,0),App.Vector(1,-1,0)];cloud.OM9CloudNormals=[];cloud.OM9CloudRGBA=[255,0,0,0,0,170,0,0,0,0,255,0,0,0,0,0];cloud.ViewObject.PointSize=18;cloud.ViewObject.Visibility=True;doc.recompute()
+        cloud.LamynusCloudPoints=[App.Vector(-1,-1,0),App.Vector(1,1,0),App.Vector(-1,1,0),App.Vector(1,-1,0)];cloud.LamynusCloudNormals=[];cloud.LamynusCloudRGBA=[255,0,0,0,0,170,0,0,0,0,255,0,0,0,0,0];cloud.ViewObject.PointSize=18;cloud.ViewObject.Visibility=True;doc.recompute()
         view=Gui.activeDocument().activeView();view.viewTop();view.fitAll();Gui.updateGui();search=coin.SoSearchAction();search.setNode(cloud.ViewObject.Proxy.points);search.setSearchingAll(False);search.apply(view.getSceneGraph())
         check('current native PointSet belongs to active viewport',search.getPath() is not None and cloud.ViewObject.Proxy.points.numPoints.getValue()==4)
         image=out/'native-point-cloud.png';view.saveImage(str(image),640,480,'White');check('current colored PointCloud viewport image renders',image.is_file() and image.stat().st_size>1000)

@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-009`
 - Authored script: `! _ArrayPolar`
 - Menu: Transform ▸ Array Polar (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -35,7 +35,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_009`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_009`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: box at (1,0,0), center 0,0,0, count 4, total angle 360 → three copies a quarter turn apart; the source does not move; one Undo entry for the whole array.

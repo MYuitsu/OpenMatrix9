@@ -1,6 +1,6 @@
 # Viewport navigation implementation
 
-Approved scope: user plan 2026-10-21; standalone Rust OM9. Source investigation:
+Approved scope: user plan 2026-10-21; standalone Rust Lamynus. Source investigation:
 [forensic review](VIEWPORT-NAVIGATION-FORENSICS-REVIEW-2026-10-21.md).
 
 ## Contract
@@ -14,7 +14,7 @@ Preview profiles Q0=100%/4x/current display policy; Q1=85%/4x/1px; Q2=70%/1x/2px
 Q3=50%/1x/4px. Selected meshes stay LOD0. Three over-budget frames reduce quality; sixty frames
 with 25% headroom increase it. At Q3, >20% deadline misses in one second falls from 60 to 30Hz;
 return after three seconds with work p95<=12ms, at least five seconds between frequency changes.
-Explicit OM9_FRAME_HZ=30/60 fixes the benchmark cadence; default is auto.
+Explicit LAMYNUS_FRAME_HZ=30/60 fixes the benchmark cadence; default is auto.
 
 Release or 80ms held-still starts refinement; wheel starts it after settling. Final image: native
 physical resolution, 4x MSAA, LOD0, full display edges, no 3mm focus omission. Only publish a complete
@@ -36,7 +36,7 @@ archive data is unchanged by preview quality. Final accuracy is source display t
    PresentMon for presentation, optional GPU timestamps. Targets: 60Hz p95<=18.5/p99<=25ms; 30Hz
    p95<=35/p99<=40ms; receive-to-submit p95<=20/37ms; warm 125/729 final-image p95<=250ms.
 
-Use CARGO_TARGET_DIR=L:/om9-target and -j 2. Preserve all pre-existing checkout changes. No manual
+Use CARGO_TARGET_DIR=L:/lamynus-target and -j 2. Preserve all pre-existing checkout changes. No manual
 gate is signed by automated checks. Evidence and remaining work are recorded separately from this
 approved contract. Skills/business rules are not edited without the requested consent.
 
@@ -56,4 +56,4 @@ Runtime đã được triển khai theo checkpoint; xem [implementation receipt]
 | Heavy final image | complete, input remains responsive, report actual completion time |
 | Idle after completion | no periodic geometry draw |
 
-Validation matrix: 125/729/27000 root objects, 1V/4V, DPI 100/125/150, three warm repetitions, Console/local and RDP separately. Missing measurement stays unproved. Queue 1/2 A/B uses OM9_FRAME_LATENCY; optional GPU timestamps and PresentMon are separate evidence. Worker snapshots and upload limits do not by themselves prove bounded GPU draw latency.
+Validation matrix: 125/729/27000 root objects, 1V/4V, DPI 100/125/150, three warm repetitions, Console/local and RDP separately. Missing measurement stays unproved. Queue 1/2 A/B uses LAMYNUS_FRAME_LATENCY; optional GPU timestamps and PresentMon are separate evidence. Worker snapshots and upload limits do not by themselves prove bounded GPU draw latency.

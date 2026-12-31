@@ -6,8 +6,8 @@
   "oracle": "String NaN và trống không commit; parse fail giữ gizmo active",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app gumball_numeric: 6 passed",
-    "om9-core gumball: 15 passed"
+    "lamynus-app gumball_numeric: 6 passed",
+    "lamynus-core gumball: 15 passed"
   ],
   "status": "PASS"
 }

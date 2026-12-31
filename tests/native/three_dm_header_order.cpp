@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// FreeCAD 1.1 FCGlobal.h initializes Qt before OM9's forced compatibility prelude.
+// FreeCAD 1.1 FCGlobal.h initializes Qt before Lamynus's forced compatibility prelude.
 #include <windows.h>
 #include <QtCore/QtCore>
 #include <string_view>
@@ -13,11 +13,11 @@
 #if defined(near) || defined(far) || defined(Z_PREFIX)
 #error The host must keep CAD identifiers free and use unprefixed system zlib
 #endif
-#define OM9_STRINGIFY_IMPL(value) #value
-#define OM9_STRINGIFY(value) OM9_STRINGIFY_IMPL(value)
-static_assert(std::string_view(OM9_STRINGIFY(FAR)).empty());
-#undef OM9_STRINGIFY
-#undef OM9_STRINGIFY_IMPL
+#define LAMYNUS_STRINGIFY_IMPL(value) #value
+#define LAMYNUS_STRINGIFY(value) LAMYNUS_STRINGIFY_IMPL(value)
+static_assert(std::string_view(LAMYNUS_STRINGIFY(FAR)).empty());
+#undef LAMYNUS_STRINGIFY
+#undef LAMYNUS_STRINGIFY_IMPL
 
 int main()
 {

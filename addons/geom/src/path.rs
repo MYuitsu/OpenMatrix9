@@ -2,7 +2,7 @@
 //! Polylines as paths (arc length, points and frames along them) and meshes as targets
 //! (rays down onto a surface, closest points), for flows, arrays and projections.
 use crate::mesh::Frame;
-use om9_addon_abi::session::{SelectedMesh, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{SelectedMesh, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 /// A sampled curve with its cumulative arc length.
 #[derive(Debug, Clone)]
@@ -279,7 +279,7 @@ pub fn frame_matrix(from: &Frame, to: &Frame, scale_by: f64) -> [f64; 16] {
             *cell = (0..3).map(|k| b[k][i] * a[k][j]).sum::<f64>() * scale_by;
         }
     }
-    let mut m = om9_addon_abi::session::IDENTITY;
+    let mut m = lamynus_addon_abi::session::IDENTITY;
     for i in 0..3 {
         for j in 0..3 {
             m[i * 4 + j] = r[i][j];
@@ -292,7 +292,7 @@ pub fn frame_matrix(from: &Frame, to: &Frame, scale_by: f64) -> [f64; 16] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::apply;
+    use lamynus_addon_abi::session::apply;
 
     #[test]
     fn paths_measure_and_frame() {

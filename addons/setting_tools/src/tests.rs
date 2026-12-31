@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
-use om9_addon_geom::gems::{Cut, Gem};
-use om9_addon_geom::mesh::cuboid;
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_geom::gems::{Cut, Gem};
+use lamynus_addon_geom::mesh::cuboid;
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -200,8 +200,8 @@ fn bead_object_tracks_the_selected_surface_curve_tangent() {
     let result=step_all(&mut e,vec![(Input::Point{point:q},None),(Input::Enter,None)]);
     let op=result.transform.unwrap();
     let m=&op.per_object[0].matrix;
-    assert!(dist(om9_addon_abi::session::apply(m,[0.;3]),[1.,1.,2.])<1e-7);
-    assert!(dist(om9_addon_abi::session::apply(m,[1.,0.,0.]),[1.,2.,2.])<1e-7);
+    assert!(dist(lamynus_addon_abi::session::apply(m,[0.;3]),[1.,1.,2.])<1e-7);
+    assert!(dist(lamynus_addon_abi::session::apply(m,[1.,0.,0.]),[1.,2.,2.])<1e-7);
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn object_on_surface_previews_the_same_oriented_copy_it_commits() {
     assert_eq!(copies.per_object.len(), 1);
     let copy = &copies.per_object[0];
     assert_eq!(copy.id, "source");
-    let apply = |p| om9_addon_abi::session::apply(&copy.matrix, p);
+    let apply = |p| lamynus_addon_abi::session::apply(&copy.matrix, p);
     assert!(dist(apply([0.; 3]), [1., 2., 2.5]) < 1e-8);
     assert!(dist(apply([1., 0., 0.]), [1., 1., 2.5]) < 1e-8);
     assert!(dist(apply([0., 0., 1.]), [1., 2., 1.5]) < 1e-8);

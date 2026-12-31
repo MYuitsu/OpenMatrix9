@@ -13,7 +13,7 @@
 #include <iostream>
 #include <limits>
 #include <cmath>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 QJsonArray checks,cases;
 constexpr double tolerance=1e-7;

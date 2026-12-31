@@ -1,6 +1,6 @@
-use openmatrix9_rust::edit::{Kind, Session};
+use lamynus_rust::edit::{Kind, Session};
 #[test]
-fn om9_solid_001_two_sets_and_duplicates() {
+fn lamynus_solid_001_two_sets_and_duplicates() {
     let mut s = Session::new(Kind::Difference);
     assert!(!s.finish());
     assert!(s.add("A"));
@@ -15,7 +15,7 @@ fn om9_solid_001_two_sets_and_duplicates() {
     assert!(!s.delete_input);
 }
 #[test]
-fn om9_solid_004_exactly_two_and_five_modes() {
+fn lamynus_solid_004_exactly_two_and_five_modes() {
     let mut s = Session::new(Kind::TwoObjects);
     s.add("A");
     assert!(!s.finish());
@@ -28,7 +28,7 @@ fn om9_solid_004_exactly_two_and_five_modes() {
     }
 }
 #[test]
-fn om9_top11_selection_undo() {
+fn lamynus_top11_selection_undo() {
     for k in [Kind::Join, Kind::Trim, Kind::Union] {
         let mut s = Session::new(k);
         assert!(s.add("A"));
@@ -42,7 +42,7 @@ fn om9_top11_selection_undo() {
     }
 }
 #[test]
-fn om9_top11_005_single_explode_input() {
+fn lamynus_top11_005_single_explode_input() {
     let mut s = Session::new(Kind::Explode);
     assert!(s.add("Wire"));
     assert!(s.finish());
@@ -50,7 +50,7 @@ fn om9_top11_005_single_explode_input() {
 }
 
 #[test]
-fn om9_top11_010_options_are_kind_gated_and_reset() {
+fn lamynus_top11_010_options_are_kind_gated_and_reset() {
     let mut trim = Session::new(Kind::Trim);
     assert!(trim.set_option(1, true));
     assert!(trim.set_option(2, true));
@@ -64,7 +64,7 @@ fn om9_top11_010_options_are_kind_gated_and_reset() {
 }
 
 #[test]
-fn om9_top11_008_explicit_finite_tolerance() {
+fn lamynus_top11_008_explicit_finite_tolerance() {
     let mut join = Session::new(Kind::Join);
     assert!(join.set_tolerance(0.003));
     assert_eq!(join.tolerance, 0.003);

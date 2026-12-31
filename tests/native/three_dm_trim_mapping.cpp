@@ -9,7 +9,7 @@
 #include <gp_Pln.hxx>
 #include <TopoDS_Wire.hxx>
 #include <TopoDS_Face.hxx>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* what){if(!value)throw ExchangeError(what);}
 int main(){try{ON::Begin();int checks=0;
     for(bool nonlinear:{false,true})for(bool reversed:{false,true}){

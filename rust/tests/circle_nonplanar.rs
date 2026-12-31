@@ -1,4 +1,4 @@
-use openmatrix9_rust::circle_tangent::{Constraint, Options, solve};
+use lamynus_rust::circle_tangent::{Constraint, Options, solve};
 #[test]
 fn two_nonplanar_curves_respect_fixed_radius() {
     let cs = [
@@ -64,7 +64,7 @@ fn spatial_solver_is_rigid_and_scale_invariant() {
 }
 #[test]
 fn spatial_ffi_failure_preserves_plan_and_returns_bounded_error() {
-    use openmatrix9_rust::circle_tangent::om9_circle_spatial_solve;
+    use lamynus_rust::circle_tangent::lamynus_circle_spatial_solve;
     unsafe extern "C" fn fail(_: *mut std::ffi::c_void, _: usize, _: f64, _: *mut f64) -> bool {
         false
     }
@@ -74,7 +74,7 @@ fn spatial_ffi_failure_preserves_plan_and_returns_bounded_error() {
     let mut out = [123.; 10];
     let mut error = [9i8; 8];
     assert!(!unsafe {
-        om9_circle_spatial_solve(
+        lamynus_circle_spatial_solve(
             b.as_ptr(),
             seeds.as_ptr(),
             2,

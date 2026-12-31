@@ -9,9 +9,9 @@ import json
 import time
 import traceback
 
-ROOT = 'H:/FreeCAD-src/build/om9-phase3-dev'
-RUNNING = 'OM9_PHASE3_VERIFY_RUNNING'
-LAST_REPORT = 'OM9_PHASE3_VERIFY_LAST_REPORT'
+ROOT = 'H:/FreeCAD-src/build/lamynus-phase3-dev'
+RUNNING = 'LAMYNUS_PHASE3_VERIFY_RUNNING'
+LAST_REPORT = 'LAMYNUS_PHASE3_VERIFY_LAST_REPORT'
 
 def main():
     if sc.sticky.get(RUNNING):
@@ -76,7 +76,7 @@ def main():
         result = json.loads(System.IO.File.ReadAllText(result_path))
         if process.ExitCode != 0 or not result.get('ok'):
             raise RuntimeError(result.get('error', 'Verification process failed with exit ' + str(process.ExitCode)))
-        Rhino.RhinoApp.WriteLine('Phase 3 Rhino test: PASS; fixtures=' + str(result['fixtures']) + '; Rhino checks=' + str(result['rhino_checks']) + '; OM9 checks=' + str(result['checks']))
+        Rhino.RhinoApp.WriteLine('Phase 3 Rhino test: PASS; fixtures=' + str(result['fixtures']) + '; Rhino checks=' + str(result['rhino_checks']) + '; Lamynus checks=' + str(result['checks']))
         Rhino.RhinoApp.WriteLine('Report: ' + result_path)
     except:
         error = traceback.format_exc()

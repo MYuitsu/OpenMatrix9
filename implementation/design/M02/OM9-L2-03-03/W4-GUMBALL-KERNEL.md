@@ -29,12 +29,12 @@ Ghi chú thiết kế: góc quay và hệ số scale **không** suy ra từ delt
 thuộc camera và vẫn test được bằng oracle hình học.
 
 `rotation_about` và `scaling_along` dựng ma trận affine 4×4 (row-major, cùng quy ước `Transform` của
-`om9-core`), với translation = `origin - M·origin` để điểm tâm đứng yên. Scale chỉ nhận factor `> 0`
+`lamynus-core`), với translation = `origin - M·origin` để điểm tâm đứng yên. Scale chỉ nhận factor `> 0`
 (scale âm là lật gương — không thuộc gumball).
 
 ## Test (15)
 
-`crates/om9-core/tests/gumball.rs`:
+`crates/lamynus-core/tests/gumball.rs`:
 
 - mã handle 0..12 round-trip đúng wire legacy, `from_code(13) = None`, normal của 3 mặt phẳng đúng;
 - handle trục chỉ giữ thành phần theo trục (X/Z), free giữ cả delta;
@@ -59,7 +59,7 @@ thuộc camera và vẫn test được bằng oracle hình học.
 
 - **Hit-test handle + kéo chuột** (`gumball_view.rs`): cần camera/scene để chiếu con trỏ thành
   `Drag::Angle`/`Drag::Factor`/`Drag::WorldDelta`. Kernel đã nhận đúng ba loại input đó nên phần này chỉ
-  là lớp mỏng trên `om9-scene`.
+  là lớp mỏng trên `lamynus-scene`.
 - **Associativity** (`gumball_associative.rs`): gắn gesture với History/recipe khi hình học là con của
   builder — thuộc M04, mở cùng HistoryGraph.
 - **Instance graph** (`instance_graph.rs`): target đã có `Definition` + `Document::instance` cho

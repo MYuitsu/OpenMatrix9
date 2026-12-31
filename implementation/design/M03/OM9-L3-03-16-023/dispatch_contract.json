@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-03-16.dispatch_contract.v1",
+  "schema": "lamynus.m03.l2-03-16.dispatch_contract.v1",
   "l3_id": "OM9-L3-03-16-023",
   "command_id": "OM9-CURVE-022",
   "source_command": "Chamfer Curves",
@@ -14,9 +14,9 @@
   "status": "IMPLEMENTED_AWAITING_UI_REVIEW",
   "backend_owner": "OM9-L3-02-04-006",
   "reviewed_sources": [
-    "crates/om9-app/src/curve_menu.rs",
-    "crates/om9-app/src/icons.rs",
-    "crates/om9-app/src/menu_catalog.rs",
-    "crates/om9-app/src/session.rs"
+    "crates/lamynus-app/src/curve_menu.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/src/menu_catalog.rs",
+    "crates/lamynus-app/src/session.rs"
   ]
 }

@@ -20,7 +20,7 @@
 #include <Inventor/SbBox2s.h>
 #include <Inventor/nodes/SoOrthographicCamera.h>
 #include <Inventor/nodes/SoPerspectiveCamera.h>
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
 #include <Gui/Inventor/SoFCBoundingBox.h>
 #include <Inventor/actions/SoSearchAction.h>
 #include <vector>
@@ -42,7 +42,7 @@
 #include <limits>
 
 namespace {
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
 // Stock viewAll resets Perspective heightAngle and every skip-group mode.
 // Observe the native scene bounds while preserving those independent states.
 bool stockSceneBounds(Gui::View3DInventorViewer* viewer,SbBox3f& bounds){
@@ -83,11 +83,11 @@ void stockFitBounds(Gui::View3DInventorViewer* viewer,const SbBox3f& bounds){
 class CrosshairOverlay final:public QWidget {
 public:
     explicit CrosshairOverlay(QWidget* viewport):QWidget(viewport) {
-        setObjectName("OM9Crosshairs");setAttribute(Qt::WA_TransparentForMouseEvents);
+        setObjectName("LamynusCrosshairs");setAttribute(Qt::WA_TransparentForMouseEvents);
         setAttribute(Qt::WA_NoSystemBackground);setAttribute(Qt::WA_TranslucentBackground);
         setGeometry(viewport->rect());hide();
     }
-    void track(const QPoint& point) {position=point;setProperty("om9Cursor",point);show();raise();update();}
+    void track(const QPoint& point) {position=point;setProperty("lamynusCursor",point);show();raise();update();}
 protected:
     void paintEvent(QPaintEvent*)override {
         QPainter painter(this);painter.setPen(QPen(QColor(0,0,0,100),3));draw(painter);
@@ -100,10 +100,10 @@ private:
 Gui::View3DInventor* active() {
     auto* doc=Gui::Application::Instance->activeDocument();return doc?dynamic_cast<Gui::View3DInventor*>(doc->getActiveView()):nullptr;
 }
-std::string id(std::size_t command){const char* value=om9_command_id(command);return value?value:"";}
-std::size_t find(const char* name){for(std::size_t i=0;i<om9_command_count();++i)if(id(i)==name)return i;return std::numeric_limits<std::size_t>::max();}
+std::string id(std::size_t command){const char* value=lamynus_command_id(command);return value?value:"";}
+std::size_t find(const char* name){for(std::size_t i=0;i<lamynus_command_count();++i)if(id(i)==name)return i;return std::numeric_limits<std::size_t>::max();}
 CrosshairOverlay* overlay(Gui::View3DInventor* view,bool create) {
-    auto* viewport=view->getViewer()->viewport();auto* result=dynamic_cast<CrosshairOverlay*>(viewport->findChild<QWidget*>("OM9Crosshairs"));
+    auto* viewport=view->getViewer()->viewport();auto* result=dynamic_cast<CrosshairOverlay*>(viewport->findChild<QWidget*>("LamynusCrosshairs"));
     if(!result&&create){result=new CrosshairOverlay(viewport);viewport->setMouseTracking(true);}
     return result;
 }
@@ -113,7 +113,7 @@ Gui::View3DInventor* containing(QWidget* widget) {
     return nullptr;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CoreViewControls& CoreViewControls::instance(){static auto* value=new CoreViewControls;return *value;}
 CoreViewControls::CoreViewControls():QObject(qApp) {
     activeConnection=App::GetApplication().signalActiveDocument.connect([this](const App::Document& doc){if(toolView&&toolView->getGuiDocument()->getDocument()!=&doc)stopTool(true);});
@@ -123,8 +123,8 @@ bool CoreViewControls::handles(std::size_t command){auto name=id(command);return
 bool CoreViewControls::available(std::size_t command)const {
     if(!enabled||!handles(command)||!active())return false;
     if(id(command)=="ViewCaptureToFile")return true;
-    if(!om9AlterView(App::GetApplication().getActiveDocument()))return false;
-#if defined(OM9_STOCK_FREECAD)
+    if(!lamynusAlterView(App::GetApplication().getActiveDocument()))return false;
+#if defined(LAMYNUS_STOCK_FREECAD)
     return id(command)!="Zoom_Selected"||!Gui::Selection().getSelection(App::GetApplication().getActiveDocument()->getName(),Gui::ResolveMode::NoResolve).empty();
 #else
     return id(command)!="Zoom_Selected"||!Gui::Selection().getSelectionT(App::GetApplication().getActiveDocument()->getName(),Gui::ResolveMode::NoResolve).empty();
@@ -138,24 +138,24 @@ void CoreViewControls::deactivate(){stopTool(true);enabled=false;refreshCrosshai
 void CoreViewControls::cancel(){if(kind)stopTool(true);}
 void CoreViewControls::scaleCamera(Gui::View3DInventor* view,double factor){
     if(!view)return;auto* camera=view->getViewer()->getSoRenderManager()->getCamera();
-    if(auto* ortho=dynamic_cast<SoOrthographicCamera*>(camera)){double value=om9_view_scaled_value(false,ortho->height.getValue(),factor);if(std::isfinite(value))ortho->height=float(value);}
-    else if(auto* perspective=dynamic_cast<SoPerspectiveCamera*>(camera)){double value=om9_view_scaled_value(true,perspective->heightAngle.getValue(),factor);if(std::isfinite(value))perspective->heightAngle=float(value);}
+    if(auto* ortho=dynamic_cast<SoOrthographicCamera*>(camera)){double value=lamynus_view_scaled_value(false,ortho->height.getValue(),factor);if(std::isfinite(value))ortho->height=float(value);}
+    else if(auto* perspective=dynamic_cast<SoPerspectiveCamera*>(camera)){double value=lamynus_view_scaled_value(true,perspective->heightAngle.getValue(),factor);if(std::isfinite(value))perspective->heightAngle=float(value);}
 }
 void CoreViewControls::refreshCrosshairs() {
     for(auto* doc:App::GetApplication().getDocuments())if(auto* gui=Gui::Application::Instance->getDocument(doc))
         for(auto* mdi:gui->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(mdi))
-            if(auto* lines=overlay(view,enabled&&om9_core_crosshairs())){lines->setGeometry(view->getViewer()->viewport()->rect());if(!enabled||!om9_core_crosshairs())lines->hide();}
+            if(auto* lines=overlay(view,enabled&&lamynus_core_crosshairs())){lines->setGeometry(view->getViewer()->viewport()->rect());if(!enabled||!lamynus_core_crosshairs())lines->hide();}
 }
 void CoreViewControls::prompt() {
     if(kind)CurveController::instance().setPrompt(kind==1?"Zoom_Window: Drag a rectangle; Esc to cancel":"Zoom_Dynamic: Drag vertically; Esc to cancel");
-    else {char message[2048]={};om9_curve_message(message,sizeof(message));CurveController::instance().setPrompt(QString::fromUtf8(message));}
+    else {char message[2048]={};lamynus_curve_message(message,sizeof(message));CurveController::instance().setPrompt(QString::fromUtf8(message));}
 }
 void CoreViewControls::startTool(unsigned int value,std::size_t command,Gui::View3DInventor* view) {
     CorePictureFrame::instance().cancel();
     CoreDistance::instance().cancel();
-    stopTool(true);if(!view||!om9_view_tool_start(value))return;
+    stopTool(true);if(!view||!lamynus_view_tool_start(value))return;
     kind=value;toolCommand=command;toolView=view;
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
     originalCamera=cameraState(view->getViewer());
 #else
     originalCamera=view->getCamera();
@@ -169,16 +169,16 @@ void CoreViewControls::startTool(unsigned int value,std::size_t command,Gui::Vie
 void CoreViewControls::stopTool(bool rollback) {
     if(toolView) {
         auto* viewport=toolView->getViewer()->viewport();if(QWidget::mouseGrabber()==viewport)viewport->releaseMouse();viewport->setCursor(originalCursor);
-        if(rollback&&!originalCamera.empty())try{restoreCameraState(toolView->getViewer(),originalCamera);}catch(const Base::Exception& error){Base::Console().warning("OpenMatrix9 view cancel: %s\n",error.what());}
+        if(rollback&&!originalCamera.empty())try{restoreCameraState(toolView->getViewer(),originalCamera);}catch(const Base::Exception& error){Base::Console().warning("Lamynus view cancel: %s\n",error.what());}
     }
-    if(rubber){delete rubber.data();rubber=nullptr;}toolView=nullptr;kind=0;dragging=false;originalCamera.clear();om9_view_tool_cancel();prompt();
+    if(rubber){delete rubber.data();rubber=nullptr;}toolView=nullptr;kind=0;dragging=false;originalCamera.clear();lamynus_view_tool_cancel();prompt();
 }
 bool CoreViewControls::execute(std::size_t command) {
     if(!available(command))return false;
     if(id(command)=="ViewCaptureToFile")return capture();
     if(id(command)=="Zoom_Extents"||id(command)=="Zoom_Selected") {
         cancel();auto* view=active();auto* viewer=view->getViewer();
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
         const auto before=cameraState(viewer);
         SbBox3f bounds;
         if(id(command)=="Zoom_Extents"){
@@ -223,18 +223,18 @@ bool CoreViewControls::execute(std::size_t command) {
             camera->nearDistance=camera->nearDistance.getValue()+delta;
             camera->farDistance=camera->farDistance.getValue()+delta;
         }
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
         return before!=cameraState(viewer);
 #else
         return before!=view->getCamera();
 #endif
     }
-    if(id(command)=="Crosshairs"){om9_core_crosshairs_toggle();refreshCrosshairs();return true;}
+    if(id(command)=="Crosshairs"){lamynus_core_crosshairs_toggle();refreshCrosshairs();return true;}
     startTool(id(command)=="Zoom_Window"?1:2,command,active());return false; // history waits for completed drag
 }
 bool CoreViewControls::capture() {
     QPointer<Gui::View3DInventor> target=active();if(!target)return false;
-    QFileDialog dialog(Gui::getMainWindow(),"Save viewport image");dialog.setObjectName("OM9CaptureDialog");
+    QFileDialog dialog(Gui::getMainWindow(),"Save viewport image");dialog.setObjectName("LamynusCaptureDialog");
     dialog.setAcceptMode(QFileDialog::AcceptSave);dialog.setFileMode(QFileDialog::AnyFile);
     dialog.setNameFilters({"PNG image (*.png)","Bitmap image (*.bmp)","JPEG image (*.jpg *.jpeg)"});dialog.setDefaultSuffix("png");
     connect(&dialog,&QFileDialog::filterSelected,&dialog,[&dialog](const QString& filter){dialog.setDefaultSuffix(filter.startsWith("Bitmap")?"bmp":filter.startsWith("JPEG")?"jpg":"png");});
@@ -261,39 +261,39 @@ bool CoreViewControls::eventFilter(QObject* object,QEvent* event) {
     if(!view||!(event->type()==QEvent::MouseMove||event->type()==QEvent::MouseButtonPress||event->type()==QEvent::MouseButtonRelease))return false;
     auto* mouse=static_cast<QMouseEvent*>(event);auto* viewport=view->getViewer()->viewport();
     const auto position=viewport->mapFrom(widget,mouse->position().toPoint());
-    if(event->type()==QEvent::MouseMove&&om9_core_crosshairs())if(auto* lines=overlay(view,true))lines->track(position);
-    const bool allowed=om9AlterView(App::GetApplication().getActiveDocument());
+    if(event->type()==QEvent::MouseMove&&lamynus_core_crosshairs())if(auto* lines=overlay(view,true))lines->track(position);
+    const bool allowed=lamynusAlterView(App::GetApplication().getActiveDocument());
     if(!kind)return false;
     if(!allowed||view!=toolView){stopTool(true);return false;}
     const QPoint point(std::clamp(position.x(),0,std::max(0,viewport->width()-1)),std::clamp(position.y(),0,std::max(0,viewport->height()-1)));
     if(event->type()==QEvent::MouseButtonPress&&mouse->button()==Qt::LeftButton) {
-        dragging=om9_view_tool_press(point.x(),point.y());if(dragging){viewport->grabMouse();if(kind==1){rubber=new QRubberBand(QRubberBand::Rectangle,viewport);rubber->setGeometry(QRect(point,QSize()));rubber->show();}}return true;
+        dragging=lamynus_view_tool_press(point.x(),point.y());if(dragging){viewport->grabMouse();if(kind==1){rubber=new QRubberBand(QRubberBand::Rectangle,viewport);rubber->setGeometry(QRect(point,QSize()));rubber->show();}}return true;
     }
     if(!dragging)return false;
     if(event->type()==QEvent::MouseMove) {
-        auto effect=om9_view_tool_motion(point.x(),point.y(),viewport->height());
-        if(effect==1&&rubber)rubber->setGeometry(QRect(QPoint(qRound(om9_view_tool_value(0)),qRound(om9_view_tool_value(1))),QPoint(qRound(om9_view_tool_value(2)),qRound(om9_view_tool_value(3)))).normalized());
+        auto effect=lamynus_view_tool_motion(point.x(),point.y(),viewport->height());
+        if(effect==1&&rubber)rubber->setGeometry(QRect(QPoint(qRound(lamynus_view_tool_value(0)),qRound(lamynus_view_tool_value(1))),QPoint(qRound(lamynus_view_tool_value(2)),qRound(lamynus_view_tool_value(3)))).normalized());
         if(effect==2) {
-            scaleCamera(view,om9_view_tool_value(0));
+            scaleCamera(view,lamynus_view_tool_value(0));
         }
         return true;
     }
     if(event->type()==QEvent::MouseButtonRelease&&mouse->button()==Qt::LeftButton) {
-        auto effect=om9_view_tool_release(point.x(),point.y());dragging=false;if(QWidget::mouseGrabber()==viewport)viewport->releaseMouse();if(rubber)rubber->hide();
+        auto effect=lamynus_view_tool_release(point.x(),point.y());dragging=false;if(QWidget::mouseGrabber()==viewport)viewport->releaseMouse();if(rubber)rubber->hide();
         if(effect==1) {
             // Native NavigationStyle::boxZoom consumes top-down physical pixels.
             const auto ratio=view->getViewer()->devicePixelRatioF();
             const auto pixels=view->getViewer()->getSoRenderManager()->getViewportRegion().getViewportSizePixels();
-            viewport->setProperty("om9ZoomViewportPixels",QSize(pixels[0],pixels[1]));
-            view->getViewer()->boxZoom(SbBox2s(short(qRound(om9_view_tool_value(0)*ratio)),short(qRound(om9_view_tool_value(1)*ratio)),short(qRound(om9_view_tool_value(2)*ratio)),short(qRound(om9_view_tool_value(3)*ratio))));
+            viewport->setProperty("lamynusZoomViewportPixels",QSize(pixels[0],pixels[1]));
+            view->getViewer()->boxZoom(SbBox2s(short(qRound(lamynus_view_tool_value(0)*ratio)),short(qRound(lamynus_view_tool_value(1)*ratio)),short(qRound(lamynus_view_tool_value(2)*ratio)),short(qRound(lamynus_view_tool_value(3)*ratio))));
         }
         if(effect==1||effect==3){
-#if defined(OM9_STOCK_FREECAD)
+#if defined(LAMYNUS_STOCK_FREECAD)
             const bool changed=cameraState(view->getViewer())!=originalCamera;
 #else
             const bool changed=view->getCamera()!=originalCamera;
 #endif
-            om9_sidebar_record_execution(toolCommand,changed);stopTool(false);
+            lamynus_sidebar_record_execution(toolCommand,changed);stopTool(false);
         }
         return true;
     }

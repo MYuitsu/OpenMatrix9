@@ -9,13 +9,13 @@ Full Rust 808 đạt; bằng chứng native giữ riêng theo plugin, không suy
 [Bằng chứng, lỗi đang mở và bước tiếp](../validation/2026-10-11-rhino-core-edit-result.md).
 <!-- rhino-core-edit-result-20261011:end -->
 
-Source engineering contract: `specs/04-solid/om9-solid-004-boolean-two-objects.md`. Matrix 8 Book 1 PDF pp.224
+Source engineering contract: `specs/04-solid/lamynus-solid-004-boolean-two-objects.md`. Matrix 8 Book 1 PDF pp.224
 re-read through continuation to the next command heading on 2026-10-09.
 Original PDF remains an ignored reference, excluded from runtime resources.
 
 Implemented slice: Exactly two same-category BRep solid/surface or closed Mesh inputs; five Union/A-B/B-A/Common/XOR modes, DeleteInput and persistence. Exhaustive topology and live History remain unverified.
 
-Invocation: stable menu/F6 `OM9_SolidBooleanTwoObjects` and CMD `Boolean2Objects`. The
+Invocation: stable menu/F6 `LAMYNUS_SolidBooleanTwoObjects` and CMD `Boolean2Objects`. The
 [shared native Edit contract](edit-native-contract.md) distinguishes manual
 facts from host options/defaults, geometry types, tolerance, lifecycle and limits.
 
@@ -23,7 +23,7 @@ Validation: options `build/edit_options_smoke-1/19b793add82d48de9e92ffcbf2c43343
 core `build/edit_commands_smoke-1/4ebfad5e7e844c999ca94dc0a4493dea/results.json` — 115/115. Fixtures use exact feature IDs.
 Both FreeCAD processes exited 0. Matching SDK build passed; Rust 140 tests
 and Python 23 tests passed. Current regression reports and audit limitations
-are in [implementation ledger](../openmatrix9-progress.json).
+are in [implementation ledger](../lamynus-progress.json).
 
 Status: `partially_implemented`, `validated_supported_slice`. Source edits do
 not recompute snapshot results. Live Matrix History, annotation/block/cage

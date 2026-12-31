@@ -1,8 +1,8 @@
-use openmatrix9_rust::prepared_result::*;
+use lamynus_rust::prepared_result::*;
 fn request(context:&str)->String {format!(r#"{{"snapshot":{{"schema_version":1,"native_shape_type":6,"ownership":"private_native_copy","unit_context_snapshot":"{context}","geometry_data":{{"representation":"curve","coordinates":"native_local_with_locations","native_master":{{"encoding":"occt_brep_ascii_v3","sdk_version":"8.0.0","payload":"CASCADE Topology V3 native fixture"}}}},"topology_data":{{"faces":[],"edges_3d":[],"vertices":[]}},"source_attributes":{{"name":"owned","layer":"fixture","locked":false,"visible":true,"tolerance":0.000001,"color":[20,40,60]}}}},"input_identity":{{"document_name":"fixture","name":"owned"}},"validation":{{"native_valid":true,"valid_solid":false}}}}"#)}
 fn builder_request()->String {
  let attrs=r#"{"schema_version":1,"document_uid":"doc-uuid","object_name":"Seed","native_type":"Part::Feature","label":"Owned seed","label2":null,"view_provider_type":null,"visibility":false,"selectable":true,"shape_appearance":null,"coverage":{"other_app_properties":"uninspected","rhino_user_data":"uninspected"}}"#;
- let context=r#"{"schema_version":1,"operation":"NativeBuilder","feature_id":"OM9-SETTING-001","recipe":"{\"schema\":1,\"evaluator\":\"om9.affine-template\",\"version\":1,\"settings\":{}}","scale_to_gem":true,"template_slot":0,"template_count":1,"initial_dimensions":[1,2,4],"current_dimensions":[2,2,4],"affine":[2,1,1,0,0,0],"source_native_shape_type":2,"template_native_shape_type":6,"source_ref":{"document":"1","object":"2","generation":"3","revision":"18446744073709551615","epoch":"4","document_uid":"doc-uuid","object_name":"Gem","unit_context_snapshot":"","world":[1,0,0,103,0,1,0,0,0,0,1,0,0,0,0,1],"ancestors":[]},"output_parent_to_world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"attribute_role":"immutable_template_source_evidence"}"#;
+ let context=r#"{"schema_version":1,"operation":"NativeBuilder","feature_id":"OM9-SETTING-001","recipe":"{\"schema\":1,\"evaluator\":\"lamynus.affine-template\",\"version\":1,\"settings\":{}}","scale_to_gem":true,"template_slot":0,"template_count":1,"initial_dimensions":[1,2,4],"current_dimensions":[2,2,4],"affine":[2,1,1,0,0,0],"source_native_shape_type":2,"template_native_shape_type":6,"source_ref":{"document":"1","object":"2","generation":"3","revision":"18446744073709551615","epoch":"4","document_uid":"doc-uuid","object_name":"Gem","unit_context_snapshot":"","world":[1,0,0,103,0,1,0,0,0,0,1,0,0,0,0,1],"ancestors":[]},"output_parent_to_world":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],"attribute_role":"immutable_template_source_evidence"}"#;
  request("").replace(r#"{"name":"owned","layer":"fixture","locked":false,"visible":true,"tolerance":0.000001,"color":[20,40,60]}"#,attrs)
   .replacen("{",&format!("{{\"operation_context\":{context},"),1)
 }
@@ -99,10 +99,10 @@ fn persisted_attributes_are_bounded_slot_aligned_and_reject_uninspected_inventio
  assert_eq!(validate_template_attributes("",1),Ok(()));
  assert!(validate_template_attributes("",0).is_err());
  assert!(validate_template_attributes(&" ".repeat(MAX_RESULT_BYTES+1),1).is_err());
- assert_eq!(om9_builder_attributes_validate(attrs.as_ptr(),attrs.len(),1),0);
- assert_ne!(om9_builder_attributes_validate(std::ptr::null(),1,1),0);
- assert_ne!(om9_builder_attributes_validate((usize::MAX-1)as *const u8,4,1),0);
- assert_eq!(om9_builder_attributes_validate(std::ptr::null(),0,1),0);
+ assert_eq!(lamynus_builder_attributes_validate(attrs.as_ptr(),attrs.len(),1),0);
+ assert_ne!(lamynus_builder_attributes_validate(std::ptr::null(),1,1),0);
+ assert_ne!(lamynus_builder_attributes_validate((usize::MAX-1)as *const u8,4,1),0);
+ assert_eq!(lamynus_builder_attributes_validate(std::ptr::null(),0,1),0);
 }}
 #[test]
 fn result_owns_complete_snapshot_schema_and_unknown_conversion_fields(){
@@ -130,12 +130,12 @@ fn owned_json_is_bounded_and_rejects_trailing_or_duplicate_fields(){
 }
 #[test]
 fn synchronous_abi_queries_copies_and_rejects_invalid_bounds_without_retaining_pointers(){unsafe{
- let input=request("");let query=om9_prepared_result_json(input.as_ptr(),input.len(),std::ptr::null_mut(),0);
+ let input=request("");let query=lamynus_prepared_result_json(input.as_ptr(),input.len(),std::ptr::null_mut(),0);
  assert_eq!(query.status,0);assert_eq!(query.reserved,0);assert!(query.needed>input.len());
- let mut output=vec![0u8;query.needed];let copied=om9_prepared_result_json(input.as_ptr(),input.len(),output.as_mut_ptr(),output.len());
+ let mut output=vec![0u8;query.needed];let copied=lamynus_prepared_result_json(input.as_ptr(),input.len(),output.as_mut_ptr(),output.len());
  assert_eq!(copied.status,0);assert_eq!(copied.needed,query.needed);assert_eq!(String::from_utf8(output).unwrap(),assemble(&input).unwrap());
- assert_ne!(om9_prepared_result_json(input.as_ptr(),input.len(),std::ptr::null_mut(),1).status,0);
- let mut short=[9u8;3];assert_ne!(om9_prepared_result_json(input.as_ptr(),input.len(),short.as_mut_ptr(),short.len()).status,0);assert_eq!(short,[9;3]);
- assert_ne!(om9_prepared_result_json(std::ptr::null(),0,std::ptr::null_mut(),0).status,0);
- assert_ne!(om9_prepared_result_json(input.as_ptr(),MAX_RESULT_BYTES+1,std::ptr::null_mut(),0).status,0);
+ assert_ne!(lamynus_prepared_result_json(input.as_ptr(),input.len(),std::ptr::null_mut(),1).status,0);
+ let mut short=[9u8;3];assert_ne!(lamynus_prepared_result_json(input.as_ptr(),input.len(),short.as_mut_ptr(),short.len()).status,0);assert_eq!(short,[9;3]);
+ assert_ne!(lamynus_prepared_result_json(std::ptr::null(),0,std::ptr::null_mut(),0).status,0);
+ assert_ne!(lamynus_prepared_result_json(input.as_ptr(),MAX_RESULT_BYTES+1,std::ptr::null_mut(),0).status,0);
 }}

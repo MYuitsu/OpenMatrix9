@@ -5,7 +5,7 @@ out=Path(sys.argv[1]);user=ctypes.WinDLL('user32');kernel=ctypes.WinDLL('kernel3
 user.CreateWindowExW.argtypes=[ctypes.c_ulong,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_ulong]+[ctypes.c_int]*4+[ctypes.c_void_p]*4
 user.CreateWindowExW.restype=ctypes.c_void_p;user.OpenClipboard.argtypes=[ctypes.c_void_p];user.DestroyWindow.argtypes=[ctypes.c_void_p]
 kernel.GetModuleHandleW.restype=ctypes.c_void_p
-window=user.CreateWindowExW(0,'STATIC','OM9 owned clipboard lock fixture',0x80000000,0,0,1,1,None,None,kernel.GetModuleHandleW(None),None)
+window=user.CreateWindowExW(0,'STATIC','Lamynus owned clipboard lock fixture',0x80000000,0,0,1,1,None,None,kernel.GetModuleHandleW(None),None)
 if not window or not user.OpenClipboard(window):raise SystemExit('Cannot acquire owned clipboard window lock')
 try:
     (out/'clipboard-lock-ready').write_text('locked')

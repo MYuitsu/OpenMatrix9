@@ -26,8 +26,8 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::CurveParameterPoint,Part::Feature)
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::CurveParameterPoint,Part::Feature)
 namespace {
 struct Write {bool& value;bool old;explicit Write(bool& v):value(v),old(v){v=true;}~Write(){value=old;}};
 bool guarded(const App::DocumentObject* o){return !o->getDocument()||o->isRestoring()||o->isRemoving()||o->getDocument()->testStatus(App::Document::Restoring)||o->getDocument()->isPerformingTransaction();}
@@ -54,8 +54,8 @@ Evaluation evaluate(App::Document& doc,App::DocumentObject* source,const std::st
     worldCurve=Handle(Geom_Curve)::DownCast(worldCurve->Transformed(transform));
     using namespace ThreeDm::CurveConversion;
     const Input provisional{1,1,1,0,{first,last},{first,last},0.,lengthTolerance,parameterTolerance};
-    auto status=om9_curve_conversion_preflight(provisional,1);if(status)throw QueryError(status);
-    auto action=om9_curve_conversion_request(provisional,parameter);if(action!=1&&action!=2)throw QueryError(action);
+    auto status=lamynus_curve_conversion_preflight(provisional,1);if(status)throw QueryError(status);
+    auto action=lamynus_curve_conversion_request(provisional,parameter);if(action!=1&&action!=2)throw QueryError(action);
     std::unique_ptr<ON_Curve> native;
     if(auto circle=Handle(Geom_Circle)::DownCast(worldCurve);!circle.IsNull()){
         // This first host extraction slice admits the full analytic circle only.
@@ -69,7 +69,7 @@ Evaluation evaluate(App::Document& doc,App::DocumentObject* source,const std::st
     auto observed=importCurveObserved(*native,{0.,lengthTolerance,parameterTolerance},request);
     const auto actual=worldCurve->Value(parameter);
     const DependencyInput dependency{observed.report.input,observed.report.queries.at(0).observation,{actual.X(),actual.Y(),actual.Z()},std::uint32_t(raw),0};
-    const auto dependent=om9_curve_parameter_dependency(dependency);if(dependent.status)throw QueryError(dependent.status);
+    const auto dependent=lamynus_curve_parameter_dependency(dependency);if(dependent.status)throw QueryError(dependent.status);
     verifyObject(doc,guard);
     auto report=observed.report.json();
     report["length_unit"]="mm";report["host_frame"]="FreeCAD_world_mm";report["unit_context_snapshot"]=QString::fromStdString(units);
@@ -83,21 +83,21 @@ Evaluation evaluate(App::Document& doc,App::DocumentObject* source,const std::st
     auto point=BRepBuilderAPI_MakeVertex(gp_Pnt(dependent.point[0],dependent.point[1],dependent.point[2])).Vertex();
     return {std::move(guard),Part::TopoShape(observed.shape),Part::TopoShape(point),std::move(report)};
 }
-void editable(App::Document& doc){auto* gui=Gui::Application::Instance->activeDocument();if(App::GetApplication().getActiveDocument()!=&doc||!gui||gui->getInEdit()||gui->isAboutToClose()||!om9AlterDocument(&doc))throw std::runtime_error("The active parameter dependency document is not editable");}
+void editable(App::Document& doc){auto* gui=Gui::Application::Instance->activeDocument();if(App::GetApplication().getActiveDocument()!=&doc||!gui||gui->getInEdit()||gui->isAboutToClose()||!lamynusAlterDocument(&doc))throw std::runtime_error("The active parameter dependency document is not editable");}
 PyObject* createAPI(PyObject*,PyObject* args){
     const char *docName,*sourceName,*sub;double parameter,lengthTolerance,parameterTolerance;int raw=0;
     if(!PyArg_ParseTuple(args,"sssddd|p",&docName,&sourceName,&sub,&parameter,&lengthTolerance,&parameterTolerance,&raw))return nullptr;
     try{
         auto* doc=App::GetApplication().getDocument(docName);if(!doc)throw std::runtime_error("Parameter source document is missing");editable(*doc);
         auto* source=doc->getObject(sourceName);auto result=evaluate(*doc,source,sub,parameter,lengthTolerance,parameterTolerance,raw);
-        verifyObject(*doc,result.guard);om9OpenTransaction(*doc,"Record Curve Parameter Point");
+        verifyObject(*doc,result.guard);lamynusOpenTransaction(*doc,"Record Curve Parameter Point");
         try{
-            auto* point=dynamic_cast<CurveParameterPoint*>(doc->addObject("OpenMatrix9Gui::CurveParameterPoint","CurveParameterPoint"));
+            auto* point=dynamic_cast<CurveParameterPoint*>(doc->addObject("LamynusGui::CurveParameterPoint","CurveParameterPoint"));
             if(!point)throw std::runtime_error("Cannot create native parameter point");
             point->initialize(source,sub,parameter,lengthTolerance,parameterTolerance,raw);doc->recompute();
             if(point->isError())throw std::runtime_error("Parameter point initial recompute failed");
-            auto* py=point->getPyObject();om9CommitTransaction(*doc);return py;
-        }catch(...){om9AbortTransaction(*doc);throw;}
+            auto* py=point->getPyObject();lamynusCommitTransaction(*doc);return py;
+        }catch(...){lamynusAbortTransaction(*doc);throw;}
     }catch(const Base::Exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());}
     catch(const std::exception& e){PyErr_SetString(PyExc_ValueError,e.what());}
     catch(...){PyErr_SetString(PyExc_RuntimeError,"Native parameter dependency failed");}return nullptr;

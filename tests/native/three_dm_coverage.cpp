@@ -6,7 +6,7 @@
 #include <iostream>
 #include <set>
 #include "opennurbs_polyedgecurve.h"
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 int main(int argc,char** argv){try{
     ON::Begin();ON_PolyEdgeCurve polyEdge; // force the application-owned reference reader translation unit
     ON_wString text;ON_TextLog log(text);ON_ClassId::Dump(log);
@@ -27,8 +27,8 @@ int main(int argc,char** argv){try{
     if(names.size()<100||!names.contains("ON_Brep")||!names.contains("ON_SubD"))throw ExchangeError("Incomplete linked runtime registry");
     QFile binary(QString::fromLocal8Bit(argv[0]));if(!binary.open(QIODevice::ReadOnly))throw ExchangeError("Probe binary hash");
     const auto digest=QCryptographicHash::hash(binary.readAll(),QCryptographicHash::Sha256).toHex();
-    QFile output(QStringLiteral(OM9_COVERAGE_RUNTIME));if(!output.open(QIODevice::WriteOnly))throw ExchangeError("Coverage runtime report");
-    const auto bytes=QJsonDocument(QJsonObject{{"ok",true},{"scope","linked standalone OM9ThreeDm runtime; not installed FreeCAD module evidence"},
+    QFile output(QStringLiteral(LAMYNUS_COVERAGE_RUNTIME));if(!output.open(QIODevice::WriteOnly))throw ExchangeError("Coverage runtime report");
+    const auto bytes=QJsonDocument(QJsonObject{{"ok",true},{"scope","linked standalone LamynusThreeDm runtime; not installed FreeCAD module evidence"},
         {"probe_sha256",QString::fromLatin1(digest)},{"classes",rows},{"runtime_count",int(names.size())}}).toJson();
     if(output.write(bytes)!=bytes.size())throw ExchangeError("Coverage report incomplete write");
     std::cout<<"Coverage runtime PASS: "<<names.size()<<" registered classes\n";return 0;

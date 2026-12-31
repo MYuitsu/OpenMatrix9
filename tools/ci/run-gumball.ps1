@@ -32,16 +32,16 @@ $cases+=@{name='associative-warm';macro='gumball_associative_scale_smoke.FCMacro
 $cases+=@{name='associative-cold';macro='gumball_associative_scale_smoke.FCMacro';associativeCold=$true}
 $cases+=@{name='frame-objects-warm';macro='gumball_frame_objects_smoke.FCMacro'}
 $cases+=@{name='frame-objects-cold';macro='gumball_frame_objects_cold_smoke.FCMacro'}
-$oldDpi=$env:QT_SCALE_FACTOR;$oldWarm=$env:OM9_GUMBALL_WARM;$oldCancel=$env:OM9_GUMBALL_REENTRY_CANCEL
-$oldFrameWarm=$env:OM9_GUMBALL_FRAME_WARM;$oldAssociativeCold=$env:OM9_ASSOCIATIVE_COLD
-$plugin=Join-Path $PluginRoot 'bin/OpenMatrix9Gui.pyd';$hash=(Get-FileHash -LiteralPath $plugin).Hash
+$oldDpi=$env:QT_SCALE_FACTOR;$oldWarm=$env:LAMYNUS_GUMBALL_WARM;$oldCancel=$env:LAMYNUS_GUMBALL_REENTRY_CANCEL
+$oldFrameWarm=$env:LAMYNUS_GUMBALL_FRAME_WARM;$oldAssociativeCold=$env:LAMYNUS_ASSOCIATIVE_COLD
+$plugin=Join-Path $PluginRoot 'bin/LamynusGui.pyd';$hash=(Get-FileHash -LiteralPath $plugin).Hash
 $runs=@()
 try{
  foreach($case in $cases){
   $env:QT_SCALE_FACTOR=if($case.dpi){$case.dpi}else{'1'}
-  $env:OM9_GUMBALL_WARM=Join-Path $Output 'warm';$env:OM9_GUMBALL_REENTRY_CANCEL=$case.cancel
-  $env:OM9_GUMBALL_FRAME_WARM=Join-Path $Output 'frame-objects-warm'
-  $env:OM9_ASSOCIATIVE_COLD=if($case.associativeCold){Join-Path $Output 'associative-warm'}else{$null}
+  $env:LAMYNUS_GUMBALL_WARM=Join-Path $Output 'warm';$env:LAMYNUS_GUMBALL_REENTRY_CANCEL=$case.cancel
+  $env:LAMYNUS_GUMBALL_FRAME_WARM=Join-Path $Output 'frame-objects-warm'
+  $env:LAMYNUS_ASSOCIATIVE_COLD=if($case.associativeCold){Join-Path $Output 'associative-warm'}else{$null}
   $caseOutput=Join-Path $Output $case.name
   $result=@(& (Join-Path $PSScriptRoot 'run-native-case.ps1') -HostRoot $HostRoot -PluginRoot $PluginRoot -Macro (Join-Path $source "tests/$($case.macro)") -Output $caseOutput)|Select-Object -Last 1
   $runs+=@{name=$case.name;macro=$case.macro;dpi=$env:QT_SCALE_FACTOR;checks=@($result.checks).Count;module=$result.module;feature_ids=$result.feature_ids;output=$caseOutput}
@@ -50,4 +50,4 @@ try{
  $summary=@{ok=$true;runs=$runs;checks=($runs|Measure-Object -Property checks -Sum).Sum;plugin_sha256=$hash.ToLowerInvariant()}
  $summary|ConvertTo-Json -Depth 8|Set-Content -LiteralPath (Join-Path $Output 'suite.json') -Encoding utf8
  Write-Output "Gumball native PASS; processes=$($runs.Count); checks=$($summary.checks)"
-}finally{$env:QT_SCALE_FACTOR=$oldDpi;$env:OM9_GUMBALL_WARM=$oldWarm;$env:OM9_GUMBALL_REENTRY_CANCEL=$oldCancel;$env:OM9_GUMBALL_FRAME_WARM=$oldFrameWarm;$env:OM9_ASSOCIATIVE_COLD=$oldAssociativeCold}
+}finally{$env:QT_SCALE_FACTOR=$oldDpi;$env:LAMYNUS_GUMBALL_WARM=$oldWarm;$env:LAMYNUS_GUMBALL_REENTRY_CANCEL=$oldCancel;$env:LAMYNUS_GUMBALL_FRAME_WARM=$oldFrameWarm;$env:LAMYNUS_ASSOCIATIVE_COLD=$oldAssociativeCold}

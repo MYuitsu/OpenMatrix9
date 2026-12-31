@@ -2,7 +2,7 @@
 from pathlib import Path
 import datetime,hashlib,json,subprocess
 
-root=Path('H:/FreeCAD-src/build/om9-layer-edits')
+root=Path('H:/FreeCAD-src/build/lamynus-layer-edits')
 proof=root/'docs/validation/layer-session'
 steps=[
  ('native-current-sdk-build',['pwsh','-NoProfile','-File',str(root/'tools/build-matrix-current-probe.ps1')]),

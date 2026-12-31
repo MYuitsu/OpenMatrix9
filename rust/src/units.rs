@@ -157,7 +157,7 @@ impl Context {
 }
 
 const MAX_NUMERIC_BYTES: usize = 128;
-// OM9 validation choices, not limits documented by Rhino: fractional integer
+// Lamynus validation choices, not limits documented by Rhino: fractional integer
 // components are exactly representable in f64; mixed fractions must be proper.
 const MAX_FRACTION_COMPONENT: u64 = (1 << 53) - 1;
 const MAX_ANGLE_DEGREES: f64 = 1e9;
@@ -303,7 +303,7 @@ fn imperial(text: &str) -> Result<f64, UnitError> {
         if rest.is_empty() {
             scaled(unsigned_scalar(feet)?, 304.8)?
         } else {
-            // OM9 compound-form policy: whole feet, a single overall sign,
+            // Lamynus compound-form policy: whole feet, a single overall sign,
             // and an inch remainder in [0,12). No implicit normalization.
             let feet = integer_component(feet)?;
             let inches = unsigned_scalar(rest.strip_suffix('"').ok_or(UnitError::WrongDimension)?)?;
@@ -325,7 +325,7 @@ fn imperial(text: &str) -> Result<f64, UnitError> {
 /// Rhino 5 documents `5/16`, `1-3/4`, `1.235millimeters`, `+16'5"` and
 /// `1'2-3/4"` (user_interface/unit_systems.htm). Explicit units override input
 /// scale. Existing whitespace before mm/cm/m/in/ft remains accepted; compound
-/// quantities contain no whitespace. Numeric bounds above are OM9 policy.
+/// quantities contain no whitespace. Numeric bounds above are Lamynus policy.
 pub fn parse_length(raw: &str, mm_per_unit: f64) -> Result<f64, UnitError> {
     if !mm_per_unit.is_finite() || mm_per_unit <= 0.0 {
         return Err(UnitError::InvalidContext);
@@ -355,7 +355,7 @@ pub fn parse_length(raw: &str, mm_per_unit: f64) -> Result<f64, UnitError> {
 
 /// Parse degrees or DMS and retain degrees for checks before trig conversion.
 /// Rhino 5 documents `30d22'54.43"` and disallows internal numeric whitespace.
-/// OM9 choices: lowercase `d`, one overall sign, whole degrees/minutes when
+/// Lamynus choices: lowercase `d`, one overall sign, whole degrees/minutes when
 /// lower components follow, decimal seconds, minutes/seconds in [0,60), and
 /// absolute total degrees <=1e9. No wrapping, radians suffix or unit inference.
 pub(crate) fn angle_degrees(raw: &str) -> Result<f64, UnitError> {
@@ -421,14 +421,14 @@ pub fn parse_angle(raw: &str) -> Result<f64, UnitError> {
 /// # Safety
 /// `value` points to an aligned, initialized Context for this call; null rejects.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_units_validate(value: *const Context) -> bool {
+pub unsafe extern "C" fn lamynus_units_validate(value: *const Context) -> bool {
     !value.is_null() && unsafe { &*value }.validate().is_ok()
 }
 /// # Safety
 /// `raw` is a NUL-terminated UTF-8 string. `out` is aligned writable Context.
 /// Both remain valid for this call; no pointer is retained. Failure leaves out untouched.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_units_decode(raw: *const c_char, out: *mut Context) -> bool {
+pub unsafe extern "C" fn lamynus_units_decode(raw: *const c_char, out: *mut Context) -> bool {
     if raw.is_null() || out.is_null() {
         return false;
     }
@@ -447,7 +447,7 @@ pub unsafe extern "C" fn om9_units_decode(raw: *const c_char, out: *mut Context)
 /// `value` is an initialized Context; out is writable for capacity bytes, or null
 /// to query size. The return value includes NUL; insufficient output is unchanged.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_units_encode(
+pub unsafe extern "C" fn lamynus_units_encode(
     value: *const Context,
     out: *mut c_char,
     capacity: usize,
@@ -471,7 +471,7 @@ pub unsafe extern "C" fn om9_units_encode(
 /// old/next point to initialized Context values; scale is one writable double.
 /// mode 0 preserves physical size, 1 preserves declared numbers. No pointer retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_units_change_scale(
+pub unsafe extern "C" fn lamynus_units_change_scale(
     old: *const Context,
     next: *const Context,
     mode: u32,

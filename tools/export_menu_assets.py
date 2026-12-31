@@ -333,7 +333,7 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
             symbol,exact=symbol_for_key(name);relative='icons/modern/'+symbol+'.svg'
             target=output_root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(svg(symbol).encode('utf-8'))
             mapping='authored-command-symbol' if exact else 'authored-category-symbol'
-            dest[name]={'status':'resolved' if exact else 'fallback','image':relative,'tooltip':name,'source':'OpenMatrix9-authored-svg','mapping':mapping}
+            dest[name]={'status':'resolved' if exact else 'fallback','image':relative,'tooltip':name,'source':'Lamynus-authored-svg','mapping':mapping}
             result['authored_symbols'][name]={'symbol':symbol,'mapping':mapping,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
             if exact:result[resolution_key].append(name)
             else:result['missing' if name in names else 'auxiliary_missing'][name]='No matching modern crop; authored category symbol supplied'
@@ -354,7 +354,7 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
         if source.resolve() != target.resolve():
             target.write_bytes(svg_bytes)
         label = 'T-Splines' if mode == 'TSplines' else mode
-        dest[key] = {'image': relative, 'tooltip': label + ' mode', 'source': 'OpenMatrix9-authored-svg',
+        dest[key] = {'image': relative, 'tooltip': label + ' mode', 'source': 'Lamynus-authored-svg',
                      'mapping': 'authored-panel-symbol', 'status': 'resolved'}
         result['authored_symbols'][key] = {'symbol': key, 'mapping': 'authored-panel-symbol',
                                           'sha256': hashlib.sha256(svg_bytes).hexdigest()}
@@ -369,7 +369,7 @@ def export_assets(ref_root,output_root,named_root=None,named_bindings=None,butto
                          'toolbar-subd' if section.startswith('ToolbarSubD') else
                          'toolbar-standard' if section.startswith('ToolbarStandard') else
                          'toolbar-visibility' if section.startswith('ToolbarVisibility') else 'toolbar-display')
-            if entry.get('source') != 'OpenMatrix9-authored-svg' or not relative.startswith(f'icons/{directory}/'):
+            if entry.get('source') != 'Lamynus-authored-svg' or not relative.startswith(f'icons/{directory}/'):
                 raise ValueError(f'Invalid authored toolbar binding: {section}')
             target = (output_root / relative).resolve()
             if not target.is_relative_to((output_root / 'icons' / directory).resolve()) or not target.is_file():

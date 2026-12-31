@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Local OCCT 8 compatibility probe. Not part of the OM9 runtime.
+// Local OCCT 8 compatibility probe. Not part of the Lamynus runtime.
 #include <BRepTools.hxx>
 #include <BRepTools_ShapeSet.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>

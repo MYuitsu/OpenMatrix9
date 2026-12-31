@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::{Plane, SelectedMesh};
+use lamynus_addon_abi::session::{Plane, SelectedMesh};
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>) -> Event {
@@ -71,7 +71,7 @@ fn polyline(id: &str, pts: Vec<Vec3>, closed: bool) -> Selected {
         closed,
         exact: Some(Geo::Nurbs {
             degree: 1,
-            knots: om9_addon_geom::clamped_uniform(poles.len(), 1),
+            knots: lamynus_addon_geom::clamped_uniform(poles.len(), 1),
             points: poles,
             weights: Vec::new(),
         }),
@@ -211,7 +211,7 @@ fn matrices() {
 
 #[test]
 fn stones_turn_down_about_their_own_girdle() {
-    let gem = om9_addon_geom::gems::Gem::new(om9_addon_geom::gems::Cut::Round, 2.0, 2.0);
+    let gem = lamynus_addon_geom::gems::Gem::new(lamynus_addon_geom::gems::Cut::Round, 2.0, 2.0);
     let f = Frame::new([5.0, 0.0, 1.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
     let s = Selected {
         id: "g".into(),

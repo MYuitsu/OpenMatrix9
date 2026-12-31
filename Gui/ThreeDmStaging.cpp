@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <unordered_map>
 #include <unordered_set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void decodeExchangeLayers(ExchangeModel& model,const QJsonObject& encoded){
     auto bytes=QJsonDocument(encoded).toJson(QJsonDocument::Compact);
     auto snapshot=nativeLayerSnapshotFromJson(std::string(bytes.constData(),bytes.size()));
@@ -49,7 +49,7 @@ QJsonObject encodeExchangeLayers(const ExchangeModel& model,const std::string& d
 QJsonObject encodeExchangeItem(const ExchangeItem& item,const std::filesystem::path& dir,int index){
     QJsonObject o{{"name",QString::fromStdString(item.name)},{"layer",QString::fromStdString(item.layer)},{"visible",item.visible},{"locked",item.locked}};
     o["color"]=QJsonArray{item.color[0],item.color[1],item.color[2]};o["wire_density"]=item.wireDensity;
-    if(std::getenv("OM9_3DM_PROFILE"))o["_conversion_seconds"]=item.conversionSeconds;
+    if(std::getenv("LAMYNUS_3DM_PROFILE"))o["_conversion_seconds"]=item.conversionSeconds;
     o["source_uuid"]=QString::fromStdString(item.sourceUuid);o["class_name"]=QString::fromStdString(item.sourceClass);
     if(item.ownState){o["layer_object_id"]=QString::fromStdString(item.ownState->id);o["layer_id"]=QString::fromStdString(item.ownState->layerId);}
     if(item.retained){o["capability"]="retained";if(!item.representationIssue.empty())o["representation_issue"]=QString::fromStdString(item.representationIssue);return o;}

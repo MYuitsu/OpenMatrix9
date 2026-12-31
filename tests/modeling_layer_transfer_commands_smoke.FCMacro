@@ -3,14 +3,14 @@ import os,json,traceback,tempfile,copy
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm,ThreeDmClipboard as clip
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native,ThreeDm,ThreeDmClipboard as clip
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('TransferSource');doc.UndoMode=1
         state=json.loads(native.layerDocumentSnapshot(doc.Name))
         state['snapshot']['layers'][0]['rgb']=[12,34,56]
@@ -90,7 +90,7 @@ def run():
         App.setActiveDocument(target.Name);stable=json.loads(native.layerDocumentSnapshot(target.Name));undos=target.UndoCount;object_count=len(target.Objects)
         def pair(data,meta):
             mime=QtCore.QMimeData();mime.setData(clip.MIME,QtCore.QByteArray(data))
-            mime.setData('application/x-qt-windows-mime;value="OM9.LayerSession.v1"',QtCore.QByteArray(meta))
+            mime.setData('application/x-qt-windows-mime;value="Lamynus.LayerSession.v1"',QtCore.QByteArray(meta))
             QtWidgets.QApplication.clipboard().setMimeData(mime)
         def rejected_paste():
             try:clip.paste_selection()

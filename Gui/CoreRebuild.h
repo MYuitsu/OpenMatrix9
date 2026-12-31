@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <QString>
 #include <Python.h>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // OM9-CURVE-009: native selection/dialog/transaction host for the Rust fitter.
 class CoreRebuild final:public QObject {
 public:

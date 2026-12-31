@@ -1,7 +1,7 @@
 # Installed Rhino5 process, owned isolated document; generated fixtures only.
 import os,json,traceback,codecs,math,time,hashlib,ntpath
 import Rhino,System
-out=os.environ['OM9_RHINO5_OUTPUT'];report={'checks':[],'cases':[],'open_attempts':[],'ok':False}
+out=os.environ['LAMYNUS_RHINO5_OUTPUT'];report={'checks':[],'cases':[],'open_attempts':[],'ok':False}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise RuntimeError(name)

@@ -4,7 +4,7 @@
 //! Points, Make Uniform, Extrude Along Curve, Weight and Smooth Toggle.
 use super::*;
 
-/// A change of creases only: kept by the add-on, and on an OM9 that keeps cages saved with the
+/// A change of creases only: kept by the add-on, and on an Lamynus that keeps cages saved with the
 /// object too (so its smooth display and a restart see it).
 fn sharp_only(id: &str, p: &Poly, sh: &Sharpness, label: &str, what: String) -> Reply {
     if host_cages() {
@@ -153,7 +153,7 @@ pub fn crease(e: &Event) -> Reply {
     };
     let current = sharpness(&s.id, &p);
     let faces = selected_faces(&s.id, &p);
-    // OM9's T-Spline selection holds edges or points: crease them at once (Clayoo Crease Edges).
+    // Lamynus's T-Spline selection holds edges or points: crease them at once (Clayoo Crease Edges).
     let hp = host_picks(&s.id);
     if host_cages() && matches!(e.input, Input::Start) && (!hp.edges.is_empty() || !hp.verts.is_empty()) {
         let mut sh = current.clone();
@@ -855,7 +855,7 @@ fn affine_fit(from: &[Vec3], to: &[Vec3]) -> Option<([[f64; 4]; 3], f64)> {
 }
 
 /// The cage behind an object Smooth Toggle turned smooth (following any move, turn or scale
-/// OM9 gave the smooth object since), with its creases; `None` when the object is a cage or the
+/// Lamynus gave the smooth object since), with its creases; `None` when the object is a cage or the
 /// smooth object was reshaped point by point.
 fn smooth_cage(id: &str, p: &Poly) -> Option<(Poly, Sharpness)> {
     let (shown, cage, stored) = with_state(|st| st.smooth.get(id).cloned())?;
@@ -867,7 +867,7 @@ fn smooth_cage(id: &str, p: &Poly) -> Option<(Poly, Sharpness)> {
     let moved = if same {
         cage.clone()
     } else {
-        // OM9 moved, turned or scaled the smooth object: the cage follows the same way.
+        // Lamynus moved, turned or scaled the smooth object: the cage follows the same way.
         let (a, _) = affine_fit(&shown, &p.verts).filter(|(_, miss)| *miss < 1e-6 * size)?;
         let mut c = cage.clone();
         for v in &mut c.verts {
@@ -898,7 +898,7 @@ pub fn smooth_toggle(e: &Event) -> Reply {
         return need_target(e, label);
     };
     if host_cages() {
-        // OM9 keeps the cage and draws it smooth: only the display changes.
+        // Lamynus keeps the cage and draws it smooth: only the display changes.
         let smooth = !shown_smooth(s);
         let sh = sharpness(&s.id, &p);
         let mut r = Reply::finish(Vec::new()).say(format!(

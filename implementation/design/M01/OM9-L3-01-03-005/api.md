@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/model.rs, transaction.rs (Mutation::Attributes)`. Reuse decision: **REUSE Attributes.layer + the existing atomic Attributes mutation**.
+Implementation owner: `crates/lamynus-core/src/model.rs, transaction.rs (Mutation::Attributes)`. Reuse decision: **REUSE Attributes.layer + the existing atomic Attributes mutation**.
 
 Oracle — positive: *Đổi layer giữ nguyên EntityId, chỉ tăng attributes_revision.*
 Negative: *Xoá layer không để lại membership treo; không tự remap.*
@@ -23,7 +23,7 @@ Mutation::Attributes { source: SourceStamp, attributes: Attributes }  // bumps a
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_005 -> 2 passed`
+- `cargo test -p lamynus-core --test document_graph l3_005 -> 2 passed`
 
 ## 4. Evidence
 

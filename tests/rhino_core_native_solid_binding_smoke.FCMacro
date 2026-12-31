@@ -1,9 +1,9 @@
 """Query real Box/Sphere mode sessions through the selected native plugin."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui
+import FreeCAD as App,FreeCADGui as Gui,LamynusGui
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'module':OpenMatrix9Gui.__file__}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'module':LamynusGui.__file__}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def enter(text):
     console.setFocus()
@@ -13,9 +13,9 @@ def enter(text):
 def run():
     global console
     try:
-        App.newDocument('SolidCapabilityBinding');Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents()
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
-        gate=getattr(OpenMatrix9Gui,'geometrySolidCapability',None);check('native binding exposes actual Solid session',callable(gate))
+        App.newDocument('SolidCapabilityBinding');Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
+        gate=getattr(LamynusGui,'geometrySolidCapability',None);check('native binding exposes actual Solid session',callable(gate))
         if callable(gate):
             def query(representation=1,stage=2):return json.loads(gate(representation,stage))
             check('inactive request is unavailable',query()['status']==100)

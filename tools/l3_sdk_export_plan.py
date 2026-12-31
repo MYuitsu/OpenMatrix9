@@ -22,7 +22,7 @@ STATUS_ORDER = ("exported_in_sdk_v1", "planned", "not_in_sdk")
 
 def collect(root: Path) -> list[dict]:
     rows: list[dict] = []
-    for path in sorted(root.glob("OM9_Milestones/*/*/L3-*/l3.json")):
+    for path in sorted(root.glob("Lamynus_Milestones/*/*/L3-*/l3.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         plan = doc.get("sdk_export_plan")
         if not plan:

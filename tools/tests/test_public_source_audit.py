@@ -3,11 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from public_source_audit import audit
+from public_source_audit import audit, PUBLIC_REFERENCE_GUIDES
 
 
 class PublicSourceAuditTests(unittest.TestCase):
@@ -16,15 +18,60 @@ class PublicSourceAuditTests(unittest.TestCase):
         resources=root/'Resources';(resources/'menu').mkdir(parents=True);(resources/'icons').mkdir()
         svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 4 L28 28"/></svg>'
         (resources/'icons/FileNew.svg').write_text(svg,encoding='utf8')
-        (resources/'menu/icons.ini').write_text('[FileNew]\nimage=icons/FileNew.svg\nsource=OpenMatrix9-authored-svg\n')
+        (resources/'menu/icons.ini').write_text('[FileNew]\nimage=icons/FileNew.svg\nsource=Lamynus-authored-svg\n')
         (resources/'menu/source-manifest.json').write_text(json.dumps({'authored_symbols':{'FileNew':{'sha256':hashlib.sha256(svg.encode()).hexdigest()}}}))
 
     def copy_public_guide(self,root):
         source=Path(__file__).resolve().parents[2]/'ref/rhino5/windows_pdf_user_s_guide.pdf'
         guide=root/'ref/rhino5/windows_pdf_user_s_guide.pdf'
         guide.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(source,guide)
+        if source.is_file():
+            shutil.copyfile(source,guide)
+        else:
+            # Clean public clones contain only the metadata. Keep the real audit
+            # pins unchanged outside this test and exercise the same code paths.
+            data=b'%PDF-1.4\nSynthetic reference fixture\n%%EOF\n'
+            guide.write_bytes(data)
+            relative=guide.relative_to(root).as_posix()
+            self.enterContext(patch.dict(PUBLIC_REFERENCE_GUIDES,{relative:{
+                'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+            }}))
         return guide
+
+    def test_public_guide_pin_matches_reviewed_metadata(self):
+        path=Path(__file__).resolve().parents[2]/'ref/rhino5/SOURCES.json'
+        doc=next(d for d in json.loads(path.read_bytes())['documents']
+                 if d['id']=='RHINO5-WINDOWS-USER-GUIDE')
+        self.assertEqual(PUBLIC_REFERENCE_GUIDES,{'ref/rhino5/'+doc['path']:{
+            'bytes':doc['bytes'],'sha256':doc['sha256'],
+        }})
+
+    def test_publication_detects_even_tracked_ignored_reference_documents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.make(root)
+            subprocess.run(['git','init','-q',str(root)],check=True)
+            file=root/'Lamynus_Milestones/M01/L3/reference/notes.md'
+            file.parent.mkdir(parents=True)
+            file.write_text('fixture',encoding='utf-8')
+            (root/'.gitignore').write_text('/Lamynus_Milestones/**/reference/\n',encoding='utf-8')
+            self.assertEqual(audit(root,publication=True)['errors'],[])
+            subprocess.run(['git','-C',str(root),'add','-f',str(file)],check=True)
+            self.assertEqual(audit(root)['private_reference_paths'],1)
+            self.assertIn('Private reference paths in publication scope: 1',audit(root,publication=True)['errors'])
+
+    def test_branding_is_checked_against_the_supplied_artwork(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            self.make(root)
+            for name in ('launcher/Lamynus.ico','Resources/branding/Lamynus-Gold-Icon.png',
+                         'Resources/branding/Lamynus-Gold-Icon.svg'):
+                dest=root/name
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(Path(__file__).resolve().parents[2]/name,dest)
+            self.assertEqual(audit(root)['errors'],[])
+            dest.write_bytes(b'tampered')
+            self.assertIn('Unreviewed Lamynus branding: '+name,audit(root)['errors'])
 
     def test_private_directory_and_unbound_bitmap_fail(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -5,13 +5,13 @@
 //! The kept face is bounded by the curve and, when the curve runs edge to edge, by the
 //! pieces of the surface's own boundary (exact isoparametric sub-curves) on the kept side;
 //! a closed curve inside the surface is the whole boundary (the inside kept) or a hole (the
-//! outside kept). The result is a `Geo::Trimmed` (exact face in OM9's B-Rep kernel) with a
+//! outside kept). The result is a `Geo::Trimmed` (exact face in Lamynus's B-Rep kernel) with a
 //! display mesh for builds without it.
 #![allow(clippy::needless_range_loop, clippy::type_complexity)]
 use crate::exact::{Nc, clamp_to};
 use crate::mesh::Mesh;
 use crate::nurbs::Srf;
-use om9_addon_abi::session::{Geo, Vec3, dist};
+use lamynus_addon_abi::session::{Geo, Vec3, dist};
 
 fn iso_edges(g: &Geo) -> Option<[Nc; 4]> {
     let Geo::Surface { degree, size, points, weights, knots } = g else { return None };

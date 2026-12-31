@@ -1,13 +1,13 @@
 """Mixed CAD/mesh exchange plus preserved FCStd identity; no Rhino claim.
 
-Set OM9_RCORE_GEOMETRY_RESTORE_FILE for a separate cold restore invocation.
+Set LAMYNUS_RCORE_GEOMETRY_RESTORE_FILE for a separate cold restore invocation.
 """
 import hashlib, json, math, os, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part, Mesh
 from PySide import QtCore
 
-output = Path(os.environ['OM9_SMOKE_OUTPUT'])
+output = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 output.mkdir(parents=True, exist_ok=True)
 report = {'checks': []}
 
@@ -22,7 +22,7 @@ def digest(path):
 def inspect_geometry(objects, prefix, source_labels=None):
     # FreeCAD can uniquify display labels on a repeated import. Archive UUIDs,
     # scoped by the import namespace, identify the original record reliably.
-    rows = {(source_labels[obj.OM9SourceUUID] if source_labels is not None else obj.Label): obj for obj in objects}
+    rows = {(source_labels[obj.LamynusSourceUUID] if source_labels is not None else obj.Label): obj for obj in objects}
     report.setdefault('object_labels',{})[prefix]=[(name,obj.Label,obj.Name) for name,obj in rows.items()]
     check(prefix+' exact object count and source identities', len(objects)==6 and set(rows)=={'Point','RationalArc','TrimHole','OpenPeriodic','ClosedBox','MeshTriangle'})
     point = rows['Point'].Shape
@@ -53,25 +53,25 @@ def inspect_geometry(objects, prefix, source_labels=None):
 
 def inspect_preserved(doc, prefix):
     import ThreeDmArchiveState
-    containers = [obj for obj in doc.Objects if hasattr(obj,'OM9SourceArchive')]
-    check(prefix+' repeated import uses distinct namespaces', len(containers)==2 and len({obj.OM9ImportNamespace for obj in containers})==2)
+    containers = [obj for obj in doc.Objects if hasattr(obj,'LamynusSourceArchive')]
+    check(prefix+' repeated import uses distinct namespaces', len(containers)==2 and len({obj.LamynusImportNamespace for obj in containers})==2)
     source_sets = []
     for container in containers:
         state = ThreeDmArchiveState.load_archive_state(container)
-        check(prefix+' included archive digest and source units survive', state['manifest']['source_units']==2 and state['manifest']['scale_mm']==1 and digest(state['snapshot'])==container.OM9ArchiveHash)
-        objects = [obj for obj in doc.Objects if hasattr(obj,'OM9SourceUUID') and obj.OM9ImportNamespace==container.OM9ImportNamespace]
+        check(prefix+' included archive digest and source units survive', state['manifest']['source_units']==2 and state['manifest']['scale_mm']==1 and digest(state['snapshot'])==container.LamynusArchiveHash)
+        objects = [obj for obj in doc.Objects if hasattr(obj,'LamynusSourceUUID') and obj.LamynusImportNamespace==container.LamynusImportNamespace]
         source_labels={row['source_uuid']:row['name'] for row in state['manifest']['records']}
         inspect_geometry(objects, prefix+' '+container.Name, source_labels)
-        source_sets.append({obj.OM9SourceUUID for obj in objects})
+        source_sets.append({obj.LamynusSourceUUID for obj in objects})
     check(prefix+' source provenance shared without host identity collision', source_sets[0]==source_sets[1] and len(source_sets[0])==6)
 
 import sys
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 
 def run():
     opened = []
     try:
-        restore = os.environ.get('OM9_RCORE_GEOMETRY_RESTORE_FILE')
+        restore = os.environ.get('LAMYNUS_RCORE_GEOMETRY_RESTORE_FILE')
         if restore:
             doc = App.openDocument(restore)
             opened.append(doc.Name)
@@ -79,8 +79,8 @@ def run():
             report['restore_file_sha256']=digest(restore)
             report['ok']=True
             return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as OM, ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as OM, ThreeDm
         source = App.newDocument('RCoreMixedSource')
         opened.append(source.Name)
         objects=[]
@@ -114,7 +114,7 @@ def run():
         report['native_module']=str(getattr(OM,'__file__',''))
         geometry=App.newDocument('RCoreGeometryImport')
         opened.append(geometry.Name)
-        cyclic=os.environ.get('OM9_RCORE_CYCLIC_ARCHIVE')
+        cyclic=os.environ.get('LAMYNUS_RCORE_CYCLIC_ARCHIVE')
         if cyclic:
             before=len(geometry.Objects)
             rejected=False
@@ -153,7 +153,7 @@ def run():
         inventory=json.loads(OM.inspect3dm(str(target)))
         check('current preservation export keeps selected source UUID',
               not inventory['issues'] and len(inventory['records'])==1
-              and inventory['records'][0]['source_uuid']==first.OM9SourceUUID)
+              and inventory['records'][0]['source_uuid']==first.LamynusSourceUUID)
         staging=output/'selected-current-staging'
         staging.mkdir()
         decoded=json.loads(OM.read3dm(str(target),str(staging)))

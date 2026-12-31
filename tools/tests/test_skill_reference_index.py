@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-HELPER = ROOT / "skills/openmatrix9-workflow/scripts/reference_index.py"
+HELPER = ROOT / "skills/lamynus-workflow/scripts/reference_index.py"
 spec = importlib.util.spec_from_file_location("reference_index", HELPER)
 router = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(router)
@@ -21,7 +21,7 @@ class ReferenceIndexTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def record(self, root, relative, identifier):
-        path = root / "OM9_Milestones" / relative
+        path = root / "Lamynus_Milestones" / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"id": identifier, "title": "Test", "level": "L2", "milestone": "M02"}), encoding="utf-8")
 
@@ -39,7 +39,7 @@ class ReferenceIndexTests(unittest.TestCase):
 
     def test_all_required_stage_documents_exist(self):
         routes = json.loads(router.ROUTES.read_text(encoding="utf-8"))
-        project_skills = {path.parent.name for path in (ROOT / "skills").glob("openmatrix9-*/SKILL.md")}
+        project_skills = {path.parent.name for path in (ROOT / "skills").glob("lamynus-*/SKILL.md")}
         self.assertEqual({stage["skill"] for stage in routes["stages"].values()}, project_skills)
         for stage in routes["stages"]:
             with self.subTest(stage=stage):
@@ -50,7 +50,7 @@ class ReferenceIndexTests(unittest.TestCase):
 
     def test_documented_feature_commands_resolve_current_milestones(self):
         identifiers = {entry["id"] for entry in router.catalog(ROOT)}
-        for guide in (ROOT / "skills").glob("openmatrix9-*/**/*.md"):
+        for guide in (ROOT / "skills").glob("lamynus-*/**/*.md"):
             for example in re.findall(r"`feature (OM9-[\w-]+)`", guide.read_text(encoding="utf-8")):
                 with self.subTest(guide=guide, example=example):
                     self.assertIn(example, identifiers)
@@ -62,7 +62,7 @@ class ReferenceIndexTests(unittest.TestCase):
     def test_missing_package_does_not_fallback_to_another_project(self):
         with tempfile.TemporaryDirectory() as temporary:
             data = self.call("feature", "OM9-L2-01-07", root=Path(temporary), expected=2)
-            self.assertIn("OM9_Milestones", data["error"])
+            self.assertIn("Lamynus_Milestones", data["error"])
 
     def test_status_does_not_treat_plan_as_implementation(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,6 +1,6 @@
-use openmatrix9_rust::{circle, curve::CurveSession};
+use lamynus_rust::{circle, curve::CurveSession};
 #[test]
-fn om9_curve_005_plane_keeps_valid_cplane_and_finds_tilted_plane() {
+fn lamynus_curve_005_plane_keeps_valid_cplane_and_finds_tilted_plane() {
     let axes = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
     let pts = [[0., 0., 8.], [4., 0., 8.], [0., 5., 8.]];
     assert_eq!(
@@ -20,7 +20,7 @@ fn om9_curve_005_plane_keeps_valid_cplane_and_finds_tilted_plane() {
     );
 }
 #[test]
-fn om9_curve_005_plane_handles_parallel_lines_and_degenerate_input() {
+fn lamynus_curve_005_plane_handles_parallel_lines_and_degenerate_input() {
     let axes = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
     let frame = circle::tangent_frame(
         &[[3., 0., 0.], [3., 0., 10.], [3., 4., 0.], [3., 4., 10.]],
@@ -33,7 +33,7 @@ fn om9_curve_005_plane_handles_parallel_lines_and_degenerate_input() {
     assert!(circle::tangent_frame(&[[1., 1., 1.]; 3], [1., 1., 1.], axes).is_err());
 }
 #[test]
-fn om9_curve_005_tiny_spatial_conic_preserves_plane_angle() {
+fn lamynus_curve_005_tiny_spatial_conic_preserves_plane_angle() {
     let axes = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
     let points = [
         [0., -5e-7, 0.],
@@ -45,7 +45,7 @@ fn om9_curve_005_tiny_spatial_conic_preserves_plane_angle() {
     assert!((frame[2][0].abs() - 1.).abs() < 1e-10);
 }
 #[test]
-fn om9_curve_005_spatial_acceptance_and_vertical_are_atomic() {
+fn lamynus_curve_005_spatial_acceptance_and_vertical_are_atomic() {
     let mut s = CurveSession::default();
     s.start("Circle").unwrap();
     s.input("Tangent").unwrap();
@@ -66,7 +66,7 @@ fn om9_curve_005_spatial_acceptance_and_vertical_are_atomic() {
     assert_eq!(s.circle().unwrap().normal, [1., 0., 0.]);
 }
 #[test]
-fn om9_curve_005_history_supports_all_modes_and_deformable() {
+fn lamynus_curve_005_history_supports_all_modes_and_deformable() {
     let mut s = CurveSession::default();
     s.start("Circle").unwrap();
     s.input("History=Yes").unwrap();

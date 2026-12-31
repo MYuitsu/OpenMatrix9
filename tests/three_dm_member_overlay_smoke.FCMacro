@@ -2,19 +2,19 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, Part, OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, Part, LamynusGui as native
         doc=App.newDocument('MemberOverlays')
-        source=Path(tempfile.gettempdir())/'om9-merge-source.3dm';original=source.read_bytes()
+        source=Path(tempfile.gettempdir())/'lamynus-merge-source.3dm';original=source.read_bytes()
         objects=ThreeDm.import_file(str(source),doc,mode='preserve')
         links=[o for o in objects if o.isDerivedFrom('App::Link')]
-        member=links[0].LinkedObject.Group[0];identity=member.OM9SourceUUID
+        member=links[0].LinkedObject.Group[0];identity=member.LamynusSourceUUID
         member.Shape=Part.Vertex(App.Vector(7,8,9));doc.recompute()
         target=out/'members.3dm';ThreeDm.export_preserved(str(target),links)
         def points():
@@ -35,26 +35,26 @@ def run():
         names=[o.Name for o in links];doc.saveAs(str(out/'members.FCStd'));App.closeDocument(doc.Name);doc=App.openDocument(str(out/'members.FCStd'));links=[doc.getObject(n) for n in names]
         ThreeDm.export_preserved(str(target),[links[0]])
         check('member overlay after FCStd reload',(points()[0]-App.Vector(19,31,43)).Length<1e-7)
-        member=links[0].LinkedObject.Group[0];removedId=member.OM9SourceUUID;doc.removeObject(member.Name)
+        member=links[0].LinkedObject.Group[0];removedId=member.LamynusSourceUUID;doc.removeObject(member.Name)
         ThreeDm.export_preserved(str(target),[links[0]])
         check('deleted member removed from native definition',all(r['source_uuid']!=removedId for r in json.loads(native.inspect3dm(str(target)))['records']))
-        nested=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-nested-blocks.3dm'),doc,mode='preserve')
+        nested=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-nested-blocks.3dm'),doc,mode='preserve')
         rigid=next(o for o in nested if o.isDerivedFrom('App::Link'))
         nestedMember=rigid.LinkedObject.Group[0];nestedMember.Placement.Base=App.Vector(20,0,0)
         ThreeDm.export_preserved(str(target),nested);values=points()
         check('nested instance member updates both native transforms',len(values)==2 and all(any((p-v).Length<1e-7 for p in values) for v in [App.Vector(21,22,3),App.Vector(-42,6,12)]))
-        mixed=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-mixed-shear-block.3dm'),doc,mode='preserve')
-        affine=next(o for o in mixed if getattr(o,'OM9SourceClass','')=='ON_InstanceRef')
-        meshMember=next(o for o in doc.Objects if getattr(o,'OM9SourceClass','')=='ON_Mesh' and o.OM9ArchiveOwner==affine.OM9ArchiveOwner)
+        mixed=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-mixed-shear-block.3dm'),doc,mode='preserve')
+        affine=next(o for o in mixed if getattr(o,'LamynusSourceClass','')=='ON_InstanceRef')
+        meshMember=next(o for o in doc.Objects if getattr(o,'LamynusSourceClass','')=='ON_Mesh' and o.LamynusArchiveOwner==affine.LamynusArchiveOwner)
         changed=meshMember.Mesh.copy();changed.translate(5,0,0);meshMember.Mesh=changed
-        brepMember=next(o for o in doc.Objects if getattr(o,'OM9SourceClass','')=='ON_Brep' and o.OM9ArchiveOwner==affine.OM9ArchiveOwner)
+        brepMember=next(o for o in doc.Objects if getattr(o,'LamynusSourceClass','')=='ON_Brep' and o.LamynusArchiveOwner==affine.LamynusArchiveOwner)
         brepMember.Shape=Part.makeBox(4,5,6);doc.recompute()
         ThreeDm.export_preserved(str(target),[affine]);model=json.loads(native.read3dm(str(target),str(out)))
         meshItem=next(i for i in model['items'] if 'vertices' in i)
         check('mesh member exported in local coordinates',any((App.Vector(*p)-App.Vector(16.5,23,30)).Length<1e-7 for p in meshItem['vertices']))
         shape=Part.Shape();shape.read(next(i for i in model['items'] if 'brep' in i)['brep'])
         check('BRep member edit retains sheared block volume',abs(shape.Volume-120)<1e-7)
-        definition=next(o for o in doc.Objects if hasattr(o,'OM9DefinitionUUID') and o.OM9ArchiveOwner==affine.OM9ArchiveOwner);definition.Placement.Base=App.Vector(1,0,0);doc.recompute()
+        definition=next(o for o in doc.Objects if hasattr(o,'LamynusDefinitionUUID') and o.LamynusArchiveOwner==affine.LamynusArchiveOwner);definition.Placement.Base=App.Vector(1,0,0);doc.recompute()
         ThreeDm.export_preserved(str(target),[affine]);model=json.loads(native.read3dm(str(target),str(out)));meshItem=next(i for i in model['items'] if 'vertices' in i)
         check('definition placement composes once after member edit',any((App.Vector(*p)-App.Vector(17.5,23,30)).Length<1e-7 for p in meshItem['vertices']))
         first=ThreeDm.import_file(str(source),doc,mode='preserve');second=ThreeDm.import_file(str(source),doc,mode='preserve')

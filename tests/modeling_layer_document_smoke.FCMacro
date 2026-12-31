@@ -5,7 +5,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value: raise AssertionError(name)
@@ -15,7 +15,7 @@ def reject(work):
     return False
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         check('native document controller registered',all(hasattr(native,n) for n in ['initializeLayerDocument','layerDocumentSnapshot','layerDocumentCommand']))
         doc=App.newDocument('LayerDocument');doc.UndoMode=1
         objects=[]
@@ -41,12 +41,12 @@ def run():
         initial=snapshot()
         check('seed full palette and own flags',initial==envelope)
         doc.undo()
-        check('initialization Undo removes metadata and retains nonmutating legacy preview',len(doc.Objects)==3 and 'OM9LayerObjectId' not in objects[0].PropertiesList and len(snapshot()['snapshot']['objects'])==3)
+        check('initialization Undo removes metadata and retains nonmutating legacy preview',len(doc.Objects)==3 and 'LamynusLayerObjectId' not in objects[0].PropertiesList and len(snapshot()['snapshot']['objects'])==3)
         doc.redo()
-        check('initialization Redo restores canonical metadata and binding',snapshot()==initial and objects[0].OM9LayerObjectId=='Ring')
-        storage=[o for o in doc.Objects if 'OM9LayerSnapshot' in o.PropertiesList]
+        check('initialization Redo restores canonical metadata and binding',snapshot()==initial and objects[0].LamynusLayerObjectId=='Ring')
+        storage=[o for o in doc.Objects if 'LamynusLayerSnapshot' in o.PropertiesList]
         check('one hidden persisted metadata object',len(storage)==1 and not storage[0].ViewObject.ShowInTree)
-        report['metadata_property_type']=storage[0].getTypeOfProperty('OM9LayerSnapshot')
+        report['metadata_property_type']=storage[0].getTypeOfProperty('LamynusLayerSnapshot')
         check('metadata is read-only and avoids recompute',all(s in report['metadata_property_type'] for s in ['ReadOnly','NoRecompute']))
         check('ByObject color projected',all(abs(a-b/255.0)<1e-6 for a,b in zip(objects[1].ViewObject.ShapeColor,[111,112,113])))
         check('initial own lock prevents selection',not objects[1].ViewObject.Selectable and objects[0].ViewObject.Selectable)
@@ -82,9 +82,9 @@ def run():
         command(operation='set_locked',layer_id='detail',locked=False)
         before=snapshot();undo=doc.UndoCount
         check('mixed assignment refuses atomically',reject(lambda:command(operation='assign',layer_id='gem',object_ids=['Ring','Stone'])))
-        check('rejected selection adds no Undo and changes no state',snapshot()==before and doc.UndoCount==undo and objects[0].OM9LayerId=='metal')
+        check('rejected selection adds no Undo and changes no state',snapshot()==before and doc.UndoCount==undo and objects[0].LamynusLayerId=='metal')
         command(operation='assign',layer_id='gem',object_ids=['Ring'])
-        check('assignment stores layer and updates ByLayer color',objects[0].OM9LayerId=='gem' and all(abs(a-b/255.0)<1e-6 for a,b in zip(objects[0].ViewObject.ShapeColor,[89,139,194])))
+        check('assignment stores layer and updates ByLayer color',objects[0].LamynusLayerId=='gem' and all(abs(a-b/255.0)<1e-6 for a,b in zip(objects[0].ViewObject.ShapeColor,[89,139,194])))
         command(operation='set_color',layer_id='gem',rgb=[201,202,203])
         check('color changes ByLayer while preserving ByObject',all(abs(a-b/255.0)<1e-6 for a,b in zip(objects[0].ViewObject.ShapeColor,[201,202,203])) and all(abs(a-b/255.0)<1e-6 for a,b in zip(objects[1].ViewObject.ShapeColor,[111,112,113])))
         before=snapshot();undo=doc.UndoCount
@@ -98,7 +98,7 @@ def run():
         doc=App.openDocument(str(path));App.setActiveDocument(doc.Name)
         check('FCStd reopen keeps exact canonical state',snapshot()==saved)
         restored=[doc.getObject(name) for name in ['Ring','Stone','DetailCurve']]
-        check('FCStd keeps binding and own-lock projections',restored[0].OM9LayerId=='gem' and restored[0].ViewObject.Selectable and not restored[1].ViewObject.Selectable)
+        check('FCStd keeps binding and own-lock projections',restored[0].LamynusLayerId=='gem' and restored[0].ViewObject.Selectable and not restored[1].ViewObject.Selectable)
         box,sphere,line=[o.Shape for o in restored]
         report['reopened_geometry']={o.Name:facts(o.Shape) for o in restored}
         def near(a,b):return abs(a-b)<1e-8

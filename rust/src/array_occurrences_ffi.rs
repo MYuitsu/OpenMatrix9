@@ -4,11 +4,11 @@
 use crate::array_occurrences::{self as model,Occurrence};
 use crate::support_snapshot_ffi::{JsonSummary,output_valid,copy_json};
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_array_occurrences_counts(total:usize,count:usize)->u32{u32::from(!model::counts_allowed(total,count))}
+pub extern "C" fn lamynus_array_occurrences_counts(total:usize,count:usize)->u32{u32::from(!model::counts_allowed(total,count))}
 /// # Safety
 /// Caller provides live immutable initialized rows and nonoverlapping writable output.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_array_occurrences_json(rows:*const Occurrence,count:usize,total:usize,output:*mut u8,capacity:usize)->JsonSummary{
+pub unsafe extern "C" fn lamynus_array_occurrences_json(rows:*const Occurrence,count:usize,total:usize,output:*mut u8,capacity:usize)->JsonSummary{
  let error=|status|JsonSummary{status,..Default::default()};
  if !output_valid(output,capacity){return error(1002);}
  if !model::counts_allowed(total,count)||rows.is_null()||(rows as usize)%std::mem::align_of::<Occurrence>()!=0

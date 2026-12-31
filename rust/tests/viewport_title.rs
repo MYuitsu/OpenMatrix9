@@ -1,4 +1,4 @@
-use openmatrix9_rust::viewport_title::{MODES, native_mode, next_single};
+use lamynus_rust::viewport_title::{MODES, native_mode, next_single};
 #[test]
 fn viewport_label_toggles_only_the_selected_slot() {
     assert_eq!(next_single(None, 2), Some(Some(2)));

@@ -30,7 +30,7 @@
 #include <limits>
 #include <cmath>
 #include <vector>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 static void alignTrimDomain(Handle(Geom2d_Curve)& curve,const ON_Interval& domain,bool reverse){
     auto spline=Handle(Geom2d_BSplineCurve)::DownCast(curve);if(spline.IsNull())throw ExchangeError("Native trim reversal requires the imported NURBS representation");
     // Native reversed proxies may produce a negated NURBS domain. Restore the
@@ -89,7 +89,7 @@ BrepAssembly prepareBrepAssembly(const ON_Brep& source,double tolerance){
     InputTree::validate(source);
     // Const SDK topology/proxy queries may populate serialized caches. Work on
     // an independent native copy so a retained archive remains authoritative.
-    OM9_NATIVE_INPUT_ENTRY("brep.Copy");ON_Brep native(source);const ON_Brep& b=native;
+    LAMYNUS_NATIVE_INPUT_ENTRY("brep.Copy");ON_Brep native(source);const ON_Brep& b=native;
     if(!b.IsValid())throw ExchangeError("Invalid input BRep topology");
     const double constructionTolerance=std::min(tolerance,1e-7);
     BrepAssembly prepared;prepared.tolerance=tolerance;prepared.solid=b.IsSolid();prepared.orientation=b.SolidOrientation();bool nativeRevolution=false;
@@ -172,9 +172,9 @@ int resolvedBrepOrientation(const ON_Brep& source,double tolerance){
     InputTree::validate(source);
     // Even const SDK queries lazily update native caches. Classification of a
     // preserved archive must therefore operate on an independent working copy.
-    OM9_NATIVE_INPUT_ENTRY("brep.orientation.Copy");ON_Brep copy(source);
+    LAMYNUS_NATIVE_INPUT_ENTRY("brep.orientation.Copy");ON_Brep copy(source);
     if(!copy.IsValid())throw ExchangeError("Invalid input BRep topology for orientation query");
-    OM9_NATIVE_INPUT_ENTRY("brep.orientation.Query");int direction=copy.SolidOrientation();
+    LAMYNUS_NATIVE_INPUT_ENTRY("brep.orientation.Query");int direction=copy.SolidOrientation();
     if(direction!=2)return direction;
     try{return classifiedSolidOrientation(importBrep(copy,tolerance),tolerance);}
     catch(const GeometryRepresentationUnavailable& error){
@@ -190,7 +190,7 @@ std::unique_ptr<ON_Brep> exportBrep(const TopoDS_Shape& source,double tolerance)
     bool alreadyNurbs=true;
     for(TopExp_Explorer it(source,TopAbs_FACE);it.More();it.Next())if(Handle(Geom_BSplineSurface)::DownCast(BRep_Tool::Surface(TopoDS::Face(it.Current()))).IsNull())alreadyNurbs=false;
     for(TopExp_Explorer it(source,TopAbs_EDGE);it.More();it.Next()){auto edge=TopoDS::Edge(it.Current());if(BRep_Tool::Degenerated(edge))continue;double a,z;if(Handle(Geom_BSplineCurve)::DownCast(BRep_Tool::Curve(edge,a,z)).IsNull())alreadyNurbs=false;}
-    OM9_NATIVE_INPUT_ENTRY("brep.ExportOutput");auto shape=alreadyNurbs?source:BRepBuilderAPI_NurbsConvert(source,true).Shape();auto b=std::make_unique<ON_Brep>();
+    LAMYNUS_NATIVE_INPUT_ENTRY("brep.ExportOutput");auto shape=alreadyNurbs?source:BRepBuilderAPI_NurbsConvert(source,true).Shape();auto b=std::make_unique<ON_Brep>();
     TopTools_IndexedMapOfShape vertices,edges;TopExp::MapShapes(shape,TopAbs_VERTEX,vertices);TopExp::MapShapes(shape,TopAbs_EDGE,edges);
     for(int i=1;i<=vertices.Extent();++i){auto p=BRep_Tool::Pnt(TopoDS::Vertex(vertices(i)));b->NewVertex(ON_3dPoint(p.X(),p.Y(),p.Z()),tolerance);}
     std::vector<int> edgeIndex(edges.Extent()+1,-1);

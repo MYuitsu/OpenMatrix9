@@ -24,7 +24,7 @@ int main(int argc,char** argv){try{
         if(auto mesh=ON_Mesh::Cast(g))row["faces"]=mesh->m_F.Count();
         rows.append(row);
     }
-    require(!rows.isEmpty()&&model.Write(output.c_str(),5,"OM9 independent geometry acceptance",nullptr),"legacy V5 reencode");
+    require(!rows.isEmpty()&&model.Write(output.c_str(),5,"Lamynus independent geometry acceptance",nullptr),"legacy V5 reencode");
     QFile report(QString::fromUtf8(argv[3]));require(report.open(QIODevice::WriteOnly|QIODevice::NewOnly),"fresh report open");auto bytes=QJsonDocument(QJsonObject{{"sdk_version",201307115},{"source_version",50},{"root_records",roots},{"definition_records",definitionObjects},{"records",rows}}).toJson();require(report.write(bytes)==bytes.size(),"report write");
     std::cout<<"Independent SDK20130711 geometry decode/reencode PASS: "<<rows.size()<<" objects\n";return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

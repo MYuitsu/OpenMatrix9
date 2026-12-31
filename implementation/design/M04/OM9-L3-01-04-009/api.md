@@ -6,7 +6,7 @@ reference ring/gem/settings history regression fixtures.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: BaselineNode, BaselineEdge, FeatureGraphBaseline, feature_graph_baseline, load_baseline, node_content_key`
+- `crates/lamynus-core/src/associative.rs: BaselineNode, BaselineEdge, FeatureGraphBaseline, feature_graph_baseline, load_baseline, node_content_key`
 
 ## Positive oracle
 
@@ -18,7 +18,7 @@ reference ring/gem/settings history regression fixtures.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `the_baseline_is_deterministic_across_sessions_and_round_trips`
 - `editing_a_parameter_and_rebuilding_matches_a_fresh_build`

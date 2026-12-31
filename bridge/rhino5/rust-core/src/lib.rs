@@ -1,5 +1,5 @@
-//! Matrix boundary. Policy is shared with the FreeCAD OM9 Rust core.
-use openmatrix9_rust::{
+//! Matrix boundary. Policy is shared with the FreeCAD Lamynus Rust core.
+use lamynus_rust::{
     layer_clipboard::{self, GeometryObjectBinding, LayerClipboardScope},
     layer_codec::{decode_snapshot, encode_snapshot},
     layer_exchange::{TransferScope, plan_receive},
@@ -108,7 +108,7 @@ struct PersistentReply {
 /// # Safety
 /// Input row/facts readable for this call; writable out. Rust interprets native presence witnesses.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_persistent(
+pub unsafe extern "C" fn lamynus_rhino_layer_persistent(
     input: Bytes,
     encode: u32,
     out: *mut u64,
@@ -120,11 +120,11 @@ pub unsafe extern "C" fn om9_rhino_layer_persistent(
             1 => {
                 let row: LayerRow =
                     serde_json::from_slice(bytes).map_err(|_| LayerError::InvalidSnapshot)?;
-                openmatrix9_rust::layer_native::encode_native_persistent(
+                lamynus_rust::layer_native::encode_native_persistent(
                     row.parent_id.is_some(),
                     row.locked,
                     row.visible,
-                    openmatrix9_rust::layer_native::PersistentFields {
+                    lamynus_rust::layer_native::PersistentFields {
                         locked: row.persistent_locked,
                         visible: row.persistent_visible,
                     },
@@ -133,7 +133,7 @@ pub unsafe extern "C" fn om9_rhino_layer_persistent(
             0 => {
                 let facts: PersistentFact =
                     serde_json::from_slice(bytes).map_err(|_| LayerError::InvalidSnapshot)?;
-                let fields = openmatrix9_rust::layer_native::decode_native_persistent(
+                let fields = lamynus_rust::layer_native::decode_native_persistent(
                     facts.child,
                     facts.locked,
                     facts.visible,
@@ -198,13 +198,13 @@ unsafe fn output<T>(p: *mut T, value: T) -> Result<(), LayerError> {
     Ok(())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_rhino_layer_abi() -> u32 {
+pub extern "C" fn lamynus_rhino_layer_abi() -> u32 {
     1
 }
 /// # Safety
 /// Readable spans and writable/aligned out. Validates pair before any native archive read.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_capture(
+pub unsafe extern "C" fn lamynus_rhino_layer_capture(
     metadata: Bytes,
     geometry: Bytes,
     out: *mut u64,
@@ -222,7 +222,7 @@ pub unsafe extern "C" fn om9_rhino_layer_capture(
 /// # Safety
 /// Input spans readable until return, out writable/aligned u64. No pointer retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_prepare(
+pub unsafe extern "C" fn lamynus_rhino_layer_prepare(
     snapshot: Bytes,
     scope: u32,
     geometry: Bytes,
@@ -241,7 +241,7 @@ pub unsafe extern "C" fn om9_rhino_layer_prepare(
 /// # Safety
 /// Same span/output contract as prepare. Complete provenance is mandatory.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_receive(
+pub unsafe extern "C" fn lamynus_rhino_layer_receive(
     metadata: Bytes,
     geometry: Bytes,
     destination: Bytes,
@@ -262,7 +262,7 @@ pub unsafe extern "C" fn om9_rhino_layer_receive(
 /// # Safety
 /// needed writable usize; out writable for capacity. Null/0 queries exact size.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_result(
+pub unsafe extern "C" fn lamynus_rhino_layer_result(
     handle: u64,
     out: *mut u8,
     capacity: usize,
@@ -284,7 +284,7 @@ pub unsafe extern "C" fn om9_rhino_layer_result(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_rhino_layer_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_rhino_layer_free(handle: u64) -> u32 {
     boundary(|| {
         let mut r = results().lock().map_err(|_| LayerError::InvalidHandle)?;
         let value = r.rows.remove(&handle).ok_or(LayerError::InvalidHandle)?;
@@ -295,7 +295,7 @@ pub extern "C" fn om9_rhino_layer_free(handle: u64) -> u32 {
 /// # Safety
 /// Both spans readable until return. Compares full state, not just generation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_check(before: Bytes, current: Bytes) -> u32 {
+pub unsafe extern "C" fn lamynus_rhino_layer_check(before: Bytes, current: Bytes) -> u32 {
     boundary(|| {
         let a = decode_snapshot(unsafe { span(before, MAX_METADATA_BYTES)? })?;
         let b = decode_snapshot(unsafe { span(current, MAX_METADATA_BYTES)? })?;
@@ -309,7 +309,7 @@ pub unsafe extern "C" fn om9_rhino_layer_check(before: Bytes, current: Bytes) ->
 /// # Safety
 /// Readable snapshot/writable out contract; preflight before archive serialization.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_rhino_layer_validate(snapshot: Bytes, out: *mut u64) -> u32 {
+pub unsafe extern "C" fn lamynus_rhino_layer_validate(snapshot: Bytes, out: *mut u64) -> u32 {
     boundary(|| {
         unsafe { output(out, 0)? };
         let s = decode_snapshot(unsafe { span(snapshot, MAX_METADATA_BYTES)? })?;

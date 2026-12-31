@@ -15,7 +15,7 @@
 #include <functional>
 #include <limits>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static TopoDS_Face parameterFace(const ON_Brep& brep,int fi){
     auto& native=brep.m_F[fi];auto source=brep.m_S[native.m_si];auto surface=importSurface(*source);
     BRep_Builder builder;TopoDS_Face face;builder.MakeFace(face,surface,1e-7);
@@ -82,7 +82,7 @@ static QJsonArray boxValues(const ON_Brep& brep,bool surfaceTrim){
     QJsonArray result;for(double value:bounds)result.append(value);return result;
 }
 int main(){try{
-    ON::Begin();ONX_Model model;if(!model.Read(std::filesystem::path(OM9_RING_PRECISION_SOURCE).c_str()))return 1;
+    ON::Begin();ONX_Model model;if(!model.Read(std::filesystem::path(LAMYNUS_RING_PRECISION_SOURCE).c_str()))return 1;
     QJsonArray rows;
     for(auto uuid:{"502f1501-11ed-4233-950b-2f9f97a5fdcf","f82df7e7-7ec2-4edf-b880-3fadf26c3c70"}){
         auto component=ON_ModelGeometryComponent::Cast(model.ComponentFromId(ON_ModelComponent::Type::ModelGeometry,ON_UuidFromString(uuid)).ModelComponent());
@@ -99,5 +99,5 @@ int main(){try{
             {"source_interior",interiorExtrema(*brep,model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance)},
             {"export_interior",interiorExtrema(*exported,model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance)}});
     }
-    auto bytes=QJsonDocument(rows).toJson();std::ofstream output(OM9_BOUNDS_DIAGNOSTIC_OUTPUT);output<<bytes.constData();std::cout<<"Bounds diagnostic saved: "<<OM9_BOUNDS_DIAGNOSTIC_OUTPUT;return 0;
+    auto bytes=QJsonDocument(rows).toJson();std::ofstream output(LAMYNUS_BOUNDS_DIAGNOSTIC_OUTPUT);output<<bytes.constData();std::cout<<"Bounds diagnostic saved: "<<LAMYNUS_BOUNDS_DIAGNOSTIC_OUTPUT;return 0;
 }catch(const std::exception& error){std::cerr<<error.what();return 1;}}

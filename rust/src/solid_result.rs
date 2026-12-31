@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 /// The completed request/output retain their own full budget and validity gates.
 /// Native owners are never retained; the caller owns immutable initialized bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_source_budget_json(input:*const u8,length:usize)->u32{
+pub unsafe extern "C" fn lamynus_solid_source_budget_json(input:*const u8,length:usize)->u32{
  use crate::prepared_result::{MAX_RESULT_BYTES,MAX_RESULT_NODES,MAX_RESULT_DEPTH};
  if length==0||length>MAX_RESULT_BYTES||length>isize::MAX as usize||input.is_null()
   ||(input as usize).checked_add(length).is_none(){return 2;}

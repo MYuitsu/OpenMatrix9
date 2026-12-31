@@ -1,6 +1,6 @@
 # Tools: mouse and keyboard
 
-Select objects with the left mouse button. Follow the current command prompt: some commands ask for separate source groups or placement points. Parameters that are currently available appear in the prompt with an underlined accelerator. These letters are OM9 input shortcuts where the Matrix manual does not specify a key.
+Select objects with the left mouse button. Follow the current command prompt: some commands ask for separate source groups or placement points. Parameters that are currently available appear in the prompt with an underlined accelerator. These letters are Lamynus input shortcuts where the Matrix manual does not specify a key.
 
 Click a parameter or press its accelerator when CMD is empty. Flags toggle once and choices cycle; numeric and text parameters open `Name=` for typing. Enter submits that value. Full assignments such as `Amount=2.5` use the same builder as the panel.
 
@@ -16,7 +16,7 @@ In Outside Ring Rail, drag the top, side or bottom handle in Through Finger. A b
 
 With an editable Outside Rail selected, use F6 and Edit Outside to reopen its History. To place sections on a ring rail, select the rail and choose Add Profiles.
 
-For Object on Curve, select one guide and use F6 → Object on Curve Sel. Select the source object. CPlane preserves the construction plane workflow. For a source at world zero, press F4 with an empty command line to aim local −Z toward world zero, or choose Down for world −Z. Flip reverses the direction. A station at world zero needs Down or a different interval. For a single upright OM9 gem at the origin, GemTops places the table on the guide instead of the girdle. Drag pink handles along the tangent for Start and End, red for Z Offset, white for Roll and violet for Spacing in spacing mode. Enter creates all copies in one Undo step.
+For Object on Curve, select one guide and use F6 → Object on Curve Sel. Select the source object. CPlane preserves the construction plane workflow. For a source at world zero, press F4 with an empty command line to aim local −Z toward world zero, or choose Down for world −Z. Flip reverses the direction. A station at world zero needs Down or a different interval. For a single upright Lamynus gem at the origin, GemTops places the table on the guide instead of the girdle. Drag pink handles along the tangent for Start and End, red for Z Offset, white for Roll and violet for Spacing in spacing mode. Enter creates all copies in one Undo step.
 
 In Profile Placer, choose Free Place and move the red position handle away from the symmetry axis. Enable Mirror to link the two positions. MirrorRotate reverses X offset, tilt, twist and roll on the second profile. Click Break Mirror or type `BreakMirror` to keep the second profile in place as you edit the first one. Enter creates the profiles together. Escape discards the preview.
 

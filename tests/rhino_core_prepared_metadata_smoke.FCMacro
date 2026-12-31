@@ -3,14 +3,14 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def item(name):return dict(name=name,brep='prepared',tolerance=1e-6,layer='Fixture',locked=False,visible=True,color=[20,40,60])
 def run():
  try:
-  import OpenMatrix9Gui as native
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+  import LamynusGui as native
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
   shape=Part.makeBox(1,1,1);cases=[]
   for field in ('name','tolerance','layer','locked','visible','color'):
    meta=item('Missing-'+field);del meta[field];cases.append(('missing-'+field,[(meta,shape)],0,meta.get('name',''),None))

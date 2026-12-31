@@ -18,11 +18,11 @@
 #include <cmath>
 #include <sstream>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CurvePyRef publishedSurfaceSplineShape(){return CurvePyRef(new Part::TopoShapePy(new Part::TopoShape(publishedNativeSplineShape())));}
 struct Phase3SnapshotState {
     std::string name,sub;std::uint64_t handle=0;
-    ~Phase3SnapshotState(){om9_phase3_request_cancel(handle);}
+    ~Phase3SnapshotState(){lamynus_phase3_request_cancel(handle);}
 };
 namespace {
 using Ref=CurvePyRef;
@@ -30,13 +30,13 @@ std::string text(PyObject* p){const char* s=PyUnicode_AsUTF8(p);if(!s){PyErr_Cle
 bool flag(PyObject* p,const char* method){Ref result(PyObject_CallMethod(p,method,nullptr));int v=PyObject_IsTrue(result.value);if(v<0){PyErr_Clear();throw std::runtime_error("Cannot inspect native geometry");}return v==1;}
 std::uint32_t count(PyObject* p,const char* attr){Ref result(PyObject_GetAttrString(p,attr));auto n=PySequence_Size(result.value);if(n<0||n>UINT32_MAX)throw std::runtime_error("Invalid native topology size");return std::uint32_t(n);}
 bool solidsOnly(PyObject* p){Ref type(PyObject_GetAttrString(p,"ShapeType"));auto name=text(type.value);if(name=="Solid")return flag(p,"isClosed");if(name!="Compound"&&name!="CompSolid")return false;Ref children(PyObject_CallMethod(p,"childShapes",nullptr));auto n=PySequence_Size(children.value);if(n<1)return false;for(Py_ssize_t i=0;i<n;++i){Ref child(PySequence_GetItem(children.value,i));if(!solidsOnly(child.value))return false;}return true;}
-struct Current {std::string document,identity,signature;Om9Phase3Snapshot view()const{return {reinterpret_cast<const std::uint8_t*>(identity.data()),identity.size(),reinterpret_cast<const std::uint8_t*>(signature.data()),signature.size()};}};
+struct Current {std::string document,identity,signature;LamynusPhase3Snapshot view()const{return {reinterpret_cast<const std::uint8_t*>(identity.data()),identity.size(),reinterpret_cast<const std::uint8_t*>(signature.data()),signature.size()};}};
 Current current(App::Document& doc,const std::string& name,const std::string& sub){
-    if(om9ReadOnlyFile(doc))phase3Require(8);
+    if(lamynusReadOnlyFile(doc))phase3Require(8);
     auto* object=doc.getObject(name.c_str());if(!object||object->getLinkedObject(true)!=object)throw std::runtime_error("Select an owning native CAD object");
     auto* property=object->getPropertyByName("Shape");
-    if(object->getPropertyByName("OM9SourceUUID")||object->isReadOnly("Shape")||(property&&property->isReadOnly()))phase3Require(6);
-    if(object->getPropertyByName("Mesh")||object->getPropertyByName("Points")||object->getPropertyByName("OM9CloudPoints")||!property)phase3Require(1);
+    if(object->getPropertyByName("LamynusSourceUUID")||object->isReadOnly("Shape")||(property&&property->isReadOnly()))phase3Require(6);
+    if(object->getPropertyByName("Mesh")||object->getPropertyByName("Points")||object->getPropertyByName("LamynusCloudPoints")||!property)phase3Require(1);
     // Canonical eligibility is checked before BRep serialization or sampling;
     // native Selectable/Visibility projections cannot override Rust policy.
     const auto layerGeneration=layerMutationGeneration(doc,{name},1);
@@ -50,18 +50,18 @@ Current current(App::Document& doc,const std::string& name,const std::string& su
     return {doc.Uid.getValueStr(),name+"."+sub+":"+std::to_string(object->getID()),QCryptographicHash::hash(QByteArray::fromStdString(bytes),QCryptographicHash::Sha256).toHex().toStdString()};
 }
 }
-void phase3Require(std::uint32_t reason){if(reason){std::uint8_t message[512]={};om9_phase3_message(reason,message,sizeof(message));throw std::runtime_error(reinterpret_cast<const char*>(message));}}
-void phase3Validate(unsigned operation,const std::vector<Om9Phase3Facts>& facts,bool complete){phase3Require(om9_phase3_capability(operation,facts.data(),facts.size(),complete));}
+void phase3Require(std::uint32_t reason){if(reason){std::uint8_t message[512]={};lamynus_phase3_message(reason,message,sizeof(message));throw std::runtime_error(reinterpret_cast<const char*>(message));}}
+void phase3Validate(unsigned operation,const std::vector<LamynusPhase3Facts>& facts,bool complete){phase3Require(lamynus_phase3_capability(operation,facts.data(),facts.size(),complete));}
 Phase3Snapshot capturePhase3Object(App::Document& doc,const std::string& name,const std::string& sub){
     auto value=current(doc,name,sub);auto view=value.view();auto state=std::make_shared<Phase3SnapshotState>();state->name=name;state->sub=sub;
-    state->handle=om9_phase3_request_begin(reinterpret_cast<const std::uint8_t*>(value.document.data()),value.document.size(),&view,1);if(!state->handle)phase3Require(10);return state;
+    state->handle=lamynus_phase3_request_begin(reinterpret_cast<const std::uint8_t*>(value.document.data()),value.document.size(),&view,1);if(!state->handle)phase3Require(10);return state;
 }
 void verifyPhase3Object(App::Document& doc,const Phase3Snapshot& state){
     if(!state)phase3Require(9);auto* gui=Gui::Application::Instance->activeDocument();
-    bool available=&doc==App::GetApplication().getActiveDocument()&&!om9ReadOnlyFile(doc)&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&!doc.testStatus(App::Document::Restoring)&&om9AlterDocument(&doc);
-    if(!available)phase3Require(8);auto value=current(doc,state->name,state->sub);auto view=value.view();phase3Require(om9_phase3_request_validate(state->handle,reinterpret_cast<const std::uint8_t*>(value.document.data()),value.document.size(),&view,1,available));
+    bool available=&doc==App::GetApplication().getActiveDocument()&&!lamynusReadOnlyFile(doc)&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&!doc.testStatus(App::Document::Restoring)&&lamynusAlterDocument(&doc);
+    if(!available)phase3Require(8);auto value=current(doc,state->name,state->sub);auto view=value.view();phase3Require(lamynus_phase3_request_validate(state->handle,reinterpret_cast<const std::uint8_t*>(value.document.data()),value.document.size(),&view,1,available));
 }
-Om9Phase3Facts phase3ShapeFacts(PyObject* shape,bool protectedInput){
+LamynusPhase3Facts phase3ShapeFacts(PyObject* shape,bool protectedInput){
     Ref type(PyObject_GetAttrString(shape,"ShapeType"));auto name=text(type.value);std::uint32_t kind=0,components=1;
     if(name=="Edge"||name=="Wire"){kind=2;components=count(shape,"Edges");}
     else if(name=="Face")kind=3;else if(name=="Shell"){kind=4;components=count(shape,"Faces");}
@@ -73,8 +73,8 @@ bool phase3SurfaceJoinSelection(){
     // Availability inspects only native metadata; never enumerates mesh/cloud points.
     Base::PyGILStateLocker lock;auto* doc=App::GetApplication().getActiveDocument();if(!doc)return false;
     for(const auto& sel:Gui::Selection().getSelection(doc->getName())){auto* object=doc->getObject(sel.FeatName);if(!object)continue;auto* part=dynamic_cast<Part::Feature*>(object);std::uint32_t kind=0;
-        if(part&&!object->getPropertyByName("Mesh")&&!object->getPropertyByName("OM9CloudPoints")){const auto& shape=part->Shape.getValue();if(!shape.IsNull()){switch(shape.ShapeType()){case TopAbs_EDGE:case TopAbs_WIRE:kind=2;break;case TopAbs_FACE:kind=3;break;case TopAbs_SHELL:kind=4;break;case TopAbs_SOLID:kind=5;break;case TopAbs_COMPOUND:case TopAbs_COMPSOLID:kind=6;break;default:break;}}}
-        if(om9_phase3_join_route(kind))return true;}
+        if(part&&!object->getPropertyByName("Mesh")&&!object->getPropertyByName("LamynusCloudPoints")){const auto& shape=part->Shape.getValue();if(!shape.IsNull()){switch(shape.ShapeType()){case TopAbs_EDGE:case TopAbs_WIRE:kind=2;break;case TopAbs_FACE:kind=3;break;case TopAbs_SHELL:kind=4;break;case TopAbs_SOLID:kind=5;break;case TopAbs_COMPOUND:case TopAbs_COMPSOLID:kind=6;break;default:break;}}}
+        if(lamynus_phase3_join_route(kind))return true;}
     return false;
 }
 }

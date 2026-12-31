@@ -23,7 +23,7 @@ The supported branch reports degrees from 0 through 180 between the two directed
 
 ### Output
 
-The final Angle result and each accepted point in world millimeters appear in command/report history. A completed, owned coordinate report is also exposed through the main-window `om9MeasurementReport` string property. The command creates no document object, dimension or annotation and does not modify document geometry, selection, units or Undo state.
+The final Angle result and each accepted point in world millimeters appear in command/report history. A completed, owned coordinate report is also exposed through the main-window `lamynusMeasurementReport` string property. The command creates no document object, dimension or annotation and does not modify document geometry, selection, units or Undo state.
 
 ### Preview / commit / cancel
 

@@ -1,8 +1,8 @@
 """Recovery ownership checks against this actual failed-run fixture, without Rhino edits."""
 import copy,json,types,unittest
 from pathlib import Path
-root=Path('H:/FreeCAD-src/build/om9-layer-edits')
-failed=Path('H:/FreeCAD-src/build/matrix-om9-handoff/dc77ce9d849842ce86b027e9a19d2198')
+root=Path('H:/FreeCAD-src/build/lamynus-layer-edits')
+failed=Path('H:/FreeCAD-src/build/matrix-lamynus-handoff/dc77ce9d849842ce86b027e9a19d2198')
 class RecoveryOwnership(unittest.TestCase):
     def setUp(self):
         self.fixture=json.loads((failed/'matrix-before-paste.json').read_text())

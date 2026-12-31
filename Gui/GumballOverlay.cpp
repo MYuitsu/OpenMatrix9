@@ -30,7 +30,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 // Rendering-only Coin geometry. Rust still owns every operation/frame/input.
 SbVec3f along(unsigned axis,float distance){SbVec3f p(0,0,0);p[axis]=distance;return p;}
@@ -55,8 +55,8 @@ void GumballOverlay::attach(Gui::View3DInventor* native){
     if(view==native&&root&&owner&&owner->findChild(root)>=0&&owner==native->getViewer()->getSceneGraph())return;
     detach();if(!native)return;
     auto* scene=dynamic_cast<SoSeparator*>(native->getViewer()->getSceneGraph());if(!scene)return;
-    view=native;view->getViewer()->viewport()->setProperty("om9GumballViewport",true);
-    owner=scene;owner->ref();root=new SoSeparator;root->ref();root->setName("OM9GumballOverlay");
+    view=native;view->getViewer()->viewport()->setProperty("lamynusGumballViewport",true);
+    owner=scene;owner->ref();root=new SoSeparator;root->ref();root->setName("LamynusGumballOverlay");
     root->pickCulling=SoSeparator::OFF;root->renderCulling=SoSeparator::OFF;owner->addChild(root);
     auto* skip=new Gui::SoSkipBoundingGroup;skip->mode=Gui::SoSkipBoundingGroup::EXCLUDE_BBOX;root->addChild(skip);
     auto* annotation=new SoAnnotation;skip->addChild(annotation);widgetNode=new SoSeparator;annotation->addChild(widgetNode);
@@ -64,20 +64,20 @@ void GumballOverlay::attach(Gui::View3DInventor* native){
     componentNode=new SoSeparator;skip->addChild(componentNode);
 }
 void GumballOverlay::detach(){
-    closeEditor();if(view)view->getViewer()->viewport()->setProperty("om9GumballViewport",false);
+    closeEditor();if(view)view->getViewer()->viewport()->setProperty("lamynusGumballViewport",false);
     if(owner){if(root&&owner->findChild(root)>=0)owner->removeChild(root);owner->unref();}
     if(root)root->unref();view=nullptr;owner=root=previewNode=widgetNode=componentNode=nullptr;pose=menuPose=nullptr;
     handles.fill(nullptr);colors.fill(nullptr);facing.fill(nullptr);
 }
-void GumballOverlay::render(const Om9GumballSnapshot& s,std::uint64_t session,const Om9GumballSettings& configuration,const std::vector<std::array<double,3>>& points){
+void GumballOverlay::render(const LamynusGumballSnapshot& s,std::uint64_t session,const LamynusGumballSettings& configuration,const std::vector<std::array<double,3>>& points){
     if(!view||!root||points.empty())return;auto* viewer=view->getViewer();auto* camera=viewer->getSoRenderManager()->getCamera();if(!camera)return;
     settings=configuration;
     SbVec3f origin(float(s.frame[0]),float(s.frame[1]),float(s.frame[2]));
     const float pixel=camera->getViewVolume().getWorldToScreenScale(origin,1.f/std::max(1,viewer->viewport()->height()));
-    Om9GumballProjection projection{};projection.world_per_pixel=pixel;
+    LamynusGumballProjection projection{};projection.world_per_pixel=pixel;
     auto rotation=camera->orientation.getValue();
     for(unsigned i=0;i<3;++i){SbVec3f v;rotation.multVec(i==0?SbVec3f(1,0,0):i==1?SbVec3f(0,1,0):SbVec3f(0,0,-1),v);auto* out=i==0?projection.right:i==1?projection.up:projection.forward;for(unsigned j=0;j<3;++j)out[j]=v[j];}
-    if(om9_gumball_layout(session,&projection,reinterpret_cast<const double(*)[3]>(points.data()),points.size(),&layout))return;
+    if(lamynus_gumball_layout(session,&projection,reinterpret_cast<const double(*)[3]>(points.data()),points.size(),&layout))return;
     widgetNode->removeAllChildren();handles.fill(nullptr);colors.fill(nullptr);facing.fill(nullptr);
     const float dpr=float(viewer->viewport()->devicePixelRatioF());
     auto* baseStyle=new SoDrawStyle;baseStyle->lineWidth=1.5f*dpr;widgetNode->addChild(baseStyle);
@@ -191,7 +191,7 @@ QJsonObject GumballOverlay::diagnostics()const{
     return {{"attached",bool(view&&root)},{"current_scene",bool(view&&owner&&owner==view->getViewer()->getSceneGraph())},{"in_owner",bool(owner&&root&&owner->findChild(root)>=0)},{"visible_handles",visible},{"scale_anchors",anchors},{"preview_vertices",vertices}};
 }
 QLineEdit* GumballOverlay::numericEditor(const HandlePick& pick,bool copy){
-    closeEditor();if(!view)return nullptr;auto* viewport=view->getViewer()->viewport();field=new QLineEdit(viewport);field->setObjectName("OM9GumballNumeric");field->setPlaceholderText(pick.handle>=10?"Scale factor":pick.handle>=7?"Angle (deg)":"Distance");field->setToolTip(copy?"Copy · Enter to accept · Esc to close":"Enter to accept · Esc to close");
+    closeEditor();if(!view)return nullptr;auto* viewport=view->getViewer()->viewport();field=new QLineEdit(viewport);field->setObjectName("LamynusGumballNumeric");field->setPlaceholderText(pick.handle>=10?"Scale factor":pick.handle>=7?"Angle (deg)":"Distance");field->setToolTip(copy?"Copy · Enter to accept · Esc to close":"Enter to accept · Esc to close");
     field->setStyleSheet("QLineEdit { background: white; color: black; border: 1px solid #888; padding: 1px 4px; }");
     auto fit=[this,viewport,pick]{const auto text=field->text().isEmpty()?field->placeholderText():field->text();const auto metrics=field->fontMetrics();field->resize(std::clamp(metrics.horizontalAdvance(text)+18,80,140),metrics.height()+6);const auto p=pick.screen+QPoint(8,8);field->move(std::clamp(p.x(),0,std::max(0,viewport->width()-field->width())),std::clamp(p.y(),0,std::max(0,viewport->height()-field->height())));};
     QObject::connect(field,&QLineEdit::textChanged,field,fit);fit();field->show();field->setFocus();return field;

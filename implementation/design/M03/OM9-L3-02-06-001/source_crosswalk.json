@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-02-06.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-02-06.source_crosswalk.v1",
   "l3_id": "OM9-L3-02-06-001",
   "owner_l2_id": "OM9-L2-02-06",
   "date": "2026-10-22",
@@ -26,12 +26,12 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-core + om9-kernel + om9-app",
+    "crate": "lamynus-core + lamynus-kernel + lamynus-app",
     "files": [
-      "crates/om9-core/src/transform_session.rs",
-      "crates/om9-core/src/gumball.rs",
-      "crates/om9-app/src/session/gumball.rs",
-      "crates/om9-kernel/src/transform_ops.rs"
+      "crates/lamynus-core/src/transform_session.rs",
+      "crates/lamynus-core/src/gumball.rs",
+      "crates/lamynus-app/src/session/gumball.rs",
+      "crates/lamynus-kernel/src/transform_ops.rs"
     ],
     "symbols": [
       "transform_session::MoveSession",
@@ -49,7 +49,7 @@
     ]
   },
   "decision": "ADD",
-  "rationale": "QymCAD has OCCT-backed mirror calls and UI pattern flows, not a portable typed transform session. The command-session and orientation services are new Rust code against the OM9 Transform record.",
+  "rationale": "QymCAD has OCCT-backed mirror calls and UI pattern flows, not a portable typed transform session. The command-session and orientation services are new Rust code against the Lamynus Transform record.",
   "not_reused": [
     "QymCAD OCCT core trait calls are not a portable transform-session contract.",
     "FreeCAD legacy transform adapters remain historical inputs."

@@ -15,11 +15,11 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* message){if(!value)throw ExchangeError(message);}
 static TopoDS_Shell shell(const TopoDS_Shape& shape){TopExp_Explorer it(shape,TopAbs_SHELL);require(it.More(),"Independent curved shell");return TopoDS::Shell(it.Current());}
 static double volume(const TopoDS_Shape& shape){GProp_GProps mass;BRepGProp::VolumeProperties(shape,mass,1e-13);return mass.Mass();}
-int main(){try{ON::Begin();QDir directory(QStringLiteral(OM9_CURVED_SHELL_DIR));require(QDir().mkpath(directory.path()),"Curved shell proof folder");QJsonArray cases;
+int main(){try{ON::Begin();QDir directory(QStringLiteral(LAMYNUS_CURVED_SHELL_DIR));require(QDir().mkpath(directory.path()),"Curved shell proof folder");QJsonArray cases;
     const double pi=std::acos(-1.);
     for(int kind=0;kind<4;++kind){TopoDS_Shape fixture;double expected=0;
         if(kind==0){BRep_Builder builder;TopoDS_Compound group;builder.MakeCompound(group);builder.Add(group,BRepPrimAPI_MakeCylinder(3,7).Shape());builder.Add(group,BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(20,0,0),gp_Dir(0,0,1)),3,7).Shape());fixture=group;expected=126*pi;}

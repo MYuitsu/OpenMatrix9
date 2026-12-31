@@ -1,7 +1,7 @@
 # OM9-L3-03-14-007 — Object Property Editor Adapter (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**).
-Implementation owner: `crates/om9-app/src/session/properties.rs` (a child module of
+Implementation owner: `crates/lamynus-app/src/session/properties.rs` (a child module of
 `session`, because it applies a transaction like every other controller path).
 
 Oracle — positive: *Edit color/name/property through document command once; undo

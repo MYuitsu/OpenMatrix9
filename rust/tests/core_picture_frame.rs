@@ -1,12 +1,12 @@
-use openmatrix9_rust::core_picture_frame::om9_picture_frame_plan;
-use openmatrix9_rust::core_picture_frame::{Frame, Placement};
+use lamynus_rust::core_picture_frame::lamynus_picture_frame_plan;
+use lamynus_rust::core_picture_frame::{Frame, Placement};
 
 fn xy() -> Frame {
     Frame::new([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]).unwrap()
 }
 
 #[test]
-fn om9_view_001_two_points_preserve_source_aspect_and_corner() {
+fn lamynus_view_001_two_points_preserve_source_aspect_and_corner() {
     let p = Placement::from_points(xy(), [10., 20., 0.], [16., 28., 0.], 2., false, false).unwrap();
     assert!((p.width - 10.).abs() < 1e-9);
     assert!((p.height - 5.).abs() < 1e-9);
@@ -20,7 +20,7 @@ fn om9_view_001_two_points_preserve_source_aspect_and_corner() {
 }
 
 #[test]
-fn om9_view_001_shift_and_vertical_use_construction_plane_axes() {
+fn lamynus_view_001_shift_and_vertical_use_construction_plane_axes() {
     let frame = Frame::new([[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]]).unwrap();
     let p = Placement::from_points(frame, [0., 0., 0.], [0., -4., 2.], 2., true, true).unwrap();
     assert_eq!(p.x, [0., -1., 0.]);
@@ -31,7 +31,7 @@ fn om9_view_001_shift_and_vertical_use_construction_plane_axes() {
 }
 
 #[test]
-fn om9_view_001_cmd_width_is_positive_and_aspect_is_validated() {
+fn lamynus_view_001_cmd_width_is_positive_and_aspect_is_validated() {
     let p = Placement::from_width(xy(), [0., 0., 0.], 12., 3., false).unwrap();
     assert_eq!(p.width, 12.);
     assert_eq!(p.height, 4.);
@@ -47,7 +47,7 @@ fn om9_view_001_cmd_width_is_positive_and_aspect_is_validated() {
 }
 
 #[test]
-fn om9_view_001_validates_every_corner_not_only_diagonal() {
+fn lamynus_view_001_validates_every_corner_not_only_diagonal() {
     let frame = Frame::new([
         [
             std::f64::consts::FRAC_1_SQRT_2,
@@ -66,12 +66,12 @@ fn om9_view_001_validates_every_corner_not_only_diagonal() {
 }
 
 #[test]
-fn om9_view_001_ffi_is_atomic_and_agrees_with_native_array_layout() {
+fn lamynus_view_001_ffi_is_atomic_and_agrees_with_native_array_layout() {
     let axes = [1., 0., 0., 0., 1., 0., 0., 0., 1.];
     let corner = [2., 3., 4.];
     let mut out = [-99.; 17];
     assert!(unsafe {
-        om9_picture_frame_plan(
+        lamynus_picture_frame_plan(
             axes.as_ptr(),
             corner.as_ptr(),
             std::ptr::null(),
@@ -85,7 +85,7 @@ fn om9_view_001_ffi_is_atomic_and_agrees_with_native_array_layout() {
     assert_eq!(&out[15..], &[12., 4.]);
     let before = out;
     assert!(!unsafe {
-        om9_picture_frame_plan(
+        lamynus_picture_frame_plan(
             axes.as_ptr(),
             corner.as_ptr(),
             std::ptr::null(),
@@ -97,7 +97,7 @@ fn om9_view_001_ffi_is_atomic_and_agrees_with_native_array_layout() {
     });
     assert_eq!(out, before);
     assert!(!unsafe {
-        om9_picture_frame_plan(
+        lamynus_picture_frame_plan(
             std::ptr::null(),
             corner.as_ptr(),
             std::ptr::null(),
@@ -108,7 +108,7 @@ fn om9_view_001_ffi_is_atomic_and_agrees_with_native_array_layout() {
         )
     });
     assert!(!unsafe {
-        om9_picture_frame_plan(
+        lamynus_picture_frame_plan(
             axes.as_ptr(),
             corner.as_ptr(),
             std::ptr::null(),

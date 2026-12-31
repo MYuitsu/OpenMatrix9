@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::gumball::GumballError;
-use openmatrix9_rust::gumball_component::{mesh_component_frame, Component};
+use lamynus_rust::gumball::GumballError;
+use lamynus_rust::gumball_component::{mesh_component_frame, Component};
 
 fn close(actual: [f64; 3], expected: [f64; 3]) {
     for (a, b) in actual.into_iter().zip(expected) {

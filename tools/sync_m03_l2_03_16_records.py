@@ -5,8 +5,8 @@
 The Curve Tools menu now has one interactive session for all 58 documented rows, so the
 record set written on 2026-10-23 (56 disabled placeholders, three placeholder command ids)
 no longer describes the code. This tool rewrites the derived record fields from the code's
-single source of truth (`crates/om9-app/src/curve_menu.rs` plus the documented-script table
-in `crates/om9-app/tests/curve_menu.rs`) and recomputes every cited artifact hash.
+single source of truth (`crates/lamynus-app/src/curve_menu.rs` plus the documented-script table
+in `crates/lamynus-app/tests/curve_menu.rs`) and recomputes every cited artifact hash.
 
 It never invents evidence: it reads the exit code and passed/failed counts from the logs in
 `implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/` and refuses to run when a
@@ -31,18 +31,18 @@ EVIDENCE_DIR = ROOT / "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-202
 LOG_RUNS = [
     (
         "curve-menu.log",
-        "cargo test -p om9-app -j 2 --test curve_menu --test crv2view --test crv_ends",
+        "cargo test -p lamynus-app -j 2 --test curve_menu --test crv2view --test crv_ends",
     ),
     (
         "curve-commands-1.log",
-        "cargo test -p om9-app -j 2 --test angle_isocurve --test apply_crv --test arc"
+        "cargo test -p lamynus-app -j 2 --test angle_isocurve --test apply_crv --test arc"
         " --test arc_blend --test blend --test circle --test command_sessions"
         " --test command_shortcuts --test command_tokens --test command_transactions"
         " --test command_values",
     ),
     (
         "curve-commands-2.log",
-        "cargo test -p om9-app -j 2 --test continue_curve --test continue_interp"
+        "cargo test -p lamynus-app -j 2 --test continue_curve --test continue_interp"
         " --test control_curve --test corner_ops --test cross_section --test crv_seam"
         " --test curve_boolean --test curve_soft_edit --test divide --test dup_border"
         " --test ellipse --test extend_curve --test fillet_corners --test fit --test helix"
@@ -58,12 +58,12 @@ LOG_RUNS = [
     ),
     (
         "ui-wiring.log",
-        "cargo test -p om9-app -j 2 --test chrome_actions --test surface_menu"
+        "cargo test -p lamynus-app -j 2 --test chrome_actions --test surface_menu"
         " --test builder_slot --test f6_context --test command_context"
         " --test command_inline_options",
     ),
 ]
-MILESTONE = ROOT / "OM9_Milestones/M03 - Geometry 3DM/L2-03-16 - 08"
+MILESTONE = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-16 - 08"
 DESIGN = ROOT / "implementation/design/M03"
 EVIDENCE = ROOT / "implementation/evidence/M03"
 MODULE_ID = "OM9-L2-03-16"
@@ -83,7 +83,7 @@ def field(body: str, name: str) -> str:
 
 
 def read_rows() -> list[dict]:
-    text = (ROOT / "crates/om9-app/src/curve_menu.rs").read_text(encoding="utf-8")
+    text = (ROOT / "crates/lamynus-app/src/curve_menu.rs").read_text(encoding="utf-8")
     rows = []
     for match in ROW_RE.finditer(text):
         body = match.group(1)
@@ -106,7 +106,7 @@ def read_rows() -> list[dict]:
 
 
 def read_documented() -> dict[str, dict]:
-    text = (ROOT / "crates/om9-app/tests/curve_menu.rs").read_text(encoding="utf-8")
+    text = (ROOT / "crates/lamynus-app/tests/curve_menu.rs").read_text(encoding="utf-8")
     table = {}
     for label, feature, script, script_feature in TABLE_RE.findall(text):
         table[feature] = {"label": label, "script": script, "script_feature": script_feature}
@@ -123,7 +123,7 @@ CHECK_RUNS = [
     ),
     (
         "clippy.log",
-        "cargo clippy -p om9-app --test curve_menu -j 2 -- -D warnings",
+        "cargo clippy -p lamynus-app --test curve_menu -j 2 -- -D warnings",
         "clippy",
     ),
     ("public-source-audit.log", "python tools/public_source_audit.py", "public_source_audit"),
@@ -133,7 +133,7 @@ CHECK_RUNS = [
 # surface). The receipt names it so a reviewer can tell this module's green checks from the
 # rest of the tree instead of reading a bare pass.
 CHECK_NOTES = [
-    "`crates/om9-app/tests/file_widgets.rs` still fails 7 assertions from the parallel"
+    "`crates/lamynus-app/tests/file_widgets.rs` still fails 7 assertions from the parallel"
     " file-lifecycle work (`stage_project_state` on save, `Stale(\"file operation"
     " document/context\")`); those tests are outside this module and were left untouched.",
 ]
@@ -291,14 +291,14 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
         {
             "date": DATE,
             "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
-            "target": runtime.get("target", "standalone Rust OM9, Windows x64"),
+            "target": runtime.get("target", "standalone Rust Lamynus, Windows x64"),
             "scope": (
                 "one cataloged command id shared by the Matrix Curve menu row and the command "
                 "line, with an interactive Rust session and verified geometry"
             ),
             "tests": [
-                "cargo test -p om9-app --test curve_menu: 5 passed (58-row id/icon/label/script/menu-dispatch parity)",
-                "cargo test -p om9-app (curve command regressions): "
+                "cargo test -p lamynus-app --test curve_menu: 5 passed (58-row id/icon/label/script/menu-dispatch parity)",
+                "cargo test -p lamynus-app (curve command regressions): "
                 f"{test['passed']} passed, {test['failed']} failed",
             ],
             "menu_binding": {
@@ -428,10 +428,10 @@ def sync_l3(row: dict, script: str, test: dict) -> bool:
     )
     wire_receipt["artifact_sha256"] = {
         f"implementation/design/M03/{row['l3_id']}/wire_ui.json": sha256(wire_path),
-        "crates/om9-app/src/curve_menu.rs": sha256(ROOT / "crates/om9-app/src/curve_menu.rs"),
-        "crates/om9-app/src/icons.rs": sha256(ROOT / "crates/om9-app/src/icons.rs"),
-        "crates/om9-app/src/ui/chrome.rs": sha256(ROOT / "crates/om9-app/src/ui/chrome.rs"),
-        "crates/om9-app/tests/curve_menu.rs": sha256(ROOT / "crates/om9-app/tests/curve_menu.rs"),
+        "crates/lamynus-app/src/curve_menu.rs": sha256(ROOT / "crates/lamynus-app/src/curve_menu.rs"),
+        "crates/lamynus-app/src/icons.rs": sha256(ROOT / "crates/lamynus-app/src/icons.rs"),
+        "crates/lamynus-app/src/ui/chrome.rs": sha256(ROOT / "crates/lamynus-app/src/ui/chrome.rs"),
+        "crates/lamynus-app/tests/curve_menu.rs": sha256(ROOT / "crates/lamynus-app/tests/curve_menu.rs"),
     }
     changed |= save(wire_receipt_path, wire_receipt)
 
@@ -495,9 +495,9 @@ def sync_l2(rows: list[dict], test: dict) -> bool:
     evidence = runtime.setdefault("evidence", [])
     for entry in [
         "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json",
-        "crates/om9-app/src/icons.rs",
-        "crates/om9-app/tests/curve_menu.rs",
-        "crates/om9-app/tests/crv2view.rs",
+        "crates/lamynus-app/src/icons.rs",
+        "crates/lamynus-app/tests/curve_menu.rs",
+        "crates/lamynus-app/tests/crv2view.rs",
     ]:
         if entry not in evidence:
             evidence.append(entry)
@@ -524,9 +524,9 @@ def sync_l2(rows: list[dict], test: dict) -> bool:
         "icon_feature_mappings_fixed": 11,
         "curve_side_identity_swaps_fixed": 1,
         "tests": [
-            "cargo test -p om9-app --test curve_menu",
-            "cargo test -p om9-app --test crv2view",
-            "cargo test -p om9-app --test crv_ends",
+            "cargo test -p lamynus-app --test curve_menu",
+            "cargo test -p lamynus-app --test crv2view",
+            "cargo test -p lamynus-app --test crv_ends",
         ],
         "manual_gate": "M03-UI",
     }
@@ -549,7 +549,7 @@ def sync_readme(rows: list[dict]) -> bool:
         "## What the 2026-10-26 audit changed\n\n"
         "- Three rows pointed at placeholder ids that no catalog contains (`OM9-CURVE-114`,\n"
         "  `-141`, `-147`); they now use `OM9-CURVE-014`, `-042` and `-049`.\n"
-        "- Eleven icons in `crates/om9-app/src/icons.rs` mapped a row to a different command\n"
+        "- Eleven icons in `crates/lamynus-app/src/icons.rs` mapped a row to a different command\n"
         "  (for example `Curve` ran Point, `Sketch on Mesh` ran Polygon, `Continue Interpolated\n"
         "  Curve` ran Interp Curve); every palette icon now maps to its own row.\n"
         "- `CrvStart`/`CrvEnd` were swapped against the authored catalog (032/033); the ids now\n"
@@ -569,10 +569,10 @@ def sync_readme(rows: list[dict]) -> bool:
         "  `receipt.json` and `audit.json`.\n\n"
         "## Verification\n\n"
         "```\n"
-        "cargo test -p om9-app -j 2 --test curve_menu --test crv2view --test crv_ends\n"
-        "cargo check -p om9-app -j 2\n"
-        "cargo clippy -p om9-app --test curve_menu -j 2 -- -D warnings\n"
-        "rustfmt --edition 2024 --check crates/om9-app/src/curve_menu.rs\n"
+        "cargo test -p lamynus-app -j 2 --test curve_menu --test crv2view --test crv_ends\n"
+        "cargo check -p lamynus-app -j 2\n"
+        "cargo clippy -p lamynus-app --test curve_menu -j 2 -- -D warnings\n"
+        "rustfmt --edition 2024 --check crates/lamynus-app/src/curve_menu.rs\n"
         "python tools/sync_m03_l2_03_16_records.py\n"
         "python tools/audit_m03_l2_03_16.py\n"
         "python tools/public_source_audit.py\n"
@@ -622,7 +622,7 @@ def sync_fixtures(row: dict, test: dict) -> bool:
     negative.pop("disabled_reason", None)
     negative.pop("measured_on_2026_10_23", None)
     negative["verified_on_2026_10_26"] = (
-        "cargo test -p om9-app --test curve_menu: 5 passed; "
+        "cargo test -p lamynus-app --test curve_menu: 5 passed; "
         f"curve command regressions: {test['passed']} passed"
     )
     changed |= save(negative_path, negative)
@@ -630,7 +630,7 @@ def sync_fixtures(row: dict, test: dict) -> bool:
 
 
 def sync_l1(test: dict) -> bool:
-    path = ROOT / "OM9_Milestones/M03 - Geometry 3DM/L1.json"
+    path = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L1.json"
     data = load(path)
     runtime = data["runtime_implementation"]
     old = runtime.get("l2_03_16_curve_menu_2026_10_23")
@@ -659,7 +659,7 @@ def sync_l1(test: dict) -> bool:
 
 
 def sync_ledger(rows: list[dict], test: dict) -> bool:
-    path = ROOT / "docs/openmatrix9-progress.json"
+    path = ROOT / "docs/lamynus-progress.json"
     ledger = load(path)
     previous = next(
         (item for item in ledger["items"] if item.get("id") == "m03-l2-03-16-curve-menu-2026-10-23"),
@@ -701,11 +701,11 @@ def sync_ledger(rows: list[dict], test: dict) -> bool:
             "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/receipt.json",
             "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26/audit.json",
             "implementation/design/M03/OM9-L2-03-16/README.md",
-            "crates/om9-app/src/curve_menu.rs",
-            "crates/om9-app/src/session/crv2view.rs",
-            "crates/om9-app/src/session/crv_ends.rs",
-            "crates/om9-app/tests/curve_menu.rs",
-            "crates/om9-app/tests/crv2view.rs",
+            "crates/lamynus-app/src/curve_menu.rs",
+            "crates/lamynus-app/src/session/crv2view.rs",
+            "crates/lamynus-app/src/session/crv_ends.rs",
+            "crates/lamynus-app/tests/curve_menu.rs",
+            "crates/lamynus-app/tests/crv2view.rs",
         ],
         "l4_evidence": {row["l3_id"]: "3/3" for row in rows},
         "gate_state": {
@@ -765,7 +765,7 @@ def main() -> int:
     save(
         EVIDENCE_DIR / "receipt.json",
         {
-            "schema": "om9.evidence.curve-menu.record-sync.v1",
+            "schema": "lamynus.evidence.curve-menu.record-sync.v1",
             "date": DATE,
             "module_id": MODULE_ID,
             "command": "python tools/sync_m03_l2_03_16_records.py",

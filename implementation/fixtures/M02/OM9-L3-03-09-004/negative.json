@@ -6,7 +6,7 @@
   "oracle": "Chưa có M05, hành động phải REGISTERED_DISABLED và không tạo gem rỗng",
   "expected": "A disabled action with a reason; no false Gem mode, no stub success, no dispatch or document mutation.",
   "evidence": [
-    "om9-app f6 unit: 7 passed"
+    "lamynus-app f6 unit: 7 passed"
   ],
   "status": "PASS"
 }

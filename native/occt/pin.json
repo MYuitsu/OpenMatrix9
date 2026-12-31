@@ -1,5 +1,5 @@
 {
-  "schema": "om9.occt.pin.v1",
+  "schema": "lamynus.occt.pin.v1",
   "kernel": "occt",
   "version": "8.0.1",
   "tag": "V8_0_1",
@@ -11,7 +11,7 @@
     "LICENSE_LGPL_21.txt",
     "OCCT_LGPL_EXCEPTION.txt"
   ],
-  "decision": "OCCT 8.0.1 is the project kernel pin. It supersedes the 7.8.1 that FreeCAD bundles: the official release ships headers, import libraries, DLLs and CMake config, the baseline is C++17, and 8.0.1 contains the modelling/meshing/healing fixes the gate needs. The cost is API churn: QymCAD's 7.x reference bridge does not compile against it, so the OM9 bridge is authored for the 8.0 API.",
+  "decision": "OCCT 8.0.1 is the project kernel pin. It supersedes the 7.8.1 that FreeCAD bundles: the official release ships headers, import libraries, DLLs and CMake config, the baseline is C++17, and 8.0.1 contains the modelling/meshing/healing fixes the gate needs. The cost is API churn: QymCAD's 7.x reference bridge does not compile against it, so the Lamynus bridge is authored for the 8.0 API.",
   "sources": {
     "source_archive": {
       "url": "https://codeload.github.com/Open-Cascade-SAS/OCCT/zip/refs/tags/V8_0_1",
@@ -88,10 +88,10 @@
       "fillet reconstruction state is thread_local, making parallel reconstruction safe",
       "periodic-seam meshing and STEP-export fixes"
     ],
-    "om9_measured": "The conformance probe measures accuracy only (stock offset D2/D3 error 41% / ~100%; patched <= 1.6e-05 relative). Throughput 7.x vs 8.0.1 is still unmeasured: no official 7.x Windows package exists on GitHub (V7.8.1 / V7.9.3 release lookups return 404)."
+    "lamynus_measured": "The conformance probe measures accuracy only (stock offset D2/D3 error 41% / ~100%; patched <= 1.6e-05 relative). Throughput 7.x vs 8.0.1 is still unmeasured: no official 7.x Windows package exists on GitHub (V7.8.1 / V7.9.3 release lookups return 404)."
   },
   "limitations": [
-    "The OM9 Rust bridge (crates/om9-kernel) does not exist yet; M00-L4-02-01-04 and L3-02/L3-03 remain open.",
+    "The Lamynus Rust bridge (crates/lamynus-kernel) does not exist yet; M00-L4-02-01-04 and L3-02/L3-03 remain open.",
     "8.0.x is new (8.0.0 May 2026, 8.0.1 July 2026): fewer field-tested patches than the 7.8/7.9 line, and most third-party samples still target 7.x.",
     "The performance numbers above are Open Cascade's, not ours."
   ],

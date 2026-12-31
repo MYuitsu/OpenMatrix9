@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Matrix 8 Book 2 pp. 158–159. One group per endpoint click, including mirrors.
-use om9_addon_abi::session::{Event, Geo, Input, Reply, Vec3, Want, dist, sub};
-use om9_addon_geom::mesh::{self, Frame};
+use lamynus_addon_abi::session::{Event, Geo, Input, Reply, Vec3, Want, dist, sub};
+use lamynus_addon_geom::mesh::{self, Frame};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -183,7 +183,7 @@ pub fn step(e: &Event) -> Reply {
     saved["can_accept"] = json!(ready);
     let mut reply = Reply::ask(prompt, saved).want(Want::Point).preview(preview);
     if state.tip.is_some() || !state.groups.is_empty() {
-        reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        reply.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
     }
     if let Some(message) = error {
         reply.refuse(message)

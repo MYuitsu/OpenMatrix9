@@ -6,7 +6,7 @@
 //! Y and the top of the ring is +Z (the Matrix habit). The cage of Clayoo Ring has the same
 //! points as Clayoo's: `Segments` stations around the finger, each a section loop of
 //! `Inner`, `Right`, `Outer` and `Left` segments; inner points lie on the finger circle and
-//! outer points `Height` further out. The result stays a cage: OM9 shows it smooth with the
+//! outer points `Height` further out. The result stays a cage: Lamynus shows it smooth with the
 //! cage over it (Smooth Toggle / Tab shows the box cage), and its points, edges and faces are
 //! moved with the T-Splines manipulator.
 use super::*;

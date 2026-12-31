@@ -4,7 +4,7 @@ import json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']); action=os.environ.get('OM9_CLOSE_FINALIZER_ACTION','clear')
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']); action=os.environ.get('LAMYNUS_CLOSE_FINALIZER_ACTION','clear')
 report=dict(checks=[],events=[])
 def event(value):
     report['events'].append(value)
@@ -12,8 +12,8 @@ def event(value):
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as OM
         report['module']=OM.__file__
         doc=App.newDocument('CloseFinalizer');doc.UndoMode=1
         child=doc.addObject('App::FeaturePython','Child')

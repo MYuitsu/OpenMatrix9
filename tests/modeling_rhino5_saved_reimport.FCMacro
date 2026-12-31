@@ -4,8 +4,8 @@ from PySide6 import QtCore
 from pathlib import Path
 import os, json, hashlib, traceback, shutil, tempfile, struct
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-proof_path = Path(os.environ['OM9_RHINO5_MODELING_REPORT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+proof_path = Path(os.environ['LAMYNUS_RHINO5_MODELING_REPORT'])
 report = {'checks': [], 'cases': [], 'ok': False, 'rhino_report': str(proof_path)}
 
 def digest(path):
@@ -20,9 +20,9 @@ def check(name, value):
 def measurements(objects):
     rows = []
     for obj in objects:
-        kind = obj.OM9GeometryKind
+        kind = obj.LamynusGeometryKind
         if kind == 5:
-            points = [[p.x, p.y, p.z] for p in obj.OM9CloudPoints]
+            points = [[p.x, p.y, p.z] for p in obj.LamynusCloudPoints]
             row = {'kind': kind, 'points': points}
         elif kind == 4:
             # Explicit mesh fidelity check only; classification/snap must not read topology.
@@ -41,7 +41,7 @@ def measurements(objects):
             row = {'kind': kind, 'edges': len(shape.Edges), 'faces': len(shape.Faces), 'solids': len(shape.Solids),
                    'bounds': [box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax]}
             if shape.Faces:
-                import OpenMatrix9Gui as native
+                import LamynusGui as native
                 with tempfile.TemporaryDirectory() as staging:
                     path = Path(staging) / 'measurement.brep'
                     shape.exportBrep(str(path))
@@ -49,8 +49,8 @@ def measurements(objects):
                 row.update(area=measures['area'], volume=measures['volume'])
             else:
                 row['length'] = shape.Length
-        row.update(label=obj.Label, layer=getattr(obj, 'OM9LayerPath', ''),
-                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'OM9Locked', False))
+        row.update(label=obj.Label, layer=getattr(obj, 'LamynusLayerPath', ''),
+                   visible=obj.ViewObject.Visibility, locked=getattr(obj, 'LamynusLocked', False))
         rows.append(row)
     return sorted(rows, key=lambda row: (row['kind'], row['label'], row['layer'], repr(row.get('bounds', row.get('points')))))
 
@@ -75,8 +75,8 @@ def equal(before, after):
 
 def run():
     try:
-        import ThreeDm, OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm, LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         proof = json.loads(proof_path.read_text())
         cases = [case for case in proof['cases'] if case.get('ok')]
         check('actual Rhino5 version and completed subset available',

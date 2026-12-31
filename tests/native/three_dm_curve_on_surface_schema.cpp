@@ -40,7 +40,7 @@ static int referenceCases(QDir evidence){int count=0;
         // In particular, DuplicateCurve() may convert a PolyEdge proxy's type.
         model.AddManagedModelGeometryComponent(source.release(),nullptr);
         auto file=std::filesystem::path(evidence.filePath(QString("reference-child-%1-present-%2-reversed-%3.3dm").arg(child).arg(present).arg(reversed)).toStdWString());require(model.Write(file.c_str(),5,nullptr),"Write real deferred model");
-        auto inventory=OpenMatrix9Gui::ThreeDm::inspectArchive(file,1);auto manifest=inventory.document;QJsonObject row;
+        auto inventory=LamynusGui::ThreeDm::inspectArchive(file,1);auto manifest=inventory.document;QJsonObject row;
         for(auto item:manifest["records"].toArray())if(item.toObject()["class_name"]=="ON_CurveOnSurface")row=item.toObject();
         auto fields=row["curve_on_surface_native"].toObject()[child==0?"parameter":"approximation"].toObject();
         require(fields["segments"].toArray().size()==1,"Deferred reference must inventory native segments");auto raw=fields["segments"].toArray()[0].toObject();
@@ -59,7 +59,7 @@ static int referenceCases(QDir evidence){int count=0;
         ON_Write3dmBufferArchive buffer(0,1024*1024,50,ON::Version());require(!native->Write(buffer)&&buffer.SizeOfArchive()==0,"Deferred native payload writer must refuse before emitting child data");++count;
     }return count;
 }
-static int budgetCases(){int count=0;auto rejects=[&](ON_CurveOnSurface& c){bool failed=false;try{OpenMatrix9Gui::ThreeDm::nativeGeometryFacts(c);}catch(const OpenMatrix9Gui::ThreeDm::ExchangeError&){failed=true;}require(failed,"Invalid or oversized native tree must refuse explicitly");++count;};
+static int budgetCases(){int count=0;auto rejects=[&](ON_CurveOnSurface& c){bool failed=false;try{LamynusGui::ThreeDm::nativeGeometryFacts(c);}catch(const LamynusGui::ThreeDm::ExchangeError&){failed=true;}require(failed,"Invalid or oversized native tree must refuse explicitly");++count;};
     {auto c=fixture(0,true);delete c->m_c2;c->m_c2=nullptr;rejects(*c);}
     {auto c=fixture(0,true);delete c->m_s;c->m_s=nullptr;rejects(*c);}
     {auto c=fixture(0,true);ON_ArcCurve::Cast(c->m_c2)->m_arc.radius=std::numeric_limits<double>::quiet_NaN();rejects(*c);}
@@ -69,9 +69,9 @@ static int budgetCases(){int count=0;auto rejects=[&](ON_CurveOnSurface& c){bool
     {auto c=fixture(0,false);delete c->m_c2;c->m_c2=new ON_NurbsCurve(2,true,2,666667);rejects(*c);}
     return count;
 }
-int main(){try{ON::Begin();QDir evidence(QStringLiteral(OM9_SURFACE_SCHEMA_EVIDENCE_DIR));require(QDir().mkpath(evidence.path()),"Evidence directory");QJsonArray cases;int count=0;
+int main(){try{ON::Begin();QDir evidence(QStringLiteral(LAMYNUS_SURFACE_SCHEMA_EVIDENCE_DIR));require(QDir().mkpath(evidence.path()),"Evidence directory");QJsonArray cases;int count=0;
     for(int kind=0;kind<5;++kind)for(bool optional:{false,true}){
-        auto curve=fixture(kind,optional);auto fields=OpenMatrix9Gui::ThreeDm::nativeGeometryFacts(*curve)["curve_on_surface_native"].toObject();
+        auto curve=fixture(kind,optional);auto fields=LamynusGui::ThreeDm::nativeGeometryFacts(*curve)["curve_on_surface_native"].toObject();
         require(fields["schema_version"]==1&&fields["class_name"]=="ON_CurveOnSurface"&&fields["dimension"]==3&&fields["domain"].toArray()==interval(curve->Domain()),"CurveOnSurface must expose versioned native field schema");
         arcFacts(fields["parameter"].toObject(),*ON_ArcCurve::Cast(curve->m_c2));if(optional)arcFacts(fields["approximation"].toObject(),*ON_ArcCurve::Cast(curve->m_c3));else require(fields["approximation"].isNull(),"Optional absence represented as null");
         auto surface=fields["surface"].toObject();require(surface["class_name"].toString()==curve->m_s->ClassId()->ClassName()&&surface["domains"].toArray()==QJsonArray{interval(curve->m_s->Domain(0)),interval(curve->m_s->Domain(1))},"Surface native identity/domains retained");
@@ -81,7 +81,7 @@ int main(){try{ON::Begin();QDir evidence(QStringLiteral(OM9_SURFACE_SCHEMA_EVIDE
         if(kind==3)require(surface["curves"].toArray().size()==2&&surface["basepoint"].toArray().size()==3,"Native sum children and basepoint present");
         if(kind==4){auto s=ON_Extrusion::Cast(curve->m_s);require(surface["profile"].toObject()["class_name"]==s->m_profile->ClassId()->ClassName()&&surface["profile_count"]==s->m_profile_count&&surface["path_domain"].toArray()==interval(s->m_path_domain)&&surface["path_fraction"].toArray()==interval(s->m_t)&&surface["miter_normals"].toArray().size()==2&&surface["has_miter_normals"].toArray().size()==2&&surface["caps"].toArray()==QJsonArray{false,false},"Native extrusion profile/path/miter/cap fields present");}
         require(fields["user_strings"].toArray().size()==1&&fields["parameter"].toObject()["userdata"].toArray()[0].toObject()["transform"].toArray().size()==16,"Root/child metadata and userdata matrix retained");
-        ONX_Model model;ON_Layer layer;layer.SetName(L"Schema layer");model.AddModelComponent(layer);auto component=model.AddModelGeometryComponent(curve.get(),nullptr);auto id=component.ModelComponent()->Id();auto file=std::filesystem::path(evidence.filePath(QString("surface-%1-optional-%2.3dm").arg(kind).arg(optional)).toStdWString());require(model.Write(file.c_str(),5,nullptr),"Write model source");auto manifest=OpenMatrix9Gui::ThreeDm::inspectArchive(file,1).document;auto row=manifest["records"].toArray()[0].toObject();require(row["curve_on_surface_native"].toObject()==fields&&row["capability"]=="retained","Source model inventory exposes the same native schema without false editable capability");
+        ONX_Model model;ON_Layer layer;layer.SetName(L"Schema layer");model.AddModelComponent(layer);auto component=model.AddModelGeometryComponent(curve.get(),nullptr);auto id=component.ModelComponent()->Id();auto file=std::filesystem::path(evidence.filePath(QString("surface-%1-optional-%2.3dm").arg(kind).arg(optional)).toStdWString());require(model.Write(file.c_str(),5,nullptr),"Write model source");auto manifest=LamynusGui::ThreeDm::inspectArchive(file,1).document;auto row=manifest["records"].toArray()[0].toObject();require(row["curve_on_surface_native"].toObject()==fields&&row["capability"]=="retained","Source model inventory exposes the same native schema without false editable capability");
         cases.append(QJsonObject{{"kind",kind},{"optional",optional},{"exact_schema",true},{"model_inventory",true}});++count;
     }
     const int references=referenceCases(evidence);

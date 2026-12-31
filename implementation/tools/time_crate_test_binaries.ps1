@@ -2,8 +2,8 @@
 # instead of a guess. Build/link time is excluded: `--no-run` builds first, then each
 # compiled test executable is started once and timed.
 #
-#   pwsh -File implementation/tools/time_crate_test_binaries.ps1 -Crate om9-app
-#   pwsh -File implementation/tools/time_crate_test_binaries.ps1 -Crate om9-archive -Top 8
+#   pwsh -File implementation/tools/time_crate_test_binaries.ps1 -Crate lamynus-app
+#   pwsh -File implementation/tools/time_crate_test_binaries.ps1 -Crate lamynus-archive -Top 8
 #
 # Cargo runs test *binaries* one at a time, so this sum is the floor for
 # `cargo test -p <crate>`; -TestThreads only affects tests inside one binary.

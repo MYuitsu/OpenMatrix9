@@ -6,10 +6,10 @@
 //! The curves are cut where they cross into a planar map (in the CPlane); its faces are the
 //! regions. The result follows the exact input curves: each boundary run is the matching
 //! piece of the curve it came from, joined into closed curves.
-use om9_addon_abi::session::{Event, Geo, Input, OptionToken, Plane, Reply, Vec3, Want};
-use om9_addon_geom::cmd::{load, save};
-use om9_addon_geom::join;
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_abi::session::{Event, Geo, Input, OptionToken, Plane, Reply, Vec3, Want};
+use lamynus_addon_geom::cmd::{load, save};
+use lamynus_addon_geom::join;
+use lamynus_addon_geom::pick::CurveRef;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -487,7 +487,8 @@ pub(crate) fn curve_boolean(e: &Event) -> Reply {
         }
         o
     };
-    if !st.selected {
+    let selecting = !st.selected;
+    if selecting {
         if matches!(e.input, Input::Enter | Input::Start) && curves.len() >= 2 {
             st.selected = true;
         } else {
@@ -569,7 +570,8 @@ pub(crate) fn curve_boolean(e: &Event) -> Reply {
             }
             _ => error = Some(format!("Unknown option {name}")),
         },
-        Input::Enter => {
+        // Confirming the source curves precedes the first region pick.
+        Input::Enter if !selecting => {
             let geo = result(&st);
             if geo.is_empty() {
                 let r = Reply::ask(

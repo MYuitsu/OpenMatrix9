@@ -4,7 +4,7 @@ from pathlib import Path
 import json,os,traceback,sys
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -15,8 +15,8 @@ def cmd(value):
 def run():
     global field
     try:
-        import Part,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CurveWorkflow');doc.UndoMode=1;settle()
+        import Part,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CurveWorkflow');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();field=command_input(window)
         action=window.findChild(QtGui.QAction,'InterpCrv')
         check('imported_curve_command_routes registered',action is not None and action.isEnabled())
@@ -29,11 +29,11 @@ def run():
         Gui.Selection.clearSelection();Gui.Selection.addSelection(created)
         rebuild=window.findChild(QtGui.QAction,'Rebuild')
         check('Rebuild original command registered',rebuild is not None and rebuild.isEnabled())
-        rebuild.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'OM9RebuildDialog')
+        rebuild.trigger();settle();dialog=window.findChild(QtWidgets.QDialog,'LamynusRebuildDialog')
         check('Rebuild selected current native curve dialog',dialog is not None)
-        count=dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildPointCount');degree=dialog.findChild(QtWidgets.QSpinBox,'OM9RebuildDegree')
+        count=dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildPointCount');degree=dialog.findChild(QtWidgets.QSpinBox,'LamynusRebuildDegree')
         count.setValue(12);degree.setValue(3)
-        dialog.findChild(QtWidgets.QCheckBox,'OM9RebuildDeleteInput').setChecked(False)
+        dialog.findChild(QtWidgets.QCheckBox,'LamynusRebuildDeleteInput').setChecked(False)
         buttons=dialog.findChild(QtWidgets.QDialogButtonBox);buttons.button(QtWidgets.QDialogButtonBox.Ok).click();settle()
         outputs=[o for o in doc.Objects if o is not created and hasattr(o,'Shape')]
         check('Rebuild native output exact requested structure',len(outputs)==1 and outputs[0].Shape.Edges[0].Curve.NbPoles==12 and outputs[0].Shape.Edges[0].Curve.Degree==3)
@@ -41,7 +41,7 @@ def run():
         doc.undo();check('Rebuild Undo atomic',len(doc.Objects)==before);doc.redo();check('Rebuild Redo restores output',len(doc.Objects)==before+1)
         cmd('Line');cmd('0,0,0');cmd('3,0,0');check('legacy Line still works',doc.getObject('Line') is not None)
         cmd('Polyline');cmd('0,0,0');cmd('1,1,0');cmd('2,1,0');cmd('');check('legacy Polyline still works',doc.getObject('Polyline') is not None)
-        window.show();area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(sub);settle()
+        window.show();area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
         view=Gui.activeDocument().activeView();view.viewTop();Gui.updateGui();settle()
         viewer=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer' and w.isVisible());target=viewer.viewport();center=target.rect().center()
         action.trigger();settle();expected=[]

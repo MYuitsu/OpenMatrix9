@@ -31,14 +31,14 @@ multi-stone Interactive Boolean. Automated Rust evidence only — the M07-UI man
 
 ## Code owners
 
-- `crates/om9-core/src/cutters/channel.rs` — `ChannelParams`, `ChannelEnd`, `ChannelMiddle`, `build_row` (swept 4-corner trench with A/B end caps and an optional middle station).
-- `crates/om9-core/src/cutters/microprong.rs` — `MicroProngParams`, `build_row` (one dome scallop per gap, optional count distribution and tangent lean).
-- `crates/om9-core/src/cutters/brightcut.rs` — `BrightParams`, `BrightMode`, `build_single`/`build_channel` (8-corner bright facet blocks).
-- `crates/om9-core/src/cutters/mod.rs` — `sweep(sections)` for the channel trench; the loft/solid/volume services reused from `OM9-L2-04-16`.
-- `crates/om9-core/src/cutters/boolean.rs` — the Interactive Boolean reused unchanged.
-- `crates/om9-app/src/session/channel_cutters.rs` — `RowTool` (the four command ids and typed aliases), `RowCutterSession`, `RowCutterPayload`, the dispatch/prompt/cancel/commit methods on `Controller`.
-- `crates/om9-app/src/ui/channel_cutters.rs` — the window and viewport preview for the four builders.
-- `crates/om9-core/tests/channel_cutters.rs`, `crates/om9-app/tests/channel_cutters.rs` — the geometry and command tests behind the numbers above.
+- `crates/lamynus-core/src/cutters/channel.rs` — `ChannelParams`, `ChannelEnd`, `ChannelMiddle`, `build_row` (swept 4-corner trench with A/B end caps and an optional middle station).
+- `crates/lamynus-core/src/cutters/microprong.rs` — `MicroProngParams`, `build_row` (one dome scallop per gap, optional count distribution and tangent lean).
+- `crates/lamynus-core/src/cutters/brightcut.rs` — `BrightParams`, `BrightMode`, `build_single`/`build_channel` (8-corner bright facet blocks).
+- `crates/lamynus-core/src/cutters/mod.rs` — `sweep(sections)` for the channel trench; the loft/solid/volume services reused from `OM9-L2-04-16`.
+- `crates/lamynus-core/src/cutters/boolean.rs` — the Interactive Boolean reused unchanged.
+- `crates/lamynus-app/src/session/channel_cutters.rs` — `RowTool` (the four command ids and typed aliases), `RowCutterSession`, `RowCutterPayload`, the dispatch/prompt/cancel/commit methods on `Controller`.
+- `crates/lamynus-app/src/ui/channel_cutters.rs` — the window and viewport preview for the four builders.
+- `crates/lamynus-core/tests/channel_cutters.rs`, `crates/lamynus-app/tests/channel_cutters.rs` — the geometry and command tests behind the numbers above.
 
 ## What was missing before this delivery
 
@@ -52,7 +52,7 @@ aliases and the tests.
 ## Open
 
 - `M07-UI` is not signed: the dashboard keeps the six L3 at WIP until a human reviews the preview,
-  the options and the commit/cancel of each builder on the OpenMatrix9 window.
+  the options and the commit/cancel of each builder on the Lamynus window.
 - The manual text for the channel/bright pages is not in the repository; the option names come from
   the L3 domain inputs and the manual's named controls, and each mapping is recorded in the L3
   `api.md`.

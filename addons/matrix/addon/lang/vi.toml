@@ -1,6 +1,6 @@
-# Bảng dịch Tiếng Việt cho gói OM9 Matrix.
+# Bảng dịch Tiếng Việt cho gói Lamynus Jewelry.
 #
-# Viết lại bằng lời của OM9 cho dễ hiểu, không chép tài liệu Matrix. Chế độ English dùng
+# Viết lại bằng lời của Lamynus cho dễ hiểu, không chép tài liệu Matrix. Chế độ English dùng
 # nguyên chữ của lệnh nên không cần file en.toml. Tên tiếng Anh luôn gõ được trên dòng lệnh.
 #
 # [menus]    tên menu chính và nhóm lệnh
@@ -1066,6 +1066,18 @@ cap = "Khoét + Nắp Cap"
 project = "Chiếu phẳng"
 
 [phrases]
+"Invalid blend parameter or bulge" = "Tham số nối hoặc độ phồng không hợp lệ"
+"Invalid continuity" = "Mức liên tục không hợp lệ"
+"Point to blend to" = "Chọn điểm cần nối tới"
+"Select surface edge near end" = "Chọn cạnh mặt gần đầu cần nối"
+"Select an edge of a single surface" = "Chọn một cạnh thuộc một mặt đơn"
+"Pick a point on the surface edge" = "Chọn một điểm trên cạnh mặt"
+"Trim requires an exact open curve" = "Trim cần một đường cong hở có biểu diễn chính xác"
+"Cannot trim the input curve" = "Không thể cắt đường cong đầu vào"
+"PointCount and Degree must be whole numbers" = "PointCount và Degree phải là số nguyên"
+"PointCount exceeds the number of fit samples" = "PointCount vượt quá số điểm mẫu dùng để khớp đường cong"
+"FitCrv: no fit within FittingTolerance" = "FitCrv không tìm được đường cong trong dung sai FittingTolerance"
+
 "Pick a curve for the radius" = "Chọn đường cong để lấy bán kính"
 "Click surface to flip or enter offset distance <{}>" = "Nhấp vào mặt để đổi hướng hoặc nhập khoảng dịch <{}>"
 "Press Enter to apply the surface edit" = "Nhấn Enter để áp dụng thay đổi trên mặt"
@@ -1223,7 +1235,7 @@ Italic = "Nghiêng"
 "text kept as separate closed solids — use Solid > Boolean Union to merge" = "chữ được giữ làm các khối kín riêng — dùng Solid > Hợp khối (Boolean Union) để gộp"
 "cut the engraved text in with Solid > Boolean Difference" = "cắt chữ khắc chìm vào nhẫn bằng Solid > Trừ khối (Boolean Difference)"
 "seat the stones with Gem Cutter and Boolean on to cut the solid band" = "tạo ổ đá bằng Gem Cutter bật Boolean để cắt vào nhẫn solid"
-"OM9's Gem Loader cannot make a {} of {} × {} mm" = "Gem Loader của OM9 không tạo được đá {} cỡ {} × {} mm"
+"Lamynus's Gem Loader cannot make a {} of {} × {} mm" = "Gem Loader của Lamynus không tạo được đá {} cỡ {} × {} mm"
 "band section" = "không dựng được mặt cắt bản nhẫn thành khối solid"
 "signet surfaces" = "không dựng được các mặt solid của nhẫn signet"
 "raised band surfaces" = "không dựng được các mặt solid của bản nhẫn chữ nổi"
@@ -1231,7 +1243,7 @@ Italic = "Nghiêng"
 "jump ring surfaces" = "không dựng được các mặt solid của khoen"
 "knot surfaces" = "không dựng được các mặt solid của nút thắt"
 "bail surfaces" = "không dựng được các mặt solid của móc treo"
-"OM9 has no {} gem" = "OM9 không có đá {}"
+"Lamynus has no {} gem" = "Lamynus không có đá {}"
 "gem cutter: {}" = "dao cắt đá: {}"
 "(Wire reduced from {} to {} mm to avoid self-intersection)" = "(Dây giảm từ {} xuống {} mm để không tự cắt)"
 "More than one Ring Rail found — select one" = "Tìm thấy nhiều hơn một Ring Rail — hãy chọn một vòng"

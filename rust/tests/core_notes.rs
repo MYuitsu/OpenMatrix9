@@ -1,7 +1,7 @@
-use openmatrix9_rust::core_notes::{Edit, decide_edit};
+use lamynus_rust::core_notes::{Edit, decide_edit};
 
 #[test]
-fn om9_file_008_and_info_006_preserve_unicode_and_multiline_text() {
+fn lamynus_file_008_and_info_006_preserve_unicode_and_multiline_text() {
     assert_eq!(
         decide_edit("", "Ghi chú nhẫn\nSize 12 — 金"),
         Ok(Edit::Changed)

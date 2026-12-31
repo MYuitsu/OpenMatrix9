@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-03-08.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-03-08.source_crosswalk.v1",
   "l3_id": "OM9-L3-03-08-004",
   "owner_l2_id": "OM9-L2-03-08",
   "date": "2026-10-23",
@@ -27,7 +27,7 @@
         "Sel",
         "SketchSelection"
       ],
-      "observation": "Selection is QymCAD document-model state, not an OM9 ObjectId set with document stamps."
+      "observation": "Selection is QymCAD document-model state, not an Lamynus ObjectId set with document stamps."
     },
     {
       "path": "crates/qymcad-core/src/model/sketch/corners.rs",
@@ -43,26 +43,26 @@
   ],
   "local_owner": {
     "crate": [
-      "om9-core",
-      "om9-app"
+      "lamynus-core",
+      "lamynus-app"
     ],
     "files": [
-      "crates/om9-core/src/top11.rs",
-      "crates/om9-app/src/session/top11.rs"
+      "crates/lamynus-core/src/top11.rs",
+      "crates/lamynus-app/src/session/top11.rs"
     ],
     "symbols": [
-      "om9_core::top11::explode_entities",
-      "om9_core::top11::join_entities",
-      "om9_core::top11::split_entity",
-      "om9_core::top11::trim_entity",
-      "om9_core::top11::{QUICK_SPLIT, QUICK_TRIM}"
+      "lamynus_core::top11::explode_entities",
+      "lamynus_core::top11::join_entities",
+      "lamynus_core::top11::split_entity",
+      "lamynus_core::top11::trim_entity",
+      "lamynus_core::top11::{QUICK_SPLIT, QUICK_TRIM}"
     ]
   },
   "decision": "ADD",
-  "rationale": "QymCAD split/trim tools are sketch/part workbench states; the portable curve join/split/trim kernels are OM9's curve_ops, already measured under OM9-L2-02-04.",
+  "rationale": "QymCAD split/trim tools are sketch/part workbench states; the portable curve join/split/trim kernels are Lamynus's curve_ops, already measured under OM9-L2-02-04.",
   "not_reused": [
     "QymCAD BarCtx/Hand UI state and its sketch Id document model.",
-    "QymCAD native/OCCT adapters; the Top 11 are host command adapters over OM9's document."
+    "QymCAD native/OCCT adapters; the Top 11 are host command adapters over Lamynus's document."
   ],
   "l3_scope": "Explode a polycurve, join an unordered curve selection, split a target at every intersection with one or more picked cutting objects (curve, NURBS surface or BRep), and trim the portion picked on the target. The default build asks OCCT for exact curve/face intersections; the no-default developer build refuses a BRep cutter because it has no exact kernel path. CMD fraction forms remain available. Every action is one transaction with Undo/Redo."
 }

@@ -1,10 +1,10 @@
 {
-  "schema": "om9.source_crosswalk.v1",
+  "schema": "lamynus.source_crosswalk.v1",
   "l3": "OM9-L3-04-17-002",
   "title": "Microprong Cutter",
   "recorded_at": "2026-10-28",
   "manual": {
-    "filename": "OM9_Milestones/M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/reference/text/m8book2__p272-274__creating-cutters.md",
+    "filename": "Lamynus_Milestones/M07 - Cutters/L2-04-17 - 02-febe-channel-microprong-brightcut-cutters/reference/text/m8book2__p272-274__creating-cutters.md",
     "pdf_pages_1based": [
       272,
       274
@@ -21,8 +21,8 @@
     "MicroProng"
   ],
   "rust_owner": [
-    "crates/om9-core/src/cutters/microprong.rs",
-    "crates/om9-app/src/session/channel_cutters.rs"
+    "crates/lamynus-core/src/cutters/microprong.rs",
+    "crates/lamynus-app/src/session/channel_cutters.rs"
   ],
   "symbols": [
     "cutters::microprong::MicroProngParams",
@@ -31,10 +31,10 @@
   ],
   "reuse_decision": {
     "decision": "ADD",
-    "reason": "Audit: the Cutters chapter had no channel/micro-prong/bright-cut command at all. The menu catalog already listed the four icons and display.rs already expected an om9.cutter payload, but no session resolved or built them, and the M06 scallop owner sweeps one edge profile rather than a stone row. This owner adds the row cutter kernel once and the app dispatches to it.",
+    "reason": "Audit: the Cutters chapter had no channel/micro-prong/bright-cut command at all. The menu catalog already listed the four icons and display.rs already expected an lamynus.cutter payload, but no session resolved or built them, and the M06 scallop owner sweeps one edge profile rather than a stone row. This owner adds the row cutter kernel once and the app dispatches to it.",
     "reuses": [
-      "OM9-L2-04-16 (cutters::{sweep, loft, solid, volume_mm3}, boolean::{apply, BooleanMode, CutterKeep}, the om9.cutter record)",
-      "OM9-L2-04-09 (gem::GemSpec + the gem owner's om9.gem record)",
+      "OM9-L2-04-16 (cutters::{sweep, loft, solid, volume_mm3}, boolean::{apply, BooleanMode, CutterKeep}, the lamynus.cutter record)",
+      "OM9-L2-04-09 (gem::GemSpec + the gem owner's lamynus.gem record)",
       "OM9-L2-01-10 (geometry::Transform placement)",
       "OM9-L2-04-15 (the prong/channel metal owner that consumes these cutters)"
     ]
@@ -43,11 +43,11 @@
     "menu_catalog::CUTTERS listed BuilderChannelBuilder, BuilderMicroProngCutter, BuilderBrightCutChannel and BuilderBrightCutter, and icons.rs bound all four SVGs.",
     "display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT existed with no writer.",
     "session.rs resolved none of the four ids: a click fell through the unsupported-command path.",
-    "crates/om9-core/src/cutters/ had the gem, library, bezel and boolean kernels but no row cutter geometry."
+    "crates/lamynus-core/src/cutters/ had the gem, library, bezel and boolean kernels but no row cutter geometry."
   ],
   "tests": [
-    "cargo test -p om9-core --test channel_cutters microprongs_land_in_every_gap_and_stay_closed",
-    "cargo test -p om9-app --test channel_cutters micro_prong_builds_one_scallop_per_gap_and_records_the_count"
+    "cargo test -p lamynus-core --test channel_cutters microprongs_land_in_every_gap_and_stay_closed",
+    "cargo test -p lamynus-app --test channel_cutters micro_prong_builds_one_scallop_per_gap_and_records_the_count"
   ],
   "limitations": [
     "A scallop is a rounded cap (5 rings, 16 segments by default) lofted into one closed body.",

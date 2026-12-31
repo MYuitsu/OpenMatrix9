@@ -1,14 +1,14 @@
 # SDK API inventory
 
-Audit scope: standalone Rust OM9, 2026-10-21. The exposed surface below is the initial SDK contract (SDK/ABI version 1, developer release v0). The remaining tables identify implementation candidates; they are not promises of exported API or equivalent Rhino behavior. Source anchors identify the audited definitions; tests named here are coverage pointers, not fresh execution receipts. Use the root live ledger for measured results.
+Audit scope: standalone Rust Lamynus, 2026-10-21. The exposed surface below is the initial SDK contract (SDK/ABI version 1, developer release v0). The remaining tables identify implementation candidates; they are not promises of exported API or equivalent Rhino behavior. Source anchors identify the audited definitions; tests named here are coverage pointers, not fresh execution receipts. Use the root live ledger for measured results.
 
 ## Exposed v0
 
-The public boundary is [`om9-sdk`](../crates/om9-sdk/src/lib.rs), with [`abi.rs`](../crates/om9-sdk/src/abi.rs) defining the entry point, host callback table, versions, JSON transport and message limit. The SDK has serde dependencies and no dependency on internal OM9 model/UI/kernel crates.
+The public boundary is [`lamynus-sdk`](../crates/lamynus-sdk/src/lib.rs), with [`abi.rs`](../crates/lamynus-sdk/src/abi.rs) defining the entry point, host callback table, versions, JSON transport and message limit. The SDK has serde dependencies and no dependency on internal Lamynus model/UI/kernel crates.
 
 | Public interface | Contract |
 |---|---|
-| `PluginDescriptor`, `CommandDescriptor`, `Plugin`, `export_plugin!` | Describe an identified plugin and commands, then execute through `om9_plugin_entry_v1`. |
+| `PluginDescriptor`, `CommandDescriptor`, `Plugin`, `export_plugin!` | Describe an identified plugin and commands, then execute through `lamynus_plugin_entry_v1`. |
 | `Host::capabilities` | Discover services actually exposed by this host. |
 | `Host::snap_context`, `snap_query` | Invocation-bound scene, camera and CPlane. Viewport rectangle, cursor and radius use logical pixels. The source points and context tolerance use mm. `apparent_intersection` allows a view-projected hit and returns the selected pre-Project World point and both sources. `None` represents a completed miss. `pending` requires a later invocation and fresh context. Eligible geometry that needs unavailable source workers can return `unsupported`. |
 | `Host::snap_constrain`, `snap_constrain_hit` | `snap_constrain` accepts a caller-supplied World point and optional `base_mm`. `snap_constrain_hit` requires the unchanged hit issued for the same invocation and context. The host refuses staged document edits and stale inputs. With Planar plus Project, the latest matching ordinary or tracked query supplies `from_mm`. Project uses the command CPlane if the base is absent. `SnapDemo` exercises the issued-hit route. |
@@ -70,33 +70,33 @@ These are implemented internal Rust algorithms/data. Adding a public service sti
 
 | Candidate | Definition anchors | Existing test coverage pointers |
 |---|---|---|
-| Typed units/parameters | `crates/om9-core/src/units.rs:120` `LengthMm`, `:173` `AngleDeg`, `:235` `AngleRad`; `coords.rs:16` `WorldPoint`, `:31` `LocalPoint`, `:56` `resolve`, `:67` `parse_local`; `request.rs:273` `OptionDomain::check` (typed dimensions, bounds, step, count integer rule); `command_schema.rs:63` `CommandSchema::apply` | Core units, coordinates and command-schema suites. Length/angle/coordinate parsing, the document tolerance policy and the typed parameter contract are exposed; `WorldPoint`/`LocalPoint` frame resolution stays host-internal with the view/CPlane owner. |
+| Typed units/parameters | `crates/lamynus-core/src/units.rs:120` `LengthMm`, `:173` `AngleDeg`, `:235` `AngleRad`; `coords.rs:16` `WorldPoint`, `:31` `LocalPoint`, `:56` `resolve`, `:67` `parse_local`; `request.rs:273` `OptionDomain::check` (typed dimensions, bounds, step, count integer rule); `command_schema.rs:63` `CommandSchema::apply` | Core units, coordinates and command-schema suites. Length/angle/coordinate parsing, the document tolerance policy and the typed parameter contract are exposed; `WorldPoint`/`LocalPoint` frame resolution stays host-internal with the view/CPlane owner. |
 | Object attributes, layers | `model.rs:61` `Entity`, `:344` `Layer`, `:392` `Permissions`, `:615` `permissions_for_entity`, `:620` `permissions_for_attributes`, `:634` `display_attributes`, `:581` `layer_permissions`, `layer_permissions_with`, `permissions_for_attributes_with`; `layers.rs:21` `LayerAction`, `:42` `LayerPlan`, `:512` `check_layer_reads_with`; transaction `Mutation::{Attributes, Label, Layers, Insert}` | Object attribute read/write, rename and the layer service (create/update/current/assignment) are exposed with revisions. Output into a layer proposed by the same request is admitted against that record and its parent chain; an insert into a layer whose flags change in the same request is still refused by the permission-read rule. Groups, blocks/instances, change notification and snapshot/restore are not exposed. |
 | Transform values | `geometry.rs:119` `Transform`; `:126` identity, `:134` translation, `:141` scale, `:162` compose, `:175` point | Core geometry/transaction and scene coordinate-frame suites. |
 | NURBS/mesh values | `geometry.rs:189` `NurbsCurve`, `:296` `NurbsSurface`, `:341` `Curve`, `:439` `Mesh`, `:612` `Geometry` | Core geometry, Rhino semantic and curve/surface suites. Public v0 only exposes the simple subset above. |
-| Interpolation and primitives | `curve_build.rs:135` interpolate, `:151` interpolate_any, `:234` circle_through, `:281` polyline, `:310` rectangle, `:378` arc_through, `:424` ellipse | `crates/om9-core/tests/curve_build.rs` |
-| NURBS editing | `curve_build.rs:491` rebuild, `:590` insert_knot, `:655` elevate_degree, `:724` fit_points | `crates/om9-core/tests/curve_build.rs` |
+| Interpolation and primitives | `curve_build.rs:135` interpolate, `:151` interpolate_any, `:234` circle_through, `:281` polyline, `:310` rectangle, `:378` arc_through, `:424` ellipse | `crates/lamynus-core/tests/curve_build.rs` |
+| NURBS editing | `curve_build.rs:491` rebuild, `:590` insert_knot, `:655` elevate_degree, `:724` fit_points | `crates/lamynus-core/tests/curve_build.rs` |
 | Curve evaluation/offset | `evaluation.rs:51` evaluate_curve; `offset_curve.rs:363` OffsetCurve, `:390` derivatives, `:456` point, `:461` curvature | Core evaluation and offset suites. Line/circle/NURBS evaluation with D1-D3, NURBS control data read, closed/planar classification and arc/interpolated-curve construction are exposed; offset, control-point editing and polycurve segment parameters remain host/internal candidates. |
-| Surface query/creation | `surface_kernel.rs:95` evaluate, `:133` derivatives, `:181` normal, `:196` isocurve, `:263` refit, `:341` plane, `:386` cylinder, `:472` loft | `crates/om9-core/tests/surface_kernel.rs` |
+| Surface query/creation | `surface_kernel.rs:95` evaluate, `:133` derivatives, `:181` normal, `:196` isocurve, `:263` refit, `:341` plane, `:386` cylinder, `:472` loft | `crates/lamynus-core/tests/surface_kernel.rs` |
 | Surface sweep | `surface_kernel.rs:541` sample_curve, `:613` path_frames, `:682` sweep1, `:904` sweep2 | Surface-kernel and W8/W9/W10 suites; check each option's supported scope. |
 | Measure | `measure.rs:26` angle_degrees, `:56` distance, `:71` distance_mm | Core measurement suites. |
 
-Paths abbreviated after the first row are relative to `crates/om9-core/src/`. These functions validate owned inputs against existing limits. Do not make the SDK depend on private application modules simply to reuse their types.
+Paths abbreviated after the first row are relative to `crates/lamynus-core/src/`. These functions validate owned inputs against existing limits. Do not make the SDK depend on private application modules simply to reuse their types.
 
 ## Candidate future: host geometry, exchange and viewport services
 
 | Candidate | Source anchor | Boundary required |
 |---|---|---|
-| Exact Box/Sphere | `crates/om9-kernel/src/brep.rs:189` box_brep, `:196` sphere_brep | Host calls complete native operation, validates Rust-owned result and publishes it in the same transaction. |
+| Exact Box/Sphere | `crates/lamynus-kernel/src/brep.rs:189` box_brep, `:196` sphere_brep | Host calls complete native operation, validates Rust-owned result and publishes it in the same transaction. |
 | Canonical BRep reload/volume | `brep.rs:204` read_brep, `:211` source_volume | Do not expose OCCT source/pointers as editable public state; volume comes from canonical geometry, not display mesh. |
 | Editable BRep 3DM conversion | `brep.rs:265` from_3dm, `:314` to_3dm | Requires matching OCCT/openNURBS runtime; errors and budgets remain explicit. |
-| Import/export service | `crates/om9-exchange/src/imported.rs:58` BrepBridge, `:68` BrepExport, `:402` prepare_import; `staged.rs:133` prepare, `:329` publish | Keep staging, provenance, permissions and publication in host; no plugin-owned parallel document database. |
-| STL export | `crates/om9-exchange/src/stl.rs:98` StlOptions, `:159` write_binary_stl | Validate units, winding and geometry policy. |
-| Camera/CPlane values | `crates/om9-scene/src/camera.rs:62` Camera, `:83` CPlane, `:254` project, `:278` ray | Return copied portable values; request camera changes from host. |
-| Picking | `crates/om9-scene/src/scene.rs:140` PickHit, `:153` revalidate, `:934` pick, `:946` pick_kind, `:970` pick_all | Return entity/subelement identity with revision and world hit. Host revalidates against current scene and permissions. |
-| Preview overlay primitives | `crates/om9-render/src/overlay.rs:438` LineBatch::line, `:450` point | SDK-owned drawing DTOs consumed by host. Keep `wgpu::Device`, `Queue`, buffers and render passes private. |
+| Import/export service | `crates/lamynus-exchange/src/imported.rs:58` BrepBridge, `:68` BrepExport, `:402` prepare_import; `staged.rs:133` prepare, `:329` publish | Keep staging, provenance, permissions and publication in host; no plugin-owned parallel document database. |
+| STL export | `crates/lamynus-exchange/src/stl.rs:98` StlOptions, `:159` write_binary_stl | Validate units, winding and geometry policy. |
+| Camera/CPlane values | `crates/lamynus-scene/src/camera.rs:62` Camera, `:83` CPlane, `:254` project, `:278` ray | Return copied portable values; request camera changes from host. |
+| Picking | `crates/lamynus-scene/src/scene.rs:140` PickHit, `:153` revalidate, `:934` pick, `:946` pick_kind, `:970` pick_all | Return entity/subelement identity with revision and world hit. Host revalidates against current scene and permissions. |
+| Preview overlay primitives | `crates/lamynus-render/src/overlay.rs:438` LineBatch::line, `:450` point | SDK-owned drawing DTOs consumed by host. Keep `wgpu::Device`, `Queue`, buffers and render passes private. |
 
-`crates/om9-kernel/tests/brep_3dm.rs:9` is an ignored-by-default integration test requiring a supplied native payload and runtime. Native test presence alone does not establish a tested platform. `om9-3dm` is a mesh archive reader, not the complete document exchange API; prefer host exchange services for plugin-facing 3DM operations.
+`crates/lamynus-kernel/tests/brep_3dm.rs:9` is an ignored-by-default integration test requiring a supplied native payload and runtime. Native test presence alone does not establish a tested platform. `lamynus-3dm` is a mesh archive reader, not the complete document exchange API; prefer host exchange services for plugin-facing 3DM operations.
 
 ## Internal fixture only
 
@@ -104,13 +104,13 @@ Do not mechanically export every `pub fn` as an SDK capability.
 
 | Existing public symbol | Actual scope |
 |---|---|
-| `om9-kernel/src/lib.rs:588 topology(kind)` | Counts/validity for hardcoded box, sphere or cylinder fixtures. |
+| `lamynus-kernel/src/lib.rs:588 topology(kind)` | Counts/validity for hardcoded box, sphere or cylinder fixtures. |
 | `lib.rs:628 transform_box` | Transforms a fixed 10×10×4 box, not an arbitrary input BRep. |
 | `lib.rs:669 curve_point_and_derivative` | Fixed radius-5 quarter-circle. |
 | `lib.rs:694 surface_point_and_normal` | Fixed radius-5 sphere. |
 | `lib.rs:719 line_face_hits` | Fixed line through a box. |
 | `lib.rs:257 drilled_volume`, `:410 fillet_volume`, `:438 offset_volume` | Proof measurements; no general editable Boolean/fillet/offset output contract. |
-| `om9-core/src/brep_kernel.rs:296 KernelBackend` | Generic adapter contract; `UnlinkedBackend:317` refuses calls. Fixture backend in `tests/brep_kernel.rs:338` is not a linked product kernel. |
+| `lamynus-core/src/brep_kernel.rs:296 KernelBackend` | Generic adapter contract; `UnlinkedBackend:317` refuses calls. Fixture backend in `tests/brep_kernel.rs:338` is not a linked product kernel. |
 | Lifecycle/memory/create-destroy probes | Diagnostic and validation mechanisms; do not expose native process or kernel ownership to plugins. |
 
 Rows in this table abbreviate paths relative to `crates/`. General Boolean, trim, join, fillet, topology naming, arbitrary native intersections, interactive input, SDK panels and display conduits remain capability gaps until implemented and validated as public services. Never substitute a mesh or bounding box and label it an exact solid operation.
@@ -121,15 +121,15 @@ Current concrete platform dependencies must be ported before claiming full macOS
 
 | Source anchor | Dependency |
 |---|---|
-| `crates/om9-kernel/build.rs:33`, `:73`, `:129` | Windows OCCT/openNURBS `.lib` lookup and Windows native libraries. |
-| `crates/om9-kernel/src/bridge.cpp:47`, `:184` | `windows.h` and `GetProcessMemoryInfo`. |
-| `crates/om9-3dm/build.rs:22`, `:43` | `opennurbsStatic.lib` and Windows system libraries. |
-| `crates/om9-native-owner/src/lib.rs:199` | Non-Windows native-process containment explicitly refused. |
-| `crates/om9-native-owner/src/lib.rs:18`, `crates/om9-app/src/native_picker.rs` | Windows-only dialog implementation; non-Windows fallback branches. |
+| `crates/lamynus-kernel/build.rs:33`, `:73`, `:129` | Windows OCCT/openNURBS `.lib` lookup and Windows native libraries. |
+| `crates/lamynus-kernel/src/bridge.cpp:47`, `:184` | `windows.h` and `GetProcessMemoryInfo`. |
+| `crates/lamynus-3dm/build.rs:22`, `:43` | `opennurbsStatic.lib` and Windows system libraries. |
+| `crates/lamynus-native-owner/src/lib.rs:199` | Non-Windows native-process containment explicitly refused. |
+| `crates/lamynus-native-owner/src/lib.rs:18`, `crates/lamynus-app/src/native_picker.rs` | Windows-only dialog implementation; non-Windows fallback branches. |
 | `tools/ci/package_standalone.py:161`, `.github/workflows/release-windows.yml` | Windows x64 product package and release pipeline. |
 
-Native `.dll` and `.dylib` files must be built for their actual OS/CPU target. `.om9p` collects them under target triples. SDK source portability, package validation, a Windows build and a macOS runtime pass are separate claims. Existing egui/wgpu portability does not certify these native adapters.
+Native `.dll` and `.dylib` files must be built for their actual OS/CPU target. `.lamplugin` collects them under target triples. SDK source portability, package validation, a Windows build and a macOS runtime pass are separate claims. Existing egui/wgpu portability does not certify these native adapters.
 
 ## Architecture ownership
 
-M01 assigns document/geometry identity to `OM9-L2-01-03`, kernel lifecycle/operations to `OM9-L2-01-05`, units to `OM9-L2-01-08`, rendering of derived data to `OM9-L2-01-06`, and persistence/exchange policy to `OM9-L2-01-12`. Public SDK services adapt those owners rather than duplicate them. The relevant source contracts are rooted in `OM9_Milestones/M01 - CAD Shell, Viewport/L1.json`; imported proposed signatures and planning statuses are not runtime evidence.
+M01 assigns document/geometry identity to `OM9-L2-01-03`, kernel lifecycle/operations to `OM9-L2-01-05`, units to `OM9-L2-01-08`, rendering of derived data to `OM9-L2-01-06`, and persistence/exchange policy to `OM9-L2-01-12`. Public SDK services adapt those owners rather than duplicate them. The relevant source contracts are rooted in `Lamynus_Milestones/M01 - CAD Shell, Viewport/L1.json`; imported proposed signatures and planning statuses are not runtime evidence.

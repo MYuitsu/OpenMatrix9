@@ -6,9 +6,9 @@
   "oracle": "Right drag trên Orthographic không orbit; pointer ngoài viewport không điều khiển view khác",
   "expected": "A typed refusal or an explicitly unchanged camera/document; no infinite scale or cross-view ownership.",
   "evidence": [
-    "om9-app navigation_drag: 3 passed",
-    "om9-app navigation_lifecycle: 8 passed",
-    "om9-scene camera_orbit: 5 passed"
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed",
+    "lamynus-scene camera_orbit: 5 passed"
   ],
   "status": "PASS"
 }

@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/project_manager.rs, crates/om9-app/src/ui/chrome.rs`
+- Sources: `crates/lamynus-app/src/project_manager.rs, crates/lamynus-app/src/ui/chrome.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: create/rename/select project rows with stable IDs
 - Negative oracle: duplicate labels allowed only with distinct IDs; unknown ID rejected

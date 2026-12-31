@@ -2,17 +2,17 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import Part,ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CurveJoin');doc.UndoMode=1
+        import Part,ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CurveJoin');doc.UndoMode=1
         a=doc.addObject('Part::Feature','A');a.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0))
         b=doc.addObject('Part::Feature','B');b.Shape=Part.makeLine(App.Vector(5,0,0),App.Vector(5,6,0));doc.recompute()
-        def model_count():return sum(o.TypeId!='OpenMatrix9Gui::LayerDocumentObject' for o in doc.Objects)
+        def model_count():return sum(o.TypeId!='LamynusGui::LayerDocumentObject' for o in doc.Objects)
         name=native.joinModelingCurves3dm(doc.Name,[b.Name,a.Name]);joined=doc.getObject(name)
         check('native curve Join creates independent connected wire',joined.Shape.isValid() and len(joined.Shape.Edges)==2 and abs(joined.Shape.Length-11)<1e-9 and model_count()==3)
         doc.undo();check('Join Undo atomic retains inputs',model_count()==2);doc.redo();check('Join Redo restores result',model_count()==3)

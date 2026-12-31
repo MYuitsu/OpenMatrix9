@@ -16,7 +16,7 @@ def require_blank(doc):
     return int(doc.DocumentId)
 
 def registry(mode,run_id):
-    helper=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\tests\register_matrix_current_probe.ps1'
+    helper=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\tests\register_matrix_current_probe.ps1'
     shell=r'C:\Program Files\PowerShell\7\pwsh.exe'
     if not os.path.isfile(shell):shell=os.path.join(System.Environment.GetFolderPath(System.Environment.SpecialFolder.System),'WindowsPowerShell','v1.0','powershell.exe')
     info=ProcessStartInfo();info.FileName=shell
@@ -33,13 +33,13 @@ def registry(mode,run_id):
     return stdout
 
 def main():
-    if os.environ.get('OM9_LAYER_API_HOST_MODE')=='current_blank':
+    if os.environ.get('LAMYNUS_LAYER_API_HOST_MODE')=='current_blank':
         raise RuntimeError('Current-session test is already active; let it finish first.')
     run_id=System.Guid.NewGuid().ToString('N')
     output=os.path.join(r'H:\FreeCAD-src\build\matrix-layer-api-current',run_id)
     os.makedirs(output)
-    last_log=r'H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5-layer-api-last-launch.log'
-    keys=('OM9_LAYER_API_RUN_ID','OM9_LAYER_API_OUTPUT','OM9_LAYER_API_HOST_MODE')
+    last_log=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5-layer-api-last-launch.log'
+    keys=('LAMYNUS_LAYER_API_RUN_ID','LAMYNUS_LAYER_API_OUTPUT','LAMYNUS_LAYER_API_HOST_MODE')
     previous=dict((key,os.environ.get(key)) for key in keys)
     prepared=False
     def restore_environment():
@@ -66,7 +66,7 @@ def main():
             with open(path,'w') as stream:json.dump(result,stream,indent=2)
             write_utf8(last_log,output+'\n'+json.dumps(result,ensure_ascii=False,indent=2))
             print('Matrix CURRENT SESSION command API: '+('PASS' if result.get('full_api_gate_passed') else 'FAIL')+'; checks='+str(len(result.get('checks',[])))+'; report='+path)
-            print('Full OM9/Matrix layer handoff still requires its own application tests.')
+            print('Full Lamynus/Matrix layer handoff still requires its own application tests.')
         except Exception:
             write_utf8(last_log,output+'\n'+traceback.format_exc())
             print('Matrix CURRENT SESSION test FAIL; full diagnostic: '+last_log)
@@ -78,9 +78,9 @@ def main():
         print('Testing THIS Matrix session, PID='+str(Process.GetCurrentProcess().Id)+'; blank document='+str(document_id)+'. No Rhino process is launched.')
         print('Report directory: '+output)
         print('Dedicated blank test: fixtures and test Undo/Redo records will be cleaned; original palette/active layer restored.')
-        source=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\tests\rhino5_layer_api_prerequisite.py'
-        execfile(source,{'__name__':'__main__','OM9_LAYER_API_CURRENT_COMMAND_TEST':True,
-            'OM9_LAYER_API_EXPECTED_DOCUMENT_ID':document_id,'OM9_LAYER_API_ON_COMPLETE':complete})
+        source=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\tests\rhino5_layer_api_prerequisite.py'
+        execfile(source,{'__name__':'__main__','LAMYNUS_LAYER_API_CURRENT_COMMAND_TEST':True,
+            'LAMYNUS_LAYER_API_EXPECTED_DOCUMENT_ID':document_id,'LAMYNUS_LAYER_API_ON_COMPLETE':complete})
         # Environment/registration live until asynchronous Idle completion.
     except Exception:
         message=traceback.format_exc()
@@ -92,5 +92,5 @@ def main():
 
 try:main()
 except Exception:
-    write_utf8(r'H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5-layer-api-last-launch.log',traceback.format_exc())
+    write_utf8(r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5-layer-api-last-launch.log',traceback.format_exc())
     print('Matrix CURRENT SESSION test stopped; see rhino5-layer-api-last-launch.log')

@@ -1,9 +1,9 @@
 //! Package the built cdylib, install it through the real host and drive Move steps.
-use om9_addons::catalog::Catalog;
-use om9_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
-use om9_addons::manifest::RuntimeKind;
-use om9_addons::native::NativeRuntime;
-use om9_addons::semver::Version;
+use lamynus_addons::catalog::Catalog;
+use lamynus_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
+use lamynus_addons::manifest::RuntimeKind;
+use lamynus_addons::native::NativeRuntime;
+use lamynus_addons::semver::Version;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -12,7 +12,7 @@ fn built_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
     let deps = exe.parent().unwrap();
     let name = format!(
-        "{}om9_transform{}",
+        "{}lamynus_transform{}",
         std::env::consts::DLL_PREFIX,
         std::env::consts::DLL_SUFFIX
     );
@@ -24,22 +24,22 @@ fn built_library() -> PathBuf {
 
 #[test]
 fn install_and_move() {
-    let platform = om9_addons::host::current_platform();
+    let platform = lamynus_addons::host::current_platform();
     if platform == "unknown" {
         return;
     }
-    let tmp = std::env::temp_dir().join(format!("om9-transform-native-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("lamynus-transform-native-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let stage = tmp.join("stage");
     fs::create_dir_all(&stage).unwrap();
     let lib = built_library();
     let entry = lib.file_name().unwrap().to_string_lossy().to_string();
     let manifest =
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/om9_addon.toml"))
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/lamynus_addon.toml"))
             .unwrap()
             .replace("@PLATFORM@", platform)
             .replace("@ENTRY@", &entry);
-    fs::write(stage.join("om9_addon.toml"), manifest).unwrap();
+    fs::write(stage.join("lamynus_addon.toml"), manifest).unwrap();
     fs::copy(&lib, stage.join(&entry)).unwrap();
     let catalog = Catalog::builtin().unwrap();
     let (_, zip) = build_package(&stage, Some(&catalog)).unwrap_or_else(|e| panic!("{e:?}"));
@@ -79,6 +79,6 @@ fn install_and_move() {
     assert_eq!(r["done"], true);
     assert_eq!(r["transform"]["matrices"][0][3], 3.0);
     assert_eq!(r["transform"]["keep_original"], false);
-    host.disable("om9_transform").unwrap();
+    host.disable("lamynus_transform").unwrap();
     fs::remove_dir_all(&tmp).unwrap();
 }

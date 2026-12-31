@@ -1,4 +1,34 @@
 {
+  "user_library_3dm_20261230": {
+    "name": "menu-user-library-3dm-20261230",
+    "status": "passed_scoped_probe",
+    "package": 8,
+    "attempts": 1,
+    "attempt_fixture_counts": [
+      1
+    ],
+    "unique_fixtures": 1,
+    "passed": 1,
+    "failed": 0,
+    "evidence": "docs/validation/2026-12-30-menu-mouse.md",
+    "goal_complete": false,
+    "log": "build/logs/cargo-20261230-041358-911150-43648.log",
+    "proved": "One generated 3DM line in the library preview, Import, Undo, Open and endpoint checks.",
+    "prepared": [
+      "modeling-public-rhino5-generated-exchange"
+    ],
+    "open_packages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "remaining_total": null,
+    "next_action": "Run the four prepared Rhino 5 fixtures. Exercise library selection on more complex 3DM files."
+  },
   "rhino_import_recovery_2026_12_27": {
     "jewelry_import_seconds_sum_of_medians": {"paired_sweeps": 3, "baseline": 73.4864139, "release": 50.9762775},
     "batch": "rhino6-9-import-audit-20261227",
@@ -1460,6 +1490,20 @@
     "Next batch/action; explain any newly added regression and why the queue grew"
   ],
   "completed_batches": [
+    {
+      "name": "menu-user-library-3dm-20261230",
+      "status": "passed_scoped_probe",
+      "package": 8,
+      "attempts": 1,
+      "attempt_fixture_counts": [
+        1
+      ],
+      "unique_fixtures": 1,
+      "passed": 1,
+      "failed": 0,
+      "evidence": "docs/validation/2026-12-30-menu-mouse.md",
+      "goal_complete": false
+    },
     {
       "name": "trimmed-face-native-3dm-brep-roundtrip-2026-11-13",
       "status": "passed_scoped_probe",

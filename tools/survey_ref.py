@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "ref"
 OUT = ROOT / "build" / "ref-survey.json"
 
@@ -65,7 +65,7 @@ def survey(rel, label):
 
 
 def main():
-    payload = {"schema": "om9.ref_survey.v1", "projects": []}
+    payload = {"schema": "lamynus.ref_survey.v1", "projects": []}
     for rel, label in PROJECTS:
         payload["projects"].append(survey(rel, label))
     # whole-tree totals

@@ -3,19 +3,19 @@ import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
     try:
         check('cold host begins without any loaded model',not App.listDocuments())
-        root=Path(os.environ['OM9_SOLID_CONSTRUCTION_ARCHIVE_DIR'])
+        root=Path(os.environ['LAMYNUS_SOLID_CONSTRUCTION_ARCHIVE_DIR'])
         warm=json.loads((root/'results.json').read_text())
         expected={o['case']:o for o in warm['observations'] if 'construction' in o}
-        import Part,OpenMatrix9Gui as OM
+        import Part,LamynusGui as OM
         report['module']=OM.__file__
         for mode,kind,volume in [('BoxCenter','Box',192.),('SphereCenter','Sphere',32*math.pi/3),('AroundCurve','Sphere',32*math.pi/3),('FitPoints','Sphere',4*math.pi/3),('4Point','Sphere',4*math.pi/3)]:
             doc=App.openDocument(str(root/(mode+'.FCStd')));obj=doc.getObject(kind)
-            raw=getattr(obj,'OM9SolidConstruction','');units=getattr(obj,'OM9UnitContext','')
+            raw=getattr(obj,'LamynusSolidConstruction','');units=getattr(obj,'LamynusUnitContext','')
             value=json.loads(raw) if raw else {};context=units
             check(mode+' native shape retains independent expected volume',obj is not None and obj.Shape.isValid() and obj.Shape.isClosed() and abs(obj.Shape.Volume-volume)<1e-7)
             check(mode+' cold construction and units match saved independent evidence',bool(value) and value==expected[mode]['construction'] and context==expected[mode]['unit_context'])

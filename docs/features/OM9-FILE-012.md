@@ -14,7 +14,7 @@ Restrictions and acceptance contract are recorded in the Core extension spec. Do
 
 ## Real user fixture and final validation
 
-`tests/fixtures/3dm/Oval-twist-ring-fixed.3dm` is the immutable user-supplied regression fixture. Native and FreeCAD round trips retain all 101 objects; the real-file host suite passes 345 checks. The host behavior suite passes 32 checks, including registered standard entry points, task guards and suffix-aware overwrite confirmation. Original 3D edges are retained during BRep import; source/kernel tolerance is retained in `OM9Tolerance` and archive output. Staged output is converted and validated before replacement. See the validation record for limits and exact reproduction commands.
+`tests/fixtures/3dm/Oval-twist-ring-fixed.3dm` is the immutable user-supplied regression fixture. Native and FreeCAD round trips retain all 101 objects; the real-file host suite passes 345 checks. The host behavior suite passes 32 checks, including registered standard entry points, task guards and suffix-aware overwrite confirmation. Original 3D edges are retained during BRep import; source/kernel tolerance is retained in `LamynusTolerance` and archive output. Staged output is converted and validated before replacement. See the validation record for limits and exact reproduction commands.
 
 Selecting imported layer groups and their contained objects exports the geometry once; plain layer groups are flattened, while overlapping Body/Tip selections are rejected.
 
@@ -73,7 +73,7 @@ Evidence: `docs/validation/2026-10-07-3dm-recursive-shared-migration.md` — fre
 
 ## Shared export route progress — 2026-10-07
 
-Supported source/native block selections now use the preservation writer through default File Export, named/native export, menu and actual CMD execution. Default retains native selected graph/data. The OM9 save dialog and API offer explicit geometry-only omission; verified native expansion keeps affine CAD/mesh coordinates and mesh types. No whole-archive selection is inferred from an owner container.
+Supported source/native block selections now use the preservation writer through default File Export, named/native export, menu and actual CMD execution. Default retains native selected graph/data. The Lamynus save dialog and API offer explicit geometry-only omission; verified native expansion keeps affine CAD/mesh coordinates and mesh types. No whole-archive selection is inferred from an owner container.
 
 - [x] Standard/named/native/menu/CMD preservation routing with real selected native geometry/graph evidence.
 - [x] Explicit geometry-only disclosure/default, native block flattening and mixed mesh coordinates.
@@ -452,7 +452,7 @@ Evidence: `docs/3dm-capabilities.json`, `docs/3dm-capability-slices.json`,
 - [x] Restricted no-C3 nested Line/bilinear 2D UV profile: selected V5 unchanged/
   moved native writer (143 checks), actual host lifecycle (60 checks), stable
   top-level-copy UUID across export/reopen and atomic geometry/layer collisions.
-- [x] Actual GUI Open/SaveAs of twelve OM9 writer outputs; full decoded native
+- [x] Actual GUI Open/SaveAs of twelve Lamynus writer outputs; full decoded native
   reimport73 checks with source-deleted FCStd and opaque plugin safety guard.
 - [ ] General nested UV types, mapping/remap and remaining approved packages.
 
@@ -469,7 +469,7 @@ Evidence: `docs/validation/2026-10-08-opennurbs-nested-uv-profile.md`,
 - [x] Independent expanded nested90 fixtures and FreeCAD721 retention checks.
 - [x] Actual Rhino5 API90 and decoded reimport361; public V5/lifecycle900 for
   bounded single-span positive-weight maps. Other properties remain guarded.
-- [x] Actual GUI Open/SaveAs of180 OM9 writer outputs and decoded native/FreeCAD reimport1081 checks.
+- [x] Actual GUI Open/SaveAs of180 Lamynus writer outputs and decoded native/FreeCAD reimport1081 checks.
 
 Evidence: `docs/validation/2026-10-08-opennurbs-expanded-nested-uv.md`.
 
@@ -509,7 +509,7 @@ User-facing 3DM menu checkpoint2026-10-08: direct Import/Export actions and buil
 Native Qt activation crash fixed2026-10-08: GIL guard covers Python import/call/error/cleanup in both exchange commands. User oval31 source records →52 native-menu host geometries valid,8 native-action checks and18 UI regression checks pass. Prior Python-only command invocation missed GIL requirement. Actual Rhino new-ring export not tested. [Evidence](../validation/2026-10-08-native-menu-gil-fix.md).
 
 
-Oval display diagnosis2026-10-08: native basis samples match OCCT within1.12e-14mm; OM9 polygon wireframe exposes tessellation diagonals. Same shape hashes yield smooth Shaded/native CAD wireframe. Per-view CAD wireframe adapter remains open; not a full geometry/Rhino roundtrip claim. [Evidence](../validation/2026-10-08-oval-display-diagnostic.md).
+Oval display diagnosis2026-10-08: native basis samples match OCCT within1.12e-14mm; Lamynus polygon wireframe exposes tessellation diagonals. Same shape hashes yield smooth Shaded/native CAD wireframe. Per-view CAD wireframe adapter remains open; not a full geometry/Rhino roundtrip claim. [Evidence](../validation/2026-10-08-oval-display-diagnostic.md).
 
 Later CAD Wireframe checkpoint2026-10-08 supersedes the display limitation
 above: native edges +trimmed isocurves, source RGB/density, independent modes,

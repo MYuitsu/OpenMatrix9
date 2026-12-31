@@ -34,7 +34,7 @@ pub fn distance(first: [f64; 3], second: [f64; 3], unit: Unit) -> Option<f64> {
 
 /// Unit codes: 0 mm, 1 cm, 2 m, 3 in, 4 ft. Invalid inputs return NaN.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_measure_distance(
+pub extern "C" fn lamynus_measure_distance(
     ax: f64,
     ay: f64,
     az: f64,

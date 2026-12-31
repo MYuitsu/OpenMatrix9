@@ -3,7 +3,7 @@
 #include "ThreeDmHatch.h"
 #include "ThreeDmCurveOnSurface.h"
 #include <cmath>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void transformNativeGeometry(ON_Geometry& geometry,const ON_Xform& transform,ONX_Model* model){
     if(!transform.IsValid()||!transform.IsAffine()||!std::isfinite(transform.Determinant())||transform.Determinant()==0)throw ExchangeError("Invalid or singular native geometry transform");
     if(auto curve=ON_CurveOnSurface::Cast(&geometry)){transformCurveOnSurfaceNative(*curve,transform);return;}

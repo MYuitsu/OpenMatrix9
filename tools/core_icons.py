@@ -310,7 +310,7 @@ for key,label,geom in [
 
 def svg(key):
     label,meaning,geometry,_,_=CORE_ICONS[key]
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}; authored OpenMatrix9 vector.</desc>\n{geometry}\n</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n<title>{html.escape(label)}</title>\n<desc>{html.escape(meaning)}; authored Lamynus vector.</desc>\n{geometry}\n</svg>\n'
 
 
 def write_asset(resources,key,tooltip=None):
@@ -319,7 +319,7 @@ def write_asset(resources,key,tooltip=None):
     target=Path(resources)/relative;target.parent.mkdir(parents=True,exist_ok=True)
     raw=svg(key).encode('utf-8');target.write_bytes(raw)
     colors=sorted(set(re.findall(r'#[0-9A-Fa-f]{6}',raw.decode())))
-    metadata={'image':relative,'tooltip':tooltip or label,'source':'OpenMatrix9-authored-svg',
+    metadata={'image':relative,'tooltip':tooltip or label,'source':'Lamynus-authored-svg',
         'mapping':'authored-command-symbol','status':'resolved'}
     record={'symbol':key,'label':label,'meaning':meaning,'style':STYLE,'spec_id':spec,
         'semantic_source':'local behavior specification' if spec else 'native operation or reference cue; see design note',
@@ -329,7 +329,7 @@ def write_asset(resources,key,tooltip=None):
 
 
 def describe_style(report,count):
-    report['core_icon_style']={'name':STYLE,'count':count,'source':'OpenMatrix9-authored-svg',
+    report['core_icon_style']={'name':STYLE,'count':count,'source':'Lamynus-authored-svg',
         'generator':'tools/core_icons.py','geometry':'independent primitives; no traced/embedded bitmap data',
         'palette':'blue/white core actions; tan meshes; pink selection; green/purple display; warm render accents; existing blue/gold native layer/project controls',
         'priority':'authored core symbols precede legacy sources'}

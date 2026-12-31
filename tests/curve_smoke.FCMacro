@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[],'input':'Qt keyboard/mouse event simulation'}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[],'input':'Qt keyboard/mouse event simulation'}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok: raise AssertionError(name)
@@ -29,12 +29,12 @@ def type_command(text):
 def run():
     global field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');window=Gui.getMainWindow();window.resize(1400,950)
+        Gui.activateWorkbench('LamynusWorkbench');window=Gui.getMainWindow();window.resize(1400,950)
         field=command_input(window);check('CMD input exists',field is not None)
         action=window.findChild(QtGui.QAction,'Line');check('Line unavailable without document',action is not None and not action.isEnabled())
         doc=App.newDocument('CurveTest');doc.UndoMode=1;Gui.activeDocument().activeView().viewTop();settle()
-        sidebar=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar')
-        type_command('Line');check('invocation does not enter success history',not [b for b in sidebar.findChildren(QtWidgets.QToolButton) if b.objectName().startswith('OM9History')])
+        sidebar=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar')
+        type_command('Line');check('invocation does not enter success history',not [b for b in sidebar.findChildren(QtWidgets.QToolButton) if b.objectName().startswith('LamynusHistory')])
         type_command('0,0,0');type_command('3,4,0')
         check('CMD Line has correct geometry',len(doc.Objects)==1 and len(doc.Objects[-1].Shape.Edges)==1 and abs(doc.Objects[-1].Shape.Length-5)<1e-7)
         doc.undo();check('Line undo removes object',len(doc.Objects)==0);doc.redo();check('Line redo restores length',abs(doc.Objects[-1].Shape.Length-5)<1e-7)
@@ -45,9 +45,9 @@ def run():
         type_command('Polyline');type_command('0,0,0');type_command('Length');type_command('5');type_command('6,8,0');type_command('')
         check('Length option creates constrained segment',abs(doc.Objects[-1].Shape.Length-5)<1e-7)
         count=len(doc.Objects)
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');group=dock.findChild(QtWidgets.QToolButton,'OM9Group5')
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');group=dock.findChild(QtWidgets.QToolButton,'LamynusGroup5')
         check('Curve group exists',group is not None);QtTest.QTest.mouseClick(group,QtCore.Qt.LeftButton);settle()
-        button=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('om9IconKey')=='CurveLineSingleLine'),None)
+        button=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurveLineSingleLine'),None)
         check('Line mouse button enabled',button is not None and button.isEnabled());QtTest.QTest.mouseClick(button,QtCore.Qt.LeftButton);settle()
         viewer=active_viewer(window)
         check('active viewer found',viewer is not None)
@@ -65,7 +65,7 @@ def run():
         type_command('Line')
         for p in coords: type_command(f'{p.x:.12g},{p.y:.12g},{p.z:.12g}')
         check('mouse and CMD produce equivalent geometry',abs(doc.Objects[-1].Shape.Length-mouse.Length)<1e-6 and all((a.Point-b.Point).Length<1e-6 for a,b in zip(mouse.Vertexes,doc.Objects[-1].Shape.Vertexes)))
-        polybutton=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('om9IconKey')=='CurvePolylinePolyline'),None)
+        polybutton=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurvePolylinePolyline'),None)
         check('Polyline mouse button enabled',polybutton is not None and polybutton.isEnabled());QtTest.QTest.mouseClick(polybutton,QtCore.Qt.LeftButton);settle()
         for delta in (QtCore.QPoint(-60,-40),QtCore.QPoint(60,-40),QtCore.QPoint(60,40)):
             QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=center+delta);settle()
@@ -92,8 +92,8 @@ def run():
         result['front_after']=command_prompt(window).text()
         check('parallel XY ray is rejected without losing command',not other.Objects and 'cannot intersect' in command_prompt(window).text())
         type_command('0,0,0');type_command('3,4,0');check('CMD recovers after rejected ray',len(other.Objects)==1 and abs(other.Objects[0].Shape.Length-5)<1e-7)
-        for unused in range(3): Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('OpenMatrix9Workbench');settle()
-        check('workbench switches preserve single CMD dock',len(window.findChildren(QtWidgets.QDockWidget,'OM9CommandFrame'))==1)
+        for unused in range(3): Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('LamynusWorkbench');settle()
+        check('workbench switches preserve single CMD dock',len(window.findChildren(QtWidgets.QDockWidget,'LamynusCommandFrame'))==1)
         window.grab().save(str(out/'curve-runtime.png'));result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc()
@@ -104,5 +104,5 @@ def run():
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         for name in list(App.listDocuments()):
             if name.startswith(('CurveTest','CurveOther')): App.closeDocument(name)
-        if os.environ.get('OM9_SMOKE_KEEP_OPEN')!='1': QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
+        if os.environ.get('LAMYNUS_SMOKE_KEEP_OPEN')!='1': QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
 QtCore.QTimer.singleShot(1800,run)

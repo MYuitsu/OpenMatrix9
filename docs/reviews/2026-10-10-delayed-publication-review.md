@@ -37,13 +37,13 @@ No other blocking defect identified in the inspected scope. No style-only findin
 
 ## Exact reviewed fingerprints
 
-SHA256 values were measured from disk. Relative paths are under `H:/FreeCAD-src/Mod/OpenMatrix9`. Repaired source/fixture/gate hashes were measured again after all final immutable runs and remain unchanged.
+SHA256 values were measured from disk. Relative paths are under `H:/FreeCAD-src/Mod/Lamynus`. Repaired source/fixture/gate hashes were measured again after all final immutable runs and remain unchanged.
 
 | File | SHA256 |
 | --- | --- |
 | Repaired `Gui/CoreRebuild.cpp` | `05d0f861bd0205e857aebce7d514d4a7a852349ff43db5e77e0a46428a1f6166` |
 | `Gui/CoreRebuild.h` | `8c633e2cd70cf6f4e6903f6042100c8551b8bd6edd3786d53f057eeb71838325` |
-| `Gui/AppOpenMatrix9Gui.cpp` | `62b090f738be9d3b1ed5d820aba8de299f8cf2d37cdbbd19504bb34a62e07282` |
+| `Gui/AppLamynusGui.cpp` | `62b090f738be9d3b1ed5d820aba8de299f8cf2d37cdbbd19504bb34a62e07282` |
 | `rust/src/result_publication.rs` | `b18db2a4b4bb988a287e2df7095490af8e41b09c99397a0025920e2a4ebf951a` |
 | `rust/tests/result_publication.rs` | `8d360fead1970e77d5b9f7a38724aeb0b45719f8f98a6f7bb7d3b6f94bca3540` |
 | `rust/src/lib.rs` | `efade0d2356022b39d1fd953782bd26e718035d16318be129a57bbf421972288` |
@@ -51,7 +51,7 @@ SHA256 values were measured from disk. Relative paths are under `H:/FreeCAD-src/
 | Unchanged `tests/curve_spline_smoke.FCMacro` | `b74c0e86b4133aee06854e3f88206e87632dea2b94cf68c55344e8d1326b6c66` |
 | Unchanged `tests/core_object_lifecycle_smoke.FCMacro` | `3ea583a03bbd049452ddde14e92da1c699d607e4b4063f785f08c4314004e721` |
 | Final `docs/reviews/2026-10-10-delayed-gate-review.md` | `e782f8e5d758e1112566cd543e51a2cf5bc96cf2442d257272717700a419454d` |
-| Actual final `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | `e97cad9efd76181853d7ac70af874833f5dadfc47b7063fab809f99e0aecc680` |
+| Actual final `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` | `e97cad9efd76181853d7ac70af874833f5dadfc47b7063fab809f99e0aecc680` |
 | Implementation plan | `30bb03bc564b1e9e5496496843dd5583ab13fd58625536409e78af54c2b07cb5` |
 | `Gui/CoreObjects.h` | `3800b6922ad57be6bd4bb2a93a7ba8c034f8ee16a610637bf955a80c496feb03` |
 | `Gui/CoreObjects.cpp` | `fedbdfba5593f89d5b4bf2f6148aabd58112e4f2c7bb5cc43e105d3c8acaa98e` |

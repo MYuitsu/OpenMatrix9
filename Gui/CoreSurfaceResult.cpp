@@ -15,9 +15,9 @@
 #include <QJsonDocument>
 #include <memory>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" std::size_t om9_prepared_result_limit();
+extern "C" std::size_t lamynus_prepared_result_limit();
 void decref(PyObject* p){Py_XDECREF(p);}
 using Owner=std::unique_ptr<PyObject,decltype(&decref)>;
 Owner own(PyObject* p){if(!p){PyErr_Clear();throw std::runtime_error("KernelFailure: Surface result native capture failed");}return Owner(p,decref);}
@@ -44,7 +44,7 @@ SurfaceEvidence captureSurfaceEvidence(App::Document& doc,const std::vector<Surf
     std::size_t count=0;for(const auto& input:inputs){const auto n=input.chain.empty()?1:input.chain.size();
         if(n>1048576-count)throw std::runtime_error("InvalidBasis: Surface source reference budget");count+=n;}
     NativeSavedSurfaceRequest saved{};
-    if(om9_surface_history_decode(reinterpret_cast<const unsigned char*>(evidence.recipe.data()),evidence.recipe.size(),count,&saved))
+    if(lamynus_surface_history_decode(reinterpret_cast<const unsigned char*>(evidence.recipe.data()),evidence.recipe.size(),count,&saved))
         throw std::runtime_error(std::string("InvalidBasis: ")+surfaceOperation(options.kind)+" result recipe rejected");
     evidence.inputs=inputs;QJsonArray refs,snapshots;std::size_t bytes=0;unsigned railClosed=0;
     const char* operation=surfaceOperation(options.kind);
@@ -63,7 +63,7 @@ SurfaceEvidence captureSurfaceEvidence(App::Document& doc,const std::vector<Surf
             const auto ref=reference(source);
             const auto size=static_cast<std::size_t>(QJsonDocument(snapshot).toJson(QJsonDocument::Compact).size())
                 +static_cast<std::size_t>(QJsonDocument(ref).toJson(QJsonDocument::Compact).size());
-            if(size>om9_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Surface aggregate snapshot byte budget");
+            if(size>lamynus_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Surface aggregate snapshot byte budget");
             bytes+=size;refs.append(ref);snapshots.append(snapshot);evidence.sources.push_back(std::move(source));
         }
     }

@@ -2,7 +2,7 @@
 
 Spec: docs/superpowers/specs/2026-10-03-matrix9-menu-design.md
 
-- Ruling: work on codex/matrix9-menu in the requested nested OpenMatrix9 checkout. The app worktree tool addresses the parent FreeCAD repository; a branch here keeps module changes reviewable and preserves untracked user references. Cost if wrong: checkout isolation is weaker than a separate worktree; stage explicit paths only.
+- Ruling: work on codex/matrix9-menu in the requested nested Lamynus checkout. The app worktree tool addresses the parent FreeCAD repository; a branch here keeps module changes reviewable and preserves untracked user references. Cost if wrong: checkout isolation is weaker than a separate worktree; stage explicit paths only.
 - Pre-flight Task1→3: catalog order must be stable for command indices/CString lifetimes; use one immutable catalog, mutable state separately.
 - Pre-flight Task2→4: icons.ini uses relative atlas paths and validated rectangles; missing resources retain visible disabled/fallback entries.
 - Pre-flight Task3→4: native host checks command availability and confirms success; Rust history accepts acknowledged executions only.
@@ -15,7 +15,7 @@ Spec: docs/superpowers/specs/2026-10-03-matrix9-menu-design.md
 - Runtime regression: native-menu execution changed Rust history but not visible buttons. Observed failing FreeCAD and Qt tests; history snapshot synchronization fixes both.
 - Final independent review: two Important findings. Save result inference used recompute state and FileName; pending-recompute smoke failed before fix, passed after switching to scoped signalFinishSaveDocument observation. Closing MAIN MENU lost Reset; Qt recovery test failed before an always-accessible sidebar context action, then passed. Failed Save As to an existing unwritable file has no dedicated interactive test; scoped completion signal prevents acknowledging absent save completion.
 - Visual correction: removed redundant TopIcon text toolbar because sidebar already owns the eleven quick positions; titles now left-aligned at reference height. No jewelry commands activated by appearance alone.
-- User steering: use OpenMatrix9_named_icon_crops. Inspected PNG and source manifests; added 178 explicit reviewed bindings, preserving generated-image provenance and original bytes. Rejected Interp Curve→ContinueInterpCurve suffix candidate; bound to InterpolatePoints instead. T-Splines excluded from automatic Clayoo/SubD mappings. Exporter expanded to six tests; totals now 188 resolved/246 missing.
+- User steering: use Lamynus_named_icon_crops. Inspected PNG and source manifests; added 178 explicit reviewed bindings, preserving generated-image provenance and original bytes. Rejected Interp Curve→ContinueInterpCurve suffix candidate; bound to InterpolatePoints instead. T-Splines excluded from automatic Clayoo/SubD mappings. Exporter expanded to six tests; totals now 188 resolved/246 missing.
 - Task5: native FreeCAD smoke passes 23 checks at scale 1/1.25/1.5/2 with isolated profiles; New/Open/Save/cancel/history/switching/recovery/scroll reachability verified. SDK module build and loaded runtime are evidence; full parent build and live Sky input into FreeCAD remain unverified. Screenshot delivered from actual Qt dock grab; OpenGL viewport capture artifact is outside this menu slice.
 - Integration ruling: existing user authorization includes push. Commit explicit implementation paths and push codex/matrix9-menu; keep branch/workspace without merging or staging raw references/user deletions.
 
@@ -29,7 +29,7 @@ Spec: docs/superpowers/specs/2026-10-03-matrix9-menu-design.md
 
 ## Modern artwork and sidebar correction 2026-10-04
 
-- User explicitly corrected priority: their OpenMatrix9_named_icon_crops redraws are the product artwork; four supplied Matrix9 images guide compact rows, color and panel structure. This supersedes the original-art distribution ruling above. Keep original references read-only.
+- User explicitly corrected priority: their Lamynus_named_icon_crops redraws are the product artwork; four supplied Matrix9 images guide compact rows, color and panel structure. This supersedes the original-art distribution ruling above. Keep original references read-only.
 - Added 17 reviewed sidebar bindings (195 total; 194 accepted generated images, one original fallback excluded). Removed 461 legacy packaged images. Named redraws win even in optional original-reference mode; normal export uses only redraws and newly authored SVGs. Main coverage187 confirmed/247 category fallback, all434 names render. Generic snap symbols are explicitly fallback, not recovered command artwork.
 - Preserved full-color Disabled QIcon pixmaps without enabling unsupported actions. Rebuilt DISPLAY/SNAPS/INFO/LAYERS/PROJECTS control structure; Rust catalog/state/ABI unchanged. MAIN MENU uses three selector rows with white text and colored dots.
 - Observed red disabled-color, panel-count and migration tests before fixes. Actual FreeCAD screenshot exposed toolbar wrapping despite offscreen geometry test passing; native no-wrap check observed red, then passed after auxiliary controls changed to23px to allow scrollbar space. No new modeling functionality is claimed.

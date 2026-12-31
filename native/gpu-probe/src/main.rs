@@ -115,7 +115,7 @@ fn main() {
     let info = adapter.get_info();
     let started = Instant::now();
     let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-        label: Some("om9-gpu-probe"),
+        label: Some("lamynus-gpu-probe"),
         required_features: wgpu::Features::empty(),
         required_limits: adapter.limits(),
         memory_hints: Default::default(),

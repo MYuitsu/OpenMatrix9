@@ -1,5 +1,5 @@
 //! OM9-CURVE-006: portable ellipse/session invariants, independent of host tests.
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 fn session(mode: &str) -> CurveSession {
     let mut s = CurveSession::default();
     s.start("Ellipse").unwrap();

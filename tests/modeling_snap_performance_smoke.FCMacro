@@ -2,14 +2,14 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,traceback,time,statistics
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import Part,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('BoundedSnap');doc.UndoMode=1
+        import Part,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('BoundedSnap');doc.UndoMode=1
         near=doc.addObject('Part::Feature','Near');near.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(10,0,0))
         doc.recompute();Gui.activeDocument().activeView().viewTop();Gui.activeDocument().activeView().fitAll();Gui.updateGui()
         # Fail on a missing production query API before expensive fixture setup.

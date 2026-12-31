@@ -1,9 +1,9 @@
 // Audit harness only. Compiles the current production module unchanged.
 #[allow(dead_code)]
-#[path = "../../../../../crates/om9-app/src/project_manager.rs"]
+#[path = "../../../../../crates/lamynus-app/src/project_manager.rs"]
 mod project_manager;
 
-use om9_core::{
+use lamynus_core::{
     budget::Limits,
     geometry::{Geometry, Transform},
     model::{Document, Entity},

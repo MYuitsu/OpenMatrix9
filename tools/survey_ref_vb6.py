@@ -9,7 +9,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 VB6 = ROOT / "ref/matrix/vb6-lite"
 OUT = ROOT / "build" / "ref-vb6-measure.json"
 
@@ -81,7 +81,7 @@ def main():
             control_vocab[c] += 1
 
     payload = {
-        "schema": "om9.ref_vb6_measure.v1",
+        "schema": "lamynus.ref_vb6_measure.v1",
         "totals": {
             "code_files": len(rows),
             "real_names": sum(r["real_names"] for r in rows),

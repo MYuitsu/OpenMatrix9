@@ -1,7 +1,7 @@
 {
-  "schema": "om9.m01.fixture.v1",
-  "oracle_schema": "om9.m01.oracle.v1.5",
-  "oracle_schema_note": "no local definition of om9.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
+  "schema": "lamynus.m01.fixture.v1",
+  "oracle_schema": "lamynus.m01.oracle.v1.5",
+  "oracle_schema_note": "no local definition of lamynus.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
   "l2": "OM9-L2-01-02",
   "source": "authored from the l3.json oracles and the existing Controller behavior (session.rs); geometry values are hand-computed (hypot(3,4)=5), NOT copied from program output",
   "status": "RUNTIME_DRIVEN_BY_TEST",
@@ -72,18 +72,18 @@
     },
     "OM9-L3-01-02-006": {
       "status": "DONE_WITH_EVIDENCE",
-      "positive": [ { "id": "composite-one-frame", "evidence": "om9-core/tests/resource_transactions.rs:93", "expect": { "undo_len": 1, "revision_delta": 1, "mutations": 2 } } ],
-      "negative": [ { "id": "mid-failure-rollback", "evidence": "om9-core/tests/resource_transactions.rs:140, atomic_transactions.rs:239", "expect": { "snapshot_unchanged": true, "redo_executable": true } } ]
+      "positive": [ { "id": "composite-one-frame", "evidence": "lamynus-core/tests/resource_transactions.rs:93", "expect": { "undo_len": 1, "revision_delta": 1, "mutations": 2 } } ],
+      "negative": [ { "id": "mid-failure-rollback", "evidence": "lamynus-core/tests/resource_transactions.rs:140, atomic_transactions.rs:239", "expect": { "snapshot_unchanged": true, "redo_executable": true } } ]
     },
     "OM9-L3-01-02-007": {
       "status": "DONE_WITH_EVIDENCE",
-      "positive": [ { "id": "create-undo-redo-identity", "evidence": "om9-core/tests/atomic_transactions.rs:166, :269; layer_transactions.rs:146; om9-app/tests/command_sessions.rs:13", "expect": { "same_object_id_after_redo": true, "same_layer_id": true } } ],
-      "negative": [ { "id": "no-resurrection", "evidence": "om9-core/tests/atomic_transactions.rs:51, :98, :197", "expect": { "reallocation_refused": true, "stale_participant_refused": true } } ]
+      "positive": [ { "id": "create-undo-redo-identity", "evidence": "lamynus-core/tests/atomic_transactions.rs:166, :269; layer_transactions.rs:146; lamynus-app/tests/command_sessions.rs:13", "expect": { "same_object_id_after_redo": true, "same_layer_id": true } } ],
+      "negative": [ { "id": "no-resurrection", "evidence": "lamynus-core/tests/atomic_transactions.rs:51, :98, :197", "expect": { "reallocation_refused": true, "stale_participant_refused": true } } ]
     },
     "OM9-L3-01-02-008": {
       "status": "DONE_WITH_EVIDENCE",
-      "positive": [ { "id": "escape-no-undo", "evidence": "om9-app/tests/ui_events.rs:34", "expect": { "undo_len_unchanged": true } } ],
-      "negative": [ { "id": "partial-invalid-then-cancel", "evidence": "om9-app/tests/command_sessions.rs:44", "expect": { "coordinator_snapshot_equal": true, "redo_executable": true } } ]
+      "positive": [ { "id": "escape-no-undo", "evidence": "lamynus-app/tests/ui_events.rs:34", "expect": { "undo_len_unchanged": true } } ],
+      "negative": [ { "id": "partial-invalid-then-cancel", "evidence": "lamynus-app/tests/command_sessions.rs:44", "expect": { "coordinator_snapshot_equal": true, "redo_executable": true } } ]
     },
     "OM9-L3-01-02-009": {
       "positive": [

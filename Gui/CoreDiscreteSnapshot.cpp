@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <vector>
 #include <limits>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using Point=std::array<double,3>;
 using Triangle=std::array<std::uint64_t,3>;
@@ -22,12 +22,12 @@ struct Input {std::uint32_t representation,reserved;const Point* points;std::siz
 struct JsonSummary {std::uint32_t status,reserved;std::size_t needed;};
 static_assert(sizeof(Input)==40&&alignof(Input)==8&&offsetof(Input,points)==8&&offsetof(Input,faces)==24);
 static_assert(sizeof(Point)==24&&sizeof(Triangle)==24&&sizeof(JsonSummary)==16);
-extern "C" std::uint32_t om9_discrete_counts(std::uint32_t,std::size_t,std::size_t);
-extern "C" JsonSummary om9_discrete_json(Input,std::uint8_t*,std::size_t);
-extern "C" std::uint32_t om9_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
-extern "C" std::uint32_t om9_prepared_number(double);
-extern "C" std::uint32_t om9_prepared_binding_field(std::uint32_t,std::uint32_t,double,std::size_t);
-void counts(std::uint32_t kind,std::size_t points,std::size_t faces){if(om9_discrete_counts(kind,points,faces))throw std::runtime_error("Native discrete count/retained-data budget exceeded");}
+extern "C" std::uint32_t lamynus_discrete_counts(std::uint32_t,std::size_t,std::size_t);
+extern "C" JsonSummary lamynus_discrete_json(Input,std::uint8_t*,std::size_t);
+extern "C" std::uint32_t lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" std::uint32_t lamynus_prepared_number(double);
+extern "C" std::uint32_t lamynus_prepared_binding_field(std::uint32_t,std::uint32_t,double,std::size_t);
+void counts(std::uint32_t kind,std::size_t points,std::size_t faces){if(lamynus_discrete_counts(kind,points,faces))throw std::runtime_error("Native discrete count/retained-data budget exceeded");}
 bool exact(const Base::BaseClass& value,const char* name){const auto type=Base::Type::fromName(name);return !type.isBad()&&value.getTypeId()==type;}
 QJsonObject capture(const Data::ComplexGeoData* native,bool mesh) {
     const auto kind=mesh?8u:9u;
@@ -50,10 +50,10 @@ QJsonObject capture(const Data::ComplexGeoData* native,bool mesh) {
         for(const auto& p:vertices)points.push_back({p.x,p.y,p.z});
     }
     Input input{kind,0,points.data(),points.size(),faces.data(),faces.size()};
-    const auto query=om9_discrete_json(input,nullptr,0);
+    const auto query=lamynus_discrete_json(input,nullptr,0);
     if(query.status)throw std::runtime_error("Rust rejected discrete geometry values/serialized budget (status "+std::to_string(query.status)+")");
     QByteArray raw(static_cast<int>(query.needed),'\0');
-    const auto copied=om9_discrete_json(input,reinterpret_cast<std::uint8_t*>(raw.data()),query.needed);
+    const auto copied=lamynus_discrete_json(input,reinterpret_cast<std::uint8_t*>(raw.data()),query.needed);
     if(copied.status||copied.needed!=query.needed)throw std::runtime_error("Rust could not copy owned discrete geometry atomically");
     QJsonParseError error;const auto parsed=QJsonDocument::fromJson(raw,&error);
     if(error.error!=QJsonParseError::NoError||!parsed.isObject())throw std::runtime_error("Invalid Rust discrete geometry JSON");
@@ -71,23 +71,23 @@ QJsonObject meshSnapshot(const Mesh::MeshObject& native){
 MeshInputBudget meshInputBudget(const Mesh::MeshObject& owner){
     if(!exact(owner,"Mesh::MeshObject"))throw MeshInputFailure(1,"Unsupported native mesh owner");
     const auto& points=owner.getKernel().GetPoints();const auto& facets=owner.getKernel().GetFacets();
-    if(om9_discrete_counts(8,points.size(),facets.size()))throw MeshInputFailure(2,"Native mesh count budget exceeded");
+    if(lamynus_discrete_counts(8,points.size(),facets.size()))throw MeshInputFailure(2,"Native mesh count budget exceeded");
     const std::size_t segments=owner.countSegments();
     if(segments==std::numeric_limits<std::size_t>::max())throw MeshInputFailure(2,"Native mesh owner count overflow");
     MeshInputBudget result{segments+1,0};
-    auto check=[&]{if(om9_prepared_cad_budget(0,0,result.nodes,result.bytes))throw MeshInputFailure(2,"Native mesh owner/byte budget exceeded");};check();
+    auto check=[&]{if(lamynus_prepared_cad_budget(0,0,result.nodes,result.bytes))throw MeshInputFailure(2,"Native mesh owner/byte budget exceeded");};check();
     auto account=[&](std::size_t count,std::size_t size){
         if(size&&count>std::numeric_limits<std::size_t>::max()/size)throw MeshInputFailure(2,"Native mesh byte overflow");
         const auto added=count*size;if(added>std::numeric_limits<std::size_t>::max()-result.bytes)throw MeshInputFailure(2,"Native mesh byte overflow");
         result.bytes+=added;check();
     };
     account(1,sizeof(Mesh::MeshObject));account(points.size(),sizeof(MeshCore::MeshPoint));account(facets.size(),sizeof(MeshCore::MeshFacet));
-    for(const auto& p:points)for(double n:{p.x,p.y,p.z})if(auto status=om9_prepared_number(n))throw MeshInputFailure(status,"Nonfinite native mesh coordinate");
+    for(const auto& p:points)for(double n:{p.x,p.y,p.z})if(auto status=lamynus_prepared_number(n))throw MeshInputFailure(status,"Nonfinite native mesh coordinate");
     account(segments,sizeof(Mesh::Segment));
     for(auto at=owner.segments_begin();at!=owner.segments_end();++at){
         const auto& indices=at->getIndices();account(indices.size(),sizeof(Mesh::FacetIndex));
         account(at->getName().size(),1);account(at->getColor().size(),1);
-        for(auto index:indices)if(auto status=om9_prepared_binding_field(9,6,static_cast<double>(index),facets.size()))throw MeshInputFailure(status,"Invalid native mesh segment index");
+        for(auto index:indices)if(auto status=lamynus_prepared_binding_field(9,6,static_cast<double>(index),facets.size()))throw MeshInputFailure(status,"Invalid native mesh segment index");
     }
     return result;
 }

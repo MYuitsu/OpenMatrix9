@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct NativeSavedSurfaceInput { std::uint32_t count,flags; double seam; };
 // Rust owns parsing/policy. Caller owns this fixed scalar result and the borrowed
 // immutable UTF-8 property bytes throughout the synchronous decode call.
@@ -19,5 +19,5 @@ static_assert(sizeof(NativeSavedSurfaceInput)==16&&sizeof(NativeSavedSurfaceRequ
 static_assert(alignof(NativeSavedSurfaceRequest)==8);
 static_assert(offsetof(NativeSavedSurfaceRequest,tolerance)==32&&offsetof(NativeSavedSurfaceRequest,slashCount)==40);
 static_assert(offsetof(NativeSavedSurfaceRequest,inputs)==48&&offsetof(NativeSavedSurfaceRequest,slashes)==4144);
-extern "C" unsigned om9_surface_history_decode(const unsigned char*,std::size_t,std::size_t,NativeSavedSurfaceRequest*);
+extern "C" unsigned lamynus_surface_history_decode(const unsigned char*,std::size_t,std::size_t,NativeSavedSurfaceRequest*);
 }

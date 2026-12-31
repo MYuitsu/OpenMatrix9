@@ -5,13 +5,13 @@
 Checks the chain the user asked about — code, icon, parameters/behavior, records — without
 trusting any single catalog:
 
-1. `crates/om9-app/src/curve_menu.rs` has 58 implemented rows with unique ids, features,
+1. `crates/lamynus-app/src/curve_menu.rs` has 58 implemented rows with unique ids, features,
    labels and icons.
 2. Icon order matches the authored `Resources/menu/layout.json` Curve list, every
    authored SVG exists, and `Resources/menu/icons.ini` marks it `status = resolved`.
-3. `menu_catalog::CURVE`, `crates/om9-app/src/icons.rs` and `crates/om9-app/assets/features.json`
+3. `menu_catalog::CURVE`, `crates/lamynus-app/src/icons.rs` and `crates/lamynus-app/assets/features.json`
    name the same icon, the same command id and the same command.
-4. `crates/om9-app/tests/curve_menu.rs` documents a menu label and a Matrix script for
+4. `crates/lamynus-app/tests/curve_menu.rs` documents a menu label and a Matrix script for
    every row, and `session.rs` accepts both.
 5. The design/evidence record set describes this state and every cited artifact hash
    matches the file on disk.
@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-10-26"
-MILESTONE = ROOT / "OM9_Milestones/M03 - Geometry 3DM/L2-03-16 - 08"
+MILESTONE = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-16 - 08"
 DESIGN = ROOT / "implementation/design/M03"
 EVIDENCE = ROOT / "implementation/evidence/M03"
 AFTER = ROOT / "implementation/evidence/AFTER/m03-l2-03-16-curve-menu-2026-10-26"
@@ -54,7 +54,7 @@ def text(path: Path) -> str:
 
 
 def rows() -> list[dict]:
-    body = text(ROOT / "crates/om9-app/src/curve_menu.rs")
+    body = text(ROOT / "crates/lamynus-app/src/curve_menu.rs")
     found = []
     for match in re.finditer(r"CurveMenuBinding \{(.*?)\n    \},", body, re.S):
         block = match.group(1)
@@ -72,7 +72,7 @@ def rows() -> list[dict]:
 
 
 def documented() -> dict[str, dict]:
-    body = text(ROOT / "crates/om9-app/tests/curve_menu.rs")
+    body = text(ROOT / "crates/lamynus-app/tests/curve_menu.rs")
     table = {}
     for label, feature, script, script_feature in re.findall(
         r'\(\s*"([^"]+)",\s*"(OM9-CURVE-\d{3})",\s*"([^"]*)",\s*"(OM9-CURVE-\d{3})",?\s*\)',
@@ -109,8 +109,8 @@ def check_icon_order(found: list[dict]) -> None:
     layout = json.loads(text(ROOT / "Resources/menu/layout.json"))
     icons = next(menu["commands"] for menu in layout["menus"] if menu["name"] == "Curve")
     if len(icons) != EXPECTED_ROWS or icons != [row["icon"] for row in found]:
-        problem("OM9 Curve layout differs from curve_menu.rs")
-    catalog = text(ROOT / "crates/om9-app/src/menu_catalog.rs")
+        problem("Lamynus Curve layout differs from curve_menu.rs")
+    catalog = text(ROOT / "crates/lamynus-app/src/menu_catalog.rs")
     match = re.search(r"pub const CURVE: &\[&str\] = &\[(.*?)\];", catalog, re.S)
     if not match:
         problem("menu_catalog.rs has no CURVE palette")
@@ -122,7 +122,7 @@ def check_icon_order(found: list[dict]) -> None:
 
 def check_icons(found: list[dict]) -> None:
     icons_ini = text(ROOT / "Resources/menu/icons.ini")
-    palette = text(ROOT / "crates/om9-app/src/icons.rs")
+    palette = text(ROOT / "crates/lamynus-app/src/icons.rs")
     entries = {}
     for match in re.finditer(
         r'icon!\(\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)"\s*,?\s*\)', palette
@@ -159,7 +159,7 @@ def check_icons(found: list[dict]) -> None:
 
 
 def check_features(found: list[dict]) -> None:
-    features = json.loads(text(ROOT / "crates/om9-app/assets/features.json"))
+    features = json.loads(text(ROOT / "crates/lamynus-app/assets/features.json"))
     by_id = {entry["id"]: entry for entry in features}
     for row in found:
         entry = by_id.get(row["feature"])
@@ -178,7 +178,7 @@ def check_features(found: list[dict]) -> None:
 
 
 def check_session_aliases(found: list[dict], docs: dict[str, dict]) -> None:
-    session = text(ROOT / "crates/om9-app/src/session.rs")
+    session = text(ROOT / "crates/lamynus-app/src/session.rs")
     lowered = session.lower()
     for row in found:
         entry = docs.get(row["feature"])
@@ -197,7 +197,7 @@ def check_session_aliases(found: list[dict], docs: dict[str, dict]) -> None:
             )
         if row["feature"] not in session and not any(
             row["feature"] in text(path)
-            for path in (ROOT / "crates/om9-app/src/session").glob("*.rs")
+            for path in (ROOT / "crates/lamynus-app/src/session").glob("*.rs")
         ):
             problem(f"{row['l3_id']}: {row['feature']} is not referenced by the session")
     expected = {row["feature"] for row in found}
@@ -352,7 +352,7 @@ def main() -> int:
     RECEIPT.write_text(
         json.dumps(
             {
-                "schema": "om9.m03.l2-03-16.audit.v1",
+                "schema": "lamynus.m03.l2-03-16.audit.v1",
                 "date": DATE,
                 "module_id": "OM9-L2-03-16",
                 "menu_rows": len(found),

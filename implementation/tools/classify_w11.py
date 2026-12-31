@@ -28,9 +28,9 @@ LEGACY = ROOT / "rust" / "src"
 
 # Modules whose behaviour the target already owns (verified during the W1-W10 work).
 COVERED = {
-    "solid/geometry.rs": "`crates/om9-core/src/geometry.rs` owns the geometry records",
-    "lib.rs": "`crates/om9-archive/src/lib.rs` owns the container surface",
-    "workspace.rs": "`crates/om9-scene/src/workspace.rs` owns the workspace grid",
+    "solid/geometry.rs": "`crates/lamynus-core/src/geometry.rs` owns the geometry records",
+    "lib.rs": "`crates/lamynus-archive/src/lib.rs` owns the container surface",
+    "workspace.rs": "`crates/lamynus-scene/src/workspace.rs` owns the workspace grid",
 }
 
 # The plan's `W11 review` bucket (modules the wave plan left unclassified).

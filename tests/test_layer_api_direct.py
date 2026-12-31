@@ -51,13 +51,13 @@ class DirectApiTests(unittest.TestCase):
     def test_current_entry_keeps_environment_until_idle_completion(self):
         tree=ast.parse((ROOT/'rhino5_verify_matrix_current.py').read_text())
         function=next(node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name=='main')
-        env={'OM9_LAYER_API_OUTPUT':'original-output'};before=dict(env);calls=[];pending=[];writes=[]
+        env={'LAMYNUS_LAYER_API_OUTPUT':'original-output'};before=dict(env);calls=[];pending=[];writes=[]
         run_id='a'*32
         def execute(path,namespace):
-            self.assertEqual(env['OM9_LAYER_API_HOST_MODE'],'current_blank')
-            self.assertTrue(namespace['OM9_LAYER_API_CURRENT_COMMAND_TEST'])
-            self.assertEqual(namespace['OM9_LAYER_API_EXPECTED_DOCUMENT_ID'],42)
-            pending.append(namespace['OM9_LAYER_API_ON_COMPLETE'])
+            self.assertEqual(env['LAMYNUS_LAYER_API_HOST_MODE'],'current_blank')
+            self.assertTrue(namespace['LAMYNUS_LAYER_API_CURRENT_COMMAND_TEST'])
+            self.assertEqual(namespace['LAMYNUS_LAYER_API_EXPECTED_DOCUMENT_ID'],42)
+            pending.append(namespace['LAMYNUS_LAYER_API_ON_COMPLETE'])
         def stream(path,mode):
             if mode=='r':return io.StringIO(json.dumps({'run_id':run_id,'pid':123,'full_api_gate_passed':True,'checks':[]}))
             return io.StringIO()
@@ -92,11 +92,11 @@ class DirectApiTests(unittest.TestCase):
         tree=ast.parse((ROOT/'rhino5_layer_api_prerequisite.py').read_text())
         start=next(node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name=='start')
         namespace={'main':work,'os':os,'report':{},'checkpoint':lambda:None,
-            'OM9_LAYER_API_CURRENT_COMMAND_TEST':True,'OM9_LAYER_API_ON_COMPLETE':lambda:completed.append(True),
+            'LAMYNUS_LAYER_API_CURRENT_COMMAND_TEST':True,'LAMYNUS_LAYER_API_ON_COMPLETE':lambda:completed.append(True),
             'Rhino':types.SimpleNamespace(Commands=types.SimpleNamespace(Command=types.SimpleNamespace(InCommand=lambda:False)),RhinoApp=types.SimpleNamespace(Idle=idle,WriteLine=lambda _:None,RunScript=lambda cmd,echo:exits.append(cmd))),
             'System':types.SimpleNamespace(EventHandler=lambda callback:callback),
             'Process':types.SimpleNamespace(GetCurrentProcess=lambda:types.SimpleNamespace(Id=123))}
-        with patch.dict(os.environ,{'OM9_LAYER_API_RUN_ID':'offline-run','OM9_LAYER_API_OUTPUT':str(ROOT)}):
+        with patch.dict(os.environ,{'LAMYNUS_LAYER_API_RUN_ID':'offline-run','LAMYNUS_LAYER_API_OUTPUT':str(ROOT)}):
             exec(compile(ast.Module(body=[start],type_ignores=[]),'current-idle-driver','exec'),namespace)
             namespace['start']();callback=idle.handlers[0]
             callback(None,None);self.assertFalse(completed)
@@ -120,7 +120,7 @@ class DirectApiTests(unittest.TestCase):
         namespace={'main':work,'os':os,'report':{},'checkpoint':lambda:None,'Rhino':rhino,
             'System':types.SimpleNamespace(EventHandler=lambda callback:callback),
             'Process':types.SimpleNamespace(GetCurrentProcess=lambda:types.SimpleNamespace(Id=123))}
-        with patch.dict(os.environ,{'OM9_LAYER_API_RUN_ID':'offline-run','OM9_LAYER_API_OUTPUT':str(ROOT)}):
+        with patch.dict(os.environ,{'LAMYNUS_LAYER_API_RUN_ID':'offline-run','LAMYNUS_LAYER_API_OUTPUT':str(ROOT)}):
             exec(compile(ast.Module(body=[start],type_ignores=[]),'actual-idle-driver','exec'),namespace)
             namespace['start']();callback=idle.handlers[0]
             callback(None,None);self.assertFalse(steps)
@@ -152,7 +152,7 @@ class DirectApiTests(unittest.TestCase):
                 exits.append(command);return True
             rhino.RhinoApp=types.SimpleNamespace(Idle=idle,WriteLine=lambda _:None,
                 CommandHistoryWindowText='offline boundary',RunScript=exit_owned)
-            with patch.dict(sys.modules,{'Rhino':rhino,'System':system,'System.Diagnostics':diagnostics,'clr':types.ModuleType('clr')}),patch.dict(os.environ,{'OM9_LAYER_API_RUN_ID':'offline-run','OM9_LAYER_API_OUTPUT':folder}):
+            with patch.dict(sys.modules,{'Rhino':rhino,'System':system,'System.Diagnostics':diagnostics,'clr':types.ModuleType('clr')}),patch.dict(os.environ,{'LAMYNUS_LAYER_API_RUN_ID':'offline-run','LAMYNUS_LAYER_API_OUTPUT':folder}):
                 runpy.run_path(str(ROOT/'rhino5_layer_api_prerequisite.py'))
                 self.assertEqual(len(idle.handlers),1)
                 callback=idle.handlers[0]
@@ -193,12 +193,12 @@ class DirectApiTests(unittest.TestCase):
         diagnostics.ProcessWindowStyle = types.SimpleNamespace(Hidden=0)
         threading = types.ModuleType('System.Threading')
         threading.Thread = types.SimpleNamespace()
-        env_before = {key: os.environ.get(key) for key in ('OM9_LAYER_API_RUN_ID', 'OM9_LAYER_API_OUTPUT')}
+        env_before = {key: os.environ.get(key) for key in ('LAMYNUS_LAYER_API_RUN_ID', 'LAMYNUS_LAYER_API_OUTPUT')}
 
         def execute(path, namespace):
-            self.assertTrue(namespace.get('OM9_LAYER_API_DIRECT_READ_ONLY'))
-            self.assertEqual(os.environ['OM9_LAYER_API_RUN_ID'], 'offline-run')
-            folder = Path(os.environ['OM9_LAYER_API_OUTPUT'])
+            self.assertTrue(namespace.get('LAMYNUS_LAYER_API_DIRECT_READ_ONLY'))
+            self.assertEqual(os.environ['LAMYNUS_LAYER_API_RUN_ID'], 'offline-run')
+            folder = Path(os.environ['LAMYNUS_LAYER_API_OUTPUT'])
             output['path'] = folder
             folder.mkdir(parents=True, exist_ok=True)
             (folder / 'matrix-api-prerequisite.json').write_text(json.dumps({
@@ -215,7 +215,7 @@ class DirectApiTests(unittest.TestCase):
                 if str(path).endswith('rhino5-layer-api-last-launch.log'):
                     return io.StringIO()
                 return real_open(path, *args, **kwargs)
-            with patch.dict(sys.modules, {'System': system, 'System.Diagnostics': diagnostics, 'System.Threading': threading}), patch.dict(os.environ, {'OM9_LAYER_API_DIRECT_ROOT': folder}), patch('builtins.print'), patch('builtins.open', safe_open):
+            with patch.dict(sys.modules, {'System': system, 'System.Diagnostics': diagnostics, 'System.Threading': threading}), patch.dict(os.environ, {'LAMYNUS_LAYER_API_DIRECT_ROOT': folder}), patch('builtins.print'), patch('builtins.open', safe_open):
                 runpy.run_path(str(script), init_globals={'execfile': execute})
             self.assertEqual(env_before, {key: os.environ.get(key) for key in env_before})
             self.assertTrue(writes)

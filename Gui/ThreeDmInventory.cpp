@@ -11,7 +11,7 @@
 #include <QRegularExpression>
 #include <cmath>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 static QString uuid(const ON_UUID& id){char value[37]{};ON_UuidToString(id,value);return QString::fromLatin1(value);}
 static QString string(const ON_wString& value){ON_String s(value);return QString::fromUtf8(s.Array());}
 QJsonObject nativeGeometryFacts(const ON_Geometry& geometry){

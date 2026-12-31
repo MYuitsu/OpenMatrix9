@@ -1,7 +1,7 @@
 // Same-process alternating A/B; unchanged public Rust APIs and owned fixtures.
-#[path = "H:/FreeCAD-src/build/om9-dev/rust/src/phase2_snap.rs"]
+#[path = "H:/FreeCAD-src/build/lamynus-dev/rust/src/phase2_snap.rs"]
 mod baseline;
-#[path = "H:/FreeCAD-src/build/om9-perf-dev/rust/src/phase2_snap.rs"]
+#[path = "H:/FreeCAD-src/build/lamynus-perf-dev/rust/src/phase2_snap.rs"]
 mod candidate;
 use std::time::Instant;
 use std::hint::black_box;

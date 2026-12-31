@@ -6,7 +6,7 @@
 #include <QPoint>
 namespace App {class Document;}
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void clearEllipseReferences();
 void verifyEllipseReferences(App::Document&);
 std::optional<unsigned> ellipseNativeInput(App::Document&,const QString&);

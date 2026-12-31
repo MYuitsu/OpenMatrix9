@@ -6,7 +6,7 @@
 #include <QString>
 #include <memory>
 #include <cstdint>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // GUI-thread capture only; immutable values contain no native/Python owner.
 struct CurveNativeSource {
     ObjectSnapshot guard;

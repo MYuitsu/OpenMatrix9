@@ -27,17 +27,17 @@ pub(crate) unsafe fn copy_json(json:Result<String,model::SerializedLimit>,output
     JsonSummary{status:0,reserved:0,needed}
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_support_counts(u:usize,v:usize,uk:usize,vk:usize,surface:u32)->u32 {
+pub extern "C" fn lamynus_support_counts(u:usize,v:usize,uk:usize,vk:usize,surface:u32)->u32 {
     u32::from(surface>1 || !model::support_counts_allowed(u,v,uk,vk,surface==1))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_support_payload(used:usize,additional:usize)->u32 {
+pub extern "C" fn lamynus_support_payload(used:usize,additional:usize)->u32 {
     u32::from(!model::serialized_payload_allowed(used,additional))
 }
 /// # Safety
 /// Value input has no pointers; output uses the same writable/nonoverlap contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_analytic_json(input:AnalyticInput,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_analytic_json(input:AnalyticInput,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
     let owned=match Analytic::capture(input){Ok(v)=>v,Err(_)=>return error(2000)};
     unsafe{copy_json(owned.json(),output,capacity)}
@@ -46,10 +46,10 @@ pub unsafe extern "C" fn om9_support_analytic_json(input:AnalyticInput,output:*m
 /// Requires the borrowed-buffer and output contract above. Status1..17 retain
 /// the basis ABI errors;1000 serialized budget,1001 short output,1002 bad output.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_curve_json(c:native::NativeCurve,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_curve_json(c:native::NativeCurve,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
     // SAFETY: shared validator rejects count/address flags before borrowing.
-    let status=unsafe{native::om9_basis_curve_validate(c,limits())};
+    let status=unsafe{native::lamynus_basis_curve_validate(c,limits())};
     if status!=0{return error(status);}
     let b=basis::CurveBasis {
         // SAFETY: accepted counts/envelopes and live immutable caller buffers.
@@ -64,9 +64,9 @@ pub unsafe extern "C" fn om9_support_curve_json(c:native::NativeCurve,output:*mu
 /// # Safety
 /// Same obligations as curve JSON; surface pole/weight buffers use U-major order.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_surface_json(s:native::NativeSurface,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_surface_json(s:native::NativeSurface,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
-    let status=unsafe{native::om9_basis_surface_validate(s,limits())};
+    let status=unsafe{native::lamynus_basis_surface_validate(s,limits())};
     if status!=0{return error(status);}
     let b=basis::SurfaceBasis {
         // SAFETY: shared validator accepted all dimensions/envelopes; caller owns lifetime.
@@ -82,9 +82,9 @@ pub unsafe extern "C" fn om9_support_surface_json(s:native::NativeSurface,output
 /// Same initialized immutable basis buffers and writable output contract as
 /// curve JSON. The canonical Bezier basis is checked before owned cloning.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_bezier_curve_json(c:native::NativeCurve,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_bezier_curve_json(c:native::NativeCurve,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
-    let status=unsafe{native::om9_basis_curve_validate(c,limits())};
+    let status=unsafe{native::lamynus_basis_curve_validate(c,limits())};
     if status!=0{return error(status);}
     // SAFETY: accepted envelope and live caller buffers under the ABI contract.
     let b=basis::CurveBasis{poles:unsafe{std::slice::from_raw_parts(c.poles,c.pole_count)},
@@ -95,9 +95,9 @@ pub unsafe extern "C" fn om9_support_bezier_curve_json(c:native::NativeCurve,out
 /// # Safety
 /// Same obligations as surface JSON, including U-major control storage.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_bezier_surface_json(s:native::NativeSurface,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_bezier_surface_json(s:native::NativeSurface,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
-    let status=unsafe{native::om9_basis_surface_validate(s,limits())};
+    let status=unsafe{native::lamynus_basis_surface_validate(s,limits())};
     if status!=0{return error(status);}
     // SAFETY: shared validator accepted all buffers; caller supplies lifetime.
     let b=basis::SurfaceBasis{poles:unsafe{std::slice::from_raw_parts(s.poles,s.pole_count)},

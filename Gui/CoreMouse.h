@@ -6,7 +6,7 @@
 #include <string>
 class QMenu;class QRubberBand;class QTimer;
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreMouse final:public QObject {
 public:
     static CoreMouse& instance();

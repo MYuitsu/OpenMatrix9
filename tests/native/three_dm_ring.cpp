@@ -6,13 +6,13 @@
 #include <GProp_GProps.hxx>
 #include <iostream>
 #include <cmath>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool condition,const char* message){if(!condition)throw ExchangeError(message);}
 int main(){try{
-    const auto source=std::filesystem::path(OM9_RING_FIXTURE);
+    const auto source=std::filesystem::path(LAMYNUS_RING_FIXTURE);
     const auto original=readArchive(source);
     require(original.items.size()==101,"User ring fixture object count changed");
-    const auto output=std::filesystem::temp_directory_path()/"om9-ring-regression-rhino5.3dm";
+    const auto output=std::filesystem::temp_directory_path()/"lamynus-ring-regression-rhino5.3dm";
     writeArchive5(original,output);
     const auto restored=readArchive(output);
     require(restored.items.size()==original.items.size(),"Round-trip object count");

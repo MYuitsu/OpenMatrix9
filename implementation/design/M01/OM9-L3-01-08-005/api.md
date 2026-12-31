@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-08` (units, tolerances, basic parameters; stage `E01`, gate **AUTO_ONLY**).
 Module contract: `implementation/design/M01/OM9-L2-01-08/api.md` §3.
-Implementation owner: `crates/om9-core/src/request.rs`. Legacy decision: **PORT**.
+Implementation owner: `crates/lamynus-core/src/request.rs`. Legacy decision: **PORT**.
 
 Oracle — positive: *Domain Number chỉ nhận Quantity cùng chiều, trong [min,max], đúng bước.*
 Negative: *Số trần bị MissingUnit; sai bước là Invalid("numeric option step"); schema sai bị từ chối trước mọi giá trị.*
@@ -30,7 +30,7 @@ Legacy schemas carry range/step through the C option layer; the rule is ported i
 
 ## 4. Tests that carry the oracle
 
-- `cargo test -p om9-core --test units_parameters l3_005`
+- `cargo test -p lamynus-core --test units_parameters l3_005`
 
 ## 5. Evidence
 

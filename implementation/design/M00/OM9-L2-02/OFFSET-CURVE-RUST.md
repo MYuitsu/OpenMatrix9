@@ -1,4 +1,4 @@
-# Offset curve do Rust sở hữu — `crates/om9-core/src/offset_curve.rs`
+# Offset curve do Rust sở hữu — `crates/lamynus-core/src/offset_curve.rs`
 
 Ngày: 2026-10-17 · Trạng thái: **12 test xanh, clippy sạch, workspace check xanh**
 
@@ -55,7 +55,7 @@ khoảng offset không hữu hạn → `Error::Invalid("offset distance")`; tham
 | `invalid_inputs_are_rejected` | hợp đồng lỗi |
 | `deviation_between_identical_offsets_is_zero` | dùng cho refit |
 
-Kết quả: `12 passed, 0 failed`; toàn bộ `om9-core`: **374 test / 44 suite / 0 fail**; `cargo clippy
+Kết quả: `12 passed, 0 failed`; toàn bộ `lamynus-core`: **374 test / 44 suite / 0 fail**; `cargo clippy
 --all-targets` sạch; `cargo check --workspace` xanh.
 
 ## 5. Hai lỗi bắt được trong lúc làm (ghi lại để không lặp)
@@ -69,8 +69,8 @@ Kết quả: `12 passed, 0 failed`; toàn bộ `om9-core`: **374 test / 44 suite
 ## 6. Quy tắc kèm theo (adapter contract)
 
 - Ứng dụng **không** gọi `Geom_OffsetCurve::D2/D3`, `Geom_OffsetCurveUtils::EvaluateD2/D3`, hay
-  `GeomAdaptor_Curve` trên offset. Mọi nhu cầu đạo hàm offset đi qua `om9_core::offset_curve`.
+  `GeomAdaptor_Curve` trên offset. Mọi nhu cầu đạo hàm offset đi qua `lamynus_core::offset_curve`.
 - Khi cần curve cụ thể để trim/boolean: **refit** từ `OffsetCurve` (sample + `deviation_against` kiểm
   tolerance) rồi mới đưa sang kernel; không dùng object offset của kernel làm nguồn sự thật.
-- Vì vậy với các đường offset của OM9, patch `TKG3d` trở thành **không bắt buộc**; patch vẫn giữ cho
+- Vì vậy với các đường offset của Lamynus, patch `TKG3d` trở thành **không bắt buộc**; patch vẫn giữ cho
   các thao tác OCCT tự dùng offset nội bộ (offset surface, fillet) cho tới khi upstream sửa D3.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Manual Cylinder Supports: base, diameter, height, with remembered dimensions.
-use om9_addon_abi::session::{Event, Input, Reply, Vec3, Want, add, dist, dot, fmt, sub};
-use om9_addon_geom::mesh;
+use lamynus_addon_abi::session::{Event, Input, Reply, Vec3, Want, add, dist, dot, fmt, sub};
+use lamynus_addon_geom::mesh;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -120,7 +120,7 @@ pub fn step(e: &Event) -> Reply {
     let mut reply = Reply::ask(prompt, saved)
         .want(Want::Point).preview(preview);
     if reply.state["cylinder_stage"] != "base" {
-        reply.options.push(om9_addon_abi::session::OptionToken::action("Undo"));
+        reply.options.push(lamynus_addon_abi::session::OptionToken::action("Undo"));
     }
     if let Some(error) = error { reply = reply.refuse(error); }
     reply

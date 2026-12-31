@@ -10,7 +10,7 @@ Target: standalone Rust OM9, Windows x64, `OM9-CURVE-004` / `OM9-L3-03-16-004`. 
 
 ## RED → GREEN và build
 
-Nguồn regression thường trực: `crates/om9-app/tests/rectangle_regressions.rs`.
+Nguồn regression thường trực: `crates/lamynus-app/tests/rectangle_regressions.rs`.
 
 1. Trước sửa: **5/5 regression FAIL**, xem [red.log](red.log).
 2. Sau sửa: **42 tests PASS** trong 5 suite, xem [green.log](green.log): `rectangle_regressions` 5, `rect` 16, `command_values` 7, `command_options_interface` 9, `curve_menu` 5.

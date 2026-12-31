@@ -1,5 +1,5 @@
-use openmatrix9_rust::analytic_support::{Analytic,AnalyticInput,Error};
-use openmatrix9_rust::support_snapshot_ffi::om9_support_analytic_json;
+use lamynus_rust::analytic_support::{Analytic,AnalyticInput,Error};
+use lamynus_rust::support_snapshot_ffi::lamynus_support_analytic_json;
 fn input(kind:u32)->AnalyticInput {
     AnalyticInput{kind,dimension:3,origin:[1.,2.,3.],axes:[[1.,0.,0.],[0.,1.,0.],[0.,0.,1.]],radii:[0.;2],extra:0.}
 }
@@ -51,13 +51,13 @@ fn malformed_kind_frame_dimension_and_parameters_reject() {
 fn value_abi_has_exact_output_atomic_errors_and_no_retained_input() {
     assert_eq!((std::mem::size_of::<AnalyticInput>(),std::mem::align_of::<AnalyticInput>()),(128,8));
     assert_eq!(std::mem::offset_of!(AnalyticInput,axes),32);
-    let mut v=input(6);let q=unsafe{om9_support_analytic_json(v,std::ptr::null_mut(),0)};
+    let mut v=input(6);let q=unsafe{lamynus_support_analytic_json(v,std::ptr::null_mut(),0)};
     assert_eq!(q.status,0);let mut bytes=vec![0x5a;q.needed+1];
-    let copied=unsafe{om9_support_analytic_json(v,bytes.as_mut_ptr(),q.needed)};
+    let copied=unsafe{lamynus_support_analytic_json(v,bytes.as_mut_ptr(),q.needed)};
     assert_eq!((copied.status,copied.needed),(0,q.needed));assert_eq!(bytes[q.needed],0x5a);
     let before=bytes.clone();v.origin[0]=f64::INFINITY;
-    assert_ne!(unsafe{om9_support_analytic_json(v,bytes.as_mut_ptr(),q.needed)}.status,0);
+    assert_ne!(unsafe{lamynus_support_analytic_json(v,bytes.as_mut_ptr(),q.needed)}.status,0);
     assert_eq!(bytes,before);
-    assert_eq!(unsafe{om9_support_analytic_json(input(6),bytes.as_mut_ptr(),q.needed-1)}.status,1001);
+    assert_eq!(unsafe{lamynus_support_analytic_json(input(6),bytes.as_mut_ptr(),q.needed-1)}.status,1001);
     assert_eq!(bytes,before);
 }

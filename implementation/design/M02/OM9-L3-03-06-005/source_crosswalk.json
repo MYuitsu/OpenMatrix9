@@ -2,14 +2,14 @@
   "l3": "OM9-L3-03-06-005",
   "title": "Viewport Reference Asset Persistence",
   "date": "2026-10-22",
-  "decision": "NEW_OM9_RUST_IMPLEMENTATION",
+  "decision": "NEW_LAMYNUS_RUST_IMPLEMENTATION",
   "source_paths": [
-    "crates/om9-app/src/pictureframe.rs",
-    "crates/om9-app/src/session/pictureframe_state.rs"
+    "crates/lamynus-app/src/pictureframe.rs",
+    "crates/lamynus-app/src/session/pictureframe_state.rs"
   ],
   "tests": [
-    "om9-app pictureframe unit: 6 passed",
-    "om9-app pictureframe persistence: 3 passed"
+    "lamynus-app pictureframe unit: 6 passed",
+    "lamynus-app pictureframe persistence: 3 passed"
   ],
   "manual_reference": "Matrix8 Book 1 pp.87-94 (parent L2 range)",
   "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",

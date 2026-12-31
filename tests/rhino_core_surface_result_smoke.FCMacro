@@ -3,11 +3,11 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
  report['checks'].append(dict(name=name,passed=bool(value)))
  if not value:raise AssertionError(name)
-def result(h):return json.loads(h.OM9GeometryResult)
+def result(h):return json.loads(h.LamynusGeometryResult)
 def native(snapshot):
  s=Part.Shape();s.importBrepFromString(snapshot['geometry_data']['native_master']['payload']);return s
 def inspect(h,sources,kind,area):
@@ -25,18 +25,18 @@ def inspect(h,sources,kind,area):
 def run():
  global Part
  try:
-  if os.environ.get('OM9_SURFACE_RESULT_RESTORE'):
-   check('cold process has no preimported OM9','OpenMatrix9Gui' not in sys.modules)
-   d=App.openDocument(os.environ['OM9_SURFACE_RESULT_RESTORE']);import Part,OpenMatrix9Gui as OM
+  if os.environ.get('LAMYNUS_SURFACE_RESULT_RESTORE'):
+   check('cold process has no preimported Lamynus','LamynusGui' not in sys.modules)
+   d=App.openDocument(os.environ['LAMYNUS_SURFACE_RESULT_RESTORE']);import Part,LamynusGui as OM
    report['module']=OM.__file__;h=d.getObject('SurfaceHistory');sources=[o for o,subs in h.SourceCurves];kind=json.loads(h.SurfaceOptions)['kind']
-   check('cold restore retains saved pair',h.isValid() and not h.Shape.isNull() and bool(h.OM9GeometryResult));inspect(h,sources,kind,60)
+   check('cold restore retains saved pair',h.isValid() and not h.Shape.isNull() and bool(h.LamynusGeometryResult));inspect(h,sources,kind,60)
    source=sources[-1] if kind==3 else sources[0]
    source.Shape=Part.makeLine(App.Vector(30,0,0),App.Vector(30,3,0)) if kind==3 else Part.makeLine(App.Vector(0,0,0),App.Vector(30,0,0))
    if kind==2:sources[1].Shape=Part.makeLine(App.Vector(0,3,0),App.Vector(30,3,0))
    d.recompute();check('cold replay refreshes both shape and result',h.isValid() and abs(h.Shape.Area-90)<1e-6 and abs(native(result(h)['output_snapshots'][0]).Area-90)<1e-6)
   else:
-   import Part,OpenMatrix9Gui as OM
-   report['module']=OM.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+   import Part,LamynusGui as OM
+   report['module']=OM.__file__;Gui.activateWorkbench('LamynusWorkbench')
    for kind in [1,2,3]:
     d=App.newDocument('SurfaceResult'+str(kind));d.UndoMode=1;sources=[]
     def line(name,a,b):
@@ -47,22 +47,22 @@ def run():
      line('Rail',(0,0,0),(10,0,0))
      if kind==2:line('RailB',(0,3,0),(10,3,0))
      line('Profile',(0,0,0),(0,3,0))
-    d.recompute();h=d.addObject('OpenMatrix9Gui::SurfaceHistory','SurfaceHistory');h.SourceCurves=[(s,['']) for s in sources]
+    d.recompute();h=d.addObject('LamynusGui::SurfaceHistory','SurfaceHistory');h.SourceCurves=[(s,['']) for s in sources]
     h.SurfaceOptions=json.dumps(dict(version=1,kind=kind,style=0,frenet=False,closed=False,maintainHeight=False,preview=True,sectionMode=0,pointCount=16,tolerance=.01,continuityA=0,continuityB=0,matchStart=False,matchEnd=False,slashes=[],history=True,historyCommand=(kind!=3),inputs=[dict(count=1,chain=False,closed=False,reverse=False,seam=0) for s in sources]))
     d.recompute();check('existing native solver remains valid',h.isValid() and not h.Shape.isNull() and abs(h.Shape.Area-30)<1e-6);inspect(h,sources,kind,30)
-    old=h.OM9GeometryResult;h.UpdateHistory=False
+    old=h.LamynusGeometryResult;h.UpdateHistory=False
     source=sources[-1] if kind==3 else sources[0]
     source.Shape=Part.makeLine(App.Vector(20,0,0),App.Vector(20,3,0)) if kind==3 else Part.makeLine(App.Vector(0,0,0),App.Vector(20,0,0))
     if kind==2:sources[1].Shape=Part.makeLine(App.Vector(0,3,0),App.Vector(20,3,0))
-    d.recompute();check('frozen shape and evidence remain paired',abs(h.Shape.Area-30)<1e-6 and h.OM9GeometryResult==old)
-    h.UpdateHistory=True;d.recompute();check('resume replaces pair after source edit',h.isValid() and abs(h.Shape.Area-60)<1e-6 and h.OM9GeometryResult!=old);inspect(h,sources,kind,60)
+    d.recompute();check('frozen shape and evidence remain paired',abs(h.Shape.Area-30)<1e-6 and h.LamynusGeometryResult==old)
+    h.UpdateHistory=True;d.recompute();check('resume replaces pair after source edit',h.isValid() and abs(h.Shape.Area-60)<1e-6 and h.LamynusGeometryResult!=old);inspect(h,sources,kind,60)
     good=h.SurfaceOptions;d.openTransaction('invalid saved metadata');h.SurfaceOptions='{"version":1';d.recompute();d.commitTransaction()
-    check('failed replay clears shape and result together',h.Shape.isNull() and h.OM9GeometryResult=='')
-    d.undo();d.recompute();check('Undo restores executable valid pair',h.SurfaceOptions==good and h.isValid() and abs(h.Shape.Area-60)<1e-6 and bool(h.OM9GeometryResult))
-    d.redo();d.recompute();check('Redo reproduces failure without stale evidence',h.Shape.isNull() and h.OM9GeometryResult=='')
+    check('failed replay clears shape and result together',h.Shape.isNull() and h.LamynusGeometryResult=='')
+    d.undo();d.recompute();check('Undo restores executable valid pair',h.SurfaceOptions==good and h.isValid() and abs(h.Shape.Area-60)<1e-6 and bool(h.LamynusGeometryResult))
+    d.redo();d.recompute();check('Redo reproduces failure without stale evidence',h.Shape.isNull() and h.LamynusGeometryResult=='')
     d.undo();d.recompute();d.saveAs(str(out/('surface-result-'+str(kind)+'.FCStd')))
-    frozen=h.OM9GeometryResult;h.HistoryEnabled=False;sources[-1].Label='Changed after detach';d.recompute()
-    check('detach retains immutable historical evidence',h.OM9GeometryResult==frozen and not h.SourceCurves)
+    frozen=h.LamynusGeometryResult;h.HistoryEnabled=False;sources[-1].Label='Changed after detach';d.recompute()
+    check('detach retains immutable historical evidence',h.LamynusGeometryResult==frozen and not h.SourceCurves)
     App.closeDocument(d.Name)
   report['ok']=all(c['passed'] for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()

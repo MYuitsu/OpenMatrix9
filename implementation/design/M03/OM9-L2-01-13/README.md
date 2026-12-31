@@ -5,7 +5,7 @@
 - **Delivery date:** 2026-10-22; R5-A/best-effort update 2026-10-23
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` for all twelve L3s; M03-UI human review remains open
 - **Supported source** includes archives 50, 60, 70, 80 and 90 in Open and Import, in canonical millimetres. Resolve missing model and page units independently before admission. Preserve supported SubD cages and clipping metadata, with viewport clipping inactive. Export stays at 50. See [coverage and limitations](../../../../docs/validation/2026-12-25-rhino-compatibility.md).
-- **Crates:** `om9-app` host/UI, `om9-exchange` admission/transaction, `om9-kernel` OCCT B-Rep; native bridge `native/native_exchange.cpp` over pinned openNURBS
+- **Crates:** `lamynus-app` host/UI, `lamynus-exchange` admission/transaction, `lamynus-kernel` OCCT B-Rep; native bridge `native/native_exchange.cpp` over pinned openNURBS
 
 ## What was delivered
 
@@ -13,25 +13,25 @@
 |---|---|---|---|
 | `OM9-L3-01-13-001` | .3dm File Signature And Version Probe | ThreeDmHost::import(&mut TransactionCoordinator, DocumentId, &Path, &Cancellation) -> Result<ImportReceipt> | `m03_01_13_001` |
 | `OM9-L3-01-13-002` | Opennurbs Reader Bridge Contract | ThreeDmHost::admit(&Path, [u8; 32]) / from_environment() / from_application_layout() | `m03_01_13_002` |
-| `OM9-L3-01-13-003` | .3dm Document Units Tolerance Mapping | om9_exchange::ImportOptions { units: UnitResolution, .. } | `m03_01_13_003` |
+| `OM9-L3-01-13-003` | .3dm Document Units Tolerance Mapping | lamynus_exchange::ImportOptions { units: UnitResolution, .. } | `m03_01_13_003` |
 | `OM9-L3-01-13-004` | .3dm Layer And Object Attribute Mapping | Document.layers / Document.layer_order / Entity.attributes.layer | `m03_01_13_004` |
-| `OM9-L3-01-13-005` | .3dm Analytic And NURBS Curves | om9_core::geometry::Curve::{Line, Circle, Nurbs, Polycurve} | `m03_01_13_005` |
+| `OM9-L3-01-13-005` | .3dm Analytic And NURBS Curves | lamynus_core::geometry::Curve::{Line, Circle, Nurbs, Polycurve} | `m03_01_13_005` |
 | `OM9-L3-01-13-006` | .3dm NURBS Surface And Trimmed B-Rep | ThreeDmHost::import with BrepMode::EditableBestEffort (explicit strict still aborts) | `m03_01_13_006` |
-| `OM9-L3-01-13-007` | .3dm Mesh And Instance Blocks | om9_core::geometry::Mesh and Geometry::Instance(DefinitionId) | `m03_01_13_007` |
+| `OM9-L3-01-13-007` | .3dm Mesh And Instance Blocks | lamynus_core::geometry::Mesh and Geometry::Instance(DefinitionId) | `m03_01_13_007` |
 | `OM9-L3-01-13-008` | .3dm Unsupported Proprietary Object Policy | ImportReceipt::{diagnostics, retained_records} | `m03_01_13_008` |
 | `OM9-L3-01-13-009` | .3dm Import Atomic Scene Transaction | Controller::import_3dm(&Path) -> Result<Vec<String>> | `m03_01_13_009` |
 | `OM9-L3-01-13-010` | .3dm File Picker And Options Dialog | MatrixApp File menu entries Import 3DM… / Export 3DM… | `m03_01_13_010` |
-| `OM9-L3-01-13-011` | .3dm Import Summary Warning UI | om9_app::session::format_import_summary(&ImportReceipt) -> String | `m03_01_13_011` |
+| `OM9-L3-01-13-011` | .3dm Import Summary Warning UI | lamynus_app::session::format_import_summary(&ImportReceipt) -> String | `m03_01_13_011` |
 | `OM9-L3-01-13-012` | .3dm Golden Roundtrip Fixtures | authored binary fixtures from native/source_inventory_fixture.cpp | `m03_01_13_012` |
 
 ## Measured acceptance (this checkout)
 
 ```
-OM9_EXCHANGE_NATIVE=<om9-exchange-native.exe>
-OM9_EXCHANGE_NATIVE_SHA256=<64 hex>
-OM9_SOURCE_FIXTURE=<om9-source-fixture.exe>
-cargo test -p om9-app --features occt-brep --test l2_01_13 -- --ignored --test-threads=1 --nocapture
-cargo test -p om9-app --no-default-features --test r5a_display -- --ignored --test-threads=1
+LAMYNUS_EXCHANGE_NATIVE=<lamynus-exchange-native.exe>
+LAMYNUS_EXCHANGE_NATIVE_SHA256=<64 hex>
+LAMYNUS_SOURCE_FIXTURE=<lamynus-source-fixture.exe>
+cargo test -p lamynus-app --features occt-brep --test l2_01_13 -- --ignored --test-threads=1 --nocapture
+cargo test -p lamynus-app --no-default-features --test r5a_display -- --ignored --test-threads=1
 python tools/public_source_audit.py
 ```
 
@@ -51,14 +51,14 @@ The authored archive writer embeds openNURBS-generated component UUIDs, so regen
 ## Verification commands
 
 ```
-cargo test -p om9-app --features occt-brep --test l2_01_13 -- --ignored --test-threads=1 --nocapture
-cargo test -p om9-app --no-default-features --test r5a_display -- --ignored --test-threads=1
+cargo test -p lamynus-app --features occt-brep --test l2_01_13 -- --ignored --test-threads=1 --nocapture
+cargo test -p lamynus-app --no-default-features --test r5a_display -- --ignored --test-threads=1
 python tools/public_source_audit.py
-cargo test -p om9-exchange -p om9-archive -p om9-3dm -j 2
-cargo test -p om9-kernel --features 3dm-brep -j 2
-cargo test -p om9-app --lib -j 2
-cargo clippy -p om9-app --lib --test l2_01_13 -j 2 -- -D warnings
-rustfmt --edition 2024 --check crates/om9-app/src/session.rs crates/om9-app/src/session/files.rs crates/om9-app/tests/l2_01_13.rs
+cargo test -p lamynus-exchange -p lamynus-archive -p lamynus-3dm -j 2
+cargo test -p lamynus-kernel --features 3dm-brep -j 2
+cargo test -p lamynus-app --lib -j 2
+cargo clippy -p lamynus-app --lib --test l2_01_13 -j 2 -- -D warnings
+rustfmt --edition 2024 --check crates/lamynus-app/src/session.rs crates/lamynus-app/src/session/files.rs crates/lamynus-app/tests/l2_01_13.rs
 python tools/public_source_audit.py
 ```
 

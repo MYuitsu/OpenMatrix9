@@ -2,14 +2,14 @@
 """Independent Builder input admission preserves native recipe and Redo."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'diagnostics':[]}
-raw=json.dumps(dict(schema=1,evaluator='om9.affine-template',version=1,settings={}))
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'diagnostics':[]}
+raw=json.dumps(dict(schema=1,evaluator='lamynus.affine-template',version=1,settings={}))
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def baseline(kind):
     d=App.newDocument('BuilderAdmission'+kind);d.UndoMode=1;d.openTransaction('Sources')
-    gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8);gem.addProperty('App::PropertyString','OM9GemShape');gem.OM9GemShape='round'
+    gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8);gem.addProperty('App::PropertyString','LamynusGemShape');gem.LamynusGemShape='round'
     seed=d.addObject('Mesh::Feature' if kind=='Mesh' else 'Part::Feature','Seed')
     if kind=='Mesh':seed.Mesh=Mesh.Mesh([[App.Vector(0,0,0),App.Vector(1,0,0),App.Vector(0,1,0)]])
     elif kind=='Basis':
@@ -96,12 +96,12 @@ def persisted_failure(kind):
 
 def match_failure(kind):
     d,gem,seed,witness=baseline('Match'+kind);record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);d.recompute()
-    first=d.addObject('Part::Feature','FirstTarget');first.Shape=Part.makeBox(2,4,8);first.addProperty('App::PropertyString','OM9GemShape');first.OM9GemShape='round'
+    first=d.addObject('Part::Feature','FirstTarget');first.Shape=Part.makeBox(2,4,8);first.addProperty('App::PropertyString','LamynusGemShape');first.LamynusGemShape='round'
     second=d.addObject('Part::Feature','LaterTarget');second.Shape=bad_basis() if kind=='Basis' else Part.makePlane(2,4) if kind=='Dimensions' else Part.makeBox(2,4,8)
-    second.addProperty('App::PropertyString','OM9GemShape');second.OM9GemShape='round';d.recompute()
+    second.addProperty('App::PropertyString','LamynusGemShape');second.LamynusGemShape='round';d.recompute()
     if kind=='Recipe':record.Parameters='{}';d.recompute()
     rejected_call('Match later '+kind,d,witness,lambda:OM.matchBuilderAttributes(gem,[first,second]),'InvalidBasis',record.Name if kind=='Recipe' else second.Name)
-    check('Match later '+kind+' creates no first-target recipe',not any(o.TypeId=='OpenMatrix9Gui::BuilderRecord' and o.SourceGem==first for o in d.Objects))
+    check('Match later '+kind+' creates no first-target recipe',not any(o.TypeId=='LamynusGui::BuilderRecord' and o.SourceGem==first for o in d.Objects))
     App.closeDocument(d.Name)
 
 def enter(text):
@@ -110,7 +110,7 @@ def enter(text):
     QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_Return,QtCore.Qt.NoModifier));QtWidgets.QApplication.processEvents()
 
 def independence():
-    d,gem,seed,witness=baseline('Independent');recipe=json.dumps(dict(schema=1,evaluator='om9.affine-template',version=1,settings={},scale=[2,3,4],offset=[1,2,3]))
+    d,gem,seed,witness=baseline('Independent');recipe=json.dumps(dict(schema=1,evaluator='lamynus.affine-template',version=1,settings={},scale=[2,3,4],offset=[1,2,3]))
     record=OM.createBuilderRecord(gem,'OM9-SETTING-001',recipe,[seed],True);child=d.getObject(record.OutputNames[0]);d.recompute()
     check('Explicit recipe retains scale offset and owned seed',abs(child.Shape.Volume-24)<1e-7 and (child.Shape.CenterOfGravity-App.Vector(2,3.5,5)).Length<1e-7)
     enter('Line');enter('1,2,3');before=console.toPlainText();gem.Shape=Part.makeBox(4,8,16);gem.Placement=App.Placement(App.Vector(10,20,30),App.Rotation(App.Vector(0,0,1),90));d.recompute()
@@ -122,10 +122,10 @@ def independence():
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');create_failure('Basis','InvalidBasis');create_failure('Mesh','UnsupportedRepresentation');replay_failure()
+        Gui.activateWorkbench('LamynusWorkbench');create_failure('Basis','InvalidBasis');create_failure('Mesh','UnsupportedRepresentation');replay_failure()
         for kind in ('Recipe','SourceBasis','TemplateBasis','TemplateType','TemplateCount','Dimensions'):persisted_failure(kind)
         for kind in ('Basis','Dimensions','Recipe'):match_failure(kind)
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript');independence()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript');independence()
         report['ok']=all(c['passed'] for c in report['checks'])
     except Exception:report['ok']=False;report['error']=traceback.format_exc()
     finally:

@@ -69,7 +69,7 @@ double hull(occ::handle<Geom_Curve> curve,double a,double b){
     return bound+64*std::numeric_limits<double>::epsilon()*scale+1e-9;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 std::array<double,3> surfaceRailPoint(PyObject* input,double fraction){
     if(!std::isfinite(fraction)||fraction<0||fraction>1)throw std::runtime_error("Rail fraction must be between zero and one");
     try{const auto list=segments(wire(input));const double length=list.back().offset+list.back().length;double distance=fraction*length;

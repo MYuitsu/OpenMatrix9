@@ -48,8 +48,8 @@ for name in json.hpp LICENSE.MIT; do
     "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/$key" -o "$json/$name"
 done
 cmake -S native -B "$native" -G Ninja -DCMAKE_BUILD_TYPE=Release "${cmake_platform[@]}" \
-  -DOM9_OPENNURBS_SOURCE="$open" -DOM9_JSON_SOURCE="$json"
-cmake --build "$native" --target om9-exchange-native --parallel 2
+  -DLAMYNUS_OPENNURBS_SOURCE="$open" -DLAMYNUS_JSON_SOURCE="$json"
+cmake --build "$native" --target lamynus-exchange-native --parallel 2
 
 cmake -S "$occt" -B "$deps/occt-build" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release "${cmake_platform[@]}" \

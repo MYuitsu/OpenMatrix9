@@ -2,14 +2,14 @@
   "l3": "OM9-L3-03-03-001",
   "title": "Matrix Click Shift Ctrl Select",
   "date": "2026-10-22",
-  "decision": "REUSE_EXISTING_OM9_RUST_IMPLEMENTATION",
+  "decision": "REUSE_EXISTING_LAMYNUS_RUST_IMPLEMENTATION",
   "source_paths": [
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/src/session/layers.rs"
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/session/layers.rs"
   ],
   "tests": [
-    "om9-app matrix_selection_sequence: 2 passed",
-    "om9-app acceptance_viewport_selection: 8 passed"
+    "lamynus-app matrix_selection_sequence: 2 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed"
   ],
   "manual_reference": "Matrix8 Book 1 pp.12-16 and pp.34-37 (parent L2 range)",
   "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",

@@ -4,8 +4,8 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/option_parser.rs",
-    "crates/om9-app/src/session.rs"
+    "crates/lamynus-app/src/option_parser.rs",
+    "crates/lamynus-app/src/session.rs"
   ],
   "tests": "command_options_and_repeat 6 passed; command_feedback_adapter 5 passed",
   "manual_reference": "Matrix8 Book 1 command line/feedback pages",

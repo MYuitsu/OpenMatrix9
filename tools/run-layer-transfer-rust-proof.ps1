@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
-$manifest='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/OpenMatrix9/rust/Cargo.toml'
-$proof='H:/FreeCAD-src/build/om9-layer-edits/docs/validation/layer-session'
+$manifest='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/Lamynus/rust/Cargo.toml'
+$proof='H:/FreeCAD-src/build/lamynus-layer-edits/docs/validation/layer-session'
 & rtk proxy cargo test --offline --locked --manifest-path $manifest *> (Join-Path $proof 'layer-transfer-rust-full.log')
 if($LASTEXITCODE -ne 0){throw 'Rust full suite failed'}
 & rtk proxy cargo fmt --manifest-path $manifest --check *> (Join-Path $proof 'layer-transfer-rust-fmt.log')

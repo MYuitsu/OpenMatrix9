@@ -6,7 +6,7 @@ behaviour for missing inputs and changed output topology.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: BrokenInputPolicy, BrokenDependency, DeleteSourceReport, RebuildActivity, delete_source_input, drop_references_of`
+- `crates/lamynus-core/src/associative.rs: BrokenInputPolicy, BrokenDependency, DeleteSourceReport, RebuildActivity, delete_source_input, drop_references_of`
 
 ## Positive oracle
 
@@ -18,7 +18,7 @@ behaviour for missing inputs and changed output topology.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `deleting_the_parent_marks_the_child_broken_and_reports_the_policy_choices`
 - `detach_and_remove_policies_leave_no_dangling_reference`

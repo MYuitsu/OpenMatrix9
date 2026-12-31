@@ -16,9 +16,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "private-algorithm-notes.json"
-REQUIRED = {"id", "stage", "om9_backend", "source", "verified_facts", "algorithm",
+REQUIRED = {"id", "stage", "lamynus_backend", "source", "verified_facts", "algorithm",
             "inputs_outputs", "boundaries"}
 
 STAGES = [

@@ -32,7 +32,7 @@ There are separate bounds for input bytes (32 MiB), JSON values (three million),
 
 ## FFI and shared-parser compatibility
 
-`om9_hatch_loop_input` rejects null, empty, over-budget, over-`isize::MAX` and integer-address-overflow inputs before forming a slice (`hatch_loop_input.rs:221–244`). Byte alignment is one. The caller must still supply one live, initialized, immutable readable allocation of the stated length; integer checks cannot establish allocation provenance or accessibility. A deliberately invalid pointer with a small accepted length is outside the unsafe contract and is not a valid test input.
+`lamynus_hatch_loop_input` rejects null, empty, over-budget, over-`isize::MAX` and integer-address-overflow inputs before forming a slice (`hatch_loop_input.rs:221–244`). Byte alignment is one. The caller must still supply one live, initialized, immutable readable allocation of the stated length; integer checks cannot establish allocation provenance or accessibility. A deliberately invalid pointer with a small accepted length is outside the unsafe contract and is not a valid test input.
 
 The borrowed input slice and UTF-8 string live only for the synchronous call. The JSON DOM and extracted arrays own their data. No pointer, native allocation, global registry or callback is retained. Invalid UTF-8 is rejected. Errors are scalar status codes, translated by the native adapter into meaningful existing exceptions. The release profile has `panic = "abort"` (`rust/Cargo.toml:11–15`); an allocation failure or unforeseen panic is not translated into a validation status. This is not an all-crashes-prevented claim.
 

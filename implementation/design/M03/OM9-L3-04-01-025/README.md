@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-026`
 - Authored script: `! _ArrayCrvOnSrf`
 - Menu: Transform ▸ Array Curve on Surface (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
 
 ## What the row does
 
@@ -32,11 +32,11 @@ its own prompt by `check_number`, and the same rule is re-applied when the run c
 
 ## Milestone ownership
 
-the row was blocked on a missing closest-point service; this bridge uses the closest-point/pullback services that exist in om9-core today.
+the row was blocked on a missing closest-point service; this bridge uses the closest-point/pullback services that exist in lamynus-core today.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_025_array_curve_on_surface_projects_the_stations_onto_the_surface`
-- `cargo test -p om9-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_025_array_curve_on_surface_projects_the_stations_onto_the_surface`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
 
 The golden case: 10 x 10 reference plane, path (0,0,0)->(10,0,0), box 0..2, count 3, switch 0 -> three objects with centres (1,1,1), (6,1,1) and (11,1,1), one Undo entry.

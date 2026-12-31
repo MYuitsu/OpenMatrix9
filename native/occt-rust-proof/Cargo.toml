@@ -1,7 +1,7 @@
 # A standalone feasibility harness, deliberately outside the workspace: M00 is a gate, and the
-# product bridge crate (crates/om9-kernel) is created in M01-L2-01-05 from this proof.
+# product bridge crate (crates/lamynus-kernel) is created in M01-L2-01-05 from this proof.
 [package]
-name = "om9-occt-rust-proof"
+name = "lamynus-occt-rust-proof"
 version = "0.0.0"
 edition = "2021"
 publish = false

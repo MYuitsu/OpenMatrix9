@@ -14,6 +14,12 @@ Nhẫn eternity kênh: đá chạy quanh cả vòng, có kênh giữ đá và da
 2. Chỉnh rộng, khoảng cách, phủ kênh, sâu kênh, chiều cao thêm, culet tới ngón hoặc kéo tay nắm trên khung nhìn.
 3. Enter.
 
+## Lưu và mở mẫu
+
+Bấm **Save** hoặc nhập `StyleSave=Mẫu 01` để lưu thông số hiện tại. Lưu trùng tên sẽ cập nhật mẫu đó. Chọn mẫu trong **Open** hoặc nhập `Style=Mẫu 01` để nạp lại. Mỗi lệnh có thư viện riêng. Nếu đã chọn Ring Rail, đường kính theo rail. Khi chưa có rail, chọn cỡ rồi bấm Start để xem trước.
+
+Mở mẫu chỉ đổi thông số xem trước. Xác nhận để tạo hình trong một bước Undo. Esc hủy lệnh và giữ các mẫu đã lưu.
+
 ## Tuỳ chọn (lệnh phụ)
 
 

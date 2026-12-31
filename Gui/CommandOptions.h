@@ -8,7 +8,7 @@
 #include <QDoubleSpinBox>
 #include <functional>
 #include <cstdint>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct CommandOptionSpan {QString key,input,reason,mnemonic;int start=0,length=0;bool enabled=false,selected=false;};
 struct CommandOptionSnapshot {QString text,featureId;QVector<CommandOptionSpan> spans;int questionLength=0;bool pending=false;std::uint64_t revision=0;};
 struct CommandOptionChoice {QString value,child,reason;bool enabled=true;QStringList aliases;};
@@ -41,7 +41,7 @@ public:
     QString error()const;QString action()const;QString pending()const;
     QStringList changes()const;
     QString choiceInput(const char* key,int index)const;
-    Om9OptionValue value(const char* key,bool candidate=false)const;
+    LamynusOptionValue value(const char* key,bool candidate=false)const;
     void gate(const char* key,bool enabled,const QString& reason={});
     void seed(const char* key,unsigned kind,double number=0.,const QString& text={});
     void draft(const QString& value);

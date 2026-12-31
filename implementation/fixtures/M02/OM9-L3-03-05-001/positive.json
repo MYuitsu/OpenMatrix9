@@ -6,8 +6,8 @@
   "oracle": "Box BRep hiển thị wireframe và shaded cùng bbox, không mutate model",
   "expected": "The documented display cue with the model and journal unchanged.",
   "evidence": [
-    "om9-app display_modes: 3 passed",
-    "om9-app viewport_title_menu: 18 passed"
+    "lamynus-app display_modes: 3 passed",
+    "lamynus-app viewport_title_menu: 18 passed"
   ],
   "status": "PASS"
 }

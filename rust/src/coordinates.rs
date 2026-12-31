@@ -415,7 +415,7 @@ fn non_cartesian(
     ))
 }
 
-// Explicit OM9 point-input policy: radius may be zero (the consuming operation
+// Explicit Lamynus point-input policy: radius may be zero (the consuming operation
 // decides degeneracy), never negative, and must fit the existing mm domain.
 fn radius(value: f64) -> Result<f64, String> {
     check_point([value, 0., 0.])?;

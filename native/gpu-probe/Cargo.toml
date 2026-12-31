@@ -1,7 +1,7 @@
 # G00-03 feasibility harness: wgpu adapter/device/offscreen render. Standalone workspace under
 # native/ — M00 is a gate, so this is a probe, not a product crate.
 [package]
-name = "om9-gpu-probe"
+name = "lamynus-gpu-probe"
 version = "0.0.0"
 edition = "2021"
 publish = false

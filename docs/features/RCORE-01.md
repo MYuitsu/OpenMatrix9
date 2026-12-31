@@ -297,7 +297,7 @@ Checked callback publication,foci/History/Rebuild,input sharing/budgets và conv
 *Checkpoint RED lịch sử trước common result Runtime52; xem checkpoint mới phía trên.*
 Task3 common Curve GeometryResult: native witness Runtime50 **RED12/54**,
 actual host exit0,không có fixture exception. Sáu lệnh có geometry/one Undo đúng,
-nhưng thiếu OM9GeometryResult/input snapshots/output CAD master và paired persistence.
+nhưng thiếu LamynusGeometryResult/input snapshots/output CAD master và paired persistence.
 Cohort bridge517/517 giữ riêng;dùng lại solver để bổ sung result và checked publication.
 **RCORE-01 đang triển khai;Task2/3 và mọi yêu cầu gốc giữ nguyên.**
 [Bằng chứng và bước tiếp](../validation/2026-10-11-rhino-core-curve-result-red.md).
@@ -458,7 +458,7 @@ full Rust808 đạt. Launcher GUI riêng dùng lại SDK; shared App vẫn API12
 DLL native thử nghiệm riêng API19: global28/28, root46/46;
 App602 đạt/2 bỏ qua/0 lỗi trong604 ca,7 disabled. Đã kiểm lỗi lifecycle,
 activation, chuyển thuộc tính lồng và verdict cùng/khác ID bằng RED → GREEN.
-SDK dùng chung vẫn API12; matching OM9 GUI/plugin chưa kiểm chứng.
+SDK dùng chung vẫn API12; matching Lamynus GUI/plugin chưa kiểm chứng.
 **RCORE-01 đang triển khai; toàn bộ yêu cầu gốc giữ nguyên.**
 [Bằng chứng và phần còn mở](../validation/2026-10-11-rhino-core-isolated-publication.md).
 <!-- rhino-core-isolated-publication-20261011:end -->
@@ -489,7 +489,7 @@ before-commit callback vẫn sửa source/quan sát booking đã đóng.
 <!-- rhino-core-atomic-redo-20261011:start -->
 *Checkpoint lịch sử API9/Runtime18. Phạm vi đã kiểm giữ nguyên; xem hồi quy booking và global finalization mới phía trên.*
 Native giữ Redo thật qua API opt-in và checked rollback nhiều document;
-OM9 Edit dùng lại solver, chuyển sang API này. Runtime18/API9: callback5/5,
+Lamynus Edit dùng lại solver, chuyển sang API này. Runtime18/API9: callback5/5,
 Python23/23; tổng401 checks/13 actual host exits0, full Rust808 đạt.
 Native43/43; App599 đạt/2 bỏ qua/0 lỗi trong601 ca thực thi.
 Bằng chứng này thay trạng thái API/callback còn mở ở checkpoint cũ trong phạm vi

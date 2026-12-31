@@ -137,7 +137,7 @@ available, and a pending choice resolves its own shortcuts before global keys.
 Rust registrations use `OptionSpec::alias` and `Choice::alias`. Dynamic native
 registrations use definition `.alias("R")` and `CommandOptionChoice::aliases`.
 The existing owned ABI accepts choice aliases via
-`om9_options_alias(handle, "Parent=Choice", alias)` before sealing. There are
+`lamynus_options_alias(handle, "Parent=Choice", alias)` before sealing. There are
 no new pointer lifetimes or changes to the event/item ABI structures.
 
 Shortcuts are declarations, not automatic initials. For example, Rebuild uses
@@ -153,7 +153,7 @@ The registrations cover Line, Polyline, InterpCrv, Rectangle, Circle, Ellipse,
 Rebuild, Box, Sphere, Sweep1/History, Sweep2/History and Loft. Commands without
 option phases need no artificial options; future supported commands register
 their own schema and reuse this renderer, resolver and CMD–Builder binding.
-The shortcut mappings added here are OM9 declarations, not a claim that every
+The shortcut mappings added here are Lamynus declarations, not a claim that every
 private Matrix9 shortcut has been recovered. Unsupported solvers stay gated.
 
 [Cross-command native evidence](validation/2026-10-12-common-command-mnemonics.md).

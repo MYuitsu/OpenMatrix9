@@ -26,14 +26,14 @@ pub fn decide_edit(previous: &str, proposed: &str) -> Result<Edit, &'static str>
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_notes_metadata_key() -> *const std::ffi::c_char {
-    c"OpenMatrix9.ProjectNotes".as_ptr()
+pub extern "C" fn lamynus_notes_metadata_key() -> *const std::ffi::c_char {
+    c"Lamynus.ProjectNotes".as_ptr()
 }
 /// 0: unchanged; 1: changed; 2: invalid. Host buffers remain caller-owned.
 /// # Safety
 /// Each pointer must address its stated number of readable bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_notes_decide(
+pub unsafe extern "C" fn lamynus_notes_decide(
     previous: *const u8,
     previous_len: usize,
     proposed: *const u8,

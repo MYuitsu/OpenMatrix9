@@ -9,7 +9,7 @@
 #include <iostream>
 #include <functional>
 #include <cmath>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 void require(bool ok,const char* message){if(!ok)throw ExchangeError(message);}
 void close(double a,double b){require(std::abs(a-b)<1e-6,"independent numerical expectation");}
@@ -28,7 +28,7 @@ const TopoDS_Shape& shape(const ExplodeComponent& c){return std::get<TopoDS_Shap
 double length(const TopoDS_Shape& s){GProp_GProps value;BRepGProp::LinearProperties(s,value);return value.Mass();}
 }
 int main(int argc,char** argv){try{
-    ON::Begin();const auto dir=argc>1?std::filesystem::path(argv[1]):std::filesystem::temp_directory_path()/"om9-explode";
+    ON::Begin();const auto dir=argc>1?std::filesystem::path(argv[1]):std::filesystem::temp_directory_path()/"lamynus-explode";
     std::filesystem::create_directories(dir);
     ONX_Model m;m.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Inches);
     ON_Layer layer;layer.SetName(L"Explode");m.AddModelComponent(layer);

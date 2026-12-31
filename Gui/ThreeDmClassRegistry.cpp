@@ -5,7 +5,7 @@
 #include <QRegularExpression>
 #include <memory>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 QJsonObject linkedClassRegistry(){
     ON::Begin();ON_PolyEdgeCurve forceReferenceReader;
     ON_wString text;ON_TextLog log(text);ON_ClassId::Dump(log);

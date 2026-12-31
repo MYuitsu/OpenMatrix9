@@ -33,7 +33,7 @@ passed automated checks. Moving the closed handle and general closed curves
 remain unverified; see `docs/validation/2026-10-28-solid-audit.md`.
 
 ShowRadius now controls the preview handle text in selection and preview
-stages. OM9 starts with Yes to preserve its previous display; the original
+stages. Lamynus starts with Yes to preserve its previous display; the original
 default is unknown. Automated option routes and preview state were tested;
 actual desktop rendering remains unverified.
 
@@ -43,7 +43,7 @@ edges, commit and Undo were tested. Additional handles and desktop routes are
 still outstanding.
 
 `LinkHandles=Yes` applies CurrentRadius to all implemented handles; No edits
-the chosen handle. OM9 starts at No; the original default remains unknown.
+the chosen handle. Lamynus starts at No; the original default remains unknown.
 Simulated keyboard, token and typed routes, two-edge geometry and rollback
 passed; actual desktop and additional handle types remain unverified.
 

@@ -1,7 +1,7 @@
-use openmatrix9_rust::array_occurrences::{Occurrence,Snapshot,counts_allowed};
-use openmatrix9_rust::array_occurrences_ffi::{om9_array_occurrences_json,om9_array_occurrences_counts};
-use openmatrix9_rust::core_objects::Stamp;
-use openmatrix9_rust::geometry_frame::IDENTITY;
+use lamynus_rust::array_occurrences::{Occurrence,Snapshot,counts_allowed};
+use lamynus_rust::array_occurrences_ffi::{lamynus_array_occurrences_json,lamynus_array_occurrences_counts};
+use lamynus_rust::core_objects::Stamp;
+use lamynus_rust::geometry_frame::IDENTITY;
 fn stamp(object:u64)->Stamp{Stamp{document:1,object,generation:3,revision:4,epoch:5}}
 fn row(index:u64)->Occurrence{Occurrence{index,element_present:0,reserved:0,element:Stamp{document:0,object:0,generation:0,revision:0,epoch:0},definition:stamp(7),object_to_world:IDENTITY}}
 #[test]
@@ -30,8 +30,8 @@ fn invalid_indices_stamps_flags_frames_and_counts_reject_before_ownership(){
 #[test]
 fn array_abi_rejections_preserve_live_output_and_no_pointer_is_retained(){
  assert_eq!(std::mem::size_of::<Occurrence>(),224);assert_eq!(std::mem::align_of::<Occurrence>(),8);assert_eq!(std::mem::offset_of!(Occurrence,object_to_world),96);
- assert_eq!(om9_array_occurrences_counts(2047,1),0);assert_ne!(om9_array_occurrences_counts(2048,1),0);
- let rows=[row(0),row(2)];let call=|p,n,total,out,cap|unsafe{om9_array_occurrences_json(p,n,total,out,cap)};
+ assert_eq!(lamynus_array_occurrences_counts(2047,1),0);assert_ne!(lamynus_array_occurrences_counts(2048,1),0);
+ let rows=[row(0),row(2)];let call=|p,n,total,out,cap|unsafe{lamynus_array_occurrences_json(p,n,total,out,cap)};
  let query=call(rows.as_ptr(),2,3,std::ptr::null_mut(),0);assert_eq!(query.status,0);assert_eq!(query.reserved,0);
  let mut bytes=vec![0x5a;query.needed+1];assert_eq!(call(rows.as_ptr(),2,3,bytes.as_mut_ptr(),query.needed).status,0);assert_eq!(bytes[query.needed],0x5a);
  let before=bytes.clone();assert_eq!(call(rows.as_ptr(),2,3,bytes.as_mut_ptr(),query.needed-1).status,1001);assert_eq!(bytes,before);

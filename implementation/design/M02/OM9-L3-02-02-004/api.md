@@ -2,8 +2,8 @@
 
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Owner:** `OM9-L2-02-02` (M02)
-- **Sources:** `crates/om9-core/src/coords.rs`, `crates/om9-app/src/session.rs`
+- **Sources:** `crates/lamynus-core/src/coords.rs`, `crates/lamynus-app/src/session.rs`
 - **Positive oracle:** Parse W10,20,30 và relative @5,0,0 thành điểm world đúng theo active CPlane
 - **Negative oracle:** Chuỗi NaN, dấu phân cách mơ hồ, overflow không được mutate prompt
-- **Verification:** om9-core coordinate_input: 4 passed; om9-app cplane_coordinate_input: 10 passed
+- **Verification:** lamynus-core coordinate_input: 4 passed; lamynus-app cplane_coordinate_input: 10 passed
 - **Manual gate:** M02-UI review pending; no human sign-off is claimed.

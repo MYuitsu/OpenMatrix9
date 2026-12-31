@@ -38,7 +38,7 @@ InterpCrv, nên kernel refit dùng `curve_build::interpolate_any` (degree bất 
 
 ## Test (21)
 
-`crates/om9-core/tests/surface_kernel.rs`:
+`crates/lamynus-core/tests/surface_kernel.rs`:
 
 - mặt phẳng: 4 điểm mốc đúng frame; `S_u`/`S_v` đúng trục; pháp tuyến `[1,0,0]` tại mọi mốc;
 - trụ: 65 điểm (13×5) đều `|xy| = 5` (≤1e-9) và cao độ `8v`; pháp tuyến hướng tâm, dài 1, không thành

@@ -4,8 +4,8 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/file_lifecycle.rs",
-    "crates/om9-app/src/session/files.rs"
+    "crates/lamynus-app/src/file_lifecycle.rs",
+    "crates/lamynus-app/src/session/files.rs"
   ],
   "tests": "file_lifecycle 20 passed; file_widgets 21 passed",
   "manual_reference": "Matrix8 Book 1 pp48-56/79-86",

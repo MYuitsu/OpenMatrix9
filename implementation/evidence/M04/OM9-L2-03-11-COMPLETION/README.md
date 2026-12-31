@@ -17,11 +17,11 @@ and-live-handles). It completes the capabilities the first slice
 - The BUILDERS panel paints one tab per mode (each keeps its own parameters), a slider next
   to each numeric field, a read-only warning line and the Profile Library window (with a stable
   `.id`, so it keeps its place when the title changes).
-- The reserved M01 slot is now the live panel: `crates/om9-app/tests/builder_slot.rs` records
+- The reserved M01 slot is now the live panel: `crates/lamynus-app/tests/builder_slot.rs` records
   that handover and still proves the dock reservation itself.
 - `RingBuilder` is accepted as the L3-009 fixture's command-line name for the ring rail mode.
-- New automated suites: `crates/om9-core/tests/builder_controls.rs` and
-  `crates/om9-app/tests/builder_controls.rs`.
+- New automated suites: `crates/lamynus-core/tests/builder_controls.rs` and
+  `crates/lamynus-app/tests/builder_controls.rs`.
 
 ## L3 traceability
 
@@ -64,14 +64,14 @@ suy lại từ log. Đọc hết mục này trước khi mở lại milestone.
 - Dashboard hiển thị `**OM9-L2-03-11 · ✅0 🟡9 ⬜0**` — **đây là trạng thái đúng**, không
   phải làm thiếu. `🟡` nghĩa là có bằng chứng nhưng **chưa có chữ ký người review**; cả 9
   L3 đều `requires_manual_test: true`, gate `M04-UI`.
-- Không được tự sửa status trong `OM9_Milestones/**` và không được tự tạo
+- Không được tự sửa status trong `Lamynus_Milestones/**` và không được tự tạo
   `ui-review.json` với `SIGNED`. Dashboard chỉ tin evidence.
 - Bằng chứng per-L3: `implementation/evidence/M04/OM9-L3-03-11-00X/`
   (`source_crosswalk.json`, `api.md`, `positive.json`, `negative.json`,
   `OM9-L4-…-03/04/05/06` + `-07`).
 - Tool tái lập toàn bộ gói L4: `tools/record_m04_builder_l3_l4_evidence.py`
   (chạy lại sẽ ghi đè receipt bằng lần chạy mới, kèm SHA-256).
-- Ledger: `docs/openmatrix9-progress.json`, key `m04-builder-ui-l4-evidence-2026-10-27`
+- Ledger: `docs/lamynus-progress.json`, key `m04-builder-ui-l4-evidence-2026-10-27`
   (11 feature: 9 L3 builder UI + 2 L3 rail). Key cũ `m04-builder-ui-history-journal-2026-10-27`
   vẫn giữ cho slice đầu.
 
@@ -101,8 +101,8 @@ suy lại từ log. Đọc hết mục này trước khi mở lại milestone.
 ### 4. Blocker workspace check (không thuộc L2-03-11)
 
 - Tại thời điểm chốt, `cargo check --workspace --all-targets` **đỏ** ở
-  `crates/om9-core/tests/w8_w9_w10_kernels.rs:333` (E0061): `capture_parameters` trong
-  `crates/om9-core/src/cage.rs` đã đổi thành 3 tham số `(cage, points, limits)`, test cũ
+  `crates/lamynus-core/tests/w8_w9_w10_kernels.rs:333` (E0061): `capture_parameters` trong
+  `crates/lamynus-core/src/cage.rs` đã đổi thành 3 tham số `(cage, points, limits)`, test cũ
   còn gọi 1 tham số. Đây là thay đổi đồng thời của agent khác (cage/inversion), không phải
   builder.
 - Kỳ vọng `Unsupported("cage parameter inversion")` có thể đã lỗi thời vì `invert` giờ tính

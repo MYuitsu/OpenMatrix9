@@ -10,26 +10,26 @@
     "m00_baseline_pin_note": "Re-pinned 2026-10-15 by the M00 L2-01 baseline decision: the vendored QymCAD tree is blob-identical to this commit, which sits on main. It replaces the former PR-head pin c116f8f2. Pinned read-only checkout: vendor-research/QymCAD. Evidence: implementation/evidence/M00/G00-01/source-provenance.json",
     "m00_baseline_receipt": "docs/validation/2026-10-15-m00-l2-01-baseline-and-trap-register.md"
   },
-  "portable_om9_reuse": [
+  "portable_lamynus_reuse": [
     {
       "source_path": "rust/src/layers.rs",
       "source_sha256": "7db2b8a6e978bfd527eee291d24e6b42dc6f74cc2af4ae00197e9a6ff7d4a753",
-      "target_path": "standalone/crates/om9-core/src/layers/preset.rs",
+      "target_path": "standalone/crates/lamynus-core/src/layers/preset.rs",
       "mode": "port_host_free_rust_policy",
       "license": "LGPL-2.1-or-later",
-      "scope": "Existing OM9 32-slot names/RGB defaults plus Lights33; no FFI wrapper or FreeCAD native owner copied. Durable typed preset identity and custom-label admission are authored standalone policy.",
+      "scope": "Existing Lamynus 32-slot names/RGB defaults plus Lights33; no FFI wrapper or FreeCAD native owner copied. Durable typed preset identity and custom-label admission are authored standalone policy.",
       "dependency_closure": [
         "serde",
-        "om9-core owned layer model/transaction/budget/error"
+        "lamynus-core owned layer model/transaction/budget/error"
       ],
       "owner": "safe Rust document owns UUID, stable preset slot, label/color/current and independent Hidden/explicit visibility/selectable; no native handle",
       "thread": "immutable borrowed plan captured to document/coordinator session, atomic coordinator publication",
       "errors": "typed invalid/permission/stale/cancel/budget/overflow errors; no ABI",
       "fixtures": [
-        "om9-core::layer_state",
-        "om9-archive::layer_schema",
-        "om9-app::cold_layers",
-        "om9-exchange::layer_wire"
+        "lamynus-core::layer_state",
+        "lamynus-archive::layer_schema",
+        "lamynus-app::cold_layers",
+        "lamynus-exchange::layer_wire"
       ],
       "receipt": "docs/validation/2026-10-14-owned-layer-state.json",
       "full_layers_acceptance": false
@@ -37,13 +37,13 @@
     {
       "source_path": "rust/src/support_snapshot.rs",
       "source_sha256": "5452c56601ce2846df190cdf18c96117b2e0f4caba2b3586ca242d54981ee51f",
-      "target_path": "standalone/crates/om9-core/src/evaluation.rs",
+      "target_path": "standalone/crates/lamynus-core/src/evaluation.rs",
       "mode": "reuse_portable_rust",
       "license": "LGPL-2.1-or-later",
       "scope": "Taylor/de Boor homogeneous rational recurrence; expanded knots, bounded D0-D3 and standalone source policy",
       "dependency_closure": [
         "serde",
-        "om9-core owned geometry/budget/error"
+        "lamynus-core owned geometry/budget/error"
       ],
       "owner": "safe Rust owned curve inputs and temporary buffers",
       "thread": "immutable borrowed curve per evaluation; no native handles",
@@ -58,7 +58,7 @@
     {
       "name": "windows_remote_presentation_session_query",
       "mode": "read_only_scalar_win32_query",
-      "source_paths": ["crates/om9-native-owner/src/lib.rs", "crates/om9-app/src/frame_scheduler.rs", "crates/om9-app/src/ui.rs"],
+      "source_paths": ["crates/lamynus-native-owner/src/lib.rs", "crates/lamynus-app/src/frame_scheduler.rs", "crates/lamynus-app/src/ui.rs"],
       "binding_scope": "Existing windows-sys0.61.2 Win32_UI_WindowsAndMessaging GetSystemMetrics(SM_REMOTESESSION); no new dependency, handles, desktop input or system setting changes",
       "ownership": "Native owner returns a bool; safe Rust selects the surface mode and retains the existing bounded CAD frame scheduler",
       "native_contract": "Scalar pointer-free query isolated behind a safe API; this does not certify native dependencies memory-safe",
@@ -123,7 +123,7 @@
     {
       "name": "selected_windows_owned_file_dialog",
       "mode": "historical_adapter_dependency_superseded",
-      "source_path": "standalone/crates/om9-app/src/native_picker.rs",
+      "source_path": "standalone/crates/lamynus-app/src/native_picker.rs",
       "upstream_url": "https://github.com/PolyMeilex/rfd",
       "upstream_version": "0.17.2",
       "cargo_checksum": "20dafead71c16a34e1ff357ddefc8afc11e7d51d6d2b9fbd07eaa48e3e540220",
@@ -137,14 +137,14 @@
         "log0.4; existing locked closure"
       ],
       "abi": "borrowed eframe Frame parent handle; owned optional PathBuf result; no document or transaction pointer",
-      "owner": "safe Rust OM9 File controller owns tokens, dirty state, delayed intent and atomic publication; third-party rfd owns native COM dialog lifetime",
+      "owner": "safe Rust Lamynus File controller owns tokens, dirty state, delayed intent and atomic publication; third-party rfd owns native COM dialog lifetime",
       "thread": "synchronous UI thread; no rfd asynchronous API used. Opt-in own-window WM_CLOSE probe is separately bounded and joined.",
       "errors": "rfd maps native HRESULT failure to None just like Cancel; panic is reported. Native error/Cancel distinction remains a required continuation.",
-      "scope": "native .om9 single-file Open/Save chooser. Real Windows cancel/destroy lifecycle measured; successful OS selection/save/open and single overwrite UX remain unmeasured.",
-      "unsafe_boundary": "rfd invokes Win32 COM unsafe; safe caller does not certify native memory safety. Authored audit-only handle queries/message posting isolated in om9-native-owner/src/dialog_probe.rs; no desktop input or foreign-window control.",
+      "scope": "native .lamynus single-file Open/Save chooser. Real Windows cancel/destroy lifecycle measured; successful OS selection/save/open and single overwrite UX remain unmeasured.",
+      "unsafe_boundary": "rfd invokes Win32 COM unsafe; safe caller does not certify native memory safety. Authored audit-only handle queries/message posting isolated in lamynus-native-owner/src/dialog_probe.rs; no desktop input or foreign-window control.",
       "fixtures": [
-        "om9-app::file_widgets",
-        "om9-app::file_lifecycle",
+        "lamynus-app::file_widgets",
+        "lamynus-app::file_lifecycle",
         "native File UI raw-event replay and3 owned real Windows picker cancellations"
       ],
       "receipt": "docs/validation/2026-10-14-owned-file-ui.json",
@@ -155,7 +155,7 @@
     {
       "name": "authored_windows_common_file_dialog",
       "mode": "authored_selected_native_os_adapter",
-      "source_path": "standalone/crates/om9-native-owner/src/file_dialog.rs",
+      "source_path": "standalone/crates/lamynus-native-owner/src/file_dialog.rs",
       "upstream_url": "https://github.com/microsoft/windows-rs",
       "bindings_version": "0.62.2",
       "cargo_checksum": "527fadee13e0c05939a6a05d5bd6eec6cd2e3dbd648b9f8e447c6518133d8580",
@@ -169,11 +169,11 @@
         "raw-window-handle0.6.2 for borrowed eframe HWND"
       ],
       "abi": "verified same-PID/current-thread HWND input; borrowed bounded Windows paths, owned optional PathBuf output and typed stage/HRESULT error. No document/transaction/native shape pointer crosses.",
-      "owner": "safe OM9 controller owns token/intent/dirty state/publication. Thread-bound RAII balances successful COM initialization, interfaces and COM task-string allocations; no third-party backend code copied.",
+      "owner": "safe Lamynus controller owns token/intent/dirty state/publication. Thread-bound RAII balances successful COM initialization, interfaces and COM task-string allocations; no third-party backend code copied.",
       "thread": "synchronous current UI STA; MTA conflict is an error, not silently canceled. All COM owners drop before CoUninitialize, including S_FALSE balancing.",
       "errors": "only Show HRESULT_FROM_WIN32(ERROR_CANCELLED) is Cancel. Other setup/Show/result HRESULTs surface in bounded UI error for explicit retry. Parent/path admission fails before document mutation.",
-      "scope": "native .om9 single-file Open/Save; Save disables OS overwrite prompt for the fresh owned OM9 confirmation. Actual OS successful selection/save/open still requires evidence.",
-      "unsafe_boundary": "generated Win32 COM calls and task-allocated PWSTR conversion are isolated in om9-native-owner. Bounded UTF-16 conversion assumes documented native NUL-terminated allocation; no native memory-safety certificate.",
+      "scope": "native .lamynus single-file Open/Save; Save disables OS overwrite prompt for the fresh owned Lamynus confirmation. Actual OS successful selection/save/open still requires evidence.",
+      "unsafe_boundary": "generated Win32 COM calls and task-allocated PWSTR conversion are isolated in lamynus-native-owner. Bounded UTF-16 conversion assumes documented native NUL-terminated allocation; no native memory-safety certificate.",
       "fixtures": [
         "file_dialog::tests (3 including actual MTA/STA error)",
         "ui::files::tests (1 native owner error preserves draft/operation)",
@@ -187,11 +187,11 @@
       "name": "authored_owned_file_selection_and_startup_audit",
       "mode": "authored_opt_in_own_app_measurement",
       "source_paths": [
-        "standalone/crates/om9-native-owner/src/file_dialog.rs",
-        "standalone/crates/om9-native-owner/src/dialog_probe.rs",
-        "standalone/crates/om9-app/src/native_picker.rs",
-        "standalone/crates/om9-app/src/ui/file_success_audit.rs",
-        "standalone/crates/om9-app/src/ui/startup_audit.rs"
+        "standalone/crates/lamynus-native-owner/src/file_dialog.rs",
+        "standalone/crates/lamynus-native-owner/src/dialog_probe.rs",
+        "standalone/crates/lamynus-app/src/native_picker.rs",
+        "standalone/crates/lamynus-app/src/ui/file_success_audit.rs",
+        "standalone/crates/lamynus-app/src/ui/startup_audit.rs"
       ],
       "binding_scope": "existing windows0.62.2 COM/Shell and windows-sys0.61.2; Win32_UI_Input_KeyboardAndMouse selected solely for IsWindowEnabled query; no desktop input APIs used",
       "selection_boundary": "explicit authored fixture filename prefill; own-PID/thread/root/modal/title and enabled IDOK child WM_COMMAND; synchronous native Show/GetResult returns owned optional PathBuf; captured controller token still decides publication/overwrite",
@@ -232,9 +232,9 @@
         "implementation/evidence/M00/OM9-L4-02-01-02/qymcad-kernel-build-against-occt-8.0.1.log"
       ],
       "limitations": [
-        "The OM9 Rust bridge (crates/om9-kernel) does not exist yet; the gate probe is native C++ only.",
+        "The Lamynus Rust bridge (crates/lamynus-kernel) does not exist yet; the gate probe is native C++ only.",
         "The pinned QymCAD reference bridge (7.x API) does not compile against 8.0.1: TopTools_ListIteratorOfListOfShape.hxx was removed in 8.0.",
-        "8.0.1 performance numbers in native/occt/pin.json are Open Cascade claims; OM9 has not benchmarked 7.x against 8.0.1."
+        "8.0.1 performance numbers in native/occt/pin.json are Open Cascade claims; Lamynus has not benchmarked 7.x against 8.0.1."
       ],
       "role": "project kernel pin (M00-L2-02 gate probe + accuracy rebuild)",
       "pin_file": "native/occt/pin.json",
@@ -249,7 +249,7 @@
   ],
   "ui_assets": [
     {
-      "mode": "existing_authored_om9_svg",
+      "mode": "existing_authored_lamynus_svg",
       "count": 58,
       "renderer": {
         "crate": "resvg",
@@ -267,7 +267,7 @@
   "persistence": {
     "schema_version": 4,
     "owner": "safe Rust document owns ResourceIds and immutable Arc byte payloads; no native pointer stored",
-    "file_publication": "om9-native-owner safe VerifiedFile API; isolated Windows FFI holds and hashes the same handle used for atomic rename",
+    "file_publication": "lamynus-native-owner safe VerifiedFile API; isolated Windows FFI holds and hashes the same handle used for atomic rename",
     "scope": "Immutable bytes, source/namespace/baseline/tombstone ledger and original/resolved per-definition contexts; schema4 adds explicit preset identity/independent Hidden. Explicit schema1/2/3 migrations preserve old IDs/payloads and do not infer preset slots from names. Exact-subset native import has separate scoped evidence.",
     "receipt": "docs/validation/2026-10-14-owned-layer-state.json",
     "historical_resource_receipt": "docs/validation/2026-10-13-standalone-resources.json",

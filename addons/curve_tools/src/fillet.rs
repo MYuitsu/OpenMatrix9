@@ -9,11 +9,11 @@
 //!   distances are measured from the corner along each curve.
 //! - `Select curves to fillet corners`, `Radius <1>`: every corner of polylines rounded.
 use crate::{fmt_len, round_corners};
-use om9_addon_abi::session::{Event, Geo, Replacement, Reply, Vec3, dist};
-use om9_addon_geom::cmd::{Collected, Flow, Show};
-use om9_addon_geom::join::{self, Extension};
-use om9_addon_geom::blend::{arc_between, plane_normal, tangent_circle as solve};
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_abi::session::{Event, Geo, Replacement, Reply, Vec3, dist};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show};
+use lamynus_addon_geom::join::{self, Extension};
+use lamynus_addon_geom::blend::{arc_between, plane_normal, tangent_circle as solve};
+use lamynus_addon_geom::pick::CurveRef;
 
 /// Curves to replace (`Some`) or delete (`None`), by id.
 type Changes = Vec<(String, Option<Geo>)>;

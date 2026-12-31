@@ -11,7 +11,7 @@ metadata, an executed standalone-foundation decision pinned at a different revis
 
 This recorder does NOT promote anything to PASS and does not touch the canonical L2/L3/L4
 requirement definitions. It writes one blocked-status evidence record per L4, in the schema the
-M00 package itself declares (`om9.m00.evidence.v013`, see the M00 `L1.json`
+M00 package itself declares (`lamynus.m00.evidence.v013`, see the M00 `L1.json`
 `technical_reference_material.execution_evidence_schema`), plus a digest manifest and a summary.
 
 Status vocabulary is the M00 one: NOT_RUN, PASS, FAIL, BLOCKED_SOURCE, BLOCKED_DEPENDENCY,
@@ -56,7 +56,7 @@ ARTIFACTS = [
     "docs/superpowers/specs/2026-10-13-standalone-foundation-design.md",
     "docs/validation/2026-10-13-standalone-foundation-progress.md",
     "docs/core-requirements.json",
-    "OM9_Milestones/M00 - Feasibility, Legal/L1.json",
+    "Lamynus_Milestones/M00 - Feasibility, Legal/L1.json",
     LOG_REL,
     "implementation/evidence/M00/G00-01/source-provenance.json",
     "implementation/evidence/M00/G00-01/source-checkout.log",
@@ -71,10 +71,10 @@ ARTIFACTS = [
 # audit-session.log. They re-check the gate's prerequisites rather than the gate's own test steps,
 # because no L4 could reach its own test step.
 AUDIT_COMMANDS = [
-    ("git -C QymCAD rev-parse HEAD", 0, "returns the OpenMatrix9 HEAD, not the pinned QymCAD revision"),
-    ("git -C QymCAD rev-parse --show-toplevel", 0, "resolves to H:/OpenMatrix9; no independent checkout"),
+    ("git -C QymCAD rev-parse HEAD", 0, "returns the Lamynus HEAD, not the pinned QymCAD revision"),
+    ("git -C QymCAD rev-parse --show-toplevel", 0, "resolves to .; no independent checkout"),
     ("Test-Path QymCAD/.git", 0, "False - vendored tree carries no VCS metadata"),
-    ("git -C H:/OpenMatrix9 ls-files QymCAD | Measure-Object", 0, "0 tracked files - copy sits outside the OM9 index"),
+    ("git -C . ls-files QymCAD | Measure-Object", 0, "0 tracked files - copy sits outside the Lamynus index"),
     ("Test-Path vendor-research", 0, "False - the l4.json commands_preview path does not exist"),
     ("Test-Path tools/validate_m00_v013.py, tools/next_m00_task.py, tools/validate_m00_execution.py", 0, "all False - the M00 execution protocol tooling is absent"),
     ("(Get-ChildItem QymCAD/crates -Directory).Count", 0, "19 crates, matching the planned workspace shape"),
@@ -398,7 +398,7 @@ def main() -> int:
     (EVIDENCE / "artifact-sha256.json").write_text(
         json.dumps(
             {
-                "schema": "om9.m00.l2_01.artifact_digests.v1",
+                "schema": "lamynus.m00.l2_01.artifact_digests.v1",
                 "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "planned_pin": PIN,
                 "executed_pin_found_in_repo": EXECUTED_PIN,
@@ -435,7 +435,7 @@ def main() -> int:
         "Tổng hợp: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())),
         "",
         "Baseline đã chốt (phương án b) và lan truyền xong:",
-        f"  - pin hiện hành (M00 + OM9_Milestones + standalone) : {PIN}   (trên main)",
+        f"  - pin hiện hành (M00 + Lamynus_Milestones + standalone) : {PIN}   (trên main)",
         f"  - pin cũ, đã nghỉ                                    : {FORMER_PIN} (PR head refs/pull/238/head)",
         f"  - revision tham chiếu của công việc 2026-10-13        : {EXECUTED_PIN} (PR head refs/pull/207/head)",
         f"  - main tip lúc audit                                 : {MAIN_TIP_AT_AUDIT}",
@@ -443,7 +443,7 @@ def main() -> int:
         f"  - re-pin                                             : 3015 file, 19642 tham chiếu SHA, 1096 blob_sha, 4 blob_sha sai được sửa; 0 SHA cũ còn lại",
         "",
         "Việc còn lại của con người: ký review cho các bản ghi đã thực thi (01-01-01/02/04),",
-        "quyết định commit OM9_Milestones vào git, chốt con số canonical 95/772, và xếp lịch review license.",
+        "quyết định commit Lamynus_Milestones vào git, chốt con số canonical 95/772, và xếp lịch review license.",
         "",
         "Chi tiết: `audit-session.log`, `source-checkout.log`, " + REPIN_RECEIPT,
         "",

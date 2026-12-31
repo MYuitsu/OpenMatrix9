@@ -148,23 +148,23 @@ fn global<T: Default>(f: impl FnOnce(&mut Registry) -> T) -> T {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_object_document_open() -> u64 {
+pub extern "C" fn lamynus_object_document_open() -> u64 {
     global(|r| r.document_open().unwrap_or(0))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_object_document_close(document: u64) {
+pub extern "C" fn lamynus_object_document_close(document: u64) {
     global(|r| r.document_close(document));
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_object_document_invalidate(document: u64) -> bool {
+pub extern "C" fn lamynus_object_document_invalidate(document: u64) -> bool {
     global(|r| r.document_invalidate(document))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_object_changed(document: u64, object: u64) -> bool {
+pub extern "C" fn lamynus_object_changed(document: u64, object: u64) -> bool {
     global(|r| r.changed(document, object))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_object_removed(document: u64, object: u64) {
+pub extern "C" fn lamynus_object_removed(document: u64, object: u64) {
     global(|r| r.removed(document, object));
 }
 
@@ -172,7 +172,7 @@ pub extern "C" fn om9_object_removed(document: u64, object: u64) {
 /// A nonnull `out` must be aligned, writable for one Stamp, and exclusively
 /// accessible for this call. It is never retained; failure leaves it unchanged.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_object_observe(document: u64, object: u64, out: *mut Stamp) -> bool {
+pub unsafe extern "C" fn lamynus_object_observe(document: u64, object: u64, out: *mut Stamp) -> bool {
     catch_unwind(AssertUnwindSafe(|| {
         if out.is_null() {
             return false;
@@ -193,7 +193,7 @@ pub unsafe extern "C" fn om9_object_observe(document: u64, object: u64, out: *mu
 /// A nonnull `stamp` must be aligned, initialized and readable for one Stamp,
 /// with no concurrent writes during this call. The pointer is never retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_object_validate(stamp: *const Stamp) -> bool {
+pub unsafe extern "C" fn lamynus_object_validate(stamp: *const Stamp) -> bool {
     catch_unwind(AssertUnwindSafe(|| {
         if stamp.is_null() {
             return false;

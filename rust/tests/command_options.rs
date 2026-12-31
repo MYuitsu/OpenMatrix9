@@ -1,4 +1,4 @@
-use openmatrix9_rust::command_options::*;
+use lamynus_rust::command_options::*;
 use std::collections::BTreeMap;
 
 fn session() -> OptionSession {
@@ -291,7 +291,7 @@ fn active_child_is_rendered_and_malformed_child_graph_is_rejected() {
 }
 #[test]
 fn curve_provider_reports_actual_defaults_and_undo_not_schema_guesses() {
-    use openmatrix9_rust::{command_option_schemas::curve_state, curve::CurveSession};
+    use lamynus_rust::{command_option_schemas::curve_state, curve::CurveSession};
     let mut c = CurveSession::default();
     c.start("Circle").unwrap();
     assert_eq!(
@@ -360,7 +360,7 @@ fn builder_numeric_quantity_uses_declared_unit_while_cmd_uses_document_units() {
 }
 #[test]
 fn geometric_size_assignment_is_native_input_not_a_parameter_candidate() {
-    use openmatrix9_rust::command_option_schemas;
+    use lamynus_rust::command_option_schemas;
     let (schema, values) = command_option_schemas::schema(5).unwrap();
     let mut s = OptionSession::new(schema, values, OptionContext::new(85, 1.)).unwrap();
     assert!(

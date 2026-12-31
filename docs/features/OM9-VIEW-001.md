@@ -25,7 +25,7 @@ Each session starts with `Vertical=No`, `SelfIllumination=Yes` and `Autoname=Yes
 
 ### Output
 
-Creation produces one document-owned `Image::ImagePlane` with image file, X/Y sizes and centered Placement. It is a textured reference object, not traced geometry or a Part BRep. The same creation transaction stores `OM9CoordinateReport` and `OM9UnitContext`. Native placement and size properties remain editable after creation. Separate-process reload after removal of the external fixture verifies actual native image storage; it does not establish an EmbedBitmap Yes/No control.
+Creation produces one document-owned `Image::ImagePlane` with image file, X/Y sizes and centered Placement. It is a textured reference object, not traced geometry or a Part BRep. The same creation transaction stores `LamynusCoordinateReport` and `LamynusUnitContext`. Native placement and size properties remain editable after creation. Separate-process reload after removal of the external fixture verifies actual native image storage; it does not establish an EmbedBitmap Yes/No control.
 
 ### Preview / commit / cancel
 

@@ -13,7 +13,7 @@
 //!   and reported as an observation, not as a promise.
 //!
 //! It prints one JSON object so the log is the evidence. Feasibility only: no product code runs here.
-use om9_occt_rust_proof::{
+use lamynus_occt_rust_proof::{
     KernelError, box_volume, create_destroy, drilled_volume, handle_refcount, version,
     working_set_bytes,
 };

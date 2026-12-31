@@ -4,7 +4,7 @@ import re
 
 def generate(root):
     names={}
-    for path in sorted((root/'ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs').glob('*/*.md')):
+    for path in sorted((root/'ref/matrix9/Lamynus_Codex_Spec_v1/specs').glob('*/*.md')):
         text=path.read_text(encoding='utf-8-sig')
         if not text.startswith('---'):continue
         front=text.split('---',2)[1]

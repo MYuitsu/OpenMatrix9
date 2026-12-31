@@ -5,7 +5,7 @@
 #include <Mod/Part/App/TopoShape.h>
 #include <QJsonObject>
 #include <string>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // GUI-thread native capture. Independent JSON/stamps retain no host pointer.
 struct SurfaceEvidence {
     std::vector<SurfaceInput> inputs;

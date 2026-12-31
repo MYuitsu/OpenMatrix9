@@ -6,7 +6,7 @@ Boolean giữa đúng hai khối, chọn kiểu trên dòng lệnh, xem trước
 - **Vị trí:** menu Solid, ô số 4
 - **Icon:** `Resources/icons/solid-minimal/SolidBooleanTwoObjects.svg`
 - **Gọi bằng dòng lệnh:** `SolidBooleanTwoObjects`, `BooleanTwoObjects`
-- **Cách chạy:** lệnh có sẵn của OM9 (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
+- **Cách chạy:** lệnh có sẵn của Lamynus (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
 
 ## Cách dùng
 

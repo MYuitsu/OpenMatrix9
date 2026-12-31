@@ -6,7 +6,7 @@ only recompute affected features and cache unchanged outputs.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: CacheEntry, RecomputeCache::{is_valid, record, invalidate, plan}, output_hash (SHA-256 over canonical geometry)`
+- `crates/lamynus-core/src/associative.rs: CacheEntry, RecomputeCache::{is_valid, record, invalidate, plan}, output_hash (SHA-256 over canonical geometry)`
 
 ## Positive oracle
 
@@ -18,7 +18,7 @@ only recompute affected features and cache unchanged outputs.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `only_the_affected_chain_recomputes_and_independent_cache_entries_are_untouched`
 - `a_cache_entry_with_an_outdated_input_stamp_is_a_miss_even_when_the_graph_is_clean`

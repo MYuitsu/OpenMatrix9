@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtWidgets, QtTest, QtGui
 from pivy import coin
 sys.path.insert(0,str(Path(__file__).parent));from gumball_capture import capture_view
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'feature_ids': ['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def settle():
     QtWidgets.QApplication.processEvents()
@@ -16,28 +16,28 @@ def check(name, value):
     report['checks'].append({'name': name, 'passed': bool(value)})
     if not value: raise AssertionError(name)
 def overlay(view):
-    s=coin.SoSearchAction();s.setSearchingAll(True);s.setName('OM9GumballOverlay')
+    s=coin.SoSearchAction();s.setSearchingAll(True);s.setName('LamynusGumballOverlay')
     s.apply(view.getSceneGraph());return s.getPath() is not None
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballFourView');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(12,8,6)
         doc.recompute();settle()
         window=Gui.getMainWindow();window.resize(1600,1050);settle()
         area=window.findChild(QtWidgets.QMdiArea)
-        subs={int(s.widget().property('om9ViewSlot')):s for s in area.subWindowList()
-              if s.widget().property('om9ViewSlot') is not None
-              and s.widget().property('om9DocumentName')==doc.Name}
+        subs={int(s.widget().property('lamynusViewSlot')):s for s in area.subWindowList()
+              if s.widget().property('lamynusViewSlot') is not None
+              and s.widget().property('lamynusDocumentName')==doc.Name}
         check('four native views exist',sorted(subs)==[0,1,2,3])
         views={};ports={}
         for slot,sub in sorted(subs.items()):
             area.setActiveSubWindow(sub);settle()
             views[slot]=Gui.activeDocument().activeView();views[slot].fitAll()
-        console=window.findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        console=window.findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         def command(text):
             console.setFocus();QtTest.QTest.keyClicks(console,text)
             QtTest.QTest.keyClick(console,QtCore.Qt.Key_Return);settle()
@@ -47,7 +47,7 @@ def run():
         check('On attaches all four overlays without visiting them',all(overlay(v) for v in views.values()))
         for slot,sub in sorted(subs.items()):
             ports[slot]=next(w for w in sub.widget().findChildren(QtWidgets.QWidget)
-                             if w.property('om9GumballViewport'))
+                             if w.property('lamynusGumballViewport'))
         initial=native.gumballState()['frame']
         targets={}
         sets={0:{0,1,3,6,9,10,11,13},2:{1,2,4,6,7,11,12,13},3:{0,2,5,6,8,10,12,13}}
@@ -65,7 +65,7 @@ def run():
             area.setActiveSubWindow(subs[(slot+1)%4]);settle()
             QtTest.QTest.mouseClick(ports[slot],QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,QtCore.QPoint(row['x'],row['y']))
             settle()
-            fields=[f for f in window.findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if f.isVisible()]
+            fields=[f for f in window.findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if f.isVisible()]
             check('inactive view first click owns exactly one editor %d'%slot,len(fields)==1 and ports[slot].isAncestorOf(fields[0]))
             fields[0].setText('2 mm');QtTest.QTest.keyClick(fields[0],QtCore.Qt.Key_Return);settle()
             axis=box.Shape.BoundBox.YMin if slot==2 else box.Shape.BoundBox.XMin
@@ -76,7 +76,7 @@ def run():
             area.setActiveSubWindow(subs[slot]);settle();native.gumballState()
             row=next(r for r in native.gumballHandles() if r['name']==name)
             QtTest.QTest.mouseClick(ports[slot],QtCore.Qt.LeftButton,modifier,QtCore.QPoint(row['x'],row['y']));settle()
-            field=next(f for f in window.findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if f.isVisible())
+            field=next(f for f in window.findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if f.isVisible())
             field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);settle()
         for slot in [0,1,2,3]:
             scale='ScaleY' if slot==2 else 'ScaleX'

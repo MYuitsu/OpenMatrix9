@@ -12,7 +12,7 @@
 #include <TopoDS.hxx>
 #include <TopoDS_Compound.hxx>
 #include <vector>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 static int direction(const TopoDS_Solid& solid,double tolerance){
     if(!BRepCheck_Analyzer(solid).IsValid())throw ExchangeError("Cannot classify invalid solid orientation");
     BRepClass3d_SolidClassifier classifier(solid);classifier.PerformInfinitePoint(tolerance);

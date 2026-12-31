@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-01-006-01",
   "l3_id": "OM9-L3-01-01-006",
   "l3_title": "Active Document Window State",
@@ -14,7 +14,7 @@
   "verified_clean": true,
   "verified_utc": "2026-10-16",
   "checkout_note": "As recorded for OM9-L3-01-01-004: the pinned revision is verified in vendor-research/QymCAD; QymCAD/ is not a git checkout here.",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -29,8 +29,8 @@
         "gui.rs:1598-1601 the viewport title is sent only when it changed, because a command every frame makes some window managers flicker"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "The title rule and the send-only-on-change rule are the same in OM9. QymCAD's dirty flag is a REBUILD flag (gui.rs:118, 816, 1001) — 'the geometry needs work', not 'the document differs from the file'. OM9 keeps the two apart.",
-      "om9_owner": "standalone/crates/om9-app/src/ui/files.rs::update_file_title + startup.rs::window_title"
+      "what_is_missing": "The title rule and the send-only-on-change rule are the same in Lamynus. QymCAD's dirty flag is a REBUILD flag (gui.rs:118, 816, 1001) — 'the geometry needs work', not 'the document differs from the file'. Lamynus keeps the two apart.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/ui/files.rs::update_file_title + startup.rs::window_title"
     },
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -40,8 +40,8 @@
         "gui.rs:838 Nav::Exit => { self.wait_bg(); self.disk.edits.allow_close = true; ctx.send_viewport_cmd(egui::ViewportCommand::Close) }"
       ],
       "decision": "ADD",
-      "what_is_missing": "QymCAD's exit path uses an allow_close flag: unsaved work is not put to the user as a decision. OM9 requires an explicit Save/Discard/Cancel answer before a close with unsaved changes (the negative oracle of this item).",
-      "om9_owner": "standalone/crates/om9-app/src/session/files.rs (FilePhase::Unsaved, UnsavedDecision, decide_unsaved, begin_window_close) + ui/files.rs (the modal)"
+      "what_is_missing": "QymCAD's exit path uses an allow_close flag: unsaved work is not put to the user as a decision. Lamynus requires an explicit Save/Discard/Cancel answer before a close with unsaved changes (the negative oracle of this item).",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session/files.rs (FilePhase::Unsaved, UnsavedDecision, decide_unsaved, begin_window_close) + ui/files.rs (the modal)"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -53,7 +53,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "The shell has no notion of an active document: no title, no file identity, no unsaved marker.",
-      "om9_owner": "standalone/crates/om9-app/src/session/files.rs + ui/files.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session/files.rs + ui/files.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -64,7 +64,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Tool and geometry state only; nothing about the active document or the window title.",
-      "om9_owner": "standalone/crates/om9-app/src/session/files.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session/files.rs"
     }
   ],
   "implemented_api_before_this_task": [
@@ -76,7 +76,7 @@
     "session/files.rs:271 pub fn accept_file_path(&mut self, token, path)",
     "session/files.rs:313 pub fn confirm_file_overwrite(&mut self, token, yes)",
     "session/files.rs:463 pub fn cancel_file_operation(&mut self, token)",
-    "ui/files.rs:451 pub(super) fn update_file_title — 'OpenMatrix9 — {file or document name}' plus ' *' while dirty, sent only when it changed"
+    "ui/files.rs:451 pub(super) fn update_file_title — 'Lamynus — {file or document name}' plus ' *' while dirty, sent only when it changed"
   ],
   "gap_found_by_this_task": [
     "See the evidence: the switch path, the title after a save, and the close decision were exercised end to end; the defects found are recorded in OM9-L4-01-01-006-03.target-test.log and the ledger."
@@ -85,6 +85,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-01-006/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-01-006/negative.json",
-    "standalone/crates/om9-app/tests/document_window_state.rs"
+    "standalone/crates/lamynus-app/tests/document_window_state.rs"
   ]
 }

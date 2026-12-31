@@ -4,7 +4,7 @@
 #include <QPointer>
 class QDockWidget;
 
-namespace OpenMatrix9Gui
+namespace LamynusGui
 {
 class MatrixSidebar;
 
@@ -29,4 +29,4 @@ private:
     QPointer<QDockWidget> sidebar;
 };
 
-} // namespace OpenMatrix9Gui
+} // namespace LamynusGui

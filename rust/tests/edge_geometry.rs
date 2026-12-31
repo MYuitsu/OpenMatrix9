@@ -1,6 +1,6 @@
-use openmatrix9_rust::edge_geometry::{Edge,Vertex,Geometry,Error,counts_allowed,tolerance_valid};
-use openmatrix9_rust::edge_geometry_ffi::{Input,om9_edge_geometry_json};
-use openmatrix9_rust::geometry_frame::IDENTITY;
+use lamynus_rust::edge_geometry::{Edge,Vertex,Geometry,Error,counts_allowed,tolerance_valid};
+use lamynus_rust::edge_geometry_ffi::{Input,lamynus_edge_geometry_json};
+use lamynus_rust::geometry_frame::IDENTITY;
 fn vertices()->[Vertex;2]{[Vertex{vertex_id:1,point:[1.,2.,3.],tolerance:1e-7,location:IDENTITY},Vertex{vertex_id:2,point:[4.,5.,6.],tolerance:0.,location:IDENTITY}]}
 fn edge()->Edge{Edge{edge_id:1,start_vertex:1,end_vertex:2,domain:[2.,5.],tolerance:1e-7,curve_present:1,degenerate:0,same_parameter:1,same_range:0,location:IDENTITY}}
 #[test]
@@ -35,7 +35,7 @@ fn malformed_edge_vertex_identity_values_flags_and_frames_reject(){
 fn edge_geometry_abi_copies_atomic_json_and_guards_live_buffers(){
  assert_eq!(std::mem::size_of::<Edge>(),192);assert_eq!(std::mem::size_of::<Vertex>(),168);assert_eq!(std::mem::size_of::<Input>(),32);
  let es=[edge()];let vs=vertices();let input=Input{edges:es.as_ptr(),edge_count:1,vertices:vs.as_ptr(),vertex_count:2};
- let call=|i,out,cap|unsafe{om9_edge_geometry_json(i,out,cap)};
+ let call=|i,out,cap|unsafe{lamynus_edge_geometry_json(i,out,cap)};
  let q=call(input,std::ptr::null_mut(),0);assert_eq!(q.status,0);
  let mut out=vec![0x5a;q.needed+1];assert_eq!(call(input,out.as_mut_ptr(),q.needed).status,0);assert_eq!(out[q.needed],0x5a);let saved=out.clone();
  assert_eq!(call(input,out.as_mut_ptr(),q.needed-1).status,1001);assert_eq!(out,saved);
@@ -49,6 +49,6 @@ fn count_valid_but_oversized_json_leaves_ffi_output_untouched(){
  let mut location=IDENTITY;location[3]=1e149;location[7]=1e149;location[11]=1e149;
  let es:Vec<_>=(1..=16000).map(|id|Edge{edge_id:id,tolerance:1e149,location,..edge()}).collect();let vs=vertices();assert!(counts_allowed(es.len(),vs.len()));
  let mut out=[0x5a;64];let before=out;
- let q=unsafe{om9_edge_geometry_json(Input{edges:es.as_ptr(),edge_count:es.len(),vertices:vs.as_ptr(),vertex_count:vs.len()},out.as_mut_ptr(),out.len())};
+ let q=unsafe{lamynus_edge_geometry_json(Input{edges:es.as_ptr(),edge_count:es.len(),vertices:vs.as_ptr(),vertex_count:vs.len()},out.as_mut_ptr(),out.len())};
  assert_eq!(q.status,1000);assert_eq!(q.needed,0);assert_eq!(out,before);
 }

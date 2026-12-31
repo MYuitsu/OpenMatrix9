@@ -5,24 +5,24 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 from pivy import coin
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballViewLifetime');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(12,8,6);doc.recompute()
         ui=GumballUI(native);window=Gui.getMainWindow();window.resize(1600,1050);ui.settle()
         area=window.findChild(QtWidgets.QMdiArea)
-        subs={int(s.widget().property('om9ViewSlot')):s for s in area.subWindowList() if s.widget().property('om9ViewSlot') is not None and s.widget().property('om9DocumentName')==doc.Name}
+        subs={int(s.widget().property('lamynusViewSlot')):s for s in area.subWindowList() if s.widget().property('lamynusViewSlot') is not None and s.widget().property('lamynusDocumentName')==doc.Name}
         area.setActiveSubWindow(subs[0]);ui.select(box);ui.command('Gumball On');ui.command('GumballAlignment World')
         view=Gui.activeDocument().activeView();camera=view.getCameraNode();height=camera.height.getValue();frame=native.gumballState()['frame']
         search=coin.SoSearchAction();search.setType(coin.SoDrawStyle.getClassTypeId());search.setInterest(coin.SoSearchAction.ALL);search.setSearchingAll(True)
-        root_search=coin.SoSearchAction();root_search.setName('OM9GumballOverlay');root_search.setSearchingAll(True);root_search.apply(view.getSceneGraph());search.apply(root_search.getPath().getTail())
+        root_search=coin.SoSearchAction();root_search.setName('LamynusGumballOverlay');root_search.setSearchingAll(True);root_search.apply(view.getSceneGraph());search.apply(root_search.getPath().getTail())
         widths=[p.getTail().lineWidth.getValue() for p in search.getPaths()]
         check('native stroke widths preserve configured logical pixels',widths and all(abs(w-1.5*ui.viewport.devicePixelRatioF())<1e-6 for w in widths))
         for factor in [.5,1.,2.]:

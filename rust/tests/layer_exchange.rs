@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{layer_exchange::*, layer_state::*};
+use lamynus_rust::{layer_exchange::*, layer_state::*};
 
 #[test]
 fn selected_transfer_keeps_empty_palette_source_wins_and_existing_object_state() {
@@ -67,7 +67,7 @@ fn session_includes_hidden_locked_geometry_and_preserves_by_object_color() {
         .iter()
         .find(|l| Some(&l.source_id) == p.after.active_layer.as_ref())
         .unwrap();
-    assert_eq!(active.name, "OM9 Transfer Work");
+    assert_eq!(active.name, "Lamynus Transfer Work");
 }
 #[test]
 fn palette_only_transfer_is_valid_and_active_layer_fallback_never_unlocks_source() {
@@ -79,7 +79,7 @@ fn palette_only_transfer_is_valid_and_active_layer_fallback_never_unlocks_source
     }
     source
         .layers
-        .push(layer("taken", None, &["OM9 Transfer Work"]));
+        .push(layer("taken", None, &["Lamynus Transfer Work"]));
     source.layers.last_mut().unwrap().locked = true;
     let p = plan_receive(
         &source,
@@ -96,7 +96,7 @@ fn palette_only_transfer_is_valid_and_active_layer_fallback_never_unlocks_source
         .iter()
         .find(|l| Some(&l.source_id) == p.after.active_layer.as_ref())
         .unwrap();
-    assert_eq!(active.name, "OM9 Transfer Work 2");
+    assert_eq!(active.name, "Lamynus Transfer Work 2");
     assert_eq!(active.rgb, [180, 180, 180]);
     assert!(!active.locked);
     assert!(active.visible);

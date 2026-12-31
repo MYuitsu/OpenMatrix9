@@ -10,11 +10,13 @@ Làm lại đường cong với ít điểm điều khiển nhất mà vẫn n�
 
 ## Cách dùng
 
-1. Chọn đường cần làm khớp lại rồi xác nhận.
-2. Gõ dung sai hoặc chọn `FittingTolerance` và nhập giá trị. Xác nhận theo lời nhắc.
+1. Chọn đường cần làm khớp lại rồi nhấp phải trong vùng vẽ để xác nhận lựa chọn.
+2. Chọn lớp đầu ra và quyết định có giữ đường gốc hay không.
+3. Nhập trực tiếp dung sai để áp dụng hoặc dùng `FittingTolerance=0.01` rồi nhấp phải để xác nhận. Nếu không có đường thử nào đạt dung sai tại các điểm đo, lệnh giữ nguyên bản vẽ.
 
 ## Tuỳ chọn (lệnh phụ)
 
-- DeleteInput=Yes.
+- DeleteInput=Yes thay đường gốc. No giữ cả hai.
+- OutputLayer=Input dùng lớp của đường gốc. Current dùng lớp hiện hành.
 - Degree=3.
 - FittingTolerance=0.001.

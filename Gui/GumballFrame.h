@@ -3,7 +3,7 @@
 #include <array>
 #include <QString>
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct GumballInputs;
 struct GumballFrameObservations {std::array<double,12> frame{};QString unresolved;};
 GumballFrameObservations captureGumballFrame(const GumballInputs&,Gui::View3DInventor*,unsigned alignment);

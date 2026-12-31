@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""validate_l4.py - validator for OM9 M03 L4 planning artifacts (spec-only task).
+"""validate_l4.py - validator for Lamynus M03 L4 planning artifacts (spec-only task).
 
 Python standard library only. It validates ADDED L4 files and writes nothing at all:
 it never creates, renames, rewrites or deletes any file (--print-digests prints to stdout).
@@ -37,8 +37,8 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 # --------------------------------------------------------------------------------------
 
 MAX_PATH_EXCLUSIVE = 240  # every added path must be shorter than this
-CANONICAL_ROOT = r"H:\OpenMatrix9\OM9_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange"
-SCHEMA_VERSION = "om9.l4.v1"
+CANONICAL_ROOT = r"H:\Lamynus\Lamynus_Milestones\M03 - Curve, Surface, Solid and 3DM Exchange"
+SCHEMA_VERSION = "lamynus.l4.v1"
 MILESTONE = "M03"
 MAX_SHORT_NAME = 27  # "L4-NNN - " (9 chars) + 27 = 36 chars max folder name
 MAX_IMPL_LOC = 250
@@ -585,7 +585,7 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
             if not (isinstance(l2e, str) and L2_RE.match(l2e)):
                 rep.fail("schema", w, "l2_id must match OM9-L2-<LL>-<NN>")
             elif ctx.known_l2 is not None and l2e not in ctx.known_l2:
-                rep.fail("links", w, f"l2_id {l2e} not found in OM9_Milestones")
+                rep.fail("links", w, f"l2_id {l2e} not found in Lamynus_Milestones")
             if not nonempty_str(e.get("contract")):
                 rep.fail("schema", w, "contract must be a non-empty string")
             if e.get("status") not in STATUS:
@@ -651,8 +651,8 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
                 if p is None:
                     rep.fail("schema", w, "path must be repo-relative with '/' separators and no '..'")
                     continue
-                if p.startswith("QymCAD/") or p.startswith("OM9_Milestones/"):
-                    rep.fail("links", w, "files must live in OM9 code trees; never under QymCAD/ or OM9_Milestones/")
+                if p.startswith("QymCAD/") or p.startswith("Lamynus_Milestones/"):
+                    rep.fail("links", w, "files must live in Lamynus code trees; never under QymCAD/ or Lamynus_Milestones/")
                 if f.get("language") not in FILE_LANGS:
                     rep.fail("schema", w, f"language must be one of {sorted(FILE_LANGS)}")
                 else:
@@ -711,7 +711,7 @@ def check_doc(doc: Any, folder: Path, ctx: Ctx, label: str) -> None:
             if not nonempty_str(s.get("code")) or len(s["code"].strip()) < 12:
                 rep.fail("schema", w, "code must contain the exact signature text")
             elif re.search(r"\bqymcad[_-][a-z]", s["code"], re.I):
-                rep.fail("links", w, "OM9 code must not depend on QymCAD crates")
+                rep.fail("links", w, "Lamynus code must not depend on QymCAD crates")
         ds = _req(api, "data_structures", list, label, ctx)
         for i, d in enumerate(ds or []):
             w = f"{label} api.data_structures[{i}]"
@@ -919,7 +919,7 @@ def _check_interaction(inter: Dict[str, Any], label: str, ctx: Ctx) -> None:
     _exact_keys(inter, ["feature_id", "command", "entry_points", "prompts", "defaults", "keys", "preview", "source_note"], [], w, ctx, "interaction")
     fid = inter.get("feature_id")
     if not (isinstance(fid, str) and FEATURE_RE.match(fid)):
-        rep.fail("interaction", w, "feature_id must look like OM9-SOLID-012 (see standalone/crates/om9-app/assets/features.json)")
+        rep.fail("interaction", w, "feature_id must look like OM9-SOLID-012 (see standalone/crates/lamynus-app/assets/features.json)")
     for k in ("command", "source_note"):
         if not nonempty_str(inter.get(k)):
             rep.fail("interaction", w, f"'{k}' must be a non-empty string")
@@ -1061,8 +1061,8 @@ def _check_tests(tests: Dict[str, Any], doc: Dict[str, Any], declared: Dict[str,
 def _check_refs(refs: Dict[str, Any], doc: Dict[str, Any], folder: Path, label: str, ctx: Ctx) -> None:
     rep = ctx.rep
     w = f"{label} references"
-    _exact_keys(refs, ["text", "images", "qymcad", "legacy_om9", "behavior_notes", "no_reference_reason"], [], w, ctx, "references")
-    for k in ("text", "images", "qymcad", "legacy_om9", "behavior_notes"):
+    _exact_keys(refs, ["text", "images", "qymcad", "legacy_lamynus", "behavior_notes", "no_reference_reason"], [], w, ctx, "references")
+    for k in ("text", "images", "qymcad", "legacy_lamynus", "behavior_notes"):
         if not isinstance(refs.get(k), list) or not all(nonempty_str(x) for x in refs.get(k, [])):
             rep.fail("links", w, f"'{k}' must be a list of non-empty strings (may be empty)")
     nrr = refs.get("no_reference_reason")
@@ -1094,13 +1094,13 @@ def _check_refs(refs: Dict[str, Any], doc: Dict[str, Any], folder: Path, label: 
                 rep.fail("links", w, f"{key} path '{p}' must start with {prefix} (repo-relative, '/' separators)")
             elif not (ctx.repo_root / p).is_file():
                 rep.fail("links", w, f"{key} file not found: {p}")
-    for p in refs.get("legacy_om9", []) if isinstance(refs.get("legacy_om9"), list) else []:
+    for p in refs.get("legacy_lamynus", []) if isinstance(refs.get("legacy_lamynus"), list) else []:
         if not isinstance(p, str):
             continue
-        if _norm_repo_path(p) is None or p.startswith(("QymCAD/", "OM9_Milestones/")):
-            rep.fail("links", w, f"legacy_om9 path '{p}' must be a repo-relative OM9 code path")
+        if _norm_repo_path(p) is None or p.startswith(("QymCAD/", "Lamynus_Milestones/")):
+            rep.fail("links", w, f"legacy_lamynus path '{p}' must be a repo-relative Lamynus code path")
         elif not (ctx.repo_root / p).is_file():
-            rep.fail("links", w, f"legacy_om9 file not found: {p}")
+            rep.fail("links", w, f"legacy_lamynus file not found: {p}")
     has_ref = bool(refs.get("text")) or bool(refs.get("images"))
     if not has_ref and not nonempty_str(nrr):
         rep.fail("links", w, "no reference text/images: give references.no_reference_reason")
@@ -1249,7 +1249,7 @@ def global_l2_ids(root: Path, tree: Tree) -> Optional[Set[str]]:
     ms_root = root.parent
     sibs = [p for p in ms_root.iterdir() if p.is_dir() and re.match(r"^M\d\d ", p.name)] if ms_root.is_dir() else []
     if len(sibs) < 2:
-        return None  # not inside OM9_Milestones: cannot verify cross-milestone L2 ids
+        return None  # not inside Lamynus_Milestones: cannot verify cross-milestone L2 ids
     for m in sibs:
         for l2 in m.iterdir():
             if l2.is_dir() and l2.name.startswith("L2-") and (l2 / "L2.json").is_file():
@@ -1358,7 +1358,7 @@ def resolve_l2(root: Path, arg: str) -> Optional[Path]:
 
 def print_report(rep: Report, args: argparse.Namespace, summary: Dict[str, Any]) -> None:
     out = sys.stdout
-    out.write("\n=== OM9 M03 L4 validation ===\n")
+    out.write("\n=== Lamynus M03 L4 validation ===\n")
     for k, v in summary.items():
         out.write(f"{k}: {v}\n")
     out.write("\nCheck                 checked  failed\n")
@@ -1383,11 +1383,11 @@ def print_report(rep: Report, args: argparse.Namespace, summary: Dict[str, Any])
 def main(argv: Optional[List[str]] = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="Validate OM9 M03 L4 planning artifacts (spec only).")
+    ap = argparse.ArgumentParser(description="Validate Lamynus M03 L4 planning artifacts (spec only).")
     ap.add_argument("root", help="M03 root folder ('M03 - Curve, Surface, Solid and 3DM Exchange')")
     ap.add_argument("l2", nargs="?", help="optional single L2 folder (path, or name prefix such as L2-01-09)")
     ap.add_argument("--l2", dest="l2_opt", help="same as the positional L2 argument")
-    ap.add_argument("--repo-root", help="OpenMatrix9 repo root (default: two levels above ROOT)")
+    ap.add_argument("--repo-root", help="Lamynus repo root (default: two levels above ROOT)")
     ap.add_argument("--conventions", help="CONVENTIONS.md used for the tolerance glossary (default: next to this script)")
     ap.add_argument("--check-examples", metavar="CONVENTIONS_MD", help="validate the l4-example blocks of a conventions file")
     ap.add_argument("--expected-digests", metavar="FILE", help="JSON with pre-existing-file digests (override of the embedded ones)")
@@ -1433,7 +1433,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         rep.warn(f"tolerance glossary not found in {conv}: tolerance consistency not checked")
     known_l2 = global_l2_ids(root, tree)
     if known_l2 is None:
-        rep.warn("ROOT is not inside OM9_Milestones: cross-milestone L2 ids were not verified")
+        rep.warn("ROOT is not inside Lamynus_Milestones: cross-milestone L2 ids were not verified")
 
     # ---------------- examples mode ----------------
     if args.check_examples:

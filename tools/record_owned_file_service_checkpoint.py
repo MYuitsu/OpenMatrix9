@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 RECEIPT = "docs/validation/2026-10-14-owned-file-service.json"
 REPORT = "docs/validation/2026-10-14-owned-file-service.md"
 MARKER = "## Owned File lifecycle service — 2026-10-14"
@@ -41,7 +41,7 @@ def main():
             assert digest(ROOT / image["path"]) == image["sha256"]
     baseline = json.loads((PACKAGE / "SOURCE_READ_AUDIT.json").read_text(encoding="utf-8"))
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and digest(path) == row["sha256"]
     passed, focused, ignored = receipt["workspace_passed"], receipt["focused_tests"], receipt["workspace_ignored"]
     report = f"""# Owned File lifecycle service — 2026-10-14
@@ -75,7 +75,7 @@ Undo/Redo back to saved content becomes clean again, and a different equal-
 revision branch remains dirty. Missing replay modules remain diagnostics and
 produce a dirty unresolved restore rather than a false clean/pass.
 
-First Save requests a native `.om9` path; known-path Save writes its active path.
+First Save requests a native `.lamynus` path; known-path Save writes its active path.
 Save As requires selection and explicit overwrite confirmation. Paths are owned,
 absolute and bounded to32,768 encoded bytes. Unsupported suffixes, missing parent,
 corrupt/missing input, readonly destinations and budget failures preserve model,
@@ -116,7 +116,7 @@ Measured: **{passed} workspace tests / {ignored} ignored SDK tests**;
 **{focused} focused checks are a workspace subset**. Seventeen File controller
 tests, one held-startup test and one File cold fixture are included. The cold
 fixture uses actual controller Save/New/Open/SaveAs, then two bounded independent
-OM9 CLI children compare geometry/attributes/Layers and confirm the original file
+Lamynus CLI children compare geometry/attributes/Layers and confirm the original file
 bytes survive Save As. Together with the earlier cold fixtures, seven children
 exit cleanly. Format, warning-strict all-target Clippy and release build passed.
 
@@ -141,7 +141,7 @@ publication evidence. No feature/catalog implementation status is promoted.
     (ROOT / REPORT).write_text(report, encoding="utf-8")
     meta = {"scope": "owned_file_lifecycle_controller_io_only", "receipt": "../" + RECEIPT,
             "report": "../" + REPORT, "workspace_tests": passed, "workspace_ignored_sdk": ignored,
-            "focused_subset": focused, "cold_om9_processes": receipt["cold_om9_processes"],
+            "focused_subset": focused, "cold_lamynus_processes": receipt["cold_lamynus_processes"],
             "new_file_cold_processes": 2, "file_controller_tests": 17, "file_ui_connected": False,
             "native_regression_checks": [10, 13, 6], "full_feature_acceptance": False}
     ledger_path = PACKAGE / "MIGRATION_LEDGER.json"
@@ -154,14 +154,14 @@ publication evidence. No feature/catalog implementation status is promoted.
         data = json.loads(path.read_text(encoding="utf-8"))
         for fid in IDS:
             feature = next(row for row in data if row["id"] == fid) if isinstance(data, list) else data[fid]
-            assert feature["implementation_status"] == "not_implemented_on_standalone_om9"
+            assert feature["implementation_status"] == "not_implemented_on_standalone_lamynus"
             feature["standalone_file_service_evidence"] = meta
             if name == "FEATURES.json":
                 specs.append(feature["spec_path"])
         write(path, data)
         if name == "FEATURES.json":
             (PACKAGE / "FEATURES.yaml").write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
-    note = MARKER + f"\n\n[Controller/I/O evidence](../../../{REPORT}): {passed} workspace tests/{focused} focused subset;17 File service checks and two new bounded cold OM9 children. "
+    note = MARKER + f"\n\n[Controller/I/O evidence](../../../{REPORT}): {passed} workspace tests/{focused} focused subset;17 File service checks and two new bounded cold Lamynus children. "
     note += "New/Open/Save/SaveAs ownership, dirty fingerprints, per-response tokens and atomic archive I/O are implemented as Task1 prerequisites. File menu/CMD/native chooser remain disabled/unaccepted; .3dm and full view/material persistence remain required. Existing native Layers/viewport regressions are separate from File UI evidence. Full feature/M01–M12 gates and catalog statuses remain open."
     for path in [*(PACKAGE / name for name in specs),
                  PACKAGE / "specs/00-rhino-core/00-qymcad-foundation-migration.md",
@@ -171,14 +171,14 @@ publication evidence. No feature/catalog implementation status is promoted.
     for path in [PACKAGE / "IMPLEMENTATION_STATUS.md", PACKAGE / "README.md"]:
         append_once(path, note.replace("../../../" + REPORT, "../" + REPORT))
     append_once(ROOT / "README.en.md", note.replace("../../../" + REPORT, REPORT))
-    append_once(ROOT / "README.md", MARKER + f"\n\nĐã thêm [service vòng đời File]({REPORT}): {passed} test workspace;17 ca controller và hai tiến trình OM9 mở lạnh mới. "
+    append_once(ROOT / "README.md", MARKER + f"\n\nĐã thêm [service vòng đời File]({REPORT}): {passed} test workspace;17 ca controller và hai tiến trình Lamynus mở lạnh mới. "
                 "New/Open/Save/Save As có dirty, Save/Discard/Cancel, token từng phản hồi và atomic I/O. Menu/CMD/hộp chọn tệp File chưa bật; .3dm, persistence view/material và nghiệm thu toàn bộ File/RCORE còn tiếp tục. Ba replay native hiện có là hồi quy Layers/viewport, không phải nghiệm thu File UI.")
-    progress = ROOT / "docs/openmatrix9-progress.json"
+    progress = ROOT / "docs/lamynus-progress.json"
     data = json.loads(progress.read_text(encoding="utf-8"))
     data["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     item = next(row for row in data["items"] if row.get("key") == "rcore00-standalone-foundation")
     for path in [RECEIPT, REPORT, "docs/superpowers/plans/2026-10-14-owned-file-lifecycle.md",
-                 "crates/om9-app/src/file_lifecycle.rs", "crates/om9-app/src/session/files.rs"]:
+                 "crates/lamynus-app/src/file_lifecycle.rs", "crates/lamynus-app/src/session/files.rs"]:
         if path not in item["outputs"]:
             item["outputs"].append(path)
     prefix = "Owned File lifecycle service;"
@@ -203,7 +203,7 @@ publication evidence. No feature/catalog implementation status is promoted.
             manifest.append({"path": path.relative_to(PACKAGE).as_posix(), "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()})
     write(PACKAGE / "MANIFEST.json", manifest)
     print(json.dumps({"workspace": passed, "focused_subset": focused, "file_ui_connected": False,
-                      "cold_processes": receipt["cold_om9_processes"], "v1_unchanged": len(baseline["files"]),
+                      "cold_processes": receipt["cold_lamynus_processes"], "v1_unchanged": len(baseline["files"]),
                       "v2_manifest": len(manifest), "goal_complete": False}))
 
 

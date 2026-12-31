@@ -6,13 +6,13 @@ Never infers PASS from planned task metadata; state file must be explicit.
 
 Derived from the package helper; the only change is that the plan manifest and the
 task paths it prints resolve inside the merged milestone tree
-(``OM9_Milestones/M09 .../reference/m09-l4``) instead of a ``planning/M09`` root.
+(``Lamynus_Milestones/M09 .../reference/m09-l4``) instead of a ``planning/M09`` root.
 """
 from pathlib import Path
 import argparse, json, sys
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = (ROOT / "OM9_Milestones" / "M09 - Acceptance and Release Gates"
+REFERENCE = (ROOT / "Lamynus_Milestones" / "M09 - Acceptance and Release Gates"
              / "reference" / "m09-l4")
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--gate', choices=['G-MVP', 'G-FULL'], default='G-MVP')

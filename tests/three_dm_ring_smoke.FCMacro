@@ -3,8 +3,8 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 import os, json, traceback, hashlib, time
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
-fixture=os.environ.get('OM9_RING_FIXTURE','Oval-twist-ring-fixed.3dm')
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+fixture=os.environ.get('LAMYNUS_RING_FIXTURE','Oval-twist-ring-fixed.3dm')
 source=Path(__file__).parent/'fixtures/3dm'/fixture
 fixture_hashes={
     'Oval-twist-ring-fixed.3dm':'9f3ec02ddd0002e89b94ffc48dd64f3782b27be7bbb6d39ace4dc2b3d82f8e65',
@@ -19,14 +19,14 @@ def bounds(shape):
     box=shape.optimalBoundingBox(False,False)
     return [box.XMin,box.YMin,box.ZMin,box.XMax,box.YMax,box.ZMax]
 def metrics(objects):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     values=[]
     for i,o in enumerate(objects):
         if hasattr(o,'Shape'):
             staged=out/('measure-'+str(i)+'.brep');o.Shape.exportBrep(str(staged))
             measured=native.measure3dmBrep(str(staged))
-            values.append(dict(name=o.Label,layer=getattr(o,'OM9LayerPath',''),visible=o.ViewObject.Visibility,
-                 locked=getattr(o,'OM9Locked',False),color=list(o.ViewObject.ShapeColor[:3]),
+            values.append(dict(name=o.Label,layer=getattr(o,'LamynusLayerPath',''),visible=o.ViewObject.Visibility,
+                 locked=getattr(o,'LamynusLocked',False),color=list(o.ViewObject.ShapeColor[:3]),
                  valid=o.Shape.isValid(),faces=len(o.Shape.Faces),solids=len(o.Shape.Solids),
                  volume=measured['volume'],area=measured['area'],length=o.Shape.Length,
                  volume_error=measured['volume_error'],area_error=measured['area_error'],
@@ -37,7 +37,7 @@ def metrics(objects):
 def run():
     started=time.monotonic()
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm
         check('fixture bytes unchanged',hashlib.sha256(source.read_bytes()).hexdigest()==fixture_hashes[fixture])
         doc=App.newDocument('RingImport');doc.UndoMode=1

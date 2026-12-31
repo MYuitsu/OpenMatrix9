@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::prepared_result::assemble;
+use lamynus_rust::prepared_result::assemble;
 fn snapshot(kind:u32,output:bool)->String {
  let representation=match kind{2=>"solid",5=>"polycurve",6=>"curve",_=>panic!("fixture")};
  let attributes=if output{r#"{"schema_version":1,"availability":"not_applicable_constructed_output"}"#}else{r#"{"schema_version":1,"document_uid":"doc-uuid","object_name":"Source","native_type":"Part::Feature","label":"Owned source","label2":null,"view_provider_type":null,"visibility":true,"selectable":true,"shape_appearance":null,"coverage":{"other_app_properties":"uninspected","rhino_user_data":"uninspected"}}"#};

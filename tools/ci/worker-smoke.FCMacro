@@ -2,19 +2,19 @@ import os,json,traceback,subprocess
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(n,v):
     report['checks'].append({'name':n,'passed':bool(v)})
     if not v:raise AssertionError(n)
 def run():
     try:
-        import ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('StockWorker')
+        import ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('StockWorker')
         ring=doc.addObject('Part::Feature','Ring');ring.Shape=Part.makeTorus(10,1)
         curve=doc.addObject('Part::Feature','Curve');curve.Shape=Part.makeCircle(2);doc.recompute()
         source=out/'current.3dm';ThreeDm.export_file(str(source),[ring,curve],modeling=True)
         direct=out/'direct';direct.mkdir();expected=json.loads(native.prepareModeling3dm(str(source),str(direct),0))
-        worker=Path(native.__file__).parent/'OM9ThreeDmImportWorker.exe';stage=out/'worker';stage.mkdir()
+        worker=Path(native.__file__).parent/'LamynusThreeDmImportWorker.exe';stage=out/'worker';stage.mkdir()
         req=out/'request.json';res=out/'worker.json'
         ids=sorted({item['root_uuid'] for item in expected['items']})
         check('worker request uses two inspected source roots',len(ids)==2 and all(len(value)==36 for value in ids))

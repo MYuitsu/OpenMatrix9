@@ -5,7 +5,7 @@
 #include <utility>
 #include <set>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 std::string uuid(const ON_UUID& value) {
     if (ON_UuidIsNil(value)) return {};
@@ -17,7 +17,7 @@ std::string utf8(const ON_wString& value) {
 std::array<unsigned char,3> rgb(const ON_Color& color) {
     return {static_cast<unsigned char>(color.Red()),static_cast<unsigned char>(color.Green()),static_cast<unsigned char>(color.Blue())};
 }
-Om9LayerByteView bytes(const std::string& value) {
+LamynusLayerByteView bytes(const std::string& value) {
     return {reinterpret_cast<const unsigned char*>(value.data()),value.size()};
 }
 std::int8_t flag(const std::optional<bool>& value) { return value ? (*value ? 1 : 0) : -1; }
@@ -26,70 +26,70 @@ void rustError(std::uint32_t error) {
 }
 void writePersistentWitness(ON_Layer& layer,const NativeLayerRow& row) {
     std::array<unsigned char,256> buffer{};std::size_t needed=0;
-    rustError(om9_layer_native_persistent_encode(!row.parentId.empty(),row.locked,row.visible,flag(row.persistentLocked),flag(row.persistentVisible),buffer.data(),buffer.size(),&needed));
+    rustError(lamynus_layer_native_persistent_encode(!row.parentId.empty(),row.locked,row.visible,flag(row.persistentLocked),flag(row.persistentVisible),buffer.data(),buffer.size(),&needed));
     const std::string value(reinterpret_cast<const char*>(buffer.data()),needed);
-    if(!layer.SetUserString(L"OpenMatrix9.LayerPersistent.v1",ON_wString(value.c_str())))throw std::runtime_error("Native SDK refused persistent layer witness");
+    if(!layer.SetUserString(L"Lamynus.LayerPersistent.v1",ON_wString(value.c_str())))throw std::runtime_error("Native SDK refused persistent layer witness");
 }
 std::string snapshotText(std::uint64_t handle,unsigned kind,std::size_t index,unsigned field){
-    std::size_t needed=0;auto status=om9_layer_snapshot_text(handle,kind,index,field,nullptr,0,&needed);
+    std::size_t needed=0;auto status=lamynus_layer_snapshot_text(handle,kind,index,field,nullptr,0,&needed);
     if(status!=15)rustError(status);
     if(needed>4096)throw std::runtime_error("Rust layer text exceeds native adapter bound");
-    std::string value(needed,'\0');rustError(om9_layer_snapshot_text(handle,kind,index,field,reinterpret_cast<unsigned char*>(value.data()),value.size(),&needed));
+    std::string value(needed,'\0');rustError(lamynus_layer_snapshot_text(handle,kind,index,field,reinterpret_cast<unsigned char*>(value.data()),value.size(),&needed));
     return value;
 }
 }
-NativeLayerSnapshot::~NativeLayerSnapshot() { if (handle_) om9_layer_snapshot_free(handle_); }
+NativeLayerSnapshot::~NativeLayerSnapshot() { if (handle_) lamynus_layer_snapshot_free(handle_); }
 std::string nativeLayerSnapshotJson(std::uint64_t handle) {
-    std::size_t needed=0; const auto status=om9_layer_snapshot_json(handle,nullptr,0,&needed);
+    std::size_t needed=0; const auto status=lamynus_layer_snapshot_json(handle,nullptr,0,&needed);
     if (status!=15) rustError(status);
     if (needed>256ULL*1024*1024) throw std::runtime_error("Rust layer JSON exceeds metadata limit");
     std::string result(needed,'\0');
-    rustError(om9_layer_snapshot_json(handle,reinterpret_cast<unsigned char*>(result.data()),result.size(),&needed));
+    rustError(lamynus_layer_snapshot_json(handle,reinterpret_cast<unsigned char*>(result.data()),result.size(),&needed));
     if (needed!=result.size()) throw std::runtime_error("Layer JSON size changed during immutable snapshot read");
     return result;
 }
 NativeLayerSnapshot nativeLayerSnapshotFromJson(const std::string& json) {
-    std::uint64_t handle=0; rustError(om9_layer_snapshot_from_json(bytes(json),&handle));
+    std::uint64_t handle=0; rustError(lamynus_layer_snapshot_from_json(bytes(json),&handle));
     return NativeLayerSnapshot(handle);
 }
 NativeLayerSnapshot::NativeLayerSnapshot(NativeLayerSnapshot&& other) noexcept : handle_(std::exchange(other.handle_,0)) {}
 NativeLayerSnapshot& NativeLayerSnapshot::operator=(NativeLayerSnapshot&& other) noexcept {
-    if (this!=&other) { if (handle_) om9_layer_snapshot_free(handle_); handle_=std::exchange(other.handle_,0); }
+    if (this!=&other) { if (handle_) lamynus_layer_snapshot_free(handle_); handle_=std::exchange(other.handle_,0); }
     return *this;
 }
 NativeLayerSnapshot createNativeLayerSnapshot(const NativeLayerTable& table,
     const std::vector<NativeObjectLayerRow>& objects,const std::string& document,std::uint64_t generation,bool legacyNativeNames) {
-    std::vector<Om9LayerView> layers; layers.reserve(table.rows.size());
+    std::vector<LamynusLayerView> layers; layers.reserve(table.rows.size());
     for (const auto& row:table.rows) {
-        Om9LayerView view{}; view.id=bytes(row.id); view.parent=bytes(row.parentId);
+        LamynusLayerView view{}; view.id=bytes(row.id); view.parent=bytes(row.parentId);
         view.name=bytes(row.name); view.path=bytes(row.path);
         std::copy(row.rgb.begin(),row.rgb.end(),view.rgb);
         view.locked=row.locked; view.visible=row.visible;
         view.persistent_locked=flag(row.persistentLocked); view.persistent_visible=flag(row.persistentVisible);
         layers.push_back(view);
     }
-    std::vector<Om9LayerObjectView> nativeObjects; nativeObjects.reserve(objects.size());
+    std::vector<LamynusLayerObjectView> nativeObjects; nativeObjects.reserve(objects.size());
     for (const auto& object:objects) {
-        Om9LayerObjectView view{}; view.id=bytes(object.id); view.layer=bytes(object.layerId);
+        LamynusLayerObjectView view{}; view.id=bytes(object.id); view.layer=bytes(object.layerId);
         std::copy(object.rgb.begin(),object.rgb.end(),view.rgb);
         view.locked=object.locked; view.visible=object.visible; view.color_source=object.colorSource;
         nativeObjects.push_back(view);
     }
-    Om9LayerSnapshotView snapshot{}; snapshot.version=1; snapshot.document=bytes(document);
+    LamynusLayerSnapshotView snapshot{}; snapshot.version=1; snapshot.document=bytes(document);
     snapshot.generation=generation; snapshot.active=bytes(table.activeId);
     snapshot.layers=layers.data(); snapshot.layer_count=layers.size();
     snapshot.objects=nativeObjects.data(); snapshot.object_count=nativeObjects.size();
     std::uint64_t handle=0;
-    rustError(legacyNativeNames?om9_layer_snapshot_create_native(&snapshot,&handle):om9_layer_snapshot_create(&snapshot,&handle));
+    rustError(legacyNativeNames?lamynus_layer_snapshot_create_native(&snapshot,&handle):lamynus_layer_snapshot_create(&snapshot,&handle));
     return NativeLayerSnapshot(handle);
 }
 NativeLayerTable nativeLayerTableFromSnapshot(std::uint64_t handle) {
-    Om9LayerCounts counts{};rustError(om9_layer_snapshot_counts(handle,&counts));
+    LamynusLayerCounts counts{};rustError(lamynus_layer_snapshot_counts(handle,&counts));
     if(counts.layer_count>65536)throw std::runtime_error("Rust layer count exceeds native adapter bound");
     auto optional=[](std::int8_t value)->std::optional<bool>{return value<0?std::nullopt:std::optional<bool>(value!=0);};
     NativeLayerTable table;table.rows.reserve(counts.layer_count);
     for(std::size_t i=0;i<counts.layer_count;++i){
-        Om9LayerInfo info{};rustError(om9_layer_snapshot_layer(handle,i,&info));NativeLayerRow row;
+        LamynusLayerInfo info{};rustError(lamynus_layer_snapshot_layer(handle,i,&info));NativeLayerRow row;
         row.id=snapshotText(handle,1,i,0);row.parentId=snapshotText(handle,1,i,1);row.name=snapshotText(handle,1,i,2);row.path=snapshotText(handle,1,i,3);
         std::copy(std::begin(info.rgb),std::end(info.rgb),row.rgb.begin());row.locked=info.locked;row.visible=info.visible;
         row.persistentLocked=optional(info.persistent_locked);row.persistentVisible=optional(info.persistent_visible);
@@ -98,15 +98,15 @@ NativeLayerTable nativeLayerTableFromSnapshot(std::uint64_t handle) {
     return table;
 }
 NativeLayerContext nativeLayerContextFromSnapshot(std::uint64_t handle) {
-    Om9LayerCounts counts{};rustError(om9_layer_snapshot_counts(handle,&counts));
+    LamynusLayerCounts counts{};rustError(lamynus_layer_snapshot_counts(handle,&counts));
     return {snapshotText(handle,0,0,0),counts.generation};
 }
 std::vector<NativeObjectLayerRow> nativeObjectLayersFromSnapshot(std::uint64_t handle){
-    Om9LayerCounts counts{};rustError(om9_layer_snapshot_counts(handle,&counts));
+    LamynusLayerCounts counts{};rustError(lamynus_layer_snapshot_counts(handle,&counts));
     if(counts.object_count>2000000)throw std::runtime_error("Rust object count exceeds native adapter bound");
     std::vector<NativeObjectLayerRow> result;result.reserve(counts.object_count);
     for(std::size_t i=0;i<counts.object_count;++i){
-        Om9LayerObjectInfo info{};rustError(om9_layer_snapshot_object(handle,i,&info));NativeObjectLayerRow row;
+        LamynusLayerObjectInfo info{};rustError(lamynus_layer_snapshot_object(handle,i,&info));NativeObjectLayerRow row;
         row.id=snapshotText(handle,2,i,0);row.layerId=snapshotText(handle,2,i,1);
         std::copy(std::begin(info.rgb),std::end(info.rgb),row.rgb.begin());
         row.locked=info.locked;row.visible=info.visible;row.colorSource=info.color_source;result.push_back(std::move(row));
@@ -123,9 +123,9 @@ NativeLayerTable readNativeLayerTable(const ONX_Model& model) {
         row.name=utf8(layer->Name()); row.rgb=rgb(layer->Color());
         // ON_Layer::Write stores these desired fields, distinct from parent effect.
         row.locked=layer->PersistentLocking(); row.visible=layer->PersistentVisibility();
-        ON_wString marker;layer->GetUserString(L"OpenMatrix9.LayerPersistent.v1",marker);
-        const auto text=utf8(marker);Om9LayerInfo fields{};
-        rustError(om9_layer_native_persistent_decode(!row.parentId.empty(),row.locked,row.visible,bytes(text),&fields));
+        ON_wString marker;layer->GetUserString(L"Lamynus.LayerPersistent.v1",marker);
+        const auto text=utf8(marker);LamynusLayerInfo fields{};
+        rustError(lamynus_layer_native_persistent_decode(!row.parentId.empty(),row.locked,row.visible,bytes(text),&fields));
         if(fields.persistent_locked>=0)row.persistentLocked=fields.persistent_locked!=0;
         if(fields.persistent_visible>=0)row.persistentVisible=fields.persistent_visible!=0;
         byId.emplace(row.id,result.rows.size()); byIndex.emplace(layer->Index(),row.id);
@@ -167,7 +167,7 @@ std::vector<NativeObjectLayerRow> readNativeObjectLayers(const ONX_Model& model,
         NativeObjectLayerRow row; row.id=uuid(geometry->Id()); row.layerId=uuid(layer->Id());
         row.locked=attributes->Mode()==ON::locked_object; row.visible=attributes->IsVisible();
         ON_wString legacyLock;
-        if (attributes->GetUserString(L"OpenMatrix9.Locked",legacyLock) && legacyLock==L"1") row.locked=true;
+        if (attributes->GetUserString(L"Lamynus.Locked",legacyLock) && legacyLock==L"1") row.locked=true;
         if (attributes->ColorSource()==ON::color_from_layer) row.colorSource=1;
         else if (attributes->ColorSource()==ON::color_from_object) row.colorSource=2;
         else throw std::runtime_error("Native object color source needs instance-context resolution before layer transfer: "+row.id);
@@ -215,7 +215,7 @@ std::map<std::string,int> writeNativeLayerTable(ONX_Model& model,const NativeLay
 }
 NativeRetainedLayerResult applyRetainedLayerOverlay(ONX_Model& model,std::uint64_t source,
     const std::vector<NativeLayerObjectBinding>& bindings) {
-    Om9LayerCounts sourceCounts{};rustError(om9_layer_snapshot_counts(source,&sourceCounts));
+    LamynusLayerCounts sourceCounts{};rustError(lamynus_layer_snapshot_counts(source,&sourceCounts));
     if(bindings.size()!=sourceCounts.object_count)throw std::runtime_error("Retained layer object binding count mismatch");
     const auto before=readNativeLayerTable(model);
     auto destination=createNativeLayerSnapshot(before,{},"retained-native-archive",0);
@@ -226,7 +226,7 @@ NativeRetainedLayerResult applyRetainedLayerOverlay(ONX_Model& model,std::uint64
         auto definition=ON_InstanceDefinition::Cast(component);const auto& ids=definition->InstanceGeometryIdList();
         for(int i=0;i<ids.Count();++i)members.insert(ids[i]);
     }
-    std::vector<Om9LayerGeometryBindingView> facts;facts.reserve(bindings.size());
+    std::vector<LamynusLayerGeometryBindingView> facts;facts.reserve(bindings.size());
     std::map<std::string,ON_3dmObjectAttributes*> attributes;
     std::map<std::string,std::string> sourceIds;
     for(const auto& binding:bindings){
@@ -237,7 +237,7 @@ NativeRetainedLayerResult applyRetainedLayerOverlay(ONX_Model& model,std::uint64
         facts.push_back({bytes(binding.physicalId),bytes(binding.sourceId)});
         attributes.emplace(binding.physicalId,native);sourceIds.emplace(binding.physicalId,binding.sourceId);
     }
-    std::uint64_t handle=0;rustError(om9_layer_retained_overlay(source,destination.get(),facts.data(),facts.size(),&handle));
+    std::uint64_t handle=0;rustError(lamynus_layer_retained_overlay(source,destination.get(),facts.data(),facts.size(),&handle));
     NativeLayerSnapshot plan(handle);
     NativeRetainedLayerResult result{nativeLayerTableFromSnapshot(plan.get()),nativeObjectLayersFromSnapshot(plan.get())};
     std::map<std::string,const NativeLayerRow*> prior;
@@ -277,8 +277,8 @@ NativeRetainedLayerResult applyRetainedLayerOverlay(ONX_Model& model,std::uint64
         auto native=attributes.at(row.id);native->m_layer_index=indices.at(row.layerId);
         native->m_color=ON_Color(row.rgb[0],row.rgb[1],row.rgb[2]);native->SetColorSource(row.colorSource==1?ON::color_from_layer:ON::color_from_object);
         native->SetMode(row.locked?ON::locked_object:ON::normal_object);native->SetVisible(row.visible);
-        native->SetUserString(L"OpenMatrix9.Locked",row.locked?L"1":L"0");
-        native->SetUserString(L"OpenMatrix9.LayerObjectId",ON_wString(sourceIds.at(row.id).c_str()));
+        native->SetUserString(L"Lamynus.Locked",row.locked?L"1":L"0");
+        native->SetUserString(L"Lamynus.LayerObjectId",ON_wString(sourceIds.at(row.id).c_str()));
         row.layerId=uuid(nativeIds.at(row.layerId));
     }
     for(auto& row:result.table.rows){row.id=uuid(nativeIds.at(row.id));if(!row.parentId.empty())row.parentId=uuid(nativeIds.at(row.parentId));}
@@ -290,12 +290,12 @@ NativeRetainedLayerResult applyRetainedLayerOverlay(ONX_Model& model,std::uint64
 std::map<std::string,std::string> mergeRetainedNativePalette(ONX_Model& model,const NativeLayerTable& table){
     auto source=createNativeLayerSnapshot(table,{},"namespace-native-palette",0);
     auto destination=createNativeLayerSnapshot(readNativeLayerTable(model),{},"retained-native-archive",0);
-    struct OwnedPlan{std::uint64_t handle=0;~OwnedPlan(){if(handle)om9_layer_plan_free(handle);}} plan;
-    rustError(om9_layer_plan_receive(source.get(),destination.get(),1,nullptr,0,&plan.handle));
-    std::uint64_t afterHandle=0;rustError(om9_layer_plan_after_snapshot(plan.handle,&afterHandle));NativeLayerSnapshot after(afterHandle);
+    struct OwnedPlan{std::uint64_t handle=0;~OwnedPlan(){if(handle)lamynus_layer_plan_free(handle);}} plan;
+    rustError(lamynus_layer_plan_receive(source.get(),destination.get(),1,nullptr,0,&plan.handle));
+    std::uint64_t afterHandle=0;rustError(lamynus_layer_plan_after_snapshot(plan.handle,&afterHandle));NativeLayerSnapshot after(afterHandle);
     const auto planned=nativeLayerTableFromSnapshot(after.get());
     std::map<std::string,std::string> sourceToPlanned;
-    for(const auto& row:table.rows){std::size_t needed=0;auto status=om9_layer_plan_map(plan.handle,1,bytes(row.id),nullptr,0,&needed);if(status!=15)rustError(status);if(needed>1024)throw std::runtime_error("Native mapped layer ID exceeds bound");std::string value(needed,'\0');rustError(om9_layer_plan_map(plan.handle,1,bytes(row.id),reinterpret_cast<unsigned char*>(value.data()),value.size(),&needed));sourceToPlanned.emplace(row.id,std::move(value));}
+    for(const auto& row:table.rows){std::size_t needed=0;auto status=lamynus_layer_plan_map(plan.handle,1,bytes(row.id),nullptr,0,&needed);if(status!=15)rustError(status);if(needed>1024)throw std::runtime_error("Native mapped layer ID exceeds bound");std::string value(needed,'\0');rustError(lamynus_layer_plan_map(plan.handle,1,bytes(row.id),reinterpret_cast<unsigned char*>(value.data()),value.size(),&needed));sourceToPlanned.emplace(row.id,std::move(value));}
     auto applied=applyRetainedLayerOverlay(model,source.get(),{});
     if(planned.rows.size()!=applied.table.rows.size())throw std::runtime_error("Native retained palette plan changed during detached apply");
     std::map<std::string,std::string> plannedToNative;

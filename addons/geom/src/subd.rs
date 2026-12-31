@@ -3,7 +3,7 @@
 //! boundaries and creases), topology queries (edges, loops, rings, naked edges), face edits
 //! (extrude, inset, delete, split) and conversion to and from triangle meshes.
 use crate::mesh::Mesh;
-use om9_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A polygon mesh: vertices and faces (counter-clockwise seen from outside).

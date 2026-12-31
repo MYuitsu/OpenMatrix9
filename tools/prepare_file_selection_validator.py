@@ -7,7 +7,7 @@ changes = {
     "validated_owned_file_window_close_slice": "validated_owned_file_native_selection_startup_slice",
     "== 494": "== 498",
     '"file_dialog::tests", 3': '"file_dialog::tests", 4',
-    '("om9-native-owner", "root_close_guard", "dialog_probe::tests::root_close_refuses", 1)]': '("om9-native-owner", "root_close_guard", "dialog_probe::tests::root_close_refuses", 1),\n                    ("om9-native-owner", "native_accept_guard", "dialog_probe::tests::accept_probe", 1),\n                    ("om9-app", "native_selection_guards", "ui::file_success_audit::tests", 2)]',
+    '("lamynus-native-owner", "root_close_guard", "dialog_probe::tests::root_close_refuses", 1)]': '("lamynus-native-owner", "root_close_guard", "dialog_probe::tests::root_close_refuses", 1),\n                    ("lamynus-native-owner", "native_accept_guard", "dialog_probe::tests::accept_probe", 1),\n                    ("lamynus-app", "native_selection_guards", "ui::file_success_audit::tests", 2)]',
     'ui_modes = [("--file-close",': 'ui_modes = [("--file-success", "owned-file-selection-success", 5), ("--startup-file", "owned-file-selection-startup", 3), ("--file-close",',
     '"native_checks": [11, 8, 10, 13, 6]': '"native_checks": [5, 3, 11, 8, 10, 13, 6]',
     '"focused_checks_are_workspace_subset": True,': '"focused_checks_are_workspace_subset": True, "native_successful_selection_verified": True, "native_clean_startup_verified": True,',

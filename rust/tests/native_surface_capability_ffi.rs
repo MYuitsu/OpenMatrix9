@@ -1,4 +1,4 @@
-use openmatrix9_rust::native_surface_capability::{SurfaceCapabilityInput,om9_native_surface_capability as gate,om9_native_surface_declared as declared};
+use lamynus_rust::native_surface_capability::{SurfaceCapabilityInput,lamynus_native_surface_capability as gate,lamynus_native_surface_declared as declared};
 use std::mem::{align_of,offset_of,size_of};
 fn input(kind:u32)->SurfaceCapabilityInput{
     SurfaceCapabilityInput{kind,representation:2,stage:3,flags:128,style:0,section_mode:0,

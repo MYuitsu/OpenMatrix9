@@ -2,7 +2,7 @@
 """Print the single M00 task the protocol allows next.
 
 Order is gate G00-01..G00-07, then L2, L3, L4 as the tree lists them. A task is **done** when it has an
-accepted `om9.m00.evidence.v013` record (PASS + APPROVED + artifacts) or when a gate closeout marks it
+accepted `lamynus.m00.evidence.v013` record (PASS + APPROVED + artifacts) or when a gate closeout marks it
 EVIDENCED. The first task that is not done is printed with the runbook paths the protocol asks for, and
 the command exits:
 

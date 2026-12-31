@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-HISTORY-001](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-history-001-history-workflow.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-HISTORY-001](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-history-001-history-workflow.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-HISTORY-001 — History Workflow
 
@@ -42,7 +42,7 @@ Results/maps, source-lock-cache và yêu cầu gốc còn mở; **RCORE-01 đang
 [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-builder-policy.md).
 <!-- rhino-core-builder-policy-20261011:end -->
 
-Source engineering contract: specs/01-core/om9-history-001-history-workflow.md in Spec v1.
+Source engineering contract: specs/01-core/lamynus-history-001-history-workflow.md in Spec v1.
 
 Existing validated slice: native SurfaceHistory for Sweep1/Sweep2/Loft; see
 [Surface History validation](../validation/2026-10-09-surface-constraints-history.md)
@@ -59,4 +59,4 @@ Fixtures: rust/tests/history_graph.rs and tests/history_smoke.FCMacro.
 Native SDK History83/83 and latest cold restore4/4 pass;
 see the [validation record](../validation/2026-10-09-edit-history-special-types.md).
 No full Matrix History compatibility is claimed.
-Current evidence and remaining work are in the [live ledger](../openmatrix9-progress.json).
+Current evidence and remaining work are in the [live ledger](../lamynus-progress.json).

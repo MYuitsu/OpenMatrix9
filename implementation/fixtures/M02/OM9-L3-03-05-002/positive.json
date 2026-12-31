@@ -6,7 +6,7 @@
   "oracle": "Gem-like semantic material cue có token màu nếu semantic provider tồn tại",
   "expected": "The documented display cue with the model and journal unchanged.",
   "evidence": [
-    "om9-app display cues: 6 passed"
+    "lamynus-app display cues: 6 passed"
   ],
   "status": "PASS"
 }

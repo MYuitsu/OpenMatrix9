@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Diagnostic only: copy to crates/om9-app/tests to run against current source.
-use om9_app::session::{Controller, InvocationOrigin};
-use om9_core::{budget::Limits, geometry::Geometry, model::Document};
+//! Diagnostic only: copy to crates/lamynus-app/tests to run against current source.
+use lamynus_app::session::{Controller, InvocationOrigin};
+use lamynus_core::{budget::Limits, geometry::Geometry, model::Document};
 
 #[test]
 fn opposite_corner_is_preserved_in_all_four_quadrants() {
@@ -24,11 +24,11 @@ fn opposite_corner_is_preserved_in_all_four_quadrants() {
             c.accept_world_point(second).unwrap();
             assert_eq!(c.document().entities.len(), 1);
             let entity = c.document().entities.values().next().unwrap();
-            let Geometry::Curve(om9_core::geometry::Curve::Polycurve { segments, .. }) = &entity.geometry else {
+            let Geometry::Curve(lamynus_core::geometry::Curve::Polycurve { segments, .. }) = &entity.geometry else {
                 panic!("expected exact four-line polycurve");
             };
             let committed_corners: Vec<_> = segments.iter().map(|s| match s {
-                om9_core::geometry::Curve::Line { start, .. } => *start,
+                lamynus_core::geometry::Curve::Line { start, .. } => *start,
                 _ => panic!("expected line"),
             }).collect();
             assert_eq!(segments.len(), 4);

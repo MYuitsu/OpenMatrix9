@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
     HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
     if (!process) { std::cerr << "OpenProcess failed " << GetLastError() << '\n'; return 2; }
     SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
-    const bool symbols = SymInitialize(process, "L:\\om9-target\\debug\\deps", TRUE) != FALSE;
+    const bool symbols = SymInitialize(process, "L:\\lamynus-target\\debug\\deps", TRUE) != FALSE;
     for (int sample=0; sample<8; ++sample) {
         HANDLE snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD,0);
         if (snapshot==INVALID_HANDLE_VALUE) break;

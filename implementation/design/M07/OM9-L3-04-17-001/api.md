@@ -4,9 +4,9 @@ Feature: `BuilderChannelBuilder` · commands: `BuilderChannelBuilder`, `gvChanne
 
 ## Owner
 
-- `crates/om9-core/src/cutters/channel.rs`
-- `crates/om9-core/src/cutters/mod.rs`
-- `crates/om9-app/src/session/channel_cutters.rs`
+- `crates/lamynus-core/src/cutters/channel.rs`
+- `crates/lamynus-core/src/cutters/mod.rs`
+- `crates/lamynus-app/src/session/channel_cutters.rs`
 
 ## Symbols
 
@@ -38,11 +38,11 @@ Feature: `BuilderChannelBuilder` · commands: `BuilderChannelBuilder`, `gvChanne
 
 ## Input contract
 
-The builder reads the gem owner's `om9.gem` record and the document placement of each selected stone, in selection order; that order is the row. Every selected closed mesh body that is not a gem and not already an `om9.cutter` is an Interactive Boolean target. Nothing else is read and no state is written before Enter.
+The builder reads the gem owner's `lamynus.gem` record and the document placement of each selected stone, in selection order; that order is the row. Every selected closed mesh body that is not a gem and not already an `lamynus.cutter` is an Interactive Boolean target. Nothing else is read and no state is written before Enter.
 
 ## Output contract
 
-One `om9.cutter` record per committed cutter body (`kind` = `channel_cutter` | `micro_prong_cutter` | `bright_cut_channel` | `bright_cutter`) carrying `row` (the stone labels in row order), the volume, the Boolean/Preserve answers and the typed parameters; for a cut, one `om9.cutter.cut` record on each replaced metal body with its removed volume and the same row.
+One `lamynus.cutter` record per committed cutter body (`kind` = `channel_cutter` | `micro_prong_cutter` | `bright_cut_channel` | `bright_cutter`) carrying `row` (the stone labels in row order), the volume, the Boolean/Preserve answers and the typed parameters; for a cut, one `lamynus.cutter.cut` record on each replaced metal body with its removed volume and the same row.
 
 ## Refusals
 
@@ -54,9 +54,9 @@ One `om9.cutter` record per committed cutter body (`kind` = `channel_cutter` | `
 
 ## Tests
 
-- `cargo test -p om9-core --test channel_cutters the_channel_builder_sweeps_one_closed_trench_through_the_row`
-- `cargo test -p om9-app --test channel_cutters the_channel_icon_stages_a_preview_and_enter_commits_one_transaction`
-- `cargo test -p om9-app --test channel_cutters every_row_command_resolves_from_the_typed_line_and_needs_a_gem`
+- `cargo test -p lamynus-core --test channel_cutters the_channel_builder_sweeps_one_closed_trench_through_the_row`
+- `cargo test -p lamynus-app --test channel_cutters the_channel_icon_stages_a_preview_and_enter_commits_one_transaction`
+- `cargo test -p lamynus-app --test channel_cutters every_row_command_resolves_from_the_typed_line_and_needs_a_gem`
 
 ## Limitations
 

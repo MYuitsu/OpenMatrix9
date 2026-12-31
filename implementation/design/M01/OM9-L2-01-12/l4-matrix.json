@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.l4_matrix.v1",
+  "schema": "lamynus.m01.l4_matrix.v1",
   "l2_id": "OM9-L2-01-12",
   "milestone": "M01",
   "audited_utc": "2026-10-19",
@@ -20,10 +20,10 @@
       "negative_case": "unknown schema version blocked with explicit error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs:14-15 MAGIC/VERSION",
-        "crates/om9-archive/src/container.rs:44-120 encode",
-        "crates/om9-archive/src/container.rs:156-328 decode",
-        "Decision ADD authored OM9 container; qcad project_file.rs read as reference only"
+        "crates/lamynus-archive/src/container.rs:14-15 MAGIC/VERSION",
+        "crates/lamynus-archive/src/container.rs:44-120 encode",
+        "crates/lamynus-archive/src/container.rs:156-328 decode",
+        "Decision ADD authored Lamynus container; qcad project_file.rs read as reference only"
       ],
       "red_receipt": null
     },
@@ -37,9 +37,9 @@
       "negative_case": "unknown schema version blocked with explicit error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/project_codec_acceptance.rs:317 container manifest/B-Rep payload",
-        "crates/om9-archive/tests/container_admission.rs:66 typed roundtrip",
-        "crates/om9-archive/tests/container_admission.rs:74 version/checksum/truncation refusal"
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:317 container manifest/B-Rep payload",
+        "crates/lamynus-archive/tests/container_admission.rs:66 typed roundtrip",
+        "crates/lamynus-archive/tests/container_admission.rs:74 version/checksum/truncation refusal"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -53,8 +53,8 @@
       "negative_case": "unknown schema version blocked with explicit error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs:44 encode",
-        "crates/om9-archive/src/container.rs:156 decode"
+        "crates/lamynus-archive/src/container.rs:44 encode",
+        "crates/lamynus-archive/src/container.rs:156 decode"
       ],
       "red_receipt": null
     },
@@ -68,8 +68,8 @@
       "negative_case": "unknown schema version blocked with explicit error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/src/session/files.rs:375 Archive::save caller",
-        "crates/om9-app/tests/cold_reopen.rs:34 real process save/reopen"
+        "crates/lamynus-app/src/session/files.rs:375 Archive::save caller",
+        "crates/lamynus-app/tests/cold_reopen.rs:34 real process save/reopen"
       ],
       "red_receipt": null
     },
@@ -83,7 +83,7 @@
       "negative_case": "unknown schema version blocked with explicit error",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
+        "cargo test -p lamynus-archive (52 passed)",
         "cargo test --workspace --no-fail-fast -j 2"
       ],
       "red_receipt": null
@@ -98,9 +98,9 @@
       "negative_case": "Missing layer reference/mismatched entity count refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/model.rs:13-24 Attributes",
-        "crates/om9-core/src/model.rs:289-300 Layer",
-        "crates/om9-core/src/model.rs:330-385 Document tables",
+        "crates/lamynus-core/src/model.rs:13-24 Attributes",
+        "crates/lamynus-core/src/model.rs:289-300 Layer",
+        "crates/lamynus-core/src/model.rs:330-385 Document tables",
         "Decision REUSE_IN_PLACE model; EXTEND container"
       ],
       "red_receipt": null
@@ -115,8 +115,8 @@
       "negative_case": "Missing layer reference/mismatched entity count refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/layer_schema.rs:24 preset/hidden/permissions roundtrip",
-        "crates/om9-archive/tests/project_codec_acceptance.rs:358 layer/visibility/lock + missing layer refusal"
+        "crates/lamynus-archive/tests/layer_schema.rs:24 preset/hidden/permissions roundtrip",
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:358 layer/visibility/lock + missing layer refusal"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -130,9 +130,9 @@
       "negative_case": "Missing layer reference/mismatched entity count refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/model.rs:709-714 entity layer exists",
-        "crates/om9-core/src/model.rs:1132-1142 layer order/current",
-        "crates/om9-core/src/model.rs:505-546 permissions"
+        "crates/lamynus-core/src/model.rs:709-714 entity layer exists",
+        "crates/lamynus-core/src/model.rs:1132-1142 layer order/current",
+        "crates/lamynus-core/src/model.rs:505-546 permissions"
       ],
       "red_receipt": null
     },
@@ -146,8 +146,8 @@
       "negative_case": "Missing layer reference/mismatched entity count refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/cold_layers.rs:15 independent process layer restore",
-        "crates/om9-app/tests/file_lifecycle.rs:531 save hidden/locked/off layers"
+        "crates/lamynus-app/tests/cold_layers.rs:15 independent process layer restore",
+        "crates/lamynus-app/tests/file_lifecycle.rs:531 save hidden/locked/off layers"
       ],
       "red_receipt": null
     },
@@ -161,8 +161,8 @@
       "negative_case": "Missing layer reference/mismatched entity count refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test cold_layers (4 passed)"
+        "cargo test -p lamynus-archive (52 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test cold_layers (4 passed)"
       ],
       "red_receipt": null
     },
@@ -176,10 +176,10 @@
       "negative_case": "missing BRep blob makes load fail without dropping existing scene",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/geometry.rs:490-499 Geometry Brep/Mesh/Instance",
-        "crates/om9-core/src/brep.rs:14-39 Brep+BrepDisplay",
-        "crates/om9-core/src/model.rs:632-650 instance creation",
-        "Decision ADD authored rust-owned snapshot; OCCT only via om9-kernel"
+        "crates/lamynus-core/src/geometry.rs:490-499 Geometry Brep/Mesh/Instance",
+        "crates/lamynus-core/src/brep.rs:14-39 Brep+BrepDisplay",
+        "crates/lamynus-core/src/model.rs:632-650 instance creation",
+        "Decision ADD authored rust-owned snapshot; OCCT only via lamynus-kernel"
       ],
       "red_receipt": null
     },
@@ -193,8 +193,8 @@
       "negative_case": "missing BRep blob makes load fail without dropping existing scene",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/project_codec_acceptance.rs:398 B-Rep roundtrip + missing/tampered source",
-        "crates/om9-app/tests/brep_selection.rs:103 real OCCT box cold archive volume 6000"
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:398 B-Rep roundtrip + missing/tampered source",
+        "crates/lamynus-app/tests/brep_selection.rs:103 real OCCT box cold archive volume 6000"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -208,9 +208,9 @@
       "negative_case": "missing BRep blob makes load fail without dropping existing scene",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/brep.rs:43-55 from_native binding",
-        "crates/om9-core/src/brep.rs:59-128 validate topology",
-        "crates/om9-core/src/geometry.rs:570-604 mesh channels"
+        "crates/lamynus-core/src/brep.rs:43-55 from_native binding",
+        "crates/lamynus-core/src/brep.rs:59-128 validate topology",
+        "crates/lamynus-core/src/geometry.rs:570-604 mesh channels"
       ],
       "red_receipt": null
     },
@@ -224,8 +224,8 @@
       "negative_case": "missing BRep blob makes load fail without dropping existing scene",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/brep_selection.rs:103 fresh process --inspect + volume 6000",
-        "crates/om9-core/tests/document_graph.rs:613 shared definition instances"
+        "crates/lamynus-app/tests/brep_selection.rs:103 fresh process --inspect + volume 6000",
+        "crates/lamynus-core/tests/document_graph.rs:613 shared definition instances"
       ],
       "red_receipt": null
     },
@@ -239,8 +239,8 @@
       "negative_case": "missing BRep blob makes load fail without dropping existing scene",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test brep_selection (5 passed)"
+        "cargo test -p lamynus-archive (52 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test brep_selection (5 passed)"
       ],
       "red_receipt": null
     },
@@ -254,9 +254,9 @@
       "negative_case": "Unknown feature schema preserved as opaque or blocked with explicit diagnostic",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/model.rs:199-245 Feature/FeatureKind",
-        "crates/om9-core/src/history.rs:110-149 Recipe",
-        "crates/om9-archive/src/restore.rs:147-198 runtime unresolved diagnostics",
+        "crates/lamynus-core/src/model.rs:199-245 Feature/FeatureKind",
+        "crates/lamynus-core/src/history.rs:110-149 Recipe",
+        "crates/lamynus-archive/src/restore.rs:147-198 runtime unresolved diagnostics",
         "Decision EXTEND existing Feature/Recipe"
       ],
       "red_receipt": null
@@ -271,8 +271,8 @@
       "negative_case": "Unknown feature schema preserved as opaque or blocked with explicit diagnostic",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/project_codec_acceptance.rs:435 placeholder reopen + unknown feature kind refused",
-        "crates/om9-archive/tests/document_identity_round_trip.rs:99 feature/group IDs"
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:435 placeholder reopen + unknown feature kind refused",
+        "crates/lamynus-archive/tests/document_identity_round_trip.rs:99 feature/group IDs"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -286,9 +286,9 @@
       "negative_case": "Unknown feature schema preserved as opaque or blocked with explicit diagnostic",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-core/src/history.rs:350-364 history validation/order",
-        "crates/om9-core/src/model.rs:1099-1118 feature validation",
-        "crates/om9-archive/src/restore.rs:171-191 unregistered module -> Unresolved"
+        "crates/lamynus-core/src/history.rs:350-364 history validation/order",
+        "crates/lamynus-core/src/model.rs:1099-1118 feature validation",
+        "crates/lamynus-archive/src/restore.rs:171-191 unregistered module -> Unresolved"
       ],
       "red_receipt": null
     },
@@ -302,8 +302,8 @@
       "negative_case": "Unknown feature schema preserved as opaque or blocked with explicit diagnostic",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/file_lifecycle.rs:481 missing replay module is diagnostic",
-        "crates/om9-app/tests/cold_reopen.rs:259 persistent recipe parameters"
+        "crates/lamynus-app/tests/file_lifecycle.rs:481 missing replay module is diagnostic",
+        "crates/lamynus-app/tests/cold_reopen.rs:259 persistent recipe parameters"
       ],
       "red_receipt": null
     },
@@ -317,8 +317,8 @@
       "negative_case": "Unknown feature schema preserved as opaque or blocked with explicit diagnostic",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test cold_reopen (9 passed)"
+        "cargo test -p lamynus-archive (52 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test cold_reopen (9 passed)"
       ],
       "red_receipt": null
     },
@@ -332,9 +332,9 @@
       "negative_case": "injected disk failure preserves last valid target unchanged",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/atomic_file.rs:26-57 bounded read",
-        "crates/om9-archive/src/atomic_file.rs:58-141 save",
-        "crates/om9-native-owner/src/verified_file.rs:13-52 VerifiedFile",
+        "crates/lamynus-archive/src/atomic_file.rs:26-57 bounded read",
+        "crates/lamynus-archive/src/atomic_file.rs:58-141 save",
+        "crates/lamynus-native-owner/src/verified_file.rs:13-52 VerifiedFile",
         "Decision ADD authored atomic save; reuse VerifiedFile on Windows"
       ],
       "red_receipt": null
@@ -349,9 +349,9 @@
       "negative_case": "injected disk failure preserves last valid target unchanged",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/atomic_save.rs:24 replacement reopens",
-        "crates/om9-archive/tests/atomic_save.rs:35 cancel/invalid preserves target",
-        "crates/om9-archive/tests/atomic_save.rs:56 permission failure preserves target"
+        "crates/lamynus-archive/tests/atomic_save.rs:24 replacement reopens",
+        "crates/lamynus-archive/tests/atomic_save.rs:35 cancel/invalid preserves target",
+        "crates/lamynus-archive/tests/atomic_save.rs:56 permission failure preserves target"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -365,9 +365,9 @@
       "negative_case": "injected disk failure preserves last valid target unchanged",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/atomic_file.rs:60-75 encode/verify before file creation",
-        "crates/om9-archive/src/atomic_file.rs:91-110 staging + fsync + reread",
-        "crates/om9-archive/src/atomic_file.rs:112-137 publish"
+        "crates/lamynus-archive/src/atomic_file.rs:60-75 encode/verify before file creation",
+        "crates/lamynus-archive/src/atomic_file.rs:91-110 staging + fsync + reread",
+        "crates/lamynus-archive/src/atomic_file.rs:112-137 publish"
       ],
       "red_receipt": null
     },
@@ -381,8 +381,8 @@
       "negative_case": "injected disk failure preserves last valid target unchanged",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/src/session/files.rs:375 save caller",
-        "crates/om9-app/tests/file_lifecycle.rs:197/644 save failure paths"
+        "crates/lamynus-app/src/session/files.rs:375 save caller",
+        "crates/lamynus-app/tests/file_lifecycle.rs:197/644 save failure paths"
       ],
       "red_receipt": null
     },
@@ -396,8 +396,8 @@
       "negative_case": "injected disk failure preserves last valid target unchanged",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive --test atomic_save (4 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test file_lifecycle (20 passed)"
+        "cargo test -p lamynus-archive --test atomic_save (4 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test file_lifecycle (20 passed)"
       ],
       "red_receipt": null
     },
@@ -411,8 +411,8 @@
       "negative_case": "zip truncation/path traversal/unsupported schema refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs:168-326 validation pipeline",
-        "crates/om9-archive/src/json_admission.rs duplicate/depth/allocation preflight",
+        "crates/lamynus-archive/src/container.rs:168-326 validation pipeline",
+        "crates/lamynus-archive/src/json_admission.rs duplicate/depth/allocation preflight",
         "Decision ADD authored admission; no ZIP/decompression surface"
       ],
       "red_receipt": null
@@ -427,9 +427,9 @@
       "negative_case": "zip truncation/path traversal/unsupported schema refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/project_codec_acceptance.rs:472 damaged container refused",
-        "crates/om9-archive/tests/container_admission.rs:74-191 corruption/overflow/duplicate/JSON admission",
-        "crates/om9-archive/tests/resource_chunks.rs:70 orphan/missing chunks refused"
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:472 damaged container refused",
+        "crates/lamynus-archive/tests/container_admission.rs:74-191 corruption/overflow/duplicate/JSON admission",
+        "crates/lamynus-archive/tests/resource_chunks.rs:70 orphan/missing chunks refused"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -443,9 +443,9 @@
       "negative_case": "zip truncation/path traversal/unsupported schema refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs:180-240 table bounds/overlap/trailing",
-        "crates/om9-archive/src/container.rs:241-296 IDs/flags/checksums/typed decode",
-        "crates/om9-archive/src/container.rs:310-326 resource hydration/final validation"
+        "crates/lamynus-archive/src/container.rs:180-240 table bounds/overlap/trailing",
+        "crates/lamynus-archive/src/container.rs:241-296 IDs/flags/checksums/typed decode",
+        "crates/lamynus-archive/src/container.rs:310-326 resource hydration/final validation"
       ],
       "red_receipt": null
     },
@@ -459,8 +459,8 @@
       "negative_case": "zip truncation/path traversal/unsupported schema refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/file_lifecycle.rs:320 invalid open keeps current document",
-        "crates/om9-app/tests/cold_reopen.rs:132 explicit v1 migration"
+        "crates/lamynus-app/tests/file_lifecycle.rs:320 invalid open keeps current document",
+        "crates/lamynus-app/tests/cold_reopen.rs:132 explicit v1 migration"
       ],
       "red_receipt": null
     },
@@ -474,8 +474,8 @@
       "negative_case": "zip truncation/path traversal/unsupported schema refused",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test file_lifecycle (20 passed)"
+        "cargo test -p lamynus-archive (52 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test file_lifecycle (20 passed)"
       ],
       "red_receipt": null
     },
@@ -489,9 +489,9 @@
       "negative_case": "failed read keeps currently opened document untouched",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/lib.rs:174-207 save/open/restore/open_restored",
-        "crates/om9-archive/src/restore.rs:13-198 ReplayKey/restore",
-        "crates/om9-core/src/model.rs:463-504 renew_session",
+        "crates/lamynus-archive/src/lib.rs:174-207 save/open/restore/open_restored",
+        "crates/lamynus-archive/src/restore.rs:13-198 ReplayKey/restore",
+        "crates/lamynus-core/src/model.rs:463-504 renew_session",
         "Decision REUSE Archive::open; ADD restoration diagnostics"
       ],
       "red_receipt": null
@@ -506,8 +506,8 @@
       "negative_case": "failed read keeps currently opened document untouched",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/restore_modules.rs:75-198 six restoration tests",
-        "crates/om9-archive/tests/document_snapshot.rs:48-146 snapshot identity/tamper/version"
+        "crates/lamynus-archive/tests/restore_modules.rs:75-198 six restoration tests",
+        "crates/lamynus-archive/tests/document_snapshot.rs:48-146 snapshot identity/tamper/version"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -521,8 +521,8 @@
       "negative_case": "failed read keeps currently opened document untouched",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/restore.rs:62-123 admitted restoration peak",
-        "crates/om9-archive/src/restore.rs:147-198 restore engine"
+        "crates/lamynus-archive/src/restore.rs:62-123 admitted restoration peak",
+        "crates/lamynus-archive/src/restore.rs:147-198 restore engine"
       ],
       "red_receipt": null
     },
@@ -536,9 +536,9 @@
       "negative_case": "failed read keeps currently opened document untouched",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/cold_reopen.rs:34 fresh process reopen",
-        "crates/om9-app/tests/cold_layers.rs:15 fresh process layers",
-        "crates/om9-app/tests/file_lifecycle.rs:425 open budget failure keeps old world"
+        "crates/lamynus-app/tests/cold_reopen.rs:34 fresh process reopen",
+        "crates/lamynus-app/tests/cold_layers.rs:15 fresh process layers",
+        "crates/lamynus-app/tests/file_lifecycle.rs:425 open budget failure keeps old world"
       ],
       "red_receipt": null
     },
@@ -552,8 +552,8 @@
       "negative_case": "failed read keeps currently opened document untouched",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
-        "cargo test -p om9-app --features gpu-sphere --test cold_reopen --test cold_layers (13 passed)"
+        "cargo test -p lamynus-archive (52 passed)",
+        "cargo test -p lamynus-app --features gpu-sphere --test cold_reopen --test cold_layers (13 passed)"
       ],
       "red_receipt": null
     },
@@ -567,8 +567,8 @@
       "negative_case": "Inverted normals, nonfinite vertex coordinates refused; real STL export remains M07",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-exchange/src/stl.rs:84-97 StlOptions scale/winding/strict",
-        "crates/om9-exchange/src/lib.rs:17 pub mod stl",
+        "crates/lamynus-exchange/src/stl.rs:84-97 StlOptions scale/winding/strict",
+        "crates/lamynus-exchange/src/lib.rs:17 pub mod stl",
         "Decision ADD authored policy; M07 owns the export command"
       ],
       "red_receipt": null
@@ -583,8 +583,8 @@
       "negative_case": "Inverted normals, nonfinite vertex coordinates refused; real STL export remains M07",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-exchange/src/stl.rs:258-352 seven unit tests",
-        "crates/om9-exchange/tests/stl_export_policy.rs:62/93/128 scale/watertight/refusal"
+        "crates/lamynus-exchange/src/stl.rs:258-352 seven unit tests",
+        "crates/lamynus-exchange/tests/stl_export_policy.rs:62/93/128 scale/watertight/refusal"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -598,8 +598,8 @@
       "negative_case": "Inverted normals, nonfinite vertex coordinates refused; real STL export remains M07",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-exchange/src/stl.rs:123-137 open_edges",
-        "crates/om9-exchange/src/stl.rs:141-210 write_binary_stl scale/winding/normals/header"
+        "crates/lamynus-exchange/src/stl.rs:123-137 open_edges",
+        "crates/lamynus-exchange/src/stl.rs:141-210 write_binary_stl scale/winding/normals/header"
       ],
       "red_receipt": null
     },
@@ -613,8 +613,8 @@
       "negative_case": "Inverted normals, nonfinite vertex coordinates refused; real STL export remains M07",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-exchange/tests/stl_export_policy.rs:62 public API header states scale",
-        "crates/om9-exchange/tests/stl_export_policy.rs:128 strict refusal before output exists"
+        "crates/lamynus-exchange/tests/stl_export_policy.rs:62 public API header states scale",
+        "crates/lamynus-exchange/tests/stl_export_policy.rs:128 strict refusal before output exists"
       ],
       "red_receipt": null
     },
@@ -628,8 +628,8 @@
       "negative_case": "Inverted normals, nonfinite vertex coordinates refused; real STL export remains M07",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-exchange (97 passed)",
-        "cargo clippy -p om9-archive -p om9-exchange --all-targets -D warnings"
+        "cargo test -p lamynus-exchange (97 passed)",
+        "cargo clippy -p lamynus-archive -p lamynus-exchange --all-targets -D warnings"
       ],
       "red_receipt": null
     },
@@ -643,8 +643,8 @@
       "negative_case": "corrupted bundle rejected; original remains usable",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs + atomic_file.rs + restore.rs entire codec",
-        "crates/om9-app/tests/file_lifecycle.rs open/save lifecycle",
+        "crates/lamynus-archive/src/container.rs + atomic_file.rs + restore.rs entire codec",
+        "crates/lamynus-app/tests/file_lifecycle.rs open/save lifecycle",
         "Decision REUSE codec; fixture authored for this acceptance"
       ],
       "red_receipt": null
@@ -659,8 +659,8 @@
       "negative_case": "corrupted bundle rejected; original remains usable",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/tests/project_codec_acceptance.rs:511 full fixture save/open/damage/duplicate",
-        "crates/om9-app/tests/brep_selection.rs:103 real OCCT box volume 6000"
+        "crates/lamynus-archive/tests/project_codec_acceptance.rs:511 full fixture save/open/damage/duplicate",
+        "crates/lamynus-app/tests/brep_selection.rs:103 real OCCT box volume 6000"
       ],
       "red_receipt": "RETROFIT: the contract is pinned by the named regression test; the original RED run predates this audit record and is not retained."
     },
@@ -674,8 +674,8 @@
       "negative_case": "corrupted bundle rejected; original remains usable",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-archive/src/container.rs:44-120 encode",
-        "crates/om9-archive/src/atomic_file.rs:58-141 save"
+        "crates/lamynus-archive/src/container.rs:44-120 encode",
+        "crates/lamynus-archive/src/atomic_file.rs:58-141 save"
       ],
       "red_receipt": null
     },
@@ -689,9 +689,9 @@
       "negative_case": "corrupted bundle rejected; original remains usable",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "crates/om9-app/tests/cold_layers.rs:15",
-        "crates/om9-app/tests/cold_reopen.rs:432",
-        "crates/om9-archive/tests/document_identity_round_trip.rs:99"
+        "crates/lamynus-app/tests/cold_layers.rs:15",
+        "crates/lamynus-app/tests/cold_reopen.rs:432",
+        "crates/lamynus-archive/tests/document_identity_round_trip.rs:99"
       ],
       "red_receipt": null
     },
@@ -705,7 +705,7 @@
       "negative_case": "corrupted bundle rejected; original remains usable",
       "status": "VERIFIED_WITH_EVIDENCE",
       "evidence": [
-        "cargo test -p om9-archive (52 passed)",
+        "cargo test -p lamynus-archive (52 passed)",
         "cargo test --workspace --no-fail-fast -j 2"
       ],
       "red_receipt": null

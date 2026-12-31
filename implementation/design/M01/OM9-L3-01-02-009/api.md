@@ -1,7 +1,7 @@
 # OM9-L3-01-02-009 — Command Repeat And Dispatch (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/session.rs`. Reuse decision:
+Implementation owner: `standalone/crates/lamynus-app/src/session.rs`. Reuse decision:
 **ADAPT** the single doorway of `gui.rs`; **ADD** the repeat slot with an explicit
 repeatability rule (see `source_crosswalk.json`).
 

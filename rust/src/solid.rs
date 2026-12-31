@@ -21,7 +21,7 @@ pub struct SolidPublicationFrame {
 
 /// 0: same frame, 1: non-finite, 2: unsupported frame, 3: stale frame.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_publication_frame(input: SolidPublicationFrame) -> u32 {
+pub extern "C" fn lamynus_solid_publication_frame(input: SolidPublicationFrame) -> u32 {
     use crate::geometry_frame::{Frame as GeometryFrame, FrameError, IDENTITY};
     for matrix in [input.expected, input.actual] {
         if let Err(error) = GeometryFrame::compose(IDENTITY, IDENTITY, IDENTITY, matrix) {
@@ -114,10 +114,10 @@ impl Kind {
             .to_ascii_lowercase()
             .as_str()
         {
-            "box" | "solidboxcornertocornerheight" | "om9_solidboxcornertocornerheight" => {
+            "box" | "solidboxcornertocornerheight" | "lamynus_solidboxcornertocornerheight" => {
                 Some(Self::Box)
             }
-            "sphere" | "solidspherecenterradius" | "om9_solidspherecenterradius" => {
+            "sphere" | "solidspherecenterradius" | "lamynus_solidspherecenterradius" => {
                 Some(Self::Sphere)
             }
             _ => None,
@@ -1133,7 +1133,7 @@ fn change(f: impl FnOnce(&mut Session) -> Result<Effect, String>) -> u32 {
 /// # Safety
 /// Non-null input is a live NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_kind(p: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_solid_kind(p: *const c_char) -> u32 {
     string(p)
         .and_then(|s| Kind::from_name(&s))
         .map_or(0, |k| k as u32)
@@ -1141,7 +1141,7 @@ pub unsafe extern "C" fn om9_solid_kind(p: *const c_char) -> u32 {
 /// # Safety
 /// Non-null input is a live NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_start(p: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_solid_start(p: *const c_char) -> bool {
     let Some(kind) = string(p).and_then(|s| Kind::from_name(&s)) else {
         return false;
     };
@@ -1157,14 +1157,14 @@ pub unsafe extern "C" fn om9_solid_start(p: *const c_char) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_cancel() {
+pub extern "C" fn lamynus_solid_cancel() {
     let mut state = state().lock().unwrap_or_else(|p| p.into_inner());
     let generation = state.generation.saturating_add(1);
     *state = State { generation, ..State::default() };
 }
 /// Scalar request identity; no native owner or pointer crosses this boundary.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_generation() -> u64 {
+pub extern "C" fn lamynus_solid_generation() -> u64 {
     state().lock().unwrap_or_else(|p| p.into_inner()).generation
 }
 /// # Safety
@@ -1172,7 +1172,7 @@ pub extern "C" fn om9_solid_generation() -> u64 {
 /// this call. Null/capacity0 queries size. No pointer retained; Rust panic is
 /// contained. Generation is checked under the same lock as capture/copy.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_construction_json(generation:u64,output:*mut u8,capacity:usize)
+pub unsafe extern "C" fn lamynus_solid_construction_json(generation:u64,output:*mut u8,capacity:usize)
     ->crate::prepared_result::Summary{
     use crate::prepared_result::{Summary,MAX_RESULT_BYTES};
     let rejected=|status,needed|Summary{status,reserved:0,needed};
@@ -1193,7 +1193,7 @@ pub unsafe extern "C" fn om9_solid_construction_json(generation:u64,output:*mut 
     }).unwrap_or_else(|_|rejected(7,0))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_phase() -> u32 {
+pub extern "C" fn lamynus_solid_phase() -> u32 {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -1202,7 +1202,7 @@ pub extern "C" fn om9_solid_phase() -> u32 {
         .map_or(0, Session::phase)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_reference_mode() -> u32 {
+pub extern "C" fn lamynus_solid_reference_mode() -> u32 {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -1211,7 +1211,7 @@ pub extern "C" fn om9_solid_reference_mode() -> u32 {
         .map_or(0, Session::reference_mode)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_mode_name() -> *const c_char {
+pub extern "C" fn lamynus_solid_mode_name() -> *const c_char {
     let guard = state().lock().unwrap_or_else(|p| p.into_inner());
     let name = guard.session.as_ref().map_or(c"", |s| if s.kind==Kind::Box&&!s.data.mode_selected {c"ChooseMethod"} else {match s.data.mode {
         Mode::Corners => c"Corners",
@@ -1229,17 +1229,17 @@ pub extern "C" fn om9_solid_mode_name() -> *const c_char {
     name.as_ptr()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_reference(x: f64, y: f64, z: f64, tx: f64, ty: f64, tz: f64) -> u32 {
+pub extern "C" fn lamynus_solid_reference(x: f64, y: f64, z: f64, tx: f64, ty: f64, tz: f64) -> u32 {
     change(|s| s.accept_reference([x, y, z], [tx, ty, tz]))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_resolve(x: f64, y: f64, z: f64, r: f64) -> u32 {
+pub extern "C" fn lamynus_solid_resolve(x: f64, y: f64, z: f64, r: f64) -> u32 {
     change(|s| s.resolve([x, y, z], r))
 }
 /// # Safety
 /// Non-null output addresses 12 doubles: tangent frame origin and its axes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_reference_frame(p: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_solid_reference_frame(p: *mut f64) -> bool {
     if p.is_null() {
         return false;
     }
@@ -1260,7 +1260,7 @@ pub unsafe extern "C" fn om9_solid_reference_frame(p: *mut f64) -> bool {
 /// # Safety
 /// Non-null output addresses 12 doubles: up to three x,y,z,is_point constraints.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_constraints(p: *mut f64) -> usize {
+pub unsafe extern "C" fn lamynus_solid_constraints(p: *mut f64) -> usize {
     let guard = state().lock().unwrap_or_else(|p| p.into_inner());
     let Some(s) = &guard.session else {
         return 0;
@@ -1279,7 +1279,7 @@ pub unsafe extern "C" fn om9_solid_constraints(p: *mut f64) -> usize {
     s.data.points.len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_tangent_radius() -> f64 {
+pub extern "C" fn lamynus_solid_tangent_radius() -> f64 {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -1288,7 +1288,7 @@ pub extern "C" fn om9_solid_tangent_radius() -> f64 {
         .map_or(0., |s| s.data.radius)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_point_count() -> usize {
+pub extern "C" fn lamynus_solid_point_count() -> usize {
     state()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -1299,7 +1299,7 @@ pub extern "C" fn om9_solid_point_count() -> usize {
 /// # Safety
 /// Input points addresses count*3 readable doubles; count is at most 1024.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_fit_points(p: *const f64, count: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_solid_fit_points(p: *const f64, count: usize) -> u32 {
     if p.is_null() || !crate::fit_point_input::admit_count(0,count) {
         return 0;
     }
@@ -1310,7 +1310,7 @@ pub unsafe extern "C" fn om9_solid_fit_points(p: *const f64, count: usize) -> u3
 /// # Safety
 /// Non-null output addresses 6 doubles: special point-pick plane origin and normal.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_pick_plane(p: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_solid_pick_plane(p: *mut f64) -> bool {
     if p.is_null() {
         return false;
     }
@@ -1334,20 +1334,20 @@ pub unsafe extern "C" fn om9_solid_pick_plane(p: *mut f64) -> bool {
 /// # Safety
 /// Non-null input is a live NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_input(p: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_solid_input(p: *const c_char) -> u32 {
     let Some(text) = string(p) else {
         return 0;
     };
     change(|s| s.input(&text))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_solid_point(x: f64, y: f64, z: f64, ortho: bool) -> u32 {
+pub extern "C" fn lamynus_solid_point(x: f64, y: f64, z: f64, ortho: bool) -> u32 {
     change(|s| s.point(s.constrain([x, y, z], ortho)))
 }
 /// # Safety
 /// Non-null frame addresses 12 doubles: origin, X, Y, Z.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_frame(p: *const f64) -> bool {
+pub unsafe extern "C" fn lamynus_solid_frame(p: *const f64) -> bool {
     if p.is_null() {
         return false;
     }
@@ -1363,7 +1363,7 @@ pub unsafe extern "C" fn om9_solid_frame(p: *const f64) -> bool {
 /// # Safety
 /// Non-null output addresses 15 writable doubles. Preview uses a copied session.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_geometry(
+pub unsafe extern "C" fn lamynus_solid_geometry(
     p: *mut f64,
     preview: bool,
     x: f64,
@@ -1402,7 +1402,7 @@ pub unsafe extern "C" fn om9_solid_geometry(
 /// Segments addresses 72 writable doubles; markers addresses 9 writable doubles.
 /// Return is the bounded segment count (1, 4 or 12), zero for no valid outline.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_wire_preview(segments:*mut f64,markers:*mut f64,x:f64,y:f64,z:f64,ortho:bool)->u32 {
+pub unsafe extern "C" fn lamynus_solid_wire_preview(segments:*mut f64,markers:*mut f64,x:f64,y:f64,z:f64,ortho:bool)->u32 {
     std::panic::catch_unwind(||{
         if segments.is_null()||markers.is_null(){return 0;}
         let locked=state().lock().unwrap_or_else(|p|p.into_inner());let Some(s)=&locked.session else{return 0;};
@@ -1417,7 +1417,7 @@ pub unsafe extern "C" fn om9_solid_wire_preview(segments:*mut f64,markers:*mut f
 /// # Safety
 /// Result addresses 3 writable doubles; hit and up each address 3 readable doubles.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_height_drag(result:*mut f64,hit:*const f64,up:*const f64)->bool {
+pub unsafe extern "C" fn lamynus_solid_height_drag(result:*mut f64,hit:*const f64,up:*const f64)->bool {
     std::panic::catch_unwind(||{
         if result.is_null()||hit.is_null()||up.is_null(){return false;}
         let hit=unsafe{[*hit,*hit.add(1),*hit.add(2)]};let up=unsafe{[*up,*up.add(1),*up.add(2)]};
@@ -1428,7 +1428,7 @@ pub unsafe extern "C" fn om9_solid_height_drag(result:*mut f64,hit:*const f64,up
 /// # Safety
 /// Non-null output addresses 6 writable doubles: height anchor and normal.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_height_axis(p: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_solid_height_axis(p: *mut f64) -> bool {
     if p.is_null() {
         return false;
     }
@@ -1448,7 +1448,7 @@ pub unsafe extern "C" fn om9_solid_height_axis(p: *mut f64) -> bool {
 /// # Safety
 /// Non-null buffer must be writable for capacity bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_solid_message(p: *mut c_char, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_solid_message(p: *mut c_char, capacity: usize) -> usize {
     let state = state().lock().unwrap_or_else(|p| p.into_inner());
     let b = state.message.as_bytes();
     if !p.is_null() && capacity > 0 {

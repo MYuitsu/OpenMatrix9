@@ -4,7 +4,7 @@ Status: **PARTIALLY IMPLEMENTED (2026-10-21).** P1–P3 code and unit tests land
 acceptance on the 125-stone scene is still pending a real pointer log. See “Implementation progress”
 at the end.
 
-Owner: OM9 viewport / M01. Scope: 125–27,000 occurrences, 30 Hz first, 60 Hz later.
+Owner: Lamynus viewport / M01. Scope: 125–27,000 occurrences, 30 Hz first, 60 Hz later.
 
 ## 1. Goal
 
@@ -60,7 +60,7 @@ Sources:
 
 ### KiCad 3D Viewer — `eda_3d_canvas.cpp`
 
-Closest to OM9:
+Closest to Lamynus:
 
 - `m_camera_is_moving` + `m_strtime_camera_movement`.
 - Every paint: `curtime_delta_s = elapsed * speed`, `camera.Interpolate(delta)`, stop after 1.0 s,
@@ -88,7 +88,7 @@ Sources:
 - https://vtk.org/doc/release/7.1/html/vtkInteractorStyleTrackballCamera_8h_source.html
 - https://davis.lbl.gov/Manuals/VTK-4.5/classvtkLODActor.html
 
-## 4. Design decisions for OM9
+## 4. Design decisions for Lamynus
 
 ### 4.1 Two navigation modes
 
@@ -130,7 +130,7 @@ A quaternion rig is a separate phase (see §4.7).
 
 ### 4.3 Speed multiplier
 
-- `OM9_NAV_SPEED` or a View preference, range 0.25–4.0, default 1.0.
+- `LAMYNUS_NAV_SPEED` or a View preference, range 0.25–4.0, default 1.0.
 - Applied to `duration` (speed > 1 → shorter), matching KiCad.
 - User can make navigation snappier without changing code.
 
@@ -165,7 +165,7 @@ Keep the current `zoom_pending` accumulator, but feed it into a transition:
 
 ### 4.7 Quaternion rig (phase 2)
 
-Blender/FreeCAD use quaternions. OM9's turntable azimuth/elevation is adequate for a Z-up CAD
+Blender/FreeCAD use quaternions. Lamynus's turntable azimuth/elevation is adequate for a Z-up CAD
 viewport, but a quaternion rig enables:
 
 - trackball orbit,
@@ -173,7 +173,7 @@ viewport, but a quaternion rig enables:
 - slerp without pole/gimbal issues.
 
 Plan: after the transition path is stable, add `CameraRig { pivot, orientation: Quat, distance }`
-and convert to/from the serialized `Camera` at the boundary. Do not change `.om9` schema.
+and convert to/from the serialized `Camera` at the boundary. Do not change `.lamynus` schema.
 
 ### 4.8 Interactive quality
 
@@ -186,20 +186,20 @@ VTK-style, only if needed after the transition/direct-drag work:
 
 ## 5. Changes by file
 
-- `crates/om9-app/src/camera_transition.rs` (new): `CameraPose`, `CameraTransition`, `Ease`,
+- `crates/lamynus-app/src/camera_transition.rs` (new): `CameraPose`, `CameraTransition`, `Ease`,
   slerp/lerp/log-lerp, tests.
-- `crates/om9-app/src/camera_motion.rs`: replaced or reduced to wrappers; remove exponential
+- `crates/lamynus-app/src/camera_motion.rs`: replaced or reduced to wrappers; remove exponential
   smoothing.
-- `crates/om9-app/src/ui.rs`:
+- `crates/lamynus-app/src/ui.rs`:
   - `viewport_camera_input`: direct orbit/pan; wheel → accumulator → transition;
   - `request_repaint` only while a gesture/transition is active;
   - log `dt_ms`, `transition_ms`, `t`, `pivot`, `speed`;
   - hover picking paused while moving.
-- `crates/om9-app/src/frame_pace.rs`: unchanged target 30/60; ensure one `begin` per frame for the
+- `crates/lamynus-app/src/frame_pace.rs`: unchanged target 30/60; ensure one `begin` per frame for the
   active view.
-- `crates/om9-app/src/gpu_viewport.rs`: only if interactive quality is enabled.
-- `crates/om9-scene/src/camera.rs`: optional `zoom_toward(pivot, factor)` helper; no schema change.
-- Do not change `Camera` serde fields or `.om9`.
+- `crates/lamynus-app/src/gpu_viewport.rs`: only if interactive quality is enabled.
+- `crates/lamynus-scene/src/camera.rs`: optional `zoom_toward(pivot, factor)` helper; no schema change.
+- Do not change `Camera` serde fields or `.lamynus`.
 
 ## 6. Edge cases
 
@@ -229,7 +229,7 @@ Manual/log:
   outliers; `prepare/draw` under budget.
 - Zoom 100 → 0.5 mm: several 30 Hz frames, no teleport, no near clip.
 - Hover pick does not run during motion.
-- `om9-app --lib` all pass; `world_picking` 7/7.
+- `lamynus-app --lib` all pass; `world_picking` 7/7.
 
 ## 8. Phases
 
@@ -267,21 +267,21 @@ Manual/log:
 
 Landed:
 
-- `crates/om9-app/src/camera_rig.rs`: quaternion rig, slerp, turntable orbit, pan, log zoom,
+- `crates/lamynus-app/src/camera_rig.rs`: quaternion rig, slerp, turntable orbit, pan, log zoom,
   zoom-to-cursor. Tests: roundtrip, shortest-arc slerp, distance-preserving orbit, zoom clamp,
   cursor screen stability.
-- `crates/om9-app/src/camera_transition.rs`: elapsed-time cubic-Bezier transition, slerp/log-lerp,
+- `crates/lamynus-app/src/camera_transition.rs`: elapsed-time cubic-Bezier transition, slerp/log-lerp,
   retarget, endpoint exactness. Tests: endpoints, monotone ease, log zoom, retarget.
-- `crates/om9-app/src/ui.rs`: direct drag (no spring), wheel accumulator → transition, zoom-to-cursor,
-  `OM9_NAV_SPEED`, transition map, `set_moving` keyed on the transition.
+- `crates/lamynus-app/src/ui.rs`: direct drag (no spring), wheel accumulator → transition, zoom-to-cursor,
+  `LAMYNUS_NAV_SPEED`, transition map, `set_moving` keyed on the transition.
 - `camera_motion` remains compiled for its old tests but is no longer used by the viewport input.
 
 Verification so far:
 
-- `om9-app --lib`: 135 passed, 0 failed.
+- `lamynus-app --lib`: 135 passed, 0 failed.
 - `frame_pace`: 2 passed.
 - `camera_rig` + `camera_transition` + old `camera_motion`: 15 passed.
-- App built release and launched on `bong-125-whole-stone.om9` (PID 56456).
+- App built release and launched on `bong-125-whole-stone.lamynus` (PID 56456).
 
 Not yet verified:
 
@@ -292,11 +292,11 @@ Not yet verified:
 
 ### UI-path evidence (2026-10-21)
 
-- `crates/om9-app/tests/interaction_log.rs`: real right-drag through egui now records **orbit** and
+- `crates/lamynus-app/tests/interaction_log.rs`: real right-drag through egui now records **orbit** and
   middle-drag records **pan** on the direct-rig path — 1/1 pass.
-- `crates/om9-app/tests/navigation_input.rs`: a real wheel burst over the Perspective viewport records
+- `crates/lamynus-app/tests/navigation_input.rs`: a real wheel burst over the Perspective viewport records
   camera revision growth, a smaller orbit radius, and a moved pivot (zoom-to-cursor) — 1/1 pass.
-- `om9-app --lib`: 135/135.
+- `lamynus-app --lib`: 135/135.
 - Still pending: a real 30 Hz manual log on the 125-stone scene; synthetic OS input did not deliver
   camera events in this session.
 

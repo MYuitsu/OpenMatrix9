@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-02-04.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-02-04.source_crosswalk.v1",
   "l3_id": "OM9-L3-02-04-011",
   "owner_l2_id": "OM9-L2-02-04",
   "date": "2026-10-22",
@@ -51,11 +51,11 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-core",
+    "crate": "lamynus-core",
     "files": [
-      "crates/om9-core/src/curve_ops.rs",
-      "crates/om9-core/tests/l2_02_04.rs",
-      "crates/om9-core/tests/curve_ops.rs"
+      "crates/lamynus-core/src/curve_ops.rs",
+      "crates/lamynus-core/tests/l2_02_04.rs",
+      "crates/lamynus-core/tests/curve_ops.rs"
     ],
     "symbols": [
       "curve_ops::arc_length",

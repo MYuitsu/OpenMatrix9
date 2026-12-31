@@ -12,7 +12,7 @@ use crate::exact::H;
 use crate::nurbs::Srf;
 use crate::offset::normal;
 use crate::sweep::{Swept, fit_stations};
-use om9_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Geo, Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 
 /// One ball position: parameters on both surfaces (normalised), centre and contacts.
 #[derive(Debug, Clone, Copy)]

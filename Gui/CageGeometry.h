@@ -5,7 +5,7 @@
 #include <array>
 #include <optional>
 #include <vector>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Native OCCT snapshot adapter. Returns world-space poles for a finite edge or
 // one rectangular face; empty means this topology requires an affine edit.
 // Curves use increasing pole index, surfaces use u outer / v inner ordering.

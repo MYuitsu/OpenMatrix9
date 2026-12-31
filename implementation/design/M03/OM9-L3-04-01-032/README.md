@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-032`
 - Authored script: `! _Stretch`
 - Menu: Transform ▸ Stretch (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
 
 ## What the row does
 
@@ -36,6 +36,6 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_032_stretch_scales_along_the_picked_direction`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_032_stretch_scales_along_the_picked_direction`
 
 The golden case: box 0..2, base (0,0,0), direction (1,0,0), factor 2 -> the far corner moves to (4,2,2) and the centre to (2,1,1), one Undo entry.

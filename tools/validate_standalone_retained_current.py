@@ -31,18 +31,18 @@ def source_paths():
 
 def main():
     binaries = {
-        "OM9_EXCHANGE_NATIVE": ROOT / "build/standalone-native/Release/om9-exchange-native.exe",
-        "OM9_SOURCE_FIXTURE": ROOT / "build/native-source-fixture/Release/om9-source-fixture.exe",
+        "LAMYNUS_EXCHANGE_NATIVE": ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe",
+        "LAMYNUS_SOURCE_FIXTURE": ROOT / "build/native-source-fixture/Release/lamynus-source-fixture.exe",
     }
     scratch = ROOT / "build/standalone-validation"
     scratch.mkdir(parents=True, exist_ok=True)
     environment = os.environ.copy()
     environment.update({key: str(path.resolve(strict=True)) for key, path in binaries.items()})
-    environment["OM9_NATIVE_IMPORT_SCRATCH"] = str(scratch.resolve(strict=True))
+    environment["LAMYNUS_NATIVE_IMPORT_SCRATCH"] = str(scratch.resolve(strict=True))
     before = {p: digest(p) for p in binaries.values()}
     source_before = {p: digest(p) for p in sorted(source_paths())}
     command = ["rtk", "proxy", "cargo", "test", "--locked", "--manifest-path", "Cargo.toml",
-               "-p", "om9-exchange", "--test", "retained_native_write", "--", "--ignored", "--nocapture", "--test-threads=1"]
+               "-p", "lamynus-exchange", "--test", "retained_native_write", "--", "--ignored", "--nocapture", "--test-threads=1"]
     run = subprocess.run(command, cwd=ROOT, env=environment, capture_output=True, timeout=120)
     output = run.stdout.decode("utf-8", errors="strict") + run.stderr.decode("utf-8", errors="replace")
     log = scratch / "retained-current-tests.log"
@@ -50,13 +50,13 @@ def main():
     assert run.returncode == 0, output
     assert re.findall(r"test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored;", output) == [("4", "0", "0")]
     jobs = []
-    for kind, row in re.findall(r"OM9_RETAINED_(WRITE|COLD|SOURCE)_JOB (\{[^\r\n]+\})", output):
+    for kind, row in re.findall(r"LAMYNUS_RETAINED_(WRITE|COLD|SOURCE)_JOB (\{[^\r\n]+\})", output):
         job = json.loads(row)
         job["stage"] = kind.lower()
         jobs.append(job)
-    source_modes = re.findall(r"OM9_RETAINED_CURRENT_SOURCE ([^\r\n]+)", output)
-    edit_modes = re.findall(r"OM9_RETAINED_CURRENT_EDIT ([^\r\n]+)", output)
-    publication_cases = re.findall(r"OM9_RETAINED_PUBLICATION_CASE ([^\r\n]+)", output)
+    source_modes = re.findall(r"LAMYNUS_RETAINED_CURRENT_SOURCE ([^\r\n]+)", output)
+    edit_modes = re.findall(r"LAMYNUS_RETAINED_CURRENT_EDIT ([^\r\n]+)", output)
+    publication_cases = re.findall(r"LAMYNUS_RETAINED_PUBLICATION_CASE ([^\r\n]+)", output)
     assert len(jobs) == 78 and len(source_modes) == 7 and len(edit_modes) == 5 and len(publication_cases) == 8
     assert len(set(source_modes)) == 7 and len(set(edit_modes)) == 5 and len(set(publication_cases)) == 8
     assert all(j["exited"] and j["active_processes"] == 0 and
@@ -77,7 +77,7 @@ def main():
         "native_writes": 21, "native_cold_inspections": 21,
         "independently_checked_dirty_represented_bounds": 12,
         "peak_committed_bytes": max(j["peak_committed_bytes"] for j in jobs), "runs": jobs,
-        "source_schema": 4, "writer_policy": "om9-retained-current-v1", "bounds_policy": "cold_leaf_hull_v1",
+        "source_schema": 4, "writer_policy": "lamynus-retained-current-v1", "bounds_policy": "cold_leaf_hull_v1",
         "binary_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in before.items()},
         "source_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in source_before.items()},
         "log": {"path": log.relative_to(ROOT).as_posix(), "sha256": digest(log)},
@@ -94,7 +94,7 @@ def main():
         "limitations": [
             "Selected native codecs and conservative cold leaf hulls only; no independent tight BRep bound certificate.",
             "Current member/layer edit source scenarios bootstrap owned test snapshots after actual import; separate core transaction suites cover publication/Undo semantics.",
-            "OM9 runtime ownership, History/results/resource containers require the explicit loss report; this is not native OM9 persistence or full 3DM capability acceptance.",
+            "Lamynus runtime ownership, History/results/resource containers require the explicit loss report; this is not native Lamynus persistence or full 3DM capability acceptance.",
             "General opaque remapping, full native families, clipboard, global memory pool, heavy GPU performance and independent Rhino5 acceptance remain open; M01-M12 remain unchecked.",
         ],
     }

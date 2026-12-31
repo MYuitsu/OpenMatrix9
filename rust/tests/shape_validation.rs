@@ -1,4 +1,4 @@
-use openmatrix9_rust::shape_validation::{om9_shape_validation as inspect, Input, Summary};
+use lamynus_rust::shape_validation::{lamynus_shape_validation as inspect, Input, Summary};
 fn solid() -> Input {
     Input { root_kind: 2, native_valid: 2, has_faces: 1, edge_manifold: 1,
         vertex_manifold: 1, edge_closed: 1, face_oriented: 1,
@@ -64,7 +64,7 @@ fn invalid_scalar_contract_returns_no_partial_facts() {
 }
 #[test]
 fn scalar_orientation_reframe_rejects_invalid_codes_without_native_storage() {
-    use openmatrix9_rust::shape_validation::om9_shape_orientation as frame;
+    use lamynus_rust::shape_validation::lamynus_shape_orientation as frame;
     assert_eq!((frame(0,1),frame(0,-1)),(0,0));
     assert_eq!((frame(1,1),frame(1,-1),frame(2,1),frame(2,-1)),(1,2,2,1));
     for (code,sign) in [(3,1),(u32::MAX,-1),(1,0),(0,2)] {assert_eq!(frame(code,sign),3);}

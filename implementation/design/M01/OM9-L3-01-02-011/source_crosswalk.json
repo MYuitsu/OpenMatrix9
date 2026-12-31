@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-02-011-01",
   "l3_id": "OM9-L3-01-02-011",
   "l3_title": "Command Availability Preconditions",
@@ -15,7 +15,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -27,7 +27,7 @@
       ],
       "decision": "ADAPT",
       "what_is_missing": "QymCAD decides inside the command: a bar asks, and the answer is only refused once the user has already chosen the command. Nothing states beforehand that the command needs a document, a view or a selection, so the interface cannot offer it as disabled.",
-      "om9_owner": "standalone/crates/om9-core/src/capability.rs (Preconditions, ContextState, availability_with, admit_with)"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/capability.rs (Preconditions, ContextState, availability_with, admit_with)"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -35,7 +35,7 @@
       "observed_symbols": ["qymcad-shell/src/lib.rs:59 pub struct Place { key, … }"],
       "decision": "ADD",
       "what_is_missing": "No enabled/disabled state and no reason for a place.",
-      "om9_owner": "standalone/crates/om9-core/src/capability.rs"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/capability.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -43,7 +43,7 @@
       "observed_symbols": ["ui-state/src/lib.rs:206 pub fn set_measure(…)"],
       "decision": "ADD",
       "what_is_missing": "Interface state only; no command readiness.",
-      "om9_owner": "standalone/crates/om9-core/src/capability.rs"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/capability.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -51,7 +51,7 @@
       "observed_symbols": ["qymcad/Cargo.toml:24 eframe 0.35 (persistence, wgpu)"],
       "decision": "ADD",
       "what_is_missing": "Dependency shape; availability is pure data.",
-      "om9_owner": "standalone/crates/om9-core/Cargo.toml"
+      "lamynus_owner": "standalone/crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -67,6 +67,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-02-011/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-02-011/negative.json",
-    "standalone/crates/om9-core/tests/command_availability.rs"
+    "standalone/crates/lamynus-core/tests/command_availability.rs"
   ]
 }

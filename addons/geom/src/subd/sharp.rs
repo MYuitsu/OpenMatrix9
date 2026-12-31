@@ -14,7 +14,7 @@
 //! sharpness, the corner rule (it keeps its place). An open corner (one face, two border
 //! edges) keeps its place too.
 use super::{Edge, Poly, edge};
-use om9_addon_abi::session::{Vec3, add, scale};
+use lamynus_addon_abi::session::{Vec3, add, scale};
 use std::collections::{BTreeMap, HashMap};
 
 /// Edge sharpness by edge, vertex sharpness by vertex index.

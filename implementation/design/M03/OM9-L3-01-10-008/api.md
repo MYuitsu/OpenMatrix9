@@ -2,7 +2,7 @@
 
 - **Owner:** `OM9-L2-01-10` (M03 boolean / fillet / shell operations)
 - **Goal on record:** extract a face, unjoin the body and rejoin it
-- **Crate / adapter:** `crates/om9-kernel/src/editing.rs` over `crates/om9-kernel/src/editing_bridge.cpp`
+- **Crate / adapter:** `crates/lamynus-kernel/src/editing.rs` over `crates/lamynus-kernel/src/editing_bridge.cpp`
 - **Units:** millimetres and radians; tolerances are absolute millimetres
 - **Evidence date:** 2026-10-22
 
@@ -39,7 +39,7 @@ Extraction snapshots one face; unjoin builds a shell of the remaining faces; sew
 | `extracted_face_area_mm2` | 600.000000000000 | 1e-6 |
 
 The measured line is produced by
-`cargo test -p om9-kernel --features 3dm-brep --test l2_01_10 m03_01_10_receipt -- --exact --nocapture`
+`cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10 m03_01_10_receipt -- --exact --nocapture`
 and the same values are asserted by the focused test `m03_01_10_008`.
 
 ## Negative fixture
@@ -67,20 +67,20 @@ are a different typed façade over its own C ABI; no code is reused. See `source
 
 | file | sha256 |
 |---|---|
-| `crates/om9-kernel/src/editing.rs` | `9b93d9eff62bfdb583d5682d7da17d59ba1315fd8ef968be405e30332a9dad7c` |
-| `crates/om9-kernel/src/editing_bridge.cpp` | `4d4929e3abd6b9617abd6cd593dd41bba897b3193a2be168cea197165e471a15` |
-| `crates/om9-kernel/src/brep_snapshot.hxx` | `b50814193b7b3570a083b2f23f357834ef3f2b6c3e43f5ffcfd955ed7a674e22` |
-| `crates/om9-kernel/src/brep_bridge.cpp` | `7bbb18de9f292ec227a5679b1349191dbf99271bab6bf0b95ed2bd43b1199fab` |
-| `crates/om9-kernel/src/creation.rs` | `ce667d2def700b370fa2a20307fbb63039959b250d37c6cff299aa23410882a3` |
-| `crates/om9-kernel/src/brep.rs` | `1700c7e0271399b8dd2f3a50d776f3680e20cb34103acc1ec8fbc807b63e19d8` |
-| `crates/om9-kernel/src/lib.rs` | `fe8e7ed68cb107c3242c47748cf242500aa8f3a21370a184e31c4b5b075ea0ee` |
-| `crates/om9-kernel/build.rs` | `e73df94ed7ad1d336ce5cb1c421b9192cdb110f9a28bcaaf87dd7535c7066c3a` |
-| `crates/om9-kernel/tests/l2_01_10.rs` | `e6260dd45c8c41c37d5ef654eb6da7b424f0deea6e052fbf13f796b2155c5e03` |
+| `crates/lamynus-kernel/src/editing.rs` | `9b93d9eff62bfdb583d5682d7da17d59ba1315fd8ef968be405e30332a9dad7c` |
+| `crates/lamynus-kernel/src/editing_bridge.cpp` | `4d4929e3abd6b9617abd6cd593dd41bba897b3193a2be168cea197165e471a15` |
+| `crates/lamynus-kernel/src/brep_snapshot.hxx` | `b50814193b7b3570a083b2f23f357834ef3f2b6c3e43f5ffcfd955ed7a674e22` |
+| `crates/lamynus-kernel/src/brep_bridge.cpp` | `7bbb18de9f292ec227a5679b1349191dbf99271bab6bf0b95ed2bd43b1199fab` |
+| `crates/lamynus-kernel/src/creation.rs` | `ce667d2def700b370fa2a20307fbb63039959b250d37c6cff299aa23410882a3` |
+| `crates/lamynus-kernel/src/brep.rs` | `1700c7e0271399b8dd2f3a50d776f3680e20cb34103acc1ec8fbc807b63e19d8` |
+| `crates/lamynus-kernel/src/lib.rs` | `fe8e7ed68cb107c3242c47748cf242500aa8f3a21370a184e31c4b5b075ea0ee` |
+| `crates/lamynus-kernel/build.rs` | `e73df94ed7ad1d336ce5cb1c421b9192cdb110f9a28bcaaf87dd7535c7066c3a` |
+| `crates/lamynus-kernel/tests/l2_01_10.rs` | `e6260dd45c8c41c37d5ef654eb6da7b424f0deea6e052fbf13f796b2155c5e03` |
 
 ## Receipts
 
-- focused: `cargo test -p om9-kernel --features 3dm-brep --test l2_01_10 m03_01_10_008 -- --exact`
-- regression: `cargo test -p om9-kernel --features 3dm-brep --test l2_01_10`
-- crate suite: `cargo test -p om9-kernel --features 3dm-brep`
-- clippy: `cargo clippy -p om9-kernel --features 3dm-brep --all-targets -- -D warnings`
+- focused: `cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10 m03_01_10_008 -- --exact`
+- regression: `cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10`
+- crate suite: `cargo test -p lamynus-kernel --features 3dm-brep`
+- clippy: `cargo clippy -p lamynus-kernel --features 3dm-brep --all-targets -- -D warnings`
 - format: `cargo fmt --all -- --check`

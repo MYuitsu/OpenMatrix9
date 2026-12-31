@@ -43,7 +43,7 @@ throwing before/close observers, exact global notification counts and subsequent
 transaction recovery. Preserve real native Redo and checked multi-document
 rollback. Correct the native finalization boundary and verify its default behavior
 before treating caller publication as atomic. Native App changes require a fresh
-target-only shared SDK rebuild; an OM9-only plugin change does not.
+target-only shared SDK rebuild; an Lamynus-only plugin change does not.
 
 The proposed correction needs explicit checked begin/finish notifications in the
 application path, with aggregate exceptions and exact counter ownership. Before
@@ -124,4 +124,4 @@ ownership interactions and the existing regression cohorts are verified.
 
 ## Isolated API19 native follow-up
 
-The structural, activation, receiver-first nested move, independent nested verdict, interleaved same-ID verdict and default nested apply hypotheses now have actual native RED → GREEN evidence. Final global28/28, root46/46 and App602pass/2skip/0fail of604 pass with actual selected DLL telemetry. Shared SDK remains API12; matching OM9 GUI/runtime and full chapter requirements remain open. See [isolated native evidence](../validation/2026-10-11-rhino-core-isolated-publication.md).
+The structural, activation, receiver-first nested move, independent nested verdict, interleaved same-ID verdict and default nested apply hypotheses now have actual native RED → GREEN evidence. Final global28/28, root46/46 and App602pass/2skip/0fail of604 pass with actual selected DLL telemetry. Shared SDK remains API12; matching Lamynus GUI/runtime and full chapter requirements remain open. See [isolated native evidence](../validation/2026-10-11-rhino-core-isolated-publication.md).

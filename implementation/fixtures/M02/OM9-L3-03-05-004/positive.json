@@ -6,7 +6,7 @@
   "oracle": "Front/back side mặt BRep có visual cue khác nhau theo normal",
   "expected": "The documented display cue with the model and journal unchanged.",
   "evidence": [
-    "om9-app display cues: 6 passed"
+    "lamynus-app display cues: 6 passed"
   ],
   "status": "PASS"
 }

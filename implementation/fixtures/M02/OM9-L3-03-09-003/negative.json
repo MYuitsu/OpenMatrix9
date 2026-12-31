@@ -6,7 +6,7 @@
   "oracle": "Chưa có lệnh M03 thì disabled thay vì gọi stub trả success",
   "expected": "A disabled action with a reason; no false Gem mode, no stub success, no dispatch or document mutation.",
   "evidence": [
-    "om9-app f6 unit: 7 passed"
+    "lamynus-app f6 unit: 7 passed"
   ],
   "status": "PASS"
 }

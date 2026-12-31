@@ -20,7 +20,7 @@ finding remains within the selected units scope.
 `scalar` combines a mixed fraction at line 213, while decimal/scientific input
 is parsed directly into `f64`. `parse_angle` subsequently checks only that
 rounded value. For example, the following exact quantities exceed the documented
-OM9 absolute-total-degree limit of `1e9`, but all return the same allowed angle:
+Lamynus absolute-total-degree limit of `1e9`, but all return the same allowed angle:
 
 ```text
 parse_angle("1000000000-1/9007199254740991")

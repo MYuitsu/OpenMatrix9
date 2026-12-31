@@ -6,7 +6,7 @@ Tạo ống tròn theo đường cong.
 - **Vị trí:** menu Solid, ô số 11
 - **Icon:** `Resources/icons/solid-minimal/SolidPipe.svg`
 - **Gọi bằng dòng lệnh:** `SolidPipe`, `Pipe`
-- **Cách chạy:** lệnh có sẵn của OM9 (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
+- **Cách chạy:** lệnh có sẵn của Lamynus (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
 
 ## Cách dùng
 

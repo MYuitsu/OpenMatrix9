@@ -1,5 +1,5 @@
-use openmatrix9_rust::geometry_contract::Fact;
-use openmatrix9_rust::polycurve_contract::*;
+use lamynus_rust::geometry_contract::Fact;
+use lamynus_rust::polycurve_contract::*;
 fn input() -> Input {
     Input {
         segment_count: 2,

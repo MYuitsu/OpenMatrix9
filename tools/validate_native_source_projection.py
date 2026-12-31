@@ -33,9 +33,9 @@ def resolution(model=None,page=None,definitions=None):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--build-fixture",action="store_true")
-    parser.add_argument("--binary",type=Path,default=ROOT/"build/standalone-native/Release/om9-exchange-native.exe")
-    parser.add_argument("--fixture-binary",type=Path,default=ROOT/"build/native-source-fixture/Release/om9-source-fixture.exe")
-    parser.add_argument("--runner",type=Path,default=ROOT/"target/release/om9-native-runner.exe")
+    parser.add_argument("--binary",type=Path,default=ROOT/"build/standalone-native/Release/lamynus-exchange-native.exe")
+    parser.add_argument("--fixture-binary",type=Path,default=ROOT/"build/native-source-fixture/Release/lamynus-source-fixture.exe")
+    parser.add_argument("--runner",type=Path,default=ROOT/"target/release/lamynus-native-runner.exe")
     parser.add_argument("--receipt",type=Path,default=ROOT/"build/standalone-native/native-source-projection-validation.json")
     args=parser.parse_args()
     if args.build_fixture: build_fixture()
@@ -60,7 +60,7 @@ def main():
         return report
 
     projections={}
-    with tempfile.TemporaryDirectory(prefix="om9-native-projection-") as directory:
+    with tempfile.TemporaryDirectory(prefix="lamynus-native-projection-") as directory:
         directory=Path(directory)
         archive=directory/"authored.3dm"
         run(fixture,["mm",archive])
@@ -68,7 +68,7 @@ def main():
         packet.write_text(json.dumps(resolution()),encoding="utf-8")
         projected=run(binary,["--project-source",archive,packet])
         assert projected["schema_version"] == 3 and projected["status"] == "source_projected"
-        assert projected["decoder_policy"] == "om9-source-projection-v1"
+        assert projected["decoder_policy"] == "lamynus-source-projection-v1"
         assert projected["archive"]["source_sha256"] == digest(archive)
         assert projected["unit_resolution"]["model"] == {"millimeters_per_unit":1,"resolved_by":"declared","original_native_enum":2}
         assert projected["admission_required"] is True

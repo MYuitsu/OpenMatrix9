@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-003](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-003-interp-curve.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-003](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-003-interp-curve.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-CURVE-003 — Interp Curve
 
@@ -18,7 +18,7 @@ command lifecycle. This is not a claim of complete Matrix/Rhino compatibility.
 
 ## Evidence
 
-Requested catalog: `OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-003-interp-curve.md`.
+Requested catalog: `Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-003-interp-curve.md`.
 The former `ref/matrix9/` package is now outside the public source layout.
 Catalog evidence describes point picking, Enter, automatic close and Alt.
 Matrix 8 Book 1 printed pp.125–126 / PDF pp.135–136 are still
@@ -32,7 +32,7 @@ It supports the meanings of Uniform, Chord, SqrtChrd, smooth periodic Close,
 nonperiodic Sharp, Undo and Alt suspension. This is supplemental evidence,
 not recovery of Matrix defaults.
 
-## OpenMatrix9 decisions
+## Lamynus decisions
 
 - Inputs: ordered world points, entered through the shared command frame or
   viewport picker. CMD coordinates/relative coordinates use the active CPlane;

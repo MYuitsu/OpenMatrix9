@@ -123,13 +123,13 @@ Dependency được dùng là **egui/eframe 0.36.2**, winit 0.30.13, wgpu 30.0.1
 Trong source egui 0.36.2, `Response::dragged_by` kiểm tra dragged state và button down;
 `drag_delta` lấy pointer delta, không yêu cầu hovered (`response.rs:439–464`).
 `is_pointer_button_down_on` được mô tả là vẫn đúng khi dragging ngoài widget (`585–596`).
-OM9 dùng widget ID theo `ViewId` và `Sense::click_and_drag()` (`ui.rs:2172–2177`).
+Lamynus dùng widget ID theo `ViewId` và `Sense::click_and_drag()` (`ui.rs:2172–2177`).
 
 Vì vậy, rời canvas **không mặc nhiên làm mất drag**. Trước khi thay cơ chế capture, phải test current
 path ở mép pane, qua pane khác và ngoài cửa sổ. Ngưỡng phân biệt click/drag cũng có thể làm chậm
 khởi đầu; không thay `Sense` tùy tiện vì canvas còn xử lý selection/click.
 
-Vẫn nên có gesture owner ở tầng OM9 để thống nhất navigation với Gumball, command preview và
+Vẫn nên có gesture owner ở tầng Lamynus để thống nhất navigation với Gumball, command preview và
 selection, đồng thời xử lý focus loss/release/cancel. Một `Option<DragCapture>` trong mỗi view chưa
 tự đảm bảo chỉ một view sở hữu pointer. `workspace.active` và gesture owner là hai khái niệm riêng;
 không dùng active như một khóa pacing. Middle-button mapping vẫn là quyết định đã hoãn của người dùng.
@@ -163,7 +163,7 @@ trong lượt này, do đó không cấp nhãn exact-VA hoặc phục dựng đ�
 | --- | --- | --- |
 | Matrix `Commands/MouseCallBackHandler.cs` | `OnMouseDown/Up`, RVA ghi trong export `0x23680/0x2369C`, managed token `0x060007A0/A1` | Forward thông báo left mouse và gọi base Rhino callback. Không phải vòng orbit/pan/zoom; không dùng làm chứng cứ đổi MMB mapping. |
 | Matrix `Commands/SetCameraTargetCommand.cs` | `RunCommand`, managed token `0x06000F0A`, RVA ghi `0xBC700` | Active viewport; chọn object; xử lý instance transform; constrain point theo BRep/surface; tùy chọn bounding-box center; cancel/exit/failure và SetTarget. Có tham chiếu nghiệp vụ pivot cụ thể, không chỉ display UI. |
-| Matrix `Commands/Test/TestVRayDisplay.cs` | `VRayDisplay.ExecConduit`, managed token `0x06000F85`, RVA ghi `0xBDC90` | Phân biệt dynamic display, feedback và command khi vẽ preview. Là test V-Ray, không phải cadence navigation production. Không port các Sleep/worker của đoạn test này vào viewport OM9. |
+| Matrix `Commands/Test/TestVRayDisplay.cs` | `VRayDisplay.ExecConduit`, managed token `0x06000F85`, RVA ghi `0xBDC90` | Phân biệt dynamic display, feedback và command khi vẽ preview. Là test V-Ray, không phải cadence navigation production. Không port các Sleep/worker của đoạn test này vào viewport Lamynus. |
 | RhinoCommon `Display/RhinoViewport.cs:694–737` | mouse wrapper methods | Truyền previous/current screen points và mode xuống native `CRhinoViewport_MouseAdjust`. |
 | `rhcommon_c.dll.c:96411–96450` | Definition `CRhinoViewport_MouseAdjust`, export offset/RVA ghi `0x70380` | Null guard + dispatch modes 0…5 đến rotate/dolly/magnify/tilt. Là wrapper, không phải toàn bộ event loop. |
 | `Rhino.exe.c:749258–749595` | Definition `CRhinoViewport::MouseRotateView`, export offset/RVA ghi `0x4476F0` | Camera location/direction/up lock; deltas previous/current; pivot candidate; transforms; update target/location và invalidation. Có thân camera math trong bộ nguồn hiện có. Globals/helper chưa giải nghĩa, không suy toàn bộ original semantics từ tên hàm. |
@@ -184,12 +184,12 @@ Rhino native sources thay vì dừng tìm kiếm ở đó. Lần đọc tiếp t
 đây là đối chiếu thiết kế, không phải benchmark so sánh các ứng dụng trên cùng máy.
 Không copy code upstream trong lượt này.
 
-| Nguồn chính | Phần có ích cho OM9 | Điều không nên suy ra |
+| Nguồn chính | Phần có ích cho Lamynus | Điều không nên suy ra |
 | --- | --- | --- |
-| [Blender navigation](https://raw.githubusercontent.com/blender/blender/main/source/blender/editors/space_view3d/view3d_navigate.cc) và [smooth view](https://raw.githubusercontent.com/blender/blender/main/source/blender/editors/space_view3d/view3d_navigate_smoothview.cc) | Tách modal input/direct manipulation khỏi timed transitions; transition lưu theo region; elapsed time, endpoint exact, hủy timer khi xong. Smooth view có timer 100 Hz và smoothstep. | Không phải cứ có timer nhanh là sai, cũng không phải cần 100/120 Hz cho OM9. Phải tách logical animation timeline khỏi số lần thực sự submit/present. |
+| [Blender navigation](https://raw.githubusercontent.com/blender/blender/main/source/blender/editors/space_view3d/view3d_navigate.cc) và [smooth view](https://raw.githubusercontent.com/blender/blender/main/source/blender/editors/space_view3d/view3d_navigate_smoothview.cc) | Tách modal input/direct manipulation khỏi timed transitions; transition lưu theo region; elapsed time, endpoint exact, hủy timer khi xong. Smooth view có timer 100 Hz và smoothstep. | Không phải cứ có timer nhanh là sai, cũng không phải cần 100/120 Hz cho Lamynus. Phải tách logical animation timeline khỏi số lần thực sự submit/present. |
 | [FreeCAD NavigationStyle](https://raw.githubusercontent.com/FreeCAD/FreeCAD/main/src/Gui/Navigation/NavigationStyle.cpp) | State machine rõ, reset button state về idle, sở hữu interaction và animation; animation có thể bật/tắt. | Không khẳng định mọi FreeCAD navigation đều không inertia. Không lấy mouse mapping của FreeCAD làm default Matrix9. |
-| [KiCad 3D canvas](https://gitlab.com/kicad/code/kicad/-/raw/master/3d-viewer/3d_canvas/eda_3d_canvas.cpp) | Lấy elapsed time khi paint, nội suy camera và request refresh; redraw được post/timer một lần, không ngủ trong handler; pan gesture trực tiếp. | Không phải mọi wheel event đều direct; current source có animated camera path. Không áp các hằng số timer/speed của KiCad nếu chưa đo OM9. |
-| [OCCT AIS_ViewController](https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/master/src/Visualization/TKV3d/AIS/AIS_ViewController.cxx) | Phân tách input buffers và flush/update; coalesce zoom cùng cursor point, cộng pan deltas; explicit start/stop/abort. Đây là tham chiếu CAD sát với ownership/input của OM9. | Không đưa AIS viewer hay native interaction owner vào OM9. Ý tưởng buffer/coalesce được viết trong Rust; native vẫn chỉ giữ capability hình học cần thiết. |
+| [KiCad 3D canvas](https://gitlab.com/kicad/code/kicad/-/raw/master/3d-viewer/3d_canvas/eda_3d_canvas.cpp) | Lấy elapsed time khi paint, nội suy camera và request refresh; redraw được post/timer một lần, không ngủ trong handler; pan gesture trực tiếp. | Không phải mọi wheel event đều direct; current source có animated camera path. Không áp các hằng số timer/speed của KiCad nếu chưa đo Lamynus. |
+| [OCCT AIS_ViewController](https://raw.githubusercontent.com/Open-Cascade-SAS/OCCT/master/src/Visualization/TKV3d/AIS/AIS_ViewController.cxx) | Phân tách input buffers và flush/update; coalesce zoom cùng cursor point, cộng pan deltas; explicit start/stop/abort. Đây là tham chiếu CAD sát với ownership/input của Lamynus. | Không đưa AIS viewer hay native interaction owner vào Lamynus. Ý tưởng buffer/coalesce được viết trong Rust; native vẫn chỉ giữ capability hình học cần thiết. |
 | QymCAD `crates/qymcad-ui-state/src/navigation.rs` | Đã đọc enums và helper zoom: tách cursor/center, pivot cố định trong orbit gesture, bù anchor sau clamp bằng scale thực. | Đây là code reference, không phải Matrix UI/default, không thêm dependency build theo path. Không tự áp các preference upstream. |
 
 Về nền tảng hiện dùng: [winit ControlFlow](https://docs.rs/winit/0.30.13/winit/event_loop/enum.ControlFlow.html)

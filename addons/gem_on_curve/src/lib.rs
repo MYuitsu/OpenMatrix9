@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Add-on OM9 "Gem On Curve" — triển khai độc lập, dựa trên hành vi mô tả trong đặc tả M05
+//! Add-on Lamynus "Gem On Curve" — triển khai độc lập, dựa trên hành vi mô tả trong đặc tả M05
 //! (Start/End Position, Spacing mm, Z Offset; chia theo độ dài cung; không trùng đá ở mối nối
 //! đường cong kín; không chồng đá).
 //!
@@ -7,7 +7,7 @@
 //! - `BuilderGemOnCrv` (gõ `gvGemOnCrv`): đặt đá tròn lên mỗi đường cong đang chọn.
 //! - `BuilderGemCountOnCrv` (gõ `gvGemCountOnCrv`): chỉ báo số viên và khe thực.
 
-use om9_addon_abi::sdk::{Addon, CurveData, Output, Request};
+use lamynus_addon_abi::sdk::{Addon, CurveData, Output, Request};
 
 pub type Vec3 = [f64; 3];
 
@@ -323,7 +323,7 @@ pub fn layout(path: &Path, p: &Params, plane_normal: Vec3) -> Result<Layouted, S
 /// Round brilliant with fixed facet connectivity. Keep the resolution
 /// argument for callers of the original public API.
 pub fn round_gem_mesh(d: f64, _segments: usize) -> (Vec<Vec3>, Vec<[u32; 3]>) {
-    use om9_addon_geom::gems::{Cut, Gem};
+    use lamynus_addon_geom::gems::{Cut, Gem};
     let mesh = Gem::new(Cut::Round, d, d).mesh();
     (mesh.vertices, mesh.triangles)
 }
@@ -387,7 +387,7 @@ impl Addon for GemOnCurve {
             if place {
                 for (k, pl) in lay.gems.iter().enumerate() {
                     // The frame (girdle center, table axis, x) lets cutters, prongs and
-                    // settings find the stone; OM9 keeps it in step with Move/Rotate.
+                    // settings find the stone; Lamynus keeps it in step with Move/Rotate.
                     let v3 = |a: Vec3| format!("[{},{},{}]", a[0], a[1], a[2]);
                     let meta = format!(
                         "{{\"cut\":\"round\",\"diameter_mm\":{},\"spacing_mm\":{},\"index\":{},\"curve\":{},\"source\":\"gem_on_curve\",\"center\":{},\"axis\":{},\"x\":{}}}",
@@ -415,7 +415,7 @@ impl Addon for GemOnCurve {
 }
 
 #[cfg(feature = "export")]
-om9_addon_abi::export_addon!(GemOnCurve);
+lamynus_addon_abi::export_addon!(GemOnCurve);
 
 #[cfg(test)]
 mod tests {

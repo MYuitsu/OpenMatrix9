@@ -21,7 +21,7 @@
 #include <cmath>
 #include <memory>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 std::map<std::size_t,SolidCurveReference> refs;
 std::optional<SolidCurveReference> path;
 using Ref=CurvePyRef;
@@ -82,9 +82,9 @@ void restoreContext(const CircleReferenceContext& context){
     refs=std::move(restoredRefs);path=std::move(restoredPath);restoreCircleHistoryReferenceSnapshot(std::move(restoredSources));
 }
 std::uint64_t retainContexts(){
-    std::array<std::uint64_t,contextLimit> keys{};const auto count=om9_circle_input_context_keys(keys.data(),keys.size());
+    std::array<std::uint64_t,contextLimit> keys{};const auto count=lamynus_circle_input_context_keys(keys.data(),keys.size());
     if(count==0||count>keys.size())throw std::runtime_error("Circle input context retention is unavailable or exceeds its bound");
-    const auto end=keys.begin()+count;const auto key=om9_circle_input_context_key();
+    const auto end=keys.begin()+count;const auto key=lamynus_circle_input_context_key();
     if(std::find(keys.begin(),end,key)==end)throw std::runtime_error("Circle input context identity is unavailable");
     for(auto it=contexts.begin();it!=contexts.end();)if(std::find(keys.begin(),end,it->first)==end)it=contexts.erase(it);else ++it;
     referenceSnapshots.erase(std::remove_if(referenceSnapshots.begin(),referenceSnapshots.end(),[](const auto& snapshot){return snapshot.expired();}),referenceSnapshots.end());
@@ -101,7 +101,7 @@ std::optional<Pick> pickInfo(PyObject* info){
 }
 unsigned reference(App::Document& doc,const QString& name,SolidPoint seed,bool hasSeed,const QString& original={}){
     const auto admission=curveNativeAdmission(doc,"Circle");
-    auto ref=solidCurveReference(doc,name.toStdString(),"Circle");const auto mode=om9_circle_reference_mode();
+    auto ref=solidCurveReference(doc,name.toStdString(),"Circle");const auto mode=lamynus_circle_reference_mode();
     if(mode==1){
         ref.curveEvidence=captureCurveNativeSource(doc,ref.input.name,ref.sub,{},"Circle");
         const auto e=acceptCurveNativeInput(doc,admission,"reference",1,{0,0,0},{0,0,0},{},original,{{ref.curveEvidence,"path",0,0,0}});if(e!=1)return e;path=std::move(ref);
@@ -111,14 +111,14 @@ unsigned reference(App::Document& doc,const QString& name,SolidPoint seed,bool h
         if(hasSeed){const auto next=curveNativeAdmission(doc,"Circle");const auto [p,n]=solidOnCurve(*path,seed);const auto fraction=solidCurveFraction(*path,p);verifyCircleReferences(doc);return acceptCurveNativeInput(doc,next,"reference",2,p,n,{},original,{},fraction);}return e;
     }
     if(mode!=3)throw std::runtime_error("Native curve pick requires AroundCurve or Tangent curve-selection step");
-    const auto [p,n]=solidOnCurve(ref,seed);const auto index=om9_circle_constraints(nullptr);
+    const auto [p,n]=solidOnCurve(ref,seed);const auto index=lamynus_circle_constraints(nullptr);
     ref.curveEvidence=captureCurveNativeSource(doc,ref.input.name,ref.sub,{p},"Circle");
     auto e=acceptCurveNativeInput(doc,admission,"reference",3,p,n,{},original,{{ref.curveEvidence,"tangent",index,0,0}},solidCurveFraction(ref,p));if(e==1)refs.insert_or_assign(index,std::move(ref));return e;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 App::DocumentObject* circleHistoryObject(App::Document& doc,PyObject* shape){
-    if(!om9_circle_history()||!historyRecordingEnabled(doc))return nullptr;
+    if(!lamynus_circle_history()||!historyRecordingEnabled(doc))return nullptr;
     return createCircleHistoryForCommand(doc,shape,refs,path);
 }
 void clearCircleReferences(){Base::PyGILStateLocker lock;refs.clear();path.reset();clearCircleHistoryReferences();contexts.clear();referenceSnapshots.clear();}
@@ -130,7 +130,7 @@ void captureCircleReferenceContext(){
 }
 void verifyCircleReferences(App::Document& doc){verifySolidReferences(doc,refs,path);for(const auto& [index,ref]:refs)if(ref.curveEvidence)verifyCurveNativeSource(doc,*ref.curveEvidence,"Circle");if(path&&path->curveEvidence)verifyCurveNativeSource(doc,*path->curveEvidence,"Circle");verifyCircleHistoryReferences(doc);}
 std::optional<unsigned> circleNativeInput(App::Document& doc,const QString& text){
-    Base::PyGILStateLocker lock;captureCircleReferenceContext();const auto mode=om9_circle_reference_mode();const auto t=text.trimmed();
+    Base::PyGILStateLocker lock;captureCircleReferenceContext();const auto mode=lamynus_circle_reference_mode();const auto t=text.trimmed();
     // Undo must remain available for recovering from a changed/deleted reference.
     if(t.compare("Undo",Qt::CaseInsensitive)!=0&&t.compare("u",Qt::CaseInsensitive)!=0&&t.compare("Cancel",Qt::CaseInsensitive)!=0&&t.compare("Esc",Qt::CaseInsensitive)!=0)verifyCircleReferences(doc);
     if(auto history=circleHistoryNativeInput(doc,text))return history;
@@ -143,15 +143,15 @@ std::optional<unsigned> circleNativeInput(App::Document& doc,const QString& text
         if(!path)throw std::runtime_error("Reselect the path");bool ok=false;const double f=t.mid(8).toDouble(&ok);if(!ok)throw std::runtime_error("OnCurve requires a fraction within 0..1");
         const auto admission=curveNativeAdmission(doc,"Circle");const auto [p,n]=solidOnCurve(*path,{0,0,0},f);verifyCircleReferences(doc);return acceptCurveNativeInput(doc,admission,"reference",2,p,n,{},text,{},f);
     }
-    if(mode==4&&((t.isEmpty()&&om9_curve_preview_count()==0)||t.compare("Selection",Qt::CaseInsensitive)==0)){
-        const auto points=solidSelectedFitPoints(doc,true,om9_curve_preview_count());if(points.empty())throw std::runtime_error("Select at least three native vertices, poles, mesh vertices or point-cloud points");
-        std::vector<double> flat;for(const auto& p:points)flat.insert(flat.end(),p.begin(),p.end());const auto e=om9_circle_fit_batch(flat.data(),points.size());if(e!=1)return e;
+    if(mode==4&&((t.isEmpty()&&lamynus_curve_preview_count()==0)||t.compare("Selection",Qt::CaseInsensitive)==0)){
+        const auto points=solidSelectedFitPoints(doc,true,lamynus_curve_preview_count());if(points.empty())throw std::runtime_error("Select at least three native vertices, poles, mesh vertices or point-cloud points");
+        std::vector<double> flat;for(const auto& p:points)flat.insert(flat.end(),p.begin(),p.end());const auto e=lamynus_circle_fit_batch(flat.data(),points.size());if(e!=1)return e;
         if(!t.isEmpty())return e;
     }
     return {};
 }
 std::optional<unsigned> circleNativePick(App::Document& doc,Gui::View3DInventor* view,const QPoint& pos){
-    Base::PyGILStateLocker lock;captureCircleReferenceContext();verifyCircleReferences(doc);const auto mode=om9_circle_reference_mode();if(mode!=1&&mode!=2&&mode!=3)return {};
+    Base::PyGILStateLocker lock;captureCircleReferenceContext();verifyCircleReferences(doc);const auto mode=lamynus_circle_reference_mode();if(mode!=1&&mode!=2&&mode!=3)return {};
     Ref v(view->getPyObject());const auto pixel=view->getViewer()->fromQPoint(pos);
     Ref infos(PyObject_CallMethod(v.value,"getObjectsInfo","((ii))",int(pixel[0]),int(pixel[1])));
     if(PyList_Check(infos.value))for(Py_ssize_t i=0;i<PyList_Size(infos.value);++i){auto pick=pickInfo(PyList_GetItem(infos.value,i));if(!pick)continue;
@@ -161,7 +161,7 @@ std::optional<unsigned> circleNativePick(App::Document& doc,Gui::View3DInventor*
     throw std::runtime_error(mode==2?"Pick a center on the selected curve, or enter OnCurve=fraction":"Pick a native curve edge, or enter Curve=Object.EdgeN@x,y,z");
 }
 std::optional<std::array<double,3>> circleNativeHover(App::Document& doc,Gui::View3DInventor* view,const QPoint& pos){
-    if(om9_circle_reference_mode()!=3)return {};
+    if(lamynus_circle_reference_mode()!=3)return {};
     Base::PyGILStateLocker lock;verifyCircleReferences(doc);Ref v(view->getPyObject());const auto pixel=view->getViewer()->fromQPoint(pos);
     Ref info(PyObject_CallMethod(v.value,"getObjectInfo","((ii))",int(pixel[0]),int(pixel[1])));auto pick=pickInfo(info.value);if(!pick)return {};
     auto ref=solidCurveReference(doc,pick->name.toStdString());return solidOnCurve(ref,pick->p).first;
@@ -170,17 +170,17 @@ unsigned circleNativeResult(App::Document& doc,unsigned effect){
     Base::PyGILStateLocker lock;if(effect==3){clearCircleReferences();return effect;}
     const auto key=retainContexts();if(const auto found=contexts.find(key);found!=contexts.end())restoreContext(found->second);
     pruneCircleHistoryReferences(effect);
-    const auto count=om9_circle_constraints(nullptr);for(auto it=refs.begin();it!=refs.end();)if(it->first>=count)it=refs.erase(it);else ++it;
-    if(om9_circle_reference_mode()==1||om9_circle_construction()!=5)path.reset();
-    if(om9_circle_construction()!=7)refs.clear();
+    const auto count=lamynus_circle_constraints(nullptr);for(auto it=refs.begin();it!=refs.end();)if(it->first>=count)it=refs.erase(it);else ++it;
+    if(lamynus_circle_reference_mode()==1||lamynus_circle_construction()!=5)path.reset();
+    if(lamynus_circle_construction()!=7)refs.clear();
     // Existing contexts are immutable. In particular, an Undo restoration must
     // never replace its snapshot with resources pruned for a newer input.
     captureCircleReferenceContext();
     if(effect==2)verifyCircleReferences(doc);
-    if(effect!=1||om9_circle_reference_mode()!=5)return effect;
-    verifyCircleReferences(doc);double b[12],frame[13];om9_circle_constraints(b);if(!om9_circle_frame(frame))throw std::runtime_error("No tangent plane");
+    if(effect!=1||lamynus_circle_reference_mode()!=5)return effect;
+    verifyCircleReferences(doc);double b[12],frame[13];lamynus_circle_constraints(b);if(!lamynus_circle_frame(frame))throw std::runtime_error("No tangent plane");
     const auto admission=curveNativeAdmission(doc,"Circle");std::array<double,3> fractions{};
-    const auto plan=circleSolveNative(refs,b,count,frame,om9_circle_solution_index(),om9_circle_from_first(),om9_circle_tangent_vertical(),&fractions);
+    const auto plan=circleSolveNative(refs,b,count,frame,lamynus_circle_solution_index(),lamynus_circle_from_first(),lamynus_circle_tangent_vertical(),&fractions);
     verifyCircleReferences(doc);QJsonArray contacts;for(std::size_t i=0;i<count;++i)contacts.append(refs.contains(i)?QJsonValue(fractions[i]):QJsonValue());
     return acceptCircleNativeSolution(doc,admission,plan,contacts);
 }

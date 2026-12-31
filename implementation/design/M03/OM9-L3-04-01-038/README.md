@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-038`
 - Authored script: `! _RemapCPlane`
 - Menu: Transform ▸ Remap to C-Plane (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -34,7 +34,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_038`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_038`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: box at the world origin, source origin 0,0,0, source X point 1,0,0 → the source plane already is the CPlane, so the placement is unchanged.

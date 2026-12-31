@@ -4,7 +4,7 @@ Current consolidated audit: [2026-10-07 full openNURBS gaps](../validation/2026-
 
 Current development scope and evidence: [CurveOnSurface coupled native transforms](../validation/2026-10-07-curve-on-surface-coupled-transforms.md),1479 GUI checks/native26. Current compiled SDKs include the declared Read-only repair; original sources remain unchanged. Dated sections below record earlier implementation stages; supported selections share preservation routing. Full compatibility and public integration remain pending.
 
-This is the OpenMatrix9 geometry-exchange scope, not a claim to reproduce every Rhino feature. User fixtures are immutable. Preservation import retains readable source-backed geometry with its concrete class and capability; retained data is not falsely reported as CAD editable. Geometry-only import rejects unsupported conversion before document mutation. Export is staged and reconverted before replacing the destination.
+This is the Lamynus geometry-exchange scope, not a claim to reproduce every Rhino feature. User fixtures are immutable. Preservation import retains readable source-backed geometry with its concrete class and capability; retained data is not falsely reported as CAD editable. Geometry-only import rejects unsupported conversion before document mutation. Export is staged and reconverted before replacing the destination.
 
 | Data | Current behavior | Evidence / remaining work |
 |---|---|---|
@@ -98,7 +98,7 @@ Evidence: `docs/validation/2026-10-07-3dm-recursive-shared-migration.md` — fre
 
 ## Shared export route progress — 2026-10-07
 
-Supported source/native block selections now use the preservation writer through default File Export, named/native export, menu and actual CMD execution. Default retains native selected graph/data. The OM9 save dialog and API offer explicit geometry-only omission; verified native expansion keeps affine CAD/mesh coordinates and mesh types. No whole-archive selection is inferred from an owner container.
+Supported source/native block selections now use the preservation writer through default File Export, named/native export, menu and actual CMD execution. Default retains native selected graph/data. The Lamynus save dialog and API offer explicit geometry-only omission; verified native expansion keeps affine CAD/mesh coordinates and mesh types. No whole-archive selection is inferred from an owner container.
 
 - [x] Standard/named/native/menu/CMD preservation routing with real selected native geometry/graph evidence.
 - [x] Explicit geometry-only disclosure/default, native block flattening and mixed mesh coordinates.

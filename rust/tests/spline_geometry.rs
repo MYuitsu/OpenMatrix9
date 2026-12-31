@@ -1,9 +1,9 @@
-use openmatrix9_rust::spline::{self, Knots};
+use lamynus_rust::spline::{self, Knots};
 fn near(a: [f64; 3], b: [f64; 3], tol: f64) {
     assert!(spline::distance(a, b) < tol, "{a:?} != {b:?}");
 }
 #[test]
-fn om9_curve_003_interpolates_irregular_3d_points_in_all_parameterizations() {
+fn lamynus_curve_003_interpolates_irregular_3d_points_in_all_parameterizations() {
     let points = [
         [0., 0., 0.],
         [0.1, 2., 3.],
@@ -24,7 +24,7 @@ fn om9_curve_003_interpolates_irregular_3d_points_in_all_parameterizations() {
     }
 }
 #[test]
-fn om9_curve_003_smooth_close_interpolates_and_matches_seam_tangents() {
+fn lamynus_curve_003_smooth_close_interpolates_and_matches_seam_tangents() {
     let points = [
         [0., 0., 0.],
         [3., 0., 1.],
@@ -50,7 +50,7 @@ fn om9_curve_003_smooth_close_interpolates_and_matches_seam_tangents() {
     }
 }
 #[test]
-fn om9_curve_009_has_exact_requested_structure_and_preserves_line_endpoints() {
+fn lamynus_curve_009_has_exact_requested_structure_and_preserves_line_endpoints() {
     let samples = (0..=128)
         .map(|i| {
             let u = i as f64 / 128.;
@@ -78,7 +78,7 @@ fn om9_curve_009_has_exact_requested_structure_and_preserves_line_endpoints() {
     }
 }
 #[test]
-fn om9_curve_009_periodic_rebuild_preserves_a_circle_and_exact_pole_count() {
+fn lamynus_curve_009_periodic_rebuild_preserves_a_circle_and_exact_pole_count() {
     let samples = (0..=256)
         .map(|i| {
             let t = std::f64::consts::TAU * i as f64 / 256.;

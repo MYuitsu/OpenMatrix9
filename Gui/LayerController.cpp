@@ -16,14 +16,14 @@
 #include <set>
 #include <stdexcept>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 std::vector<std::string> selected(App::Document& doc) {
     std::set<std::string> unique;
     for(const auto& item:Gui::Selection().getSelection(doc.getName())) {
         auto* object=item.pObject;
         if(!object || object->getDocument()!=&doc || isLayerStorageObject(object))continue;
-        auto* property=object->getPropertyByName("OM9LayerObjectId");
+        auto* property=object->getPropertyByName("LamynusLayerObjectId");
         auto* id=dynamic_cast<App::PropertyString*>(property);
         if(property && !id)throw std::runtime_error("Invalid native layer selection identity");
         unique.emplace(id?id->getValue():object->getNameInDocument());
@@ -32,9 +32,9 @@ std::vector<std::string> selected(App::Document& doc) {
 }
 bool editable(App::Document& doc) {
     auto* gui=Gui::Application::Instance->getDocument(&doc);
-    return gui && !gui->getInEdit() && om9AlterDocument(&doc)
-        && !doc.hasPendingTransaction() && om9BookedTransaction(doc)==0
-        && om9GlobalTransaction()==0 && !doc.isPerformingTransaction();
+    return gui && !gui->getInEdit() && lamynusAlterDocument(&doc)
+        && !doc.hasPendingTransaction() && lamynusBookedTransaction(doc)==0
+        && lamynusGlobalTransaction()==0 && !doc.isPerformingTransaction();
 }
 QString quoted(const QString& path) {
     const auto json=QString::fromUtf8(QJsonDocument(QJsonArray{path}).toJson(QJsonDocument::Compact));
@@ -89,7 +89,7 @@ bool LayerController::submit(const QString& text) {
         auto* doc=App::GetApplication().getActiveDocument();
         if(!doc)throw std::runtime_error("No active layer document");
         layerDocumentText(*doc,input.toStdString(),selected(*doc));
-    } catch(const std::exception& error) {Base::Console().error("OM9 Layer: %s\n",error.what());}
+    } catch(const std::exception& error) {Base::Console().error("Lamynus Layer: %s\n",error.what());}
     return true;
 }
 void LayerController::setCurrent(const QString& path){submit("Layer Current "+quoted(path));}

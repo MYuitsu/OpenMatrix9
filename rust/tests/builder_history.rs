@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::builder_history::{affine_plan, compatible_shapes, validate_recipe};
+use lamynus_rust::builder_history::{affine_plan, compatible_shapes, validate_recipe};
 #[test]
-fn feature_identity_requires_exact_om9_format() {
-    use openmatrix9_rust::builder_history::valid_feature_id;
+fn feature_identity_requires_exact_lamynus_format() {
+    use lamynus_rust::builder_history::valid_feature_id;
     for id in ["OM9-SETTING-001", "OM9-CUTTER-001", "OM9-HISTORY-001"] {
         assert!(valid_feature_id(id));
     }
     for id in [
         "",
         "builder",
-        "OM9-setting-001",
+        "Lamynus-setting-001",
         "OM9-SETTING-000",
         "OM9-SETTING-1",
         "OM9-SETTING-001\n",
@@ -20,7 +20,7 @@ fn feature_identity_requires_exact_om9_format() {
 }
 #[test]
 fn match_budget_checks_aggregate_records_outputs_and_overflow() {
-    use openmatrix9_rust::builder_history::valid_replay_budget;
+    use lamynus_rust::builder_history::valid_replay_budget;
     assert!(valid_replay_budget(4, 16, 2));
     assert!(valid_replay_budget(4096, 16384, 1));
     assert!(!valid_replay_budget(4097, 4097, 1));
@@ -29,12 +29,12 @@ fn match_budget_checks_aggregate_records_outputs_and_overflow() {
     assert!(!valid_replay_budget(0, 0, 1));
     assert!(!valid_replay_budget(1, 1, 0));
     assert!(!valid_replay_budget(4, 3, 1));
-    assert!(openmatrix9_rust::builder_history::om9_builder_replay_budget(4, 16, 2));
+    assert!(lamynus_rust::builder_history::lamynus_builder_replay_budget(4, 16, 2));
     assert!(
-        !openmatrix9_rust::builder_history::om9_builder_replay_budget(usize::MAX, usize::MAX, 2)
+        !lamynus_rust::builder_history::lamynus_builder_replay_budget(usize::MAX, usize::MAX, 2)
     );
 }
-const RECIPE: &str = r#"{"schema":1,"evaluator":"om9.affine-template","version":1,"settings":{"height":2.3,"mode":"bezel","nested":[true,null]},"scale":[1,2,3],"offset":[4,5,6]}"#;
+const RECIPE: &str = r#"{"schema":1,"evaluator":"lamynus.affine-template","version":1,"settings":{"height":2.3,"mode":"bezel","nested":[true,null]},"scale":[1,2,3],"offset":[4,5,6]}"#;
 #[test]
 fn retains_settings_and_maps_dimensions_without_solving_settings() {
     let r = validate_recipe(RECIPE).unwrap();

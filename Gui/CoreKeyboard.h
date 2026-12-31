@@ -6,7 +6,7 @@
 #include <cstddef>
 class QDockWidget;class QMenu;
 class QKeyEvent;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreKeyboard final:public QObject {
 public:
     static CoreKeyboard& instance();

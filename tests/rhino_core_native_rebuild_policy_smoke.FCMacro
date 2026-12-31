@@ -1,10 +1,10 @@
 """Rebuild rejects unsupported sources with typed operation/object context."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,OpenMatrix9Gui
+import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,LamynusGui
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
-report={'checks':[],'module':OpenMatrix9Gui.__file__,'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+report={'checks':[],'module':LamynusGui.__file__,'diagnostics':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def enter(text):
     console.setFocus()
@@ -36,8 +36,8 @@ def rejection(kind):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents()
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         if console is None:raise RuntimeError('Missing shared command console')
         rejection('Face');rejection('Mesh')
         report['ok']=all(c['passed'] for c in report['checks'])

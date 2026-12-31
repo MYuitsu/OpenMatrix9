@@ -2,7 +2,7 @@
 
 Scope: all existing Command option declarations (37 registered provider groups, plus Line and Polyline). Commands which only request positional input, and commands without declared options, retain their existing input flow. This work does not implement additional geometry capabilities or promote milestone acceptance gates.
 
-`CommandOptionInterface` in `crates/om9-app/src/command_options.rs` exposes a snapshot of available `CommandOption` records, resolves names/accelerators, and activates a `CommandOptionId`. Records carry owner-scoped IDs, labels derived from current owner state, input kinds, advertised shortcuts and activation. The adapter lives in `session/command_options.rs`; Polyline's existing typed contract remains compatible.
+`CommandOptionInterface` in `crates/lamynus-app/src/command_options.rs` exposes a snapshot of available `CommandOption` records, resolves names/accelerators, and activates a `CommandOptionId`. Records carry owner-scoped IDs, labels derived from current owner state, input kinds, advertised shortcuts and activation. The adapter lives in `session/command_options.rs`; Polyline's existing typed contract remains compatible.
 
 The Command UI consumes this interface for every owner. The former per-command rendering/dispatch ladder is removed. Keyboard, pointer and typed-name activation use the same controller contract. Completed assignments go through `Controller::submit_effect` and the existing owner parser; only declared assignment names and fixed choices are canonicalized without altering values.
 

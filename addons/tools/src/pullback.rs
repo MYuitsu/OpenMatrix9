@@ -4,14 +4,14 @@
 //! `Extrude Distance`) or straight pocket (`Drop Depth`), optionally generating a matching `Cap`
 //! solid, and preserves CPlane-normal height-preserving `Project` mode for open curves/meshes.
 use crate::{curves, fmt, smooth, solids, to_mesh};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Replacement, Reply, Selected, SelectedMesh, Vec3, Want, add, cross, dist,
     dot, norm, scale, sub, unit,
 };
-use om9_addon_geom::csg::{self, Op};
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::path::Target;
-use om9_addon_geom::shapes;
+use lamynus_addon_geom::csg::{self, Op};
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::path::Target;
+use lamynus_addon_geom::shapes;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 

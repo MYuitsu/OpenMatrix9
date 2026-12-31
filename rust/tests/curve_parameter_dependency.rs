@@ -1,5 +1,5 @@
-use openmatrix9_rust::curve_conversion::*;
-use openmatrix9_rust::curve_conversion_ffi::*;
+use lamynus_rust::curve_conversion::*;
+use lamynus_rust::curve_conversion_ffi::*;
 fn input(form: u32) -> ConversionInput {
     ConversionInput {
         form,
@@ -165,7 +165,7 @@ fn dependency_abi_is_copied_values_and_reports_scoped_point() {
         std::mem::offset_of!(DependencySummary, target_parameter),
         16
     );
-    let d = om9_curve_parameter_dependency(native());
+    let d = lamynus_curve_parameter_dependency(native());
     assert_eq!(d.status, 0);
     assert_eq!(d.schema_version, 1);
     assert_eq!(d.point, [1., 2., 3.]);
@@ -175,7 +175,7 @@ fn dependency_abi_is_copied_values_and_reports_scoped_point() {
 fn dependency_abi_rejects_bad_flags_and_returns_no_partial_point() {
     let mut i = native();
     i.use_raw = 1;
-    let d = om9_curve_parameter_dependency(i);
+    let d = lamynus_curve_parameter_dependency(i);
     assert_eq!(d.status, 115);
     assert_eq!(d.point, [0.; 3]);
     for mode in 0..4 {
@@ -186,12 +186,12 @@ fn dependency_abi_rejects_bad_flags_and_returns_no_partial_point() {
             2 => i.conversion.reserved = 1,
             _ => i.observation.forward_success = 2,
         };
-        let d = om9_curve_parameter_dependency(i);
+        let d = lamynus_curve_parameter_dependency(i);
         assert_eq!(d.status, 199);
         assert_eq!(d.schema_version, 0);
         assert_eq!(d.point, [0.; 3]);
     }
     let mut i = native();
     i.host_source_point = [8., 2., 3.];
-    assert_eq!(om9_curve_parameter_dependency(i).status, 114);
+    assert_eq!(lamynus_curve_parameter_dependency(i).status, 114);
 }

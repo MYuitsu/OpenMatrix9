@@ -2,9 +2,9 @@
 
 [Danh sách lệnh](README.md#curve-59-lệnh) · [Ví dụ Rectangle](commands/Curve/CurveRectangleCornertoCorner.md) · [Vẽ tự do](commands/Curve/CurveFreeFormSketch.md)
 
-Các số trang bên dưới là số trang PDF của Matrix 8 Book 1. Hướng dẫn mô tả giao diện OM9 cùng phiên bản add-on Matrix tương ứng. Nhấp phải trong vùng vẽ và trên biểu tượng có hai tác dụng khác nhau.
+Các số trang bên dưới là số trang PDF của Matrix 8 Book 1. Hướng dẫn mô tả giao diện Lamynus cùng phiên bản add-on Matrix tương ứng. Nhấp phải trong vùng vẽ và trên biểu tượng có hai tác dụng khác nhau.
 
-## Khi đang vẽ trong OM9
+## Khi đang vẽ trong Lamynus
 
 - **Nhấp trái** để chọn đối tượng hoặc đặt điểm theo lời nhắc. Di chuột để xem trước nếu lệnh có hỗ trợ.
 - **Enter hoặc nhấp phải trong vùng vẽ** gửi giá trị đang gõ. Nếu dòng nhập trống, thao tác này xác nhận bước hiện tại, dùng giá trị mặc định hoặc kết thúc lệnh khi đã đủ dữ liệu. Một số lệnh tự kết thúc khi nhận đủ điểm.
@@ -29,7 +29,7 @@ Mở `Rectangle`. Xác nhận riêng từng giá trị bằng Enter hoặc nhấ
 
 Nhấp phải trên một trong 10 biểu tượng sau để gọi trực tiếp biến thể ở cột thứ ba. Cột cuối chỉ cách gọi từ lệnh chính hoặc từ dòng lệnh.
 
-| Ô | Biểu tượng | Nhấp phải trong Matrix 8 | Trang | Cách làm trong OM9 |
+| Ô | Biểu tượng | Nhấp phải trong Matrix 8 | Trang | Cách làm trong Lamynus |
 |---|---|---|---|---|
 | 2 | Line | Line Both Sides | 133 | Bật `BothSides` trước điểm đầu, bấm trung điểm rồi bấm một đầu. |
 | 3 | Interp Curve | Continue Interp Curve | 135 | Gọi `ContinueInterpCrv` (ô 35) rồi chọn gần đầu cần nối. |
@@ -44,7 +44,7 @@ Nhấp phải trên một trong 10 biểu tượng sau để gọi trực tiếp
 
 ## Các thao tác cần phân biệt
 
-| Lệnh | Matrix 8 | Cách dùng trong OM9 khi bật add-on |
+| Lệnh | Matrix 8 | Cách dùng trong Lamynus khi bật add-on |
 |---|---|---|
 | Polyline, Interp Curve, Curve | Giữ **Alt** gần điểm đầu để tạm ngừng tự khép (132, 135, 166).  | Giữ **Alt** lúc đặt điểm gần đầu rồi thả Alt. Xác nhận để kết thúc đường mở. |
 | Interp Curve | **C rồi Enter** khép trơn, **S rồi Enter** khép góc (136–137).  | Sau ít nhất ba điểm, gõ `C` hoặc `S` rồi Enter. Cũng có thể chọn `Close` hoặc `Sharp`. |

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::worker_budget::{
-    WorkerBudgetError, default_worker_count, import_worker_count, om9_3dm_import_worker_count,
+use lamynus_rust::worker_budget::{
+    WorkerBudgetError, default_worker_count, import_worker_count, lamynus_3dm_import_worker_count,
 };
 
 #[test]
@@ -73,16 +73,16 @@ fn explicit_worker_override_is_a_validated_ceiling() {
 
 #[test]
 fn pointer_free_abi_preserves_bounds_and_rejects_invalid_configuration() {
-    assert_eq!(om9_3dm_import_worker_count(32, 100, 1024, false, -1), 19);
-    assert_eq!(om9_3dm_import_worker_count(32, 100, 1024, true, 6), 6);
-    assert_eq!(om9_3dm_import_worker_count(32, 100, 1024, true, 0), 0);
-    assert_eq!(om9_3dm_import_worker_count(32, 100, 1024, true, -1), 0);
+    assert_eq!(lamynus_3dm_import_worker_count(32, 100, 1024, false, -1), 19);
+    assert_eq!(lamynus_3dm_import_worker_count(32, 100, 1024, true, 6), 6);
+    assert_eq!(lamynus_3dm_import_worker_count(32, 100, 1024, true, 0), 0);
+    assert_eq!(lamynus_3dm_import_worker_count(32, 100, 1024, true, -1), 0);
     assert_eq!(
-        om9_3dm_import_worker_count(i32::MAX, u64::MAX, 1024, true, i64::MAX),
+        lamynus_3dm_import_worker_count(i32::MAX, u64::MAX, 1024, true, i64::MAX),
         0
     );
     assert_eq!(
-        om9_3dm_import_worker_count(i32::MAX, u64::MAX, 1024, false, 0),
+        lamynus_3dm_import_worker_count(i32::MAX, u64::MAX, 1024, false, 0),
         1_288_490_188
     );
 }

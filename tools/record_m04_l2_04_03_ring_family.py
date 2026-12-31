@@ -37,21 +37,21 @@ KEY = "m04-l2-04-03-brep-handles-2026-10-27"
 OUTPUT = ROOT / "implementation" / "evidence" / "M04" / "OM9-L2-04-03"
 L3_ROOT = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M04 - Builder and History"
     / "L2-04-03 - 06-febe-jewelry-ring-builder-family"
 )
-TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
+TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHECKS = [
     (
         "core-ring-unit.log",
-        ["cargo", "test", "-p", "om9-core", "--lib", "-j", "2", "ring_builder::tests"],
+        ["cargo", "test", "-p", "lamynus-core", "--lib", "-j", "2", "ring_builder::tests"],
         False,
     ),
     (
         "core-ring-family.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "ring_family", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "ring_family", "-j", "2"],
         False,
     ),
     (
@@ -60,7 +60,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--test",
             "builder_session",
             "--test",
@@ -72,7 +72,7 @@ CHECKS = [
     ),
     (
         "app-ring-family.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "ring_family_panel", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "ring_family_panel", "-j", "2"],
         False,
     ),
     (
@@ -81,7 +81,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-kernel",
+            "lamynus-kernel",
             "--test",
             "ring_family_brep",
             "--features",
@@ -97,7 +97,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-app",
+            "lamynus-app",
             "--test",
             "builder_panel",
             "--test",
@@ -113,7 +113,7 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--lib",
             "--no-deps",
             "-j",
@@ -132,7 +132,7 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-kernel",
+            "lamynus-kernel",
             "--all-targets",
             "--features",
             "3dm-brep",
@@ -153,8 +153,8 @@ CHECKS = [
 ]
 
 # (package, binary, test) — binary None means the whole test binary.
-CORE_LIB = "om9-core"
-CORE_LIB_BIN = "om9-core"
+CORE_LIB = "lamynus-core"
+CORE_LIB_BIN = "lamynus-core"
 CORE_FAMILY = "ring_family"
 APP_PANEL = "ring_family_panel"
 
@@ -168,11 +168,11 @@ def family(test: str) -> tuple[str, str, str]:
 
 
 def app(test: str) -> tuple[str, str, str]:
-    return ("om9-app", APP_PANEL, test)
+    return ("lamynus-app", APP_PANEL, test)
 
 
 def kernel(test: str) -> tuple[str, str, str]:
-    return ("om9-kernel", "ring_family_brep", test)
+    return ("lamynus-kernel", "ring_family_brep", test)
 
 
 ETERNITY_BUILDS = "an_eternity_band_builds_a_closed_solid_with_twelve_frames_and_no_gem_solids"
@@ -203,22 +203,22 @@ APP_PRESET = "a_signet_style_preset_applies_to_the_signet_builder"
 APP_REFUSED = "an_invalid_ring_parameter_is_refused_and_the_document_stays_empty"
 
 CHANGED_CORE = [
-    "crates/om9-core/src/ring_builder.rs",
-    "crates/om9-core/src/builder.rs",
-    "crates/om9-core/src/producers.rs",
-    "crates/om9-core/src/builder_style.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/tests/ring_family.rs",
+    "crates/lamynus-core/src/ring_builder.rs",
+    "crates/lamynus-core/src/builder.rs",
+    "crates/lamynus-core/src/producers.rs",
+    "crates/lamynus-core/src/builder_style.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/tests/ring_family.rs",
 ]
 CHANGED_APP = [
-    "crates/om9-app/src/session/builder.rs",
-    "crates/om9-app/tests/ring_family_panel.rs",
+    "crates/lamynus-app/src/session/builder.rs",
+    "crates/lamynus-app/tests/ring_family_panel.rs",
 ]
 CHANGED_KERNEL = [
-    "crates/om9-kernel/src/associative.rs",
-    "crates/om9-kernel/src/creation.rs",
-    "crates/om9-kernel/src/creation_bridge.cpp",
-    "crates/om9-kernel/tests/ring_family_brep.rs",
+    "crates/lamynus-kernel/src/associative.rs",
+    "crates/lamynus-kernel/src/creation.rs",
+    "crates/lamynus-kernel/src/creation_bridge.cpp",
+    "crates/lamynus-kernel/tests/ring_family_brep.rs",
 ]
 
 L3_PACKAGES = {
@@ -341,7 +341,7 @@ L3_PACKAGES = {
         "title": "Ring Builder Style Presets",
         "api": [
             ("`BuilderStyle::snapshot`", "records every typed field of the ring session"),
-            ("`StyleLibrary::save_user` / `save_to` / `load_from`", "`om9.builder_style.v1` user file; unknown schema -> `Invalid(\\\"style schema\\\")`"),
+            ("`StyleLibrary::save_user` / `save_to` / `load_from`", "`lamynus.builder_style.v1` user file; unknown schema -> `Invalid(\\\"style schema\\\")`"),
             ("`BuilderStyle::apply`", "loads the preset into a fresh ring session; the preview and the body match"),
             ("`PARAM_ALIASES`", "ring parameters (`stone_count`, `top_width_mm`, `raised_*`, `shoulder_mm`) are style-addressable"),
         ],
@@ -351,7 +351,7 @@ L3_PACKAGES = {
         },
         "negative": {
             "cases": [
-                {"schema": "om9.builder_style.v9", "expect": "Invalid(\"style schema\")"},
+                {"schema": "lamynus.builder_style.v9", "expect": "Invalid(\"style schema\")"},
                 {"parameter": "unknown_name", "expect": "Invalid(\"style parameter\")"},
             ]
         },
@@ -394,7 +394,7 @@ L3_PACKAGES = {
         "api": [
             ("`ring_builder::inspect_measures`", "the one gate both representations run: closed and volume > 0"),
             ("`ring_builder::inspect_geometry`", "mesh -> `inspect_solid`; B-Rep -> binding check then the same gate"),
-            ("`om9_kernel::creation::sewed_solid`", "one planar triangle per quad corner, sewn into exactly one closed shell, free edges and volume refused"),
+            ("`lamynus_kernel::creation::sewed_solid`", "one planar triangle per quad corner, sewn into exactly one closed shell, free edges and volume refused"),
             ("Open model", "`Invalid(\\\"ring solid open\\\")` — a deliberately open face model is not production geometry"),
             ("Thin model", "`Invalid(\\\"ring wall\\\")` before a degenerate solid is built"),
             ("`BuilderKind` wiring", "the family is registered as builder modes and as style targets"),
@@ -431,12 +431,12 @@ ROLES = {
 }
 
 REGRESSION_COMMANDS = [
-    ("om9-core", "builder_session", None),
-    ("om9-core", "builder_style", None),
+    ("lamynus-core", "builder_session", None),
+    ("lamynus-core", "builder_style", None),
 ]
 APP_REGRESSION_COMMANDS = [
-    ("om9-app", "builder_panel", None),
-    ("om9-app", "builder_styles", None),
+    ("lamynus-app", "builder_panel", None),
+    ("lamynus-app", "builder_styles", None),
 ]
 
 
@@ -485,11 +485,11 @@ def l4_ids(l3_id: str) -> list[str]:
 def command_for(entry: tuple[str, str, str | None]) -> list[str]:
     package, binary, test = entry
     command = ["cargo", "test", "-p", package]
-    if package == "om9-kernel":
+    if package == "lamynus-kernel":
         # The kernel test binary links the 3dm bridge symbols; the product build enables this
         # feature too, so the receipt mirrors the shipped dependency set.
         command += ["--features", "3dm-brep"]
-    if binary == "om9-core" and package == "om9-core":
+    if binary == "lamynus-core" and package == "lamynus-core":
         command.append("--lib")
     else:
         command += ["--test", binary]
@@ -501,7 +501,7 @@ def command_for(entry: tuple[str, str, str | None]) -> list[str]:
 
 def write_batch(revision: str, dirty: bool, checks: list[dict]) -> dict:
     observed = {
-        "schema": "om9.m04.ring_family.v1",
+        "schema": "lamynus.m04.ring_family.v1",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision,
         "checkout_dirty": dirty,
@@ -526,7 +526,7 @@ def write_batch(revision: str, dirty: bool, checks: list[dict]) -> dict:
             "Gem solids are out of scope: the Eternity builder publishes placement frames only (M05 gem integration).",
             "The builtin style vocabulary still speaks rail-profile width/height; a ring-preset vocabulary (stone count, top pad) is a business-rule change that needs approval.",
             "Handles cover diameter, width, wall and one kind-specific grip (stone, ridge or shoulder); stone count and shoulder taper have no grip because they are not a single silhouette distance.",
-            "clippy runs with `-A clippy::type_complexity` because one concurrent session's in-flight file (crates/om9-core/src/curve_ops.rs:600) trips that lint; no ring-family file needs the allow.",
+            "clippy runs with `-A clippy::type_complexity` because one concurrent session's in-flight file (crates/lamynus-core/src/curve_ops.rs:600) trips that lint; no ring-family file needs the allow.",
             "macOS runtime is unverified; the evidence is Windows x64 only.",
         ],
         "not_claimed": [
@@ -557,10 +557,10 @@ def write_l4(revision: str, dirty: bool) -> dict[str, dict]:
         (directory / "negative.json").write_text(negative + "\n", encoding="utf-8")
 
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": l3_id,
             "title": package["title"],
-            "owner": "om9-core ring_builder + builder session/panel",
+            "owner": "lamynus-core ring_builder + builder session/panel",
             "source_revision": revision,
             "checkout_dirty": dirty,
             "sources": [
@@ -573,11 +573,11 @@ def write_l4(revision: str, dirty: bool) -> dict[str, dict]:
                 "detail": (
                     "No eternity/signet/raised/award ring builder exists under QymCAD/crates; the "
                     "builder dialogue samples are UI only. Decision: ADD the parametric family in "
-                    "Rust, reusing the OM9 builder session, producers, style library and history."
+                    "Rust, reusing the Lamynus builder session, producers, style library and history."
                 ),
             },
             "planning_inputs": [
-                "OM9_Milestones/M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L2.json",
+                "Lamynus_Milestones/M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L2.json",
                 "reference/text/m8book2__p114-115__128-builders.md (Matrix 8 Book 2, pages 114-115)",
             ],
             "planning_tree_touched": False,
@@ -644,7 +644,7 @@ L3: `{l3_id}`
                 if code != 0:
                     raise SystemExit(f"L4 command failed for {l4_id}: {' '.join(command)}")
             receipt = {
-                "schema": "om9.m04.l4.receipt.v1",
+                "schema": "lamynus.m04.l4.receipt.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "generated_at_utc": datetime.datetime.now(datetime.UTC).strftime(
@@ -682,7 +682,7 @@ L3: `{l3_id}`
             receipts.append(l4_id)
         summary[l3_id] = {"l4_receipts": receipts, "fixture_manifest_sha256": manifest}
         record = {
-            "schema": "om9.m04.l3_ring_family_evidence.v1",
+            "schema": "lamynus.m04.l3_ring_family_evidence.v1",
             "l3_id": l3_id,
             "title": package["title"],
             "scope": " ".join(api for api, _ in package["api"]),
@@ -757,17 +757,17 @@ def main() -> int:
 
 `OM9-L2-04-03` (06-febe-jewelry-ring-builder-family). The audit found no ring builder code
 (QymCAD has no such module), so the family is implemented in portable Rust for the sections and
-the OCCT kernel adapter for the B-Rep body, reusing the OM9 builder session, producer registry,
+the OCCT kernel adapter for the B-Rep body, reusing the Lamynus builder session, producer registry,
 style library and history journal.
 
 ## What is implemented
 
-- `om9_core::ring_builder` — one surface of revolution around the ring axis with per-kind
+- `lamynus_core::ring_builder` — one surface of revolution around the ring axis with per-kind
   section modulation. `RingParams::validate` refuses the impossible sets, `quad_mesh` publishes
   the sampled sections, `build` returns a watertight mesh solid, `stone_frames` publishes the
   Eternity placement ladder, and `inspect_measures` / `inspect_geometry` is the one final
   closed/positive-volume gate for both representations.
-- `om9_kernel::creation::sewed_solid` — the OCCT adapter: one planar face per quad corner
+- `lamynus_kernel::creation::sewed_solid` — the OCCT adapter: one planar face per quad corner
   triangle, sewn into exactly one closed shell, checked for free edges and a positive volume,
   then published as an owned B-Rep snapshot. `RingFamilyBrepProducer` registers it for the four
   commands, so the product build commits a B-Rep ring body while the preview keeps the same
@@ -775,7 +775,7 @@ style library and history journal.
 - Four builder modes — `BuilderKind::EternityBand`, `SignetRing`, `RaisedBand`, `AwardRing` —
   wired into the panel tabs, the command line (`EternityBand`, `Signet Ring`, …), the style
   targets and both producer registries (core analytic and OCCT).
-- Presets — `BuilderStyle::snapshot` records the ring fields; `om9.builder_style.v1`
+- Presets — `BuilderStyle::snapshot` records the ring fields; `lamynus.builder_style.v1`
   roundtrips them and `apply` restores the same body.
 - History — reopening the recorded feature and editing the diameter updates the same owner
   id through `Mutation::HistoryUpdate`; undo/redo restores the previous volume.
@@ -802,13 +802,13 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
 
 ## Verification
 
-- `cargo test -p om9-core --lib ring_builder::tests`
-- `cargo test -p om9-core --test ring_family`
-- `cargo test -p om9-app --test ring_family_panel`
-- `cargo test -p om9-kernel --test ring_family_brep --features 3dm-brep`
-- `cargo test -p om9-core --test builder_session --test builder_style`
-- `cargo test -p om9-app --test builder_panel --test builder_styles`
-- `cargo clippy -p om9-core --lib --no-deps -- -D warnings`
+- `cargo test -p lamynus-core --lib ring_builder::tests`
+- `cargo test -p lamynus-core --test ring_family`
+- `cargo test -p lamynus-app --test ring_family_panel`
+- `cargo test -p lamynus-kernel --test ring_family_brep --features 3dm-brep`
+- `cargo test -p lamynus-core --test builder_session --test builder_style`
+- `cargo test -p lamynus-app --test builder_panel --test builder_styles`
+- `cargo clippy -p lamynus-core --lib --no-deps -- -D warnings`
 - `cargo check --workspace --all-targets`
 
 ## Not claimed
@@ -821,7 +821,7 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
 """
     (OUTPUT / "README.md").write_text(readme, encoding="utf-8")
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -833,7 +833,7 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
         "scope": (
             "M04 OM9-L2-04-03 jewelry ring builder family: 4 builder mode (Eternity/Signet/"
             "Raised/Award) sinh body từ surface of revolution, stone frames thay vì gem solid, "
-            "validation closed/volume/wall, preset qua om9.builder_style.v1, resize 18->19 mm "
+            "validation closed/volume/wall, preset qua lamynus.builder_style.v1, resize 18->19 mm "
             "cập nhật cùng owner id + undo/redo, viewport handle cho cả 4 mode; body commit là "
             "B-Rep OCCT sew từ đúng các section đó (kernel adapter), preview giữ nguyên section; "
             "7 L3 có evidence tự động, gate M04-UI còn mở."
@@ -869,8 +869,8 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
             "app_ring_family": "5 passed (command line modes, closed B-Rep apply, preset, refused param, handle drag)",
             "app_regression": "builder_panel 10 + builder_styles 9 passed",
             "kernel_ring_brep": "4 passed (sew parity, open refused, OCCT registry rebuild, snapshot binding)",
-            "kernel_clippy": "cargo clippy -p om9-kernel --all-targets --features 3dm-brep --no-deps -D warnings exit 0",
-            "clippy_core_lib": "cargo clippy -p om9-core --lib --no-deps -- -D warnings exit 0",
+            "kernel_clippy": "cargo clippy -p lamynus-kernel --all-targets --features 3dm-brep --no-deps -D warnings exit 0",
+            "clippy_core_lib": "cargo clippy -p lamynus-core --lib --no-deps -- -D warnings exit 0",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
         },
         "uncertainties": observed["uncertainties"],
@@ -901,12 +901,12 @@ its exit code and the hash of its output, and keeps the M04-UI gate open.
             "handles, preset roundtrip, associative resize and the shared closed/volume gate"
         ),
         "owner": {
-            "crates": ["om9-core", "om9-app", "om9-kernel"],
+            "crates": ["lamynus-core", "lamynus-app", "lamynus-kernel"],
             "tests": [
-                "crates/om9-core/src/ring_builder.rs (unit)",
-                "crates/om9-core/tests/ring_family.rs",
-                "crates/om9-app/tests/ring_family_panel.rs",
-                "crates/om9-kernel/tests/ring_family_brep.rs",
+                "crates/lamynus-core/src/ring_builder.rs (unit)",
+                "crates/lamynus-core/tests/ring_family.rs",
+                "crates/lamynus-app/tests/ring_family_panel.rs",
+                "crates/lamynus-kernel/tests/ring_family_brep.rs",
             ],
         },
         "evidence": [

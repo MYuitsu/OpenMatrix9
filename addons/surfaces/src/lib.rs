@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The Matrix-style **Surface** menu for OM9. Results are NURBS surfaces (one tensor-product
+//! The Matrix-style **Surface** menu for Lamynus. Results are NURBS surfaces (one tensor-product
 //! patch each, fitted through computed rows of points) unless a command makes a mesh:
 //! sweeps (1 rail, 2 rails, profile, four profiles, multi rail), loft, network, patch, edge
 //! curves, planar curves, plane, revolve (exact) and rail revolve, extrude, blends, fillets
@@ -7,18 +7,18 @@
 //! extend, extrude normal to surface, unroll and smash, soft edit, cutting plane, seam,
 //! tangent, rebuild, refit, shrink and untrim.
 #![allow(clippy::too_many_arguments, clippy::type_complexity)]
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, OptionToken, Replacement, Reply, Selected, SelectedMesh, Vec3, Want, add,
     cross, dist, dot, fmt, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show};
-use om9_addon_geom::fit::{grid, grid_mesh, surface_on_grid, surface_through};
-use om9_addon_geom::mesh::{Frame, Mesh};
-use om9_addon_geom::nurbs::{self, Srf};
-use om9_addon_geom::path::{Path, Target};
-use om9_addon_geom::exact::{self, Nc};
-use om9_addon_geom::sweep;
-use om9_addon_geom::{interpolate, section, shapes};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show};
+use lamynus_addon_geom::fit::{grid, grid_mesh, surface_on_grid, surface_through};
+use lamynus_addon_geom::mesh::{Frame, Mesh};
+use lamynus_addon_geom::nurbs::{self, Srf};
+use lamynus_addon_geom::path::{Path, Target};
+use lamynus_addon_geom::exact::{self, Nc};
+use lamynus_addon_geom::sweep;
+use lamynus_addon_geom::{interpolate, section, shapes};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::f64::consts::FRAC_PI_2;
@@ -112,9 +112,9 @@ impl Interactive for Surfaces {
     ];
     fn step(e: &Event) -> Result<Reply, String> {
         // Pointer moves of commands whose preview does not follow the pointer reuse the
-        // previous move's reply when nothing else changed (see `om9_addon_geom::memo`).
+        // previous move's reply when nothing else changed (see `lamynus_addon_geom::memo`).
         if !e.settings.contains_key("_surface_grip") && STEADY_PREVIEW.contains(&e.command.as_str()) {
-            return om9_addon_geom::memo::steady_hover(e, dispatch);
+            return lamynus_addon_geom::memo::steady_hover(e, dispatch);
         }
         dispatch(e)
     }
@@ -189,7 +189,7 @@ fn with_surface_edges(e: &Event, inner: fn(&Event) -> Reply) -> Reply {
         let Some(f) = Srf::of(s.exact.as_ref().unwrap()) else { continue };
         for (k, p) in edges.into_iter().enumerate() {
             let (dir, at) = nearest_edge(&f, *p);
-            if let Some(c) = om9_addon_geom::surfedit::edge_curve(s.exact.as_ref().unwrap(), dir, at > 0.5) {
+            if let Some(c) = lamynus_addon_geom::surfedit::edge_curve(s.exact.as_ref().unwrap(), dir, at > 0.5) {
                 sel.push(edge_selected(s, k, c.to_geo()));
             }
         }
@@ -788,7 +788,7 @@ fn sweep_command(e: &Event, two: bool) -> Reply {
                 }
                 st.want_point = false;
             }
-            Input::Text { text } if st.want_point => match om9_addon_abi::session::parse_point(text, &e.plane, None) {
+            Input::Text { text } if st.want_point => match lamynus_addon_abi::session::parse_point(text, &e.plane, None) {
                 Some(p) => {
                     if st.sections.is_empty() && st.point_start.is_none() {
                         st.point_start = Some(p);
@@ -1228,7 +1228,7 @@ fn loft(e: &Event) -> Reply {
             if let Some(g) = loft_exact(e, &picked, &kind, closed_loft) {
                 // SplitAtTangents: a surface per smooth stretch of kinked sections.
                 let g = g?;
-                let parts = if e.flag("loft_split_at_tangents", false) { om9_addon_geom::surfedit::split_at_kinks(&g, 1) } else { vec![g] };
+                let parts = if e.flag("loft_split_at_tangents", false) { lamynus_addon_geom::surfedit::split_at_kinks(&g, 1) } else { vec![g] };
                 let k = parts.len();
                 let pieces = if k > 1 { format!(", {k} surfaces") } else { String::new() };
                 return Ok((parts, format!("{} sections ({kind}){pieces}", cs.len())));
@@ -1298,14 +1298,7 @@ fn boundary(cs: &[&Selected], n: usize) -> Result<[Vec<Vec3>; 4], String> {
     if cs.is_empty() {
         return Err("select the edge curves".into());
     }
-    let rows: Vec<Vec<Vec3>> = if cs.len() == 1 && cs[0].closed {
-        let p = resample(&dense(cs[0]), true, 4 * (n - 1));
-        let mut q = p.clone();
-        q.push(p[0]);
-        (0..4)
-            .map(|k| q[k * (n - 1)..=(k + 1) * (n - 1)].to_vec())
-            .collect()
-    } else {
+    let rows: Vec<Vec<Vec3>> = {
         let mut pieces: Vec<Vec<Vec3>> = cs.iter().map(|c| resample(&dense(c), false, n)).collect();
         // Chain the curves end to end.
         let mut chain = vec![pieces.remove(0)];
@@ -1352,7 +1345,7 @@ fn boundary(cs: &[&Selected], n: usize) -> Result<[Vec<Vec3>; 4], String> {
                 c
             }
             4 => chain,
-            _ => return Err("select 2, 3 or 4 edge curves (or one closed curve)".into()),
+            _ => return Err("select 2, 3 or 4 open edge curves".into()),
         }
     };
     let [a, b, c, d]: [Vec<Vec3>; 4] = rows.try_into().map_err(|_| "boundary".to_owned())?;
@@ -1398,10 +1391,23 @@ fn patch(e: &Event) -> Reply {
     built(
         e,
         label,
-        "select the edge curves (or one closed boundary), Enter",
+        if e.command == EDGE_CURVES {
+            "select 2, 3 or 4 open edge curves, Enter"
+        } else {
+            "select curves or points, Enter"
+        },
         || {
             let cs = curves(e);
             if e.command == EDGE_CURVES {
+                // Book 1 p.198. The host also represents polylines as
+                // degree-one NURBS. A two-pole line is a valid single edge.
+                if e.flag("_surface_joined_input", false) || !(2..=4).contains(&cs.len()) || cs.iter().any(|s| {
+                    s.closed || matches!(&s.exact,
+                        Some(Geo::Polyline { points, .. } | Geo::Nurbs { degree: 1, points, .. })
+                        if points.len() > 2)
+                }) {
+                    return Err("select 2, 3 or 4 separate open curves or edges".into());
+                }
                 if let Some(g) = edge_srf_exact(&cs) {
                     return Ok((vec![g], format!("surface from {} edge curves", cs.len())));
                 }
@@ -1422,7 +1428,7 @@ fn patch(e: &Event) -> Reply {
 /// Rhino 5 Patch: fit through the selected curves and points (Sample point spacing, U/V
 /// spans, Stiffness), trimmed to the closed outer curve (Automatic trim).
 fn patch_fit(e: &Event, cs: &[&Selected]) -> Result<(Vec<Geo>, String), String> {
-    use om9_addon_geom::patch;
+    use lamynus_addon_geom::patch;
     let ncs: Vec<Nc> = cs.iter().filter_map(|c| nc_of(c)).collect();
     let points: Vec<Vec3> = e.selection.iter().filter(|s| s.kind == "point" && !s.points.is_empty()).map(|s| s.points[0]).collect();
     if ncs.is_empty() && points.len() < 3 {
@@ -1549,7 +1555,7 @@ fn network_in_order(e: &Event) -> Reply {
             };
             let tol = e.number("nw_edge_tolerance", 0.001).min(e.number("nw_interior_tolerance", 0.001)).max(1e-6);
             let gap = e.number("nw_cross_tolerance", 0.1).max(tol);
-            match om9_addon_geom::network::network_in_order(&a, &b, tol, gap) {
+            match lamynus_addon_geom::network::network_in_order(&a, &b, tol, gap) {
                 Ok(n) => Reply::finish(vec![exact::surface(&n.rows, n.degree, n.knots)])
                     .say(format!("{label}: {} × {} curves in the order picked, within {} mm", n.counts[0], n.counts[1], fmt(tol))),
                 Err(why) => Reply::ask("Select curves in first direction. Press Enter when done", save(&NetworkState::default())).want(Want::Objects).refuse(format!("{label}: {why}")),
@@ -1579,7 +1585,7 @@ fn network(e: &Event) -> Reply {
                 if ncs.len() == cs.len() {
                     let tol = e.number("nw_edge_tolerance", 0.001).min(e.number("nw_interior_tolerance", 0.001)).max(1e-6);
                     let gap = e.number("nw_cross_tolerance", 0.1).max(tol);
-                    let n = om9_addon_geom::network::network(&ncs, tol, gap)?;
+                    let n = lamynus_addon_geom::network::network(&ncs, tol, gap)?;
                     return Ok((
                         vec![exact::surface(&n.rows, n.degree, n.knots)],
                         format!("{} × {} curves, within {} mm", n.counts[0], n.counts[1], fmt(tol)),
@@ -1778,7 +1784,7 @@ fn plane_surface(corners: &[Vec3], st: &PlaneState) -> Option<Geo> {
     };
     // Poles at the Greville points of uniform clamped knots: a bilinear sheet is exact.
     let knots = |n: usize, p: usize| {
-        let k = om9_addon_geom::clamped_uniform(n, p);
+        let k = lamynus_addon_geom::clamped_uniform(n, p);
         let last = *k.last().unwrap();
         k.iter().map(|x| x / last).collect::<Vec<f64>>()
     };
@@ -1821,7 +1827,7 @@ fn plane(e: &Event) -> Reply {
     inner.state = st.rect.clone();
     if let Input::Option { name, value } = &e.input {
         if ours.contains(&name.as_str()) {
-            let num = value.as_deref().and_then(om9_addon_abi::session::parse_number);
+            let num = value.as_deref().and_then(lamynus_addon_abi::session::parse_number);
             match name.as_str() {
                 "Deformable" => st.deformable = match value.as_deref() {
                     Some(v) => v.eq_ignore_ascii_case("yes") || v.eq_ignore_ascii_case("true"),
@@ -1847,7 +1853,7 @@ fn plane(e: &Event) -> Reply {
             inner.input = Input::Start;
         }
     }
-    let mut r = om9_curves::rect::step(&inner);
+    let mut r = lamynus_curves::rect::step(&inner);
     st.rect = r.state.clone();
     // Rectangles become planes, previews and results alike.
     let corners = |g: &Geo| match g {
@@ -1915,7 +1921,7 @@ fn curve_nurbs(s: &Selected) -> Option<(usize, Vec<Vec3>, Vec<f64>, Vec<f64>)> {
             } => Some((degree, points.clone(), vec![1.0; points.len()], knots)),
             Geo::Polyline { points, .. } => {
                 let n = points.len();
-                let k = om9_addon_geom::clamped_uniform(n, 1);
+                let k = lamynus_addon_geom::clamped_uniform(n, 1);
                 let last = *k.last().unwrap();
                 Some((
                     1,
@@ -2037,7 +2043,7 @@ fn revolve(e: &Event) -> Reply {
             .collect();
         // SplitAtTangents: a surface per smooth stretch of a kinked profile (v runs along it).
         if c.yes(&flow, "SplitAtTangents") && !c.yes(&flow, "Deformable") {
-            out = out.iter().flat_map(|g| om9_addon_geom::surfedit::split_at_kinks(g, 1)).collect();
+            out = out.iter().flat_map(|g| lamynus_addon_geom::surfedit::split_at_kinks(g, 1)).collect();
         }
         if c.yes(&flow, "Deformable") {
             let count = (c.num(&flow, "PointCount").round() as usize).max(4);
@@ -2068,7 +2074,7 @@ fn revolve(e: &Event) -> Reply {
             let mut c2 = c.clone();
             if c2.p(1).is_none() {
                 if let Some(at) = h {
-                    c2.answers.push(om9_addon_geom::cmd::Answer::Point(at));
+                    c2.answers.push(lamynus_addon_geom::cmd::Answer::Point(at));
                 }
             }
             Show {
@@ -2099,7 +2105,7 @@ fn flow_default(flow: &Flow, prompt: &str, fallback: f64) -> f64 {
     flow.needs
         .iter()
         .find_map(|n| match n {
-            om9_addon_geom::cmd::Need::Number(p, d) | om9_addon_geom::cmd::Need::Value(p, d)
+            lamynus_addon_geom::cmd::Need::Number(p, d) | lamynus_addon_geom::cmd::Need::Value(p, d)
                 if p == prompt =>
             {
                 Some(*d)
@@ -2109,7 +2115,7 @@ fn flow_default(flow: &Flow, prompt: &str, fallback: f64) -> f64 {
         .unwrap_or(fallback)
 }
 
-fn curve_nc(c: &om9_addon_geom::pick::CurveRef) -> Option<Nc> {
+fn curve_nc(c: &lamynus_addon_geom::pick::CurveRef) -> Option<Nc> {
     if let Some(g) = &c.exact
         && let Some(n) = Nc::from_geo(g)
     {
@@ -2223,7 +2229,7 @@ fn extrude_all(e: &Event) -> Reply {
 /// The surface swept by curve `c` from offset `lo` to `hi` (exact: the curve and its moved
 /// copy, degree 1 across).
 fn swept(c: &Nc, lo: Vec3, hi: Vec3) -> Geo {
-    let shift = |v: Vec3| -> Vec<om9_addon_geom::exact::H> {
+    let shift = |v: Vec3| -> Vec<lamynus_addon_geom::exact::H> {
         c.points
             .iter()
             .map(|p| [p[0] + v[0] * p[3], p[1] + v[1] * p[3], p[2] + v[2] * p[3], p[3]])
@@ -2609,7 +2615,7 @@ fn variable_offset(e: &Event) -> Reply {
     };
     let make = || {
         let h: Vec<((f64, f64), f64)> = st.handles.iter().map(|(p, d)| (*p, if flip { -d } else { *d })).collect();
-        om9_addon_geom::offset::variable_offset(sel.exact.as_ref().unwrap(), &h, tol)
+        lamynus_addon_geom::offset::variable_offset(sel.exact.as_ref().unwrap(), &h, tol)
     };
     if finish && st.mode.is_none() {
         return match make() {
@@ -2679,7 +2685,7 @@ struct VarFilletState {
 /// kept), then the handles — one at each end of the edge; click near one to type its
 /// value, AddHandle to add one at a point, SetAll for all — with a preview; Enter creates.
 fn variable_fillet(e: &Event) -> Reply {
-    use om9_addon_geom::fillet;
+    use lamynus_addon_geom::fillet;
     let chamfer = e.command == VAR_CHAMFER;
     let blending = e.command == VAR_BLEND;
     let label = if chamfer {
@@ -2720,7 +2726,7 @@ fn variable_fillet(e: &Event) -> Reply {
             match &e.input {
                 Input::Option {name, value: None} if name == key => st.mode = Some("Initial".into()),
                 Input::Option {value:Some(text), ..} | Input::Text{text} => {
-                    match om9_addon_abi::session::parse_number(text).filter(|d| *d>0. && d.is_finite()) {
+                    match lamynus_addon_abi::session::parse_number(text).filter(|d| *d>0. && d.is_finite()) {
                         Some(d) => {
                             st.handles = vec![(0.,d,d),(1.,d,d)];
                             st.mode=None;
@@ -2906,7 +2912,7 @@ fn variable_fillet(e: &Event) -> Reply {
         _ => fillet::Rail::RollingBall,
     };
     let tol = e.number("sw_tolerance", 0.001).max(1e-6);
-    let make = || -> Result<om9_addon_geom::sweep::Swept, String> {
+    let make = || -> Result<lamynus_addon_geom::sweep::Swept, String> {
         let h: Vec<(f64, f64)> = st.handles.iter().map(|h| (h.0, h.1)).collect();
         if chamfer {
             fillet::variable_chamfer(g1, g2, &st.handles, k1, k2, tol)
@@ -2929,7 +2935,7 @@ fn variable_fillet(e: &Event) -> Reply {
                     };
                     let mut done = Vec::new();
                     for (id, g, curve, keep) in [(&ia, g1, edge(0), k1), (&ib, g2, edge(1), k2)] {
-                        match om9_addon_geom::trimsides::trim_keeping(g, &curve, keep) {
+                        match lamynus_addon_geom::trimsides::trim_keeping(g, &curve, keep) {
                             Ok(t) => done.push(Replacement { id: id.clone(), geo: t }),
                             Err(why) => r = r.say(format!("{label}: not trimmed: {why}")),
                         }
@@ -3031,7 +3037,7 @@ struct BlendState {
 /// near each), then the continuity at each end (Position / Tangency / Curvature) and the
 /// bulges with a preview; Enter creates.
 fn blend_srf(e: &Event) -> Reply {
-    use om9_addon_geom::blendsrf::{self, Continuity, Edge};
+    use lamynus_addon_geom::blendsrf::{self, Continuity, Edge};
     let label = "Blend Surface";
     let mut st: BlendState = serde_json::from_value(e.state.clone()).unwrap_or_default();
     if matches!(e.input, Input::Start) {
@@ -3215,7 +3221,7 @@ fn mesh_point(m: &SelectedMesh, p: Vec3) -> Option<(Vec3, Vec3)> {
             m.vertices[t[1] as usize],
             m.vertices[t[2] as usize],
         ];
-        let q = om9_addon_geom::sdf::closest_on_triangle(p, a, b, c);
+        let q = lamynus_addon_geom::sdf::closest_on_triangle(p, a, b, c);
         let d = dist(p, q);
         let n = cross(sub(b, a), sub(c, a));
         if norm(n) > 1e-18 && best.as_ref().is_none_or(|x| d < x.0) {
@@ -3370,10 +3376,10 @@ fn fillet_srf(e: &Event) -> Reply {
     let tol = e.number("sw_tolerance", 0.001).max(1e-6);
     let (g1, g2) = (first.exact.as_ref().unwrap(), second.exact.as_ref().unwrap());
     let made = if chamfer {
-        om9_addon_geom::fillet::chamfer_with(g1, g2, dists[0], dists[1], keep1, keep2, tol, extend)
+        lamynus_addon_geom::fillet::chamfer_with(g1, g2, dists[0], dists[1], keep1, keep2, tol, extend)
             .map(|(f, on)| (f, on, format!("distances {}, {} mm", fmt(dists[0]), fmt(dists[1]))))
     } else {
-        om9_addon_geom::fillet::fillet_with(g1, g2, radius, keep1, keep2, tol, extend)
+        lamynus_addon_geom::fillet::fillet_with(g1, g2, radius, keep1, keep2, tol, extend)
             .map(|(f, on)| (f, on, format!("radius {} mm, within {} mm", fmt(radius), fmt(tol))))
     };
     match made {
@@ -3406,12 +3412,12 @@ fn fillet_srf(e: &Event) -> Reply {
                         continue;
                     };
                     if trim {
-                        match om9_addon_geom::trimsides::trim_keeping(g, &curve, keep) {
+                        match lamynus_addon_geom::trimsides::trim_keeping(g, &curve, keep) {
                             Ok(t) => done.push(Replacement { id: sel.id.clone(), geo: t }),
                             Err(why) => r = r.say(format!("{label}: not trimmed: {why}")),
                         }
                     } else {
-                        match om9_addon_geom::trimsides::split_keeping(g, &curve, keep) {
+                        match lamynus_addon_geom::trimsides::split_keeping(g, &curve, keep) {
                             Ok([a, b]) => {
                                 done.push(Replacement { id: sel.id.clone(), geo: a });
                                 extra.push(b);
@@ -3586,7 +3592,7 @@ fn offset_srf(e: &Event) -> Reply {
         let (mut exact_n, mut worst) = (0, 0.0f64);
         for s in e.selection.iter().filter(|s| matches!(s.exact, Some(Geo::Surface { .. }))) {
             for dd in &sides {
-                let o = om9_addon_geom::offset::offset(s.exact.as_ref().unwrap(), if flips.contains(&s.id) {-*dd} else {*dd}, tol, loose)?;
+                let o = lamynus_addon_geom::offset::offset(s.exact.as_ref().unwrap(), if flips.contains(&s.id) {-*dd} else {*dd}, tol, loose)?;
                 exact_n += usize::from(o.exact);
                 worst = worst.max(o.deviation);
                 out.push(o.geo);
@@ -3750,7 +3756,7 @@ fn tween(e: &Event) -> Reply {
         }
         // Rhino 5 MatchMethod=None made exact: corners matched, the surfaces made compatible,
         // corresponding control points connected.
-        let out = om9_addon_geom::surfedit::tween(ss[0].0.exact.as_ref().unwrap(), ss[1].0.exact.as_ref().unwrap(), count)?;
+        let out = lamynus_addon_geom::surfedit::tween(ss[0].0.exact.as_ref().unwrap(), ss[1].0.exact.as_ref().unwrap(), count)?;
         Ok((out, format!("{count} surfaces between (exact)")))
     })
 }
@@ -3835,7 +3841,7 @@ fn merge(e: &Event) -> Reply {
         return ask(&st).refuse(format!("{label}: the tolerance must be more than 0"));
     }
     let (a, b) = (surfaces[0], surfaces[1]);
-    match om9_addon_geom::merge::merge(a.exact.as_ref().unwrap(), b.exact.as_ref().unwrap(), smooth, roundness, tol) {
+    match lamynus_addon_geom::merge::merge(a.exact.as_ref().unwrap(), b.exact.as_ref().unwrap(), smooth, roundness, tol) {
         Ok(g) => {
             let mut r = Reply::finish(Vec::new()).say(format!("{label}: {}", if smooth { "smooth" } else { "exact" }));
             r.replace.push(Replacement { id: a.id.clone(), geo: g });
@@ -3850,7 +3856,7 @@ fn merge(e: &Event) -> Reply {
 /// (a click near each), then Continuity (Position / Tangency / Curvature) with a preview;
 /// Enter changes the first surface.
 fn match_srf(e: &Event) -> Reply {
-    use om9_addon_geom::matchsrf::{self, Continuity, Edge};
+    use lamynus_addon_geom::matchsrf::{self, Continuity, Edge};
     let label = "Match Surface";
     let mut st: BlendState = serde_json::from_value(e.state.clone()).unwrap_or_default();
     if matches!(e.input, Input::Start) {
@@ -3998,7 +4004,7 @@ fn heightfield(e: &Event) -> Reply {
         if file.trim().is_empty() {
             return Err("choose the image file in the builder (File=…)".into());
         }
-        let img = om9_tools::read_image(std::path::Path::new(&file))?;
+        let img = lamynus_tools::read_image(std::path::Path::new(&file))?;
         let l = e.plane.local(c.p(0).unwrap());
         let aspect = img.h as f64 / img.w.max(1) as f64;
         let (width, depth) = if let Some(p) = c.p(1) {
@@ -4179,6 +4185,19 @@ fn shrink(e: &Event) -> Reply {
         || {
             let mut items = Vec::new();
             for (s, f) in nurbs_surfaces(e) {
+                if let Some(windows) = e.settings.get("_shrink_windows") {
+                    let Some(window) = windows.get(&s.id) else { continue };
+                    let [u, v]: [[f64; 2]; 2] = serde_json::from_value(window.clone())
+                        .map_err(|_| "invalid trim bounds")?;
+                    if [u, v].iter().any(|[a, b]| !(0.0 <= *a && *a < *b && *b <= 1.0)) {
+                        return Err("invalid trim bounds".into());
+                    }
+                    if [u, v] != [[0.0, 1.0]; 2] {
+                        let g = lamynus_addon_geom::surfedit::shrink(s.exact.as_ref().unwrap(), u, v)?;
+                        items.push((s.id.clone(), g));
+                    }
+                    continue;
+                }
                 let Some(m) = &s.mesh else { continue };
                 // The trimmed part (its tessellation) covers this parameter box.
                 let (mut lo, mut hi) = ([1.0f64; 2], [0.0f64; 2]);
@@ -4194,7 +4213,7 @@ fn shrink(e: &Event) -> Reply {
                 // (a small margin kept, as ShrinkTrimmedSrf does); the surface is unchanged.
                 let m = 0.01;
                 let (u, v) = ([(lo[0] - m).max(0.0), (hi[0] + m).min(1.0)], [(lo[1] - m).max(0.0), (hi[1] + m).min(1.0)]);
-                if let Ok(g) = om9_addon_geom::surfedit::shrink(s.exact.as_ref().unwrap(), u, v) {
+                if let Ok(g) = lamynus_addon_geom::surfedit::shrink(s.exact.as_ref().unwrap(), u, v) {
                     items.push((s.id.clone(), g));
                 }
             }
@@ -4266,7 +4285,7 @@ fn split(e: &Event) -> Reply {
             let (sel, f) = target().ok_or("select a NURBS surface")?;
             let g = sel.exact.as_ref().unwrap();
             let (a, b) = f.closest_st(p);
-            let split = om9_addon_geom::surfedit::split_at;
+            let split = lamynus_addon_geom::surfedit::split_at;
             let pieces: Vec<Geo> = match c.opt(&flow, "Direction") {
                 "U" => {
                     let (x, y) = split(g, 0, a)?;
@@ -4349,7 +4368,7 @@ fn extend(e: &Event) -> Reply {
         return Reply::ask("Select edge of surface to extend", save(&ExtendState::default())).want(Want::Objects);
     };
     let g = sel.exact.as_ref().unwrap();
-    let run = |len: f64| om9_addon_geom::extend::extend(g, dir, at_end, len, smooth);
+    let run = |len: f64| lamynus_addon_geom::extend::extend(g, dir, at_end, len, smooth);
     let typed = match &e.input {
         Input::Text { text } => Some(text.trim().replace(',', ".").parse::<f64>().map_err(|_| format!("{text}: type a number"))),
         Input::Enter => Some(Ok(length)),
@@ -4442,7 +4461,7 @@ fn fin_cmd(e: &Event) -> Reply {
         let n = f.normal_st(a, b);
         Some(dot(sub(p, q), n))
     };
-    let make = |hs: &[(f64, f64)]| om9_addon_geom::fillet::fin_heights(&c, g, hs, tangent, tol).map(|f| f.geo());
+    let make = |hs: &[(f64, f64)]| lamynus_addon_geom::fillet::fin_heights(&c, g, hs, tangent, tol).map(|f| f.geo());
     let finish = |hs: &[(f64, f64)]| -> Reply {
         match make(hs) {
             Ok(out) => {
@@ -4743,7 +4762,7 @@ fn unroll(e: &Event) -> Reply {
                                     let pts = dense(o);
                                     let pts = if pts.len() > 120 { resample(&pts, o.closed, 120) } else { pts };
                                     let mapped: Option<Vec<Vec3>> = pts.iter().map(|q| to_flat(*q)).collect();
-                                    if let Some(c) = mapped.filter(|m| m.len() >= 2).and_then(|m| om9_addon_geom::interpolate(&m, 3.min(m.len() - 1), o.closed)) {
+                                    if let Some(c) = mapped.filter(|m| m.len() >= 2).and_then(|m| lamynus_addon_geom::interpolate(&m, 3.min(m.len() - 1), o.closed)) {
                                         out.push(c);
                                     }
                                 }
@@ -4840,7 +4859,7 @@ fn soft_edit(e: &Event) -> Reply {
             if norm(dir) < 1e-12 { return Err("undefined surface direction".into()); }
             scale(unit(dir), dot(delta, unit(dir)))
         } else { delta };
-        let g = om9_addon_geom::surfedit::soft_edit(sel.exact.as_ref().unwrap(), a, b, delta, reach, c.yes(&flow, "FixEdges"))?;
+        let g = lamynus_addon_geom::surfedit::soft_edit(sel.exact.as_ref().unwrap(), a, b, delta, reach, c.yes(&flow, "FixEdges"))?;
         Ok(((*sel).clone(), g))
     };
     flow.step(
@@ -4974,14 +4993,13 @@ fn cutting_plane(e: &Event) -> Reply {
     };
     if !st.chosen {
         let picked = !e.selection.is_empty();
-        if picked && matches!(e.input, Input::Enter | Input::Selection) || picked && matches!(e.input, Input::Start) {
-            st.chosen = true;
-        } else {
+        // Selection changes only update the set. Enter accepts all targets,
+        // while an existing selection at command start is already confirmed.
+        if !picked || !matches!(e.input, Input::Start | Input::Enter) {
             return Reply::ask("Select objects for cut plane", save(&st)).want(Want::Objects);
         }
-        if !matches!(e.input, Input::Point { .. }) {
-            return ask(&st, None);
-        }
+        st.chosen = true;
+        return ask(&st, None);
     }
     let finish = |st: &CutState| -> Reply {
         if st.planes.is_empty() {
@@ -5072,7 +5090,7 @@ fn seam(e: &Event) -> Reply {
             let (sel, f) = target().ok_or("select a closed NURBS surface")?;
             let (a, b) = f.closest_st(p);
             let d = dir_of(c);
-            let g = om9_addon_geom::surfedit::move_seam(sel.exact.as_ref().unwrap(), d, if d == 0 { a } else { b })?;
+            let g = lamynus_addon_geom::surfedit::move_seam(sel.exact.as_ref().unwrap(), d, if d == 0 { a } else { b })?;
             let mut r = Reply::finish(Vec::new()).say("Adjust Closed Surface Seam: moved (exact)");
             r.replace.push(Replacement { id: sel.id.clone(), geo: g });
             Ok(r)
@@ -5107,7 +5125,7 @@ fn set_tangent(e: &Event) -> Reply {
         let base = c.p(1).ok_or("pick the base point")?;
         let to = c.p(2).or(to).ok_or("pick the direction")?;
         let (dir, end) = nearest_edge(f, at);
-        let g = om9_addon_geom::surfedit::set_tangent(sel.exact.as_ref().unwrap(), dir, end > 0.5, sub(to, base))?;
+        let g = lamynus_addon_geom::surfedit::set_tangent(sel.exact.as_ref().unwrap(), dir, end > 0.5, sub(to, base))?;
         Ok((sel.id.clone(), g))
     };
     flow.step(

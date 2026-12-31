@@ -6,7 +6,7 @@
 #include <cmath>
 #include <memory>
 #include <vector>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void validateHatch(const ON_Hatch& hatch){
     if(!hatch.IsValid()||!hatch.Plane().IsValid()||hatch.LoopCount()<=0||!hatch.BasePoint2d().IsValid()||!std::isfinite(hatch.PatternRotation())||!std::isfinite(hatch.PatternScale())||hatch.PatternScale()<=0)throw ExchangeError("Invalid native hatch fields");
     for(int i=0;i<hatch.LoopCount();++i){auto loop=hatch.Loop(i);if(!loop||!loop->IsValid()||!loop->Curve()||loop->Curve()->Dimension()!=2||!loop->Curve()->IsClosed())throw ExchangeError("Invalid native closed 2D hatch loop");}
@@ -103,10 +103,10 @@ void transformHatchNative(ON_Hatch& hatch,const ON_Xform& transform,ONX_Model* m
             derived=std::make_unique<ON_HatchPattern>();derived->SetDescription(source->Description());derived->SetFillType(source->FillType());derived->CopyUserData(*source);
             // Stable for repeated exports of the same ordered native graph.
             // Salt occupied identities instead of reusing a source component.
-            const auto seed=QByteArrayLiteral("OpenMatrix9.affine-hatch-pattern:")+uuid(source->Id()).toLatin1()+QJsonDocument(hatchPatternFacts(*source)).toJson(QJsonDocument::Compact)+QJsonDocument(QJsonArray{a,b,c,d,hatch.PatternScale(),hatch.PatternRotation()}).toJson(QJsonDocument::Compact);
+            const auto seed=QByteArrayLiteral("Lamynus.affine-hatch-pattern:")+uuid(source->Id()).toLatin1()+QJsonDocument(hatchPatternFacts(*source)).toJson(QJsonDocument::Compact)+QJsonDocument(QJsonArray{a,b,c,d,hatch.PatternScale(),hatch.PatternRotation()}).toJson(QJsonDocument::Compact);
             ON_UUID newId=ON_nil_uuid;unsigned salt=0;
             do{if(salt>=4096)throw ExchangeError("Affine hatch pattern identity collision limit exceeded");auto candidate=QUuid::createUuidV5(QUuid("f20d70bd-5c25-498a-8cae-e9181f7925bd"),seed+':'+QByteArray::number(salt++));newId=ON_UuidFromString(candidate.toString(QUuid::WithoutBraces).toLatin1().constData());}while(!model->ComponentFromId(ON_ModelComponent::Type::HatchPattern,newId).IsEmpty());
-            if(!derived->SetId(newId)||!derived->SetName((L"OM9 affine "+uuid(newId).toStdWString()).c_str()))throw ExchangeError("Cannot identify affine hatch pattern");
+            if(!derived->SetId(newId)||!derived->SetName((L"Lamynus affine "+uuid(newId).toStdWString()).c_str()))throw ExchangeError("Cannot identify affine hatch pattern");
             for(int i=0;i<source->HatchLineCount();++i){auto line=source->HatchLine(i);const double angle=hatch.PatternRotation()+line->AngleRadians(),cs=std::cos(angle),sn=std::sin(angle),scale=hatch.PatternScale();
                 const double tx=a*cs+b*sn,ty=c*cs+d*sn,lineScale=scale*std::hypot(tx,ty);double nextAngle=std::atan2(ty,tx);if(nextAngle<0)nextAngle+=2*ON_PI;
                 const double co=std::cos(nextAngle),si=std::sin(nextAngle);

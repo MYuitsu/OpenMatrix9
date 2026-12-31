@@ -7,10 +7,10 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-import OpenMatrix9Gui as OM
+import LamynusGui as OM
 from PySide6 import QtCore
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, checks=[], observations=[])
 
 
@@ -19,15 +19,15 @@ def check(name, value):
 
 
 def recipe():
-    return json.dumps(dict(schema=1, evaluator='om9.affine-template', version=1,
+    return json.dumps(dict(schema=1, evaluator='lamynus.affine-template', version=1,
                            settings={}, scale=[1, 1, 1]))
 
 
 def gem(doc, name, width):
     obj = doc.addObject('Part::Feature', name)
     obj.Shape = Part.makeBox(width, 2, 4)
-    obj.addProperty('App::PropertyString', 'OM9GemShape')
-    obj.OM9GemShape = 'round'
+    obj.addProperty('App::PropertyString', 'LamynusGemShape')
+    obj.LamynusGemShape = 'round'
     return obj
 
 
@@ -40,7 +40,7 @@ def snapshot(doc):
                      getattr(obj, 'Parameters', None), repr(getattr(obj, 'OutputNames', None)),
                      getattr(getattr(obj, 'SourceGem', None), 'Name', None),
                      getattr(getattr(obj, 'ParentRecord', None), 'Name', None),
-                     getattr(obj, 'OM9GeometryResult', None)))
+                     getattr(obj, 'LamynusGeometryResult', None)))
     return tuple(rows), doc.UndoCount, doc.RedoCount
 
 
@@ -122,7 +122,7 @@ def run_case(kind):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         for kind in ['Create', 'Restore', 'Match']:
             run_case(kind)
         report['ok'] = all(row['passed'] for row in report['checks'])

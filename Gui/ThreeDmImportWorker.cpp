@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <Standard_Failure.hxx>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 int main(int argc,char** argv){
     QCoreApplication app(argc,argv);
     try{

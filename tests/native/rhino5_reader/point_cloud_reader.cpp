@@ -17,5 +17,5 @@ int main(int argc,char** argv){try{
         for(int j=0;j<cloud->m_N.Count();++j){if(j)report<<',';report<<'['<<cloud->m_N[j].x<<','<<cloud->m_N[j].y<<','<<cloud->m_N[j].z<<']';}report<<"],\"colors\":[";
         for(int j=0;j<cloud->m_C.Count();++j){if(j)report<<',';auto c=cloud->m_C[j];report<<'['<<c.Red()<<','<<c.Green()<<','<<c.Blue()<<','<<c.Alpha()<<']';}report<<"]}";
     }
-    report<<"],\"intensity_member_available\":false}\n";report.close();require(clouds>0,"no cloud read by legacy SDK");require(model.Write(argv[2],5,"OpenMatrix9 independent Rhino5-era reader",&log),"legacy SDK write failed");std::cout<<"SDK "<<ON::Version()<<" read/wrote "<<clouds<<" native clouds\n";return 0;
+    report<<"],\"intensity_member_available\":false}\n";report.close();require(clouds>0,"no cloud read by legacy SDK");require(model.Write(argv[2],5,"Lamynus independent Rhino5-era reader",&log),"legacy SDK write failed");std::cout<<"SDK "<<ON::Version()<<" read/wrote "<<clouds<<" native clouds\n";return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

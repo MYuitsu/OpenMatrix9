@@ -1,11 +1,11 @@
-use openmatrix9_rust::{
+use lamynus_rust::{
     coordinates::{Frame, PointInput},
     solid::{Effect, Kind, Session},
 };
 
 #[test]
 fn shared_curve_origin_shortcut_keeps_original_world_input_evidence() {
-    use openmatrix9_rust::curve::CurveSession;
+    use lamynus_rust::curve::CurveSession;
     let mut line = CurveSession::default();
     line.start("Line").unwrap();
     line.set_frame([12., 34., 56.], [[0., 1., 0.], [-1., 0., 0.], [0., 0., 1.]])
@@ -18,7 +18,7 @@ fn shared_curve_origin_shortcut_keeps_original_world_input_evidence() {
 
 #[test]
 fn box_shortcut_characters_are_real_single_key_aliases_and_owned_metadata() {
-    use openmatrix9_rust::{command_options::*, command_options_ffi::*};
+    use lamynus_rust::{command_options::*, command_options_ffi::*};
     let mut options = Session::new(Kind::Box).command_options(703, 1.).unwrap();
     assert!(
         matches!(options.dispatch(OptionEvent::Submit("3".into())).unwrap(),OptionOutcome::Action(key) if key=="3Point")
@@ -31,16 +31,16 @@ fn box_shortcut_characters_are_real_single_key_aliases_and_owned_metadata() {
         later.dispatch(OptionEvent::Submit("3".into())).unwrap(),
         OptionOutcome::Unhandled
     ));
-    let handle = om9_options_open(14, 1.);
+    let handle = lamynus_options_open(14, 1.);
     assert_ne!(handle, 0);
     for (index, expected) in ["D", "3", "V", "C"].iter().enumerate() {
         let mut buffer = [0u8; 16];
         let count =
-            unsafe { om9_options_item_text(handle, index, 3, buffer.as_mut_ptr(), buffer.len()) };
+            unsafe { lamynus_options_item_text(handle, index, 3, buffer.as_mut_ptr(), buffer.len()) };
         assert_eq!(&buffer[..count - 1], expected.as_bytes());
         assert_eq!(buffer[count - 1], 0);
     }
-    om9_options_close(handle);
+    lamynus_options_close(handle);
 }
 
 #[test]

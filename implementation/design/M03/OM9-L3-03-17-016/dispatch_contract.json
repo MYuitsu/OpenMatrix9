@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-03-17.dispatch_contract.v1",
+  "schema": "lamynus.m03.l2-03-17.dispatch_contract.v1",
   "l3_id": "OM9-L3-03-17-016",
   "command_id": "OM9-SURFACE-017",
   "source_command": "Untrim",
@@ -14,8 +14,8 @@
   "status": "DISPATCH_IMPLEMENTED",
   "backend_owner": "OM9-L3-02-04-005",
   "reviewed_sources": [
-    "crates/om9-app/src/surface_menu.rs",
-    "crates/om9-app/src/icons.rs",
-    "crates/om9-app/src/menu_catalog.rs"
+    "crates/lamynus-app/src/surface_menu.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/src/menu_catalog.rs"
   ]
 }

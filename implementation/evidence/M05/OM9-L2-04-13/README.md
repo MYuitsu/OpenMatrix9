@@ -1,6 +1,6 @@
 # OM9-L2-04-13 Gem Instance Edits And Reports — evidence
 
-Automated run on 2026-10-28 (`Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target; -j 2; app tests need the OCCT bin and VC runtime on PATH`), source revision `71852257e59f4117c3b3bfca73f047ac546f76c2`
+Automated run on 2026-10-28 (`Standalone Rust OM9; Windows x64; checkout-local target/; -j 2; app tests need the OCCT bin and VC runtime on PATH`), source revision `71852257e59f4117c3b3bfca73f047ac546f76c2`
 (dirty checkout).
 
 ## What was run

@@ -1,5 +1,5 @@
 [package]
-name = "om9_rhino_layer"
+name = "lamynus_rhino_layer"
 version = "0.1.0"
 edition = "2024"
 
@@ -9,7 +9,7 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-openmatrix9_rust = { path = "../../../rust" }
+lamynus_rust = { path = "../../../rust" }
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.150"
 

@@ -5,7 +5,7 @@ Derived from the package's own ``planning/M09`` validator, with two changes forc
 this checkout:
 
 1. the canonical L3 inventory is read from the milestone trees
-   (``OM9_Milestones/**/l3.json``) instead of ``planning/EXECUTION_MANIFEST.json``
+   (``Lamynus_Milestones/**/l3.json``) instead of ``planning/EXECUTION_MANIFEST.json``
    and ``specs/_meta/l3-registry.json``, neither of which exists here; every L3 the
    30 release tasks trace must exist locally with the recorded module, capability
    and execution stage;
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-B = ROOT / "OM9_Milestones" / "M09 - Acceptance and Release Gates" / "reference" / "m09-l4"
+B = ROOT / "Lamynus_Milestones" / "M09 - Acceptance and Release Gates" / "reference" / "m09-l4"
 GATES = ("G-MVP", "G-FULL")
 MAINLINE_STAGES = ["E" + str(i).zfill(2) for i in range(1, 14)]
 
@@ -44,7 +44,7 @@ def build_canonical_index():
     declarations agree on module, capability and stage.
     """
     index, duplicates = {}, []
-    for path in sorted((ROOT / "OM9_Milestones").rglob("l3.json")):
+    for path in sorted((ROOT / "Lamynus_Milestones").rglob("l3.json")):
         data = read(path)
         spec = data.get("specification") or {}
         record = {
@@ -87,7 +87,7 @@ def main():
 
     plan = read(B / "M09_EXECUTION_MANIFEST.json")
     items = plan["items"]
-    check(plan["schema_version"] == "om9.m09.release_plan.v1",
+    check(plan["schema_version"] == "lamynus.m09.release_plan.v1",
           "unexpected manifest schema_version")
     check(plan["canonical_l2_added"] == plan["canonical_l3_added"] == 0,
           "manifest declares added canonical L2/L3")
@@ -282,7 +282,7 @@ def main():
     check("M09/README.md" in (B / "M09_RELEASE_GATES.md").read_text("utf8"),
           "release gate document no longer points at the M09 plan")
 
-    l1 = read(ROOT / "OM9_Milestones" / "M09 - Acceptance and Release Gates" / "L1.json")
+    l1 = read(ROOT / "Lamynus_Milestones" / "M09 - Acceptance and Release Gates" / "L1.json")
     check(l1["l4_count"] == 30 and l1["module_count"] == 0 and l1["l3_count"] == 0,
           "M09 L1 no longer reports 30 release L4 over zero L2/L3 owners")
     check(l1["release_gate_plan"]["l4_by_gate"]["G-MVP"]["l4"] == 18

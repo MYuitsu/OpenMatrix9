@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-08` (units, tolerances, basic parameters; stage `E01`, gate **AUTO_ONLY**).
 Module contract: `implementation/design/M01/OM9-L2-01-08/api.md` §3.
-Implementation owner: `crates/om9-core/src/units.rs, request.rs`. Legacy decision: **ADAPT**.
+Implementation owner: `crates/lamynus-core/src/units.rs, request.rs`. Legacy decision: **ADAPT**.
 
 Oracle — positive: *Wire form có tag đơn vị, round-trip bit-chính-xác cho f64.*
 Negative: *Payload radian không đọc được thành độ; số trần không đọc được thành mm.*
@@ -24,11 +24,11 @@ Value::Quantity { value, dimension } keeps the dimension through JSON
 - `rust/src/units.rs`
 - `rust/src/prepared_result.rs (stored options)`
 
-Legacy stored a raw f64 with a separate context; OM9 stores the unit in the value, so a stored number can never be read with the wrong dimension.
+Legacy stored a raw f64 with a separate context; Lamynus stores the unit in the value, so a stored number can never be read with the wrong dimension.
 
 ## 4. Tests that carry the oracle
 
-- `cargo test -p om9-core --test units_parameters l3_006`
+- `cargo test -p lamynus-core --test units_parameters l3_006`
 
 ## 5. Evidence
 

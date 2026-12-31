@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
-use om9_addon_abi::session::{apply, dist};
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_abi::session::{apply, dist};
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -158,7 +158,7 @@ fn text_rope_jump_and_knots() {
     );
     assert_eq!(
         r.create.len(),
-        om9_addon_geom::shapes::glyph('A').len() + om9_addon_geom::shapes::glyph('B').len()
+        lamynus_addon_geom::shapes::glyph('A').len() + lamynus_addon_geom::shapes::glyph('B').len()
     );
     // TrueType 2D outline and 3D solid modes (when a system font is installed).
     if crate::fonts::find("Arial", false, false).is_some() {
@@ -172,7 +172,7 @@ fn text_rope_jump_and_knots() {
         let tt_3d = run(
             TEXT_ON_CURVE,
             vec![line.clone()],
-            json!({"toc_text": "OM9", "toc_font": "Arial", "toc_height": 2.0}),
+            json!({"toc_text": "Lamynus", "toc_font": "Arial", "toc_height": 2.0}),
             vec![Input::Enter],
         );
         assert!(tt_3d.create.len() >= 3);
@@ -181,7 +181,7 @@ fn text_rope_jump_and_knots() {
     let r = run(
         TEXT_ON_CURVE,
         vec![line],
-        json!({"toc_text": "OM9"}),
+        json!({"toc_text": "Lamynus"}),
         vec![Input::Enter],
     );
     assert!(r.create.iter().all(|g| mesh_of(g).is_closed()));
@@ -402,7 +402,7 @@ fn clayoo_rings_handles_and_raised_band_options() {
             RAISED,
             Input::Start,
             vec![],
-            json!({"rb_raised_height": rh, "rb_text": "OM9", "rb_show_guide": true}),
+            json!({"rb_raised_height": rh, "rb_text": "Lamynus", "rb_show_guide": true}),
         ))
         .unwrap();
         assert!(rb.state["builder_handles"].as_array().unwrap().is_empty());
@@ -602,7 +602,7 @@ fn goi_b_manual_depth_features() {
             let rb = run(
                 RAISED,
                 vec![],
-                json!({"rb_font": "Arial", "rb_bold": true, "rb_text": "OM9", "rb_raised_height": rh}),
+                json!({"rb_font": "Arial", "rb_bold": true, "rb_text": "Lamynus", "rb_raised_height": rh}),
                 vec![Input::Enter],
             );
             assert!(!rb.create.is_empty());
@@ -889,13 +889,13 @@ fn bbox(m: &Mesh) -> [Vec3; 2] {
 
 fn closed_outward(m: &Mesh, what: &str) {
     assert!(!m.triangles.is_empty(), "{what}: empty");
-    assert!(om9_addon_geom::shapes::boundary_loops(m).is_empty(), "{what}: open edges");
+    assert!(lamynus_addon_geom::shapes::boundary_loops(m).is_empty(), "{what}: open edges");
     let v: f64 = m
         .triangles
         .iter()
         .map(|t| {
             let (a, b, c) = (m.vertices[t[0] as usize], m.vertices[t[1] as usize], m.vertices[t[2] as usize]);
-            om9_addon_abi::session::dot(a, om9_addon_abi::session::cross(b, c)) / 6.0
+            lamynus_addon_abi::session::dot(a, lamynus_addon_abi::session::cross(b, c)) / 6.0
         })
         .sum();
     assert!(v > 0.0, "{what}: inside out ({v})");

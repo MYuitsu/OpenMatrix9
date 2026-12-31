@@ -2,7 +2,7 @@ import FreeCAD as App,FreeCADGui as Gui
 import copy,json,os,tempfile,traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
@@ -25,16 +25,16 @@ def hole(mm,x=0):
                 plane=[x,0,0,1,0,0,0,1,0,0,0,1,0,0,1,0]))
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import ThreeDm,OpenMatrix9Gui as native,ThreeDmHatch as adapter
+        Gui.activateWorkbench('LamynusWorkbench');import ThreeDm,LamynusGui as native,ThreeDmHatch as adapter
         for unit in ('mm','cm'):
-            source=Path(tempfile.gettempdir())/('om9-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes();external=out/(unit+'-source.3dm');external.write_bytes(immutable)
+            source=Path(tempfile.gettempdir())/('lamynus-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes();external=out/(unit+'-source.3dm');external.write_bytes(immutable)
             doc=App.newDocument('LoopEdit'+unit);doc.UndoMode=1;objects=ThreeDm.import_file(str(external),doc,mode='preserve');target=out/(unit+'.3dm')
             def export(values):
                 ThreeDm.export_file(str(target),values)
                 return next(r for r in json.loads(native.inspect3dm(str(target)))['records'] if r['class_name']=='ON_Hatch')
             for obj in objects:
-                record=json.loads(obj.OM9SourceRecord);kind=record['hatch_loop_current']['loops'][0]['curve']['class_name'];label=unit+' '+kind
-                check(label+' embedded editable loop file',hasattr(obj,'OM9HatchLoopFile') and Path(obj.OM9HatchLoopFile).is_file())
+                record=json.loads(obj.LamynusSourceRecord);kind=record['hatch_loop_current']['loops'][0]['curve']['class_name'];label=unit+' '+kind
+                check(label+' embedded editable loop file',hasattr(obj,'LamynusHatchLoopFile') and Path(obj.LamynusHatchLoopFile).is_file())
                 baseline=adapter.loops(obj,record);check(label+' native millimetre baseline',baseline==record['hatch_loop_current'])
                 initial=export([obj]);edit=copy.deepcopy(baseline);deform(edit['loops'][0]['curve'])
                 doc.openTransaction('Edit native Hatch loops');adapter.update_loops(obj,edit);doc.recompute();doc.commitTransaction()
@@ -48,19 +48,19 @@ def run():
                 try:adapter.update_loops(obj,bad)
                 except RuntimeError:rejected=True
                 check(label+' invalid edit leaves document unchanged',rejected and adapter.loops(obj,record)==prior)
-                obj.OM9BlockMemberPlacement.Base=App.Vector(5,6,7);doc.recompute();placed=export([obj]);check(label+' placement once after loop edit',placed['hatch_loop_current']==edit and placed['hatch_current']['plane'][:3]==[5,6,7])
-                sentinel=target.read_bytes();digest=obj.OM9HatchLoopHash;obj.OM9HatchLoopHash='0'*64;rejected=False
+                obj.LamynusBlockMemberPlacement.Base=App.Vector(5,6,7);doc.recompute();placed=export([obj]);check(label+' placement once after loop edit',placed['hatch_loop_current']==edit and placed['hatch_current']['plane'][:3]==[5,6,7])
+                sentinel=target.read_bytes();digest=obj.LamynusHatchLoopHash;obj.LamynusHatchLoopHash='0'*64;rejected=False
                 try:export([obj])
                 except RuntimeError:rejected=True
-                check(label+' file digest mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.OM9HatchLoopHash=digest
-                schema=obj.OM9HatchLoopSchema;obj.OM9HatchLoopSchema=2;rejected=False
+                check(label+' file digest mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.LamynusHatchLoopHash=digest
+                schema=obj.LamynusHatchLoopSchema;obj.LamynusHatchLoopSchema=2;rejected=False
                 try:export([obj])
                 except RuntimeError:rejected=True
-                check(label+' host schema mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.OM9HatchLoopSchema=schema
-                baselineHash=obj.OM9HatchLoopBaselineHash;obj.OM9HatchLoopBaselineHash='0'*64;rejected=False
+                check(label+' host schema mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.LamynusHatchLoopSchema=schema
+                baselineHash=obj.LamynusHatchLoopBaselineHash;obj.LamynusHatchLoopBaselineHash='0'*64;rejected=False
                 try:export([obj])
                 except RuntimeError:rejected=True
-                check(label+' native baseline mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.OM9HatchLoopBaselineHash=baselineHash
+                check(label+' native baseline mismatch rejects atomically',rejected and target.read_bytes()==sentinel);obj.LamynusHatchLoopBaselineHash=baselineHash
             nurbs=objects[0];prior=adapter.loops(nurbs);withHole=copy.deepcopy(prior);withHole['loops'].append(hole(1 if unit=='mm' else 10));adapter.update_loops(nurbs,withHole);doc.recompute()
             row=export([nurbs]);check(unit+' new native inner Arc retains existing NURBS',len(row['hatch_loop_current']['loops'])==2 and row['hatch_loop_current']['loops'][1]['curve']['class_name']=='ON_ArcCurve')
             sentinel=target.read_bytes();outside=copy.deepcopy(prior);outside['loops'].append(hole(1,1000));rejected=False
@@ -72,7 +72,7 @@ def run():
             except RuntimeError:rejected=True
             check(unit+' nonfinite loop edit rejects before file mutation',rejected and adapter.loops(nurbs)==withHole)
             adapter.update_loops(nurbs,prior);doc.recompute();check(unit+' inner loop removal exports exactly',export([nurbs])['hatch_loop_current']==prior)
-            poly=next(o for o in objects if json.loads(o.OM9SourceRecord)['hatch_loop_current']['loops'][0]['curve']['class_name']=='ON_PolyCurve')
+            poly=next(o for o in objects if json.loads(o.LamynusSourceRecord)['hatch_loop_current']['loops'][0]['curve']['class_name']=='ON_PolyCurve')
             original=adapter.loops(poly);copied=doc.copyObject(poly,False);new=copy.deepcopy(original);deform(new['loops'][0]['curve']);adapter.update_loops(copied,new);doc.recompute()
             check(unit+' copied object loop file independent',adapter.loops(poly)==original and adapter.loops(copied)==new)
             check(unit+' copied object exports current loops',export([copied])['hatch_loop_current']==new)

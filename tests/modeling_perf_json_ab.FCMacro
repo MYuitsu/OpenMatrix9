@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json, os, traceback, time, statistics, hashlib, ctypes
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'runs':[],'pid':os.getpid(),'macro_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'runs':[],'pid':os.getpid(),'macro_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -17,8 +17,8 @@ def clipboard_call(function):
             loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(20,loop.quit);loop.exec()
 def run():
     try:
-        import Mesh,Part,ThreeDm,ThreeDmClipboard,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('PerfMesh');doc.UndoMode=1
+        import Mesh,Part,ThreeDm,ThreeDmClipboard,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('PerfMesh');doc.UndoMode=1
         obj=doc.addObject('Mesh::Feature','Mesh');obj.Label='Đá oval 中文'
         obj.Mesh=Mesh.Mesh([[(i%200,i//200,0),(i%200+.8,i//200,0),(i%200,i//200+.8,0)] for i in range(20000)]);doc.recompute()
         obj.Placement.Base=App.Vector(13,17,2)

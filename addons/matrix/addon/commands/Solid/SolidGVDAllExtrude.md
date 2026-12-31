@@ -6,7 +6,7 @@
 - **Vị trí:** menu Solid, ô số 10
 - **Icon:** `Resources/icons/solid-minimal/SolidGVDAllExtrude.svg`
 - **Gọi bằng dòng lệnh:** `SolidGVDAllExtrude`, `ExtrudeAll`
-- **Cách chạy:** lệnh có sẵn của OM9 (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
+- **Cách chạy:** lệnh có sẵn của Lamynus (khối chính xác bằng lõi B-Rep); bản không có lõi dùng lệnh của add-on
 
 ## Cách dùng
 

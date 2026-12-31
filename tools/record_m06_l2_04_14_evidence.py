@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_DIR = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M06 - Settings and Prongs"
     / "L2-04-14 - 01-febe-head-and-bezel-brep-settings"
 )
@@ -32,18 +32,18 @@ DESIGN = ROOT / "implementation" / "design" / "M06"
 FIXTURES = ROOT / "implementation" / "fixtures" / "M06"
 
 OCCT_BIN = ROOT / "build" / "standalone-deps" / "occt-8.0.1-sdk" / "bin"
-RUNTIME = ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "runtime" / "OpenMatrix9"
+RUNTIME = ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "runtime" / "Lamynus"
 
 SOURCES = [
-    "crates/om9-core/src/settings/mod.rs",
-    "crates/om9-core/src/settings/head.rs",
-    "crates/om9-core/src/settings/bezel.rs",
-    "crates/om9-core/src/model.rs",
-    "crates/om9-core/src/gem.rs",
-    "crates/om9-app/src/session/head_commands.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/command_options.rs",
-    "crates/om9-app/tests/head_commands.rs",
+    "crates/lamynus-core/src/settings/mod.rs",
+    "crates/lamynus-core/src/settings/head.rs",
+    "crates/lamynus-core/src/settings/bezel.rs",
+    "crates/lamynus-core/src/model.rs",
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-app/src/session/head_commands.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/command_options.rs",
+    "crates/lamynus-app/tests/head_commands.rs",
 ]
 
 TASKS = {
@@ -63,17 +63,17 @@ TASKS = {
             {
                 "input": "round 6 mm gem, Prongs=4, Rails=2, default Height/Drop",
                 "expect": "4 prongs and 2 rails, every body closed with positive volume, prong ids gem:<id>:prong:NN",
-                "oracle": "om9-core src/settings/head.rs::a_basket_head_builds_closed_prongs_and_rails",
+                "oracle": "lamynus-core src/settings/head.rs::a_basket_head_builds_closed_prongs_and_rails",
             },
             {
                 "input": "oval 8x6 gem, Prongs=8",
                 "expect": "8 prongs standing on the oval outline (nudge offset), long and short axes both represented, all bodies closed",
-                "oracle": "om9-core src/settings/head.rs::non_round_girdles_build_and_keep_prong_symmetry",
+                "oracle": "lamynus-core src/settings/head.rs::non_round_girdles_build_and_keep_prong_symmetry",
             },
             {
                 "input": "BuilderHead icon with a selected gem",
-                "expect": "preview message reports prong/rail counts and volume; Enter commits one body per prong and rail with the om9.settings.head payload; Undo restores the document",
-                "oracle": "om9-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
+                "expect": "preview message reports prong/rail counts and volume; Enter commits one body per prong and rail with the lamynus.settings.head payload; Undo restores the document",
+                "oracle": "lamynus-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
             },
         ],
         "negative": [
@@ -101,12 +101,12 @@ TASKS = {
             {
                 "input": "Mode=HalfBezel, Span=120",
                 "expect": "no prongs, prong_profile_ignored true, one closed band with the 120 degree span, rails kept",
-                "oracle": "om9-core src/settings/head.rs::the_half_bezel_band_replaces_the_prongs_and_ignores_the_profile",
+                "oracle": "lamynus-core src/settings/head.rs::the_half_bezel_band_replaces_the_prongs_and_ignores_the_profile",
             },
             {
                 "input": "toggle the head icon to half bezel",
                 "expect": "the preview reports the half-bezel span; Enter commits a Half Bezel body and no Prong body",
-                "oracle": "om9-app tests/head_commands.rs::the_half_bezel_toggle_replaces_the_prongs_and_keeps_rails",
+                "oracle": "lamynus-app tests/head_commands.rs::the_half_bezel_toggle_replaces_the_prongs_and_keeps_rails",
             },
         ],
         "negative": [
@@ -130,17 +130,17 @@ TASKS = {
             {
                 "input": "Level=4, Prong=2, Size=1.3",
                 "expect": "only prong 1 is rebuilt; prong 0 and rail 0 keep their exact vertices",
-                "oracle": "om9-core src/settings/head.rs::a_level_four_edit_touches_only_the_selected_prong",
+                "oracle": "lamynus-core src/settings/head.rs::a_level_four_edit_touches_only_the_selected_prong",
             },
             {
                 "input": "Level=1, Height=2.2",
                 "expect": "every prong takes the new height",
-                "oracle": "om9-core src/settings/head.rs::an_overall_edit_rebuilds_every_prong",
+                "oracle": "lamynus-core src/settings/head.rs::an_overall_edit_rebuilds_every_prong",
             },
             {
                 "input": "Level=4 Prong=2 Size=1.3 in the app preview",
                 "expect": "the staged preview shows prong 1 at 1.3 mm and prong 0 at 0.9 mm; commit keeps four prongs",
-                "oracle": "om9-app tests/head_commands.rs::a_level_four_edit_changes_only_its_prong_in_the_preview",
+                "oracle": "lamynus-app tests/head_commands.rs::a_level_four_edit_changes_only_its_prong_in_the_preview",
             },
         ],
         "negative": [
@@ -169,22 +169,22 @@ TASKS = {
             {
                 "input": "each of the three modes with the default section (Boolean=On)",
                 "expect": "one closed notched ring with positive volume, a Finger Rail body and a measured removed volume",
-                "oracle": "om9-core src/settings/bezel.rs::the_three_modes_build_a_closed_ring",
+                "oracle": "lamynus-core src/settings/bezel.rs::the_three_modes_build_a_closed_ring",
             },
             {
                 "input": "Edge profile names Chamfer, Round, Step, Knife",
                 "expect": "every library entry builds; an unknown name is a typed edge profile error",
-                "oracle": "om9-core src/settings/bezel.rs::the_edge_profile_is_read_from_the_library",
+                "oracle": "lamynus-core src/settings/bezel.rs::the_edge_profile_is_read_from_the_library",
             },
             {
                 "input": "Boolean=On vs Boolean=Off on the same ring",
                 "expect": "the Boolean ring loses the finger rail volume and stays closed; Boolean=Off keeps the solid ring",
-                "oracle": "om9-core src/settings/bezel.rs::the_boolean_cuts_the_finger_rail_groove_out_of_the_ring",
+                "oracle": "lamynus-core src/settings/bezel.rs::the_boolean_cuts_the_finger_rail_groove_out_of_the_ring",
             },
             {
                 "input": "Bezel Builder icon, Mode=Bezel",
-                "expect": "one notched Bezel body with the om9.settings.bezel payload and one Finger Rail body",
-                "oracle": "om9-app tests/head_commands.rs::the_three_bezel_modes_build_and_the_boolean_cuts_a_finger_rail",
+                "expect": "one notched Bezel body with the lamynus.settings.bezel payload and one Finger Rail body",
+                "oracle": "lamynus-app tests/head_commands.rs::the_three_bezel_modes_build_and_the_boolean_cuts_a_finger_rail",
             },
         ],
         "negative": [
@@ -214,12 +214,12 @@ TASKS = {
             {
                 "input": "Mode=UnderBezel and Mode=GalleryRail",
                 "expect": "the lowest vertex of both bodies sits below the girdle bottom, both bodies are closed and both Boolean grooves are cut",
-                "oracle": "om9-core src/settings/bezel.rs::the_under_bezel_and_gallery_rail_sit_below_the_girdle",
+                "oracle": "lamynus-core src/settings/bezel.rs::the_under_bezel_and_gallery_rail_sit_below_the_girdle",
             },
             {
                 "input": "the same two modes through the icon",
                 "expect": "one Bezel body each, lowest vertex below zero, plus the Finger Rail body",
-                "oracle": "om9-app tests/head_commands.rs::the_three_bezel_modes_build_and_the_boolean_cuts_a_finger_rail",
+                "oracle": "lamynus-app tests/head_commands.rs::the_three_bezel_modes_build_and_the_boolean_cuts_a_finger_rail",
             },
         ],
         "negative": [
@@ -244,12 +244,12 @@ TASKS = {
             {
                 "input": "12 cutters, Round edge profile, 0.05 mm offset",
                 "expect": "12 closed cutter bodies, positive cutter volume, summary reports the count",
-                "oracle": "om9-core src/settings/bezel.rs::scallop_builds_one_closed_cutter_per_position",
+                "oracle": "lamynus-core src/settings/bezel.rs::scallop_builds_one_closed_cutter_per_position",
             },
             {
                 "input": "Scallop Bezel icon after a head commit",
-                "expect": "12 Scallop Cutter bodies with the om9.settings.scallop payload; SettingsMass counts one excluded cutter and reports the cutter volume and the net metal",
-                "oracle": "om9-app tests/head_commands.rs::scallop_cutters_commit_and_stay_out_of_the_settings_mass",
+                "expect": "12 Scallop Cutter bodies with the lamynus.settings.scallop payload; SettingsMass counts one excluded cutter and reports the cutter volume and the net metal",
+                "oracle": "lamynus-app tests/head_commands.rs::scallop_cutters_commit_and_stay_out_of_the_settings_mass",
             },
         ],
         "negative": [
@@ -277,17 +277,17 @@ TASKS = {
             {
                 "input": "list the built-in Prong/Rail/Edge libraries",
                 "expect": "5 prong, 4 rail and 4 edge profiles, each a closed unit section with positive width and height",
-                "oracle": "om9-core src/settings/head.rs::an_unknown_profile_is_a_typed_error",
+                "oracle": "lamynus-core src/settings/head.rs::an_unknown_profile_is_a_typed_error",
             },
             {
                 "input": "Profile=Round on the head and Profile=Chamfer on the bezel",
                 "expect": "the built profile uses the library section; profiles never insert a scene object",
-                "oracle": "om9-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
+                "oracle": "lamynus-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
             },
             {
                 "input": "Profile=Bezier:0,0;0.5,0.1;0.55,0.8;0,1 then ProfileSave=Leaf then Profile=Leaf",
                 "expect": "the Bezier section drives the prongs; saving keeps it in the session library and the name resolves it again",
-                "oracle": "om9-app tests/head_commands.rs::the_bezier_profile_is_saved_and_resolved_by_name",
+                "oracle": "lamynus-app tests/head_commands.rs::the_bezier_profile_is_saved_and_resolved_by_name",
             },
         ],
         "negative": [
@@ -321,17 +321,17 @@ TASKS = {
             {
                 "input": "4 seats on a round girdle at 0.15 mm depth",
                 "expect": "four frames whose origin sits the seat depth below the girdle plane, unit normal, ids gem:<id>:seat:NN, identical on a rebuild",
-                "oracle": "om9-core src/settings/head.rs::seat_frames_are_stable_and_on_the_girdle",
+                "oracle": "lamynus-core src/settings/head.rs::seat_frames_are_stable_and_on_the_girdle",
             },
             {
                 "input": "Enter on a head with the default seat depth",
                 "expect": "the gem body is replaced by the seated mesh (smaller stone), the seat cut payload is stored and Undo restores the whole document",
-                "oracle": "om9-app tests/head_commands.rs::the_seat_cut_opens_the_stone_and_undo_restores_it",
+                "oracle": "lamynus-app tests/head_commands.rs::the_seat_cut_opens_the_stone_and_undo_restores_it",
             },
             {
                 "input": "every head preview",
                 "expect": "the message reports the seat count and the seat depth; the frames follow the same girdle as the prongs",
-                "oracle": "om9-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
+                "oracle": "lamynus-app tests/head_commands.rs::the_head_icon_stages_a_basket_and_enter_commits_prongs_and_rails",
             },
         ],
         "negative": [
@@ -360,12 +360,12 @@ TASKS = {
             {
                 "input": "rebuild the same feature twice, then update it with the same and with a new gem",
                 "expect": "two identical settings; same gem keeps prong ids; a new gem replaces them",
-                "oracle": "om9-core src/settings/head.rs::a_rebuild_is_deterministic_and_a_new_gem_replaces_the_ids",
+                "oracle": "lamynus-core src/settings/head.rs::a_rebuild_is_deterministic_and_a_new_gem_replaces_the_ids",
             },
             {
                 "input": "check a committed basket",
                 "expect": "closed, positive volume, deterministic ids and the gem listed as dependency",
-                "oracle": "om9-core src/settings/head.rs::a_basket_head_builds_closed_prongs_and_rails",
+                "oracle": "lamynus-core src/settings/head.rs::a_basket_head_builds_closed_prongs_and_rails",
             },
         ],
         "negative": [
@@ -377,11 +377,11 @@ TASKS = {
 }
 
 COMMANDS = [
-    ("core_head", ["cargo", "test", "-p", "om9-core", "--lib", "settings::head", "-j", "2"]),
-    ("core_bezel", ["cargo", "test", "-p", "om9-core", "--lib", "settings::bezel", "-j", "2"]),
-    ("app_head", ["cargo", "test", "-p", "om9-app", "--test", "head_commands", "-j", "2"]),
-    ("core_lib", ["cargo", "test", "-p", "om9-core", "--lib", "-j", "2"]),
-    ("app_check", ["cargo", "check", "-p", "om9-app", "-j", "2"]),
+    ("core_head", ["cargo", "test", "-p", "lamynus-core", "--lib", "settings::head", "-j", "2"]),
+    ("core_bezel", ["cargo", "test", "-p", "lamynus-core", "--lib", "settings::bezel", "-j", "2"]),
+    ("app_head", ["cargo", "test", "-p", "lamynus-app", "--test", "head_commands", "-j", "2"]),
+    ("core_lib", ["cargo", "test", "-p", "lamynus-core", "--lib", "-j", "2"]),
+    ("app_check", ["cargo", "check", "-p", "lamynus-app", "-j", "2"]),
 ]
 
 
@@ -518,7 +518,7 @@ def main() -> int:
         write_json(
             DESIGN / task_id / "source_crosswalk.json",
             {
-                "schema": "om9.source_crosswalk.v1",
+                "schema": "lamynus.source_crosswalk.v1",
                 "task_id": task_id,
                 "title": entry["title"],
                 "l3_json": (record_dir / "l3.json").relative_to(ROOT).as_posix(),
@@ -537,8 +537,8 @@ def main() -> int:
                     }
                     for relative in SOURCES
                 ],
-                "shared_input": "the gem owner's om9.gem record: GemSpec + document placement -> GemGirdle",
-                "shared_output": "closed head/bezel meshes with the om9.settings.head/bezel/scallop payload",
+                "shared_input": "the gem owner's lamynus.gem record: GemSpec + document placement -> GemGirdle",
+                "shared_output": "closed head/bezel meshes with the lamynus.settings.head/bezel/scallop payload",
                 "l4_tasks": l4_ids,
             },
         )
@@ -549,7 +549,7 @@ def main() -> int:
         write_json(
             FIXTURES / task_id / "positive.json",
             {
-                "schema": "om9.positive_fixtures.v1",
+                "schema": "lamynus.positive_fixtures.v1",
                 "task_id": task_id,
                 "cases": entry["positive"],
                 "automated_tests": entry["app_tests"] + entry["core_tests"],
@@ -558,7 +558,7 @@ def main() -> int:
         write_json(
             FIXTURES / task_id / "negative.json",
             {
-                "schema": "om9.negative_fixtures.v1",
+                "schema": "lamynus.negative_fixtures.v1",
                 "task_id": task_id,
                 "cases": entry["negative"],
                 "rule": "a refused value keeps the staged command and its last valid preview; the document never changes",
@@ -571,7 +571,7 @@ def main() -> int:
         write_json(
             evidence / f"{frontend_task}.json",
             {
-                "schema": "om9.frontend_integration.v1",
+                "schema": "lamynus.frontend_integration.v1",
                 "task_id": frontend_task,
                 "l3_id": task_id,
                 "title": entry["title"],
@@ -598,7 +598,7 @@ def main() -> int:
         write_json(
             evidence / f"{regression_task}.json",
             {
-                "schema": "om9.regression_acceptance.v1",
+                "schema": "lamynus.regression_acceptance.v1",
                 "task_id": regression_task,
                 "l3_id": task_id,
                 "title": entry["title"],
@@ -618,7 +618,7 @@ def main() -> int:
     write_json(
         EVIDENCE / "OM9-L3-04-14-001" / "summary.json",
         {
-            "schema": "om9.evidence_summary.v1",
+            "schema": "lamynus.evidence_summary.v1",
             "module": "OM9-L2-04-14",
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "platform": platform.platform(),

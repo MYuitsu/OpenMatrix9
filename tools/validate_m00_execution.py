@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Validate M00 execution evidence against `om9.m00.evidence.v013`.
+"""Validate M00 execution evidence against `lamynus.m00.evidence.v013`.
 
     python tools/validate_m00_execution.py               # validate every record
     python tools/validate_m00_execution.py --self-test   # prove the validator rejects forged records

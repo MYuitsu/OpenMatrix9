@@ -1,8 +1,8 @@
-> Current target: [specs v2 UI contract](../OpenMatrix9_Codex_Spec_v2/MATRIX9_UI_CONTRACT.md). Keep these described shortcuts; the state/pass claims below are the dated legacy FreeCAD snapshot, not standalone acceptance.
+> Current target: [specs v2 UI contract](../Lamynus_Codex_Spec_v2/MATRIX9_UI_CONTRACT.md). Keep these described shortcuts; the state/pass claims below are the dated legacy FreeCAD snapshot, not standalone acceptance.
 
-# Phím tắt Matrix9 trong OpenMatrix9
+# Phím tắt Matrix9 trong Lamynus
 
-Nguồn: các mô tả tại `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/01-core`. Bảng này ghi các phím mặc định được nêu rõ trong specs và trạng thái thực tế của bản thử ngày 2026-10-05.
+Nguồn: các mô tả tại `ref/matrix9/Lamynus_Codex_Spec_v1/specs/01-core`. Bảng này ghi các phím mặc định được nêu rõ trong specs và trạng thái thực tế của bản thử ngày 2026-10-05.
 
 | Phím | Lệnh / tác dụng gốc | Trạng thái bản thử | Spec |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Giữ Shift đảo tạm Ortho khi đặt điểm bằng chuột. Theo OM9-SNAP-
 
 Ctrl + kéo chuột trái zoom viewport hiện tại. Enter xác nhận CMD hoặc kết thúc Polyline trong viewport; Esc hủy công cụ đang chạy. Các tổ hợp sửa văn bản như Ctrl+A/C/V/Z vẫn theo ô nhập liệu.
 
-F10, Ctrl+Q/W và Ctrl+Alt+C hiện báo lệnh chưa khả dụng. Khi dùng OpenMatrix9, Ctrl+Q/W không gọi thao tác thoát/đóng tài liệu của host. Bảng phím chỉ hoạt động khi workbench OpenMatrix9 đang bật; hộp thoại và menu đang mở nhận phím của chính chúng.
+F10, Ctrl+Q/W và Ctrl+Alt+C hiện báo lệnh chưa khả dụng. Khi dùng Lamynus, Ctrl+Q/W không gọi thao tác thoát/đóng tài liệu của host. Bảng phím chỉ hoạt động khi workbench Lamynus đang bật; hộp thoại và menu đang mở nhận phím của chính chúng.
 
 F6 hiện phân biệt không chọn, một Curve, Surface, Polysurface và lựa chọn mặc định. Chưa đủ điều kiện Gem, grips, các tập lựa chọn đặc biệt, chỉnh menu, builder, Report và Materials. F2 chưa có toàn bộ lịch sử theo thứ tự thời gian hoặc đầy đủ các tùy chọn gốc.
 

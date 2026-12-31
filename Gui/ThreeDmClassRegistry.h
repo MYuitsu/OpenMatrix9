@@ -1,5 +1,5 @@
 #pragma once
 #include <QJsonObject>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 QJsonObject linkedClassRegistry();
 }

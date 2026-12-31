@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Sinh fixture cho test Rust (crates/om9-addons/tests/fixtures):
+"""Sinh fixture cho test Rust (crates/lamynus-addons/tests/fixtures):
 
 inflate/*.deflate  + inflate/index.toml (độ dài + sha256 dữ liệu gốc)  — sinh bằng zlib để kiểm bộ inflate tự viết
 packages/good/*.zip, packages/bad/*.zip + packages/expect.toml (chuỗi lỗi mong đợi)
 
-    python3 tools/gen_fixtures.py <repo_om9_addon_root>
+    python3 tools/gen_fixtures.py <repo_lamynus_addon_root>
 """
 import hashlib
 import io
@@ -19,9 +19,9 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 sys.path.insert(0, str(ROOT / "tools"))
-import om9_addon as P  # noqa: E402
+import lamynus_addon as P  # noqa: E402
 
-FIX = ROOT / "crates/om9-addons/tests/fixtures"
+FIX = ROOT / "crates/lamynus-addons/tests/fixtures"
 
 
 def inflate_fixtures():
@@ -85,12 +85,12 @@ def package_fixtures():
     shutil.rmtree(out, ignore_errors=True)
     (out / "good").mkdir(parents=True)
     (out / "bad").mkdir(parents=True)
-    cat = P.load_catalog(Path("/tmp/OpenMatrix9/Resources/menu/layout.json")) if Path("/tmp/OpenMatrix9").exists() else None
+    cat = P.load_catalog(Path("/tmp/Lamynus/Resources/menu/layout.json")) if Path("/tmp/Lamynus").exists() else None
     gem = P.cmd_build(ROOT / "examples/gem_on_curve", out / "good/gem_on_curve.zip", cat)
     P.cmd_build(ROOT / "examples/ring_sizes", out / "good/ring_sizes.zip", cat)
     src = zipfile.ZipFile(gem)
     files = {n: src.read(n) for n in src.namelist()}
-    man = files["om9_addon.toml"].decode()
+    man = files["lamynus_addon.toml"].decode()
     (out / "good/nested_folder.zip").write_bytes(zbytes([(f"gem_on_curve/{n}", d) for n, d in files.items()]))
 
     def base(**over):
@@ -105,15 +105,15 @@ def package_fixtures():
         "dup_names": (base() + [("__init__.py", "# bản thứ hai".encode())], "lặp"),
         "case_collision": (base(**{"ICONS/gem_on_crv.svg": b"<svg/>"}), "hoa/thường"),
         "bomb": (base(**{"big.bin": b"\0" * (6 << 20)}), "zip bomb"),
-        "no_manifest": ([(n, d) for n, d in files.items() if n != "om9_addon.toml"], "thiếu om9_addon.toml"),
+        "no_manifest": ([(n, d) for n, d in files.items() if n != "lamynus_addon.toml"], "thiếu lamynus_addon.toml"),
         "win_reserved": (base(**{"icons/con.svg": b"<svg/>"}), "Windows"),
-        "receipt_name": (base(**{".om9_receipt.toml": b"x"}), "dành cho host"),
-        "syntax": (base(**{"om9_addon.toml": (man + "\n[[[").encode()}), "cú pháp"),
-        "unknown_cmd": (base(**{"om9_addon.toml": man.replace('id = "BuilderGemCountOnCrv"', 'id = "NotARealCommand"').encode()}), "không có trong catalog"),
+        "receipt_name": (base(**{".lamynus_receipt.toml": b"x"}), "dành cho host"),
+        "syntax": (base(**{"lamynus_addon.toml": (man + "\n[[[").encode()}), "cú pháp"),
+        "unknown_cmd": (base(**{"lamynus_addon.toml": man.replace('id = "BuilderGemCountOnCrv"', 'id = "NotARealCommand"').encode()}), "không có trong catalog"),
         "missing_entry": ([(n, d) for n, d in files.items() if n != "__init__.py"], "entry"),
-        "bad_setting": (base(**{"om9_addon.toml": man.replace("default = 0.2", "default = 9.0").encode()}), "default"),
-        "lib_with_cmd": (base(**{"om9_addon.toml": man.replace('type = "add-on"', 'type = "library"').encode()}), "library"),
-        "bad_shortcut": (base(**{"om9_addon.toml": man.replace('"Ctrl+Shift+G"', '"G"').encode()}), "CMD"),
+        "bad_setting": (base(**{"lamynus_addon.toml": man.replace("default = 0.2", "default = 9.0").encode()}), "default"),
+        "lib_with_cmd": (base(**{"lamynus_addon.toml": man.replace('type = "add-on"', 'type = "library"').encode()}), "library"),
+        "bad_shortcut": (base(**{"lamynus_addon.toml": man.replace('"Ctrl+Shift+G"', '"G"').encode()}), "CMD"),
     }
     expect = []
     for name, (entries, msg) in bad.items():

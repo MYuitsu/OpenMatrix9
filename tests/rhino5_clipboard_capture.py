@@ -1,7 +1,7 @@
 # IronPython 2.7 in actual Rhino 5. Run in an empty test document.
 import Rhino,scriptcontext as sc,os,json,traceback,ctypes,uuid,ntpath
 import System
-out=os.environ.get('OM9_RHINO_CLIPBOARD_OUTPUT') or 'H:/FreeCAD-src/build/rhino5-clipboard/'+uuid.uuid4().hex
+out=os.environ.get('LAMYNUS_RHINO_CLIPBOARD_OUTPUT') or 'H:/FreeCAD-src/build/rhino5-clipboard/'+uuid.uuid4().hex
 if not os.path.isdir(out):os.makedirs(out)
 report={'checks':[],'rhino_version':str(Rhino.RhinoApp.Version),'pid':os.getpid()}
 owned_document=False

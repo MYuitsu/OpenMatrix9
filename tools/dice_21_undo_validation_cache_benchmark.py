@@ -1,10 +1,10 @@
 import json, os, sys, time
 sys.path.insert(0, os.path.abspath('tools'))
-from om9_mcp_client import Client, DEBUG_EXE
+from lamynus_mcp_client import Client, DEBUG_EXE
 
 out = os.path.abspath('build/dice-21-validation-cache-verified-2026-11-02')
 os.makedirs(out, exist_ok=True)
-if os.path.exists(os.path.join(out, 'dice.om9')):
+if os.path.exists(os.path.join(out, 'dice.lamx')):
     raise SystemExit('Output already exists; refusing to overwrite')
 started = time.perf_counter()
 log = open(os.path.join(out, 'timings.jsonl'), 'w', encoding='utf-8', buffering=1)
@@ -50,15 +50,15 @@ try:
         record('face', face=number, seconds=round(time.perf_counter()-face_started,3))
     assert count == 21
     save_started = time.perf_counter()
-    saved = chk(c.tool('om9_save', path=os.path.join(out,'dice.om9')))
+    saved = chk(c.tool('lamynus_save', path=os.path.join(out,'dice.lamx')))
     record('saved', seconds=round(time.perf_counter()-save_started,3), cavities=count, result=saved)
-    chk(c.tool('om9_report', path=os.path.join(out,'dice-report.json')))
+    chk(c.tool('lamynus_report', path=os.path.join(out,'dice-report.json')))
     record('report_written')
-    undo = chk(c.tool('om9_undo'))
+    undo = chk(c.tool('lamynus_undo'))
     assert undo['state']['undo'] == 42 and undo['state']['redo'] == 1
-    redo = chk(c.tool('om9_redo'))
+    redo = chk(c.tool('lamynus_redo'))
     assert redo['state']['undo'] == 43 and redo['state']['redo'] == 0
-    chk(c.tool('om9_report', path=os.path.join(out,'dice-redo-report.json')))
+    chk(c.tool('lamynus_report', path=os.path.join(out,'dice-redo-report.json')))
     record('undo_redo_verified')
 except Exception as error:
     record('failure', error=str(error))

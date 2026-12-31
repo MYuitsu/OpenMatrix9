@@ -1,5 +1,5 @@
 //! OM9-CURVE-004: exact corners, construction frames and recoverable failures.
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 
 fn session() -> CurveSession {
     let mut s = CurveSession::default();
@@ -13,7 +13,7 @@ fn near(a: [f64; 3], b: [f64; 3]) {
     );
 }
 #[test]
-fn om9_curve_004_opposite_corners_form_four_closed_edges() {
+fn lamynus_curve_004_opposite_corners_form_four_closed_edges() {
     let mut s = session();
     s.input("1,2,3").unwrap();
     assert_eq!(s.input("11,8,9").unwrap(), Effect::Commit);
@@ -30,7 +30,7 @@ fn om9_curve_004_opposite_corners_form_four_closed_edges() {
     }
 }
 #[test]
-fn om9_curve_004_center_and_signed_dimensions() {
+fn lamynus_curve_004_center_and_signed_dimensions() {
     let mut s = session();
     s.input("Center").unwrap();
     s.input("5,5").unwrap();
@@ -40,7 +40,7 @@ fn om9_curve_004_center_and_signed_dimensions() {
     near(s.output()[2], [10., 2., 0.]);
 }
 #[test]
-fn om9_curve_004_three_point_slanted_plane_projects_width() {
+fn lamynus_curve_004_three_point_slanted_plane_projects_width() {
     let mut s = session();
     s.input("3Point").unwrap();
     s.point([0., 0., 0.]).unwrap();
@@ -50,7 +50,7 @@ fn om9_curve_004_three_point_slanted_plane_projects_width() {
     near(s.output()[2], [3., 2., 4.]);
 }
 #[test]
-fn om9_curve_004_vertical_uses_frame_normal() {
+fn lamynus_curve_004_vertical_uses_frame_normal() {
     let mut s = session();
     s.input("Vertical").unwrap();
     s.input("0,0").unwrap();
@@ -60,7 +60,7 @@ fn om9_curve_004_vertical_uses_frame_normal() {
     near(s.output()[2], [5., 0., -3.]);
 }
 #[test]
-fn om9_curve_004_rotated_cplane_and_units() {
+fn lamynus_curve_004_rotated_cplane_and_units() {
     let mut s = session();
     s.set_frame([20., 30., 40.], [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]])
         .unwrap();
@@ -71,14 +71,14 @@ fn om9_curve_004_rotated_cplane_and_units() {
     near(s.output()[2], [20., 40., 46.]);
 }
 #[test]
-fn om9_curve_004_shift_makes_square_without_global_ortho() {
+fn lamynus_curve_004_shift_makes_square_without_global_ortho() {
     let mut s = session();
     s.point([0., 0., 0.]).unwrap();
     s.mouse_point([-10., 6., 0.], true).unwrap();
     near(s.output()[2], [-10., 10., 0.]);
 }
 #[test]
-fn om9_curve_004_invalid_input_does_not_advance_or_commit() {
+fn lamynus_curve_004_invalid_input_does_not_advance_or_commit() {
     let mut s = session();
     s.input("0,0").unwrap();
     for text in ["0,6", "Length=0", "NaN", "Rounded", "Conic", "Width=inf"] {
@@ -91,7 +91,7 @@ fn om9_curve_004_invalid_input_does_not_advance_or_commit() {
     assert_eq!(s.output().len(), 5);
 }
 #[test]
-fn om9_curve_004_undo_and_cancel_clear_pending_state() {
+fn lamynus_curve_004_undo_and_cancel_clear_pending_state() {
     let mut s = session();
     s.input("3Point").unwrap();
     s.input("0,0").unwrap();
@@ -107,7 +107,7 @@ fn om9_curve_004_undo_and_cancel_clear_pending_state() {
     assert_eq!(s.output().len(), 5);
 }
 #[test]
-fn om9_curve_004_preview_is_closed_matches_click_and_keeps_session() {
+fn lamynus_curve_004_preview_is_closed_matches_click_and_keeps_session() {
     let mut s = session();
     s.input("0,0").unwrap();
     let preview = s.preview_geometry([10., 6., 0.], true).unwrap();
@@ -118,7 +118,7 @@ fn om9_curve_004_preview_is_closed_matches_click_and_keeps_session() {
     assert_eq!(preview, s.output());
 }
 #[test]
-fn om9_curve_004_numeric_steps_and_frame_are_stable() {
+fn lamynus_curve_004_numeric_steps_and_frame_are_stable() {
     let mut s = session();
     s.input("0,0").unwrap();
     s.set_frame([20., 0., 0.], [[0., 1., 0.], [-1., 0., 0.], [0., 0., 1.]])
@@ -134,7 +134,7 @@ fn om9_curve_004_numeric_steps_and_frame_are_stable() {
     near(s.output()[2], [4., 3., 0.]);
 }
 #[test]
-fn om9_curve_004_rejects_edge_overflow_without_advancing() {
+fn lamynus_curve_004_rejects_edge_overflow_without_advancing() {
     let mut s = session();
     s.input("3Point").unwrap();
     s.point([9e8, 0., 0.]).unwrap();
@@ -147,7 +147,7 @@ fn om9_curve_004_rejects_edge_overflow_without_advancing() {
     near(s.output()[1], [9e8 + 10., 0., 0.]);
 }
 #[test]
-fn om9_curve_004_early_width_still_obeys_square_in_click_and_preview() {
+fn lamynus_curve_004_early_width_still_obeys_square_in_click_and_preview() {
     for mode in ["3Point", "Vertical"] {
         let mut s = session();
         s.input(mode).unwrap();

@@ -6,10 +6,10 @@
   "oracle": "Drag bắt đầu trên UI dock không phát selection marquee",
   "expected": "No locked/stale selection, no marquee from the dock, and no journal write on cancel/invalid input.",
   "evidence": [
-    "om9-app rubber_band: 2 passed",
-    "om9-app selection_overlay: 8 passed",
-    "om9-app acceptance_viewport_selection: 8 passed",
-    "om9-scene selection_regressions: 7 passed"
+    "lamynus-app rubber_band: 2 passed",
+    "lamynus-app selection_overlay: 8 passed",
+    "lamynus-app acceptance_viewport_selection: 8 passed",
+    "lamynus-scene selection_regressions: 7 passed"
   ],
   "status": "PASS"
 }

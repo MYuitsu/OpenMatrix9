@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-040`
 - Authored script: `! _SoftMove`
 - Menu: Transform ▸ Soft Move (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -38,8 +38,8 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_040_soft_move_moves_only_inside_the_falloff`
-- `cargo test -p om9-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_040_soft_move_moves_only_inside_the_falloff`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: 2 mm mesh cube at the origin, base (0,0,0), displacement point (0,0,5), radius 1.5 -> the corner at the base moves to (0,0,5) while every corner outside the radius keeps its coordinates, one Undo entry.

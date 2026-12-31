@@ -8,11 +8,11 @@ import traceback
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 from PySide6 import QtCore, QtGui, QtWidgets
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 
@@ -37,7 +37,7 @@ def enter(text=''):
     events()
 
 def dialog():
-    return next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9SurfaceOptions')
+    return next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusSurfaceOptions')
                  if d.isVisible()), None)
 
 def feature(doc, name, shape):
@@ -55,21 +55,21 @@ def start(doc, command, inputs):
     enter()
     d = dialog()
     if d:
-        table = d.findChild(QtWidgets.QTableWidget, 'OM9SurfaceInputs')
+        table = d.findChild(QtWidgets.QTableWidget, 'LamynusSurfaceInputs')
         result.setdefault('input_orders', []).append([table.item(i, 0).text() for i in range(table.rowCount())])
-    check(command + ': options opened; ' + str(console.property('om9Prompt')), d is not None and d.isVisible())
+    check(command + ': options opened; ' + str(console.property('lamynusPrompt')), d is not None and d.isVisible())
     check(command + ': preview creates no document object', len(doc.Objects) == before_count)
     return d
 
 def accept(d):
     button = d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
-    status = d.findChild(QtWidgets.QLabel, 'OM9SurfaceStatus')
+    status = d.findChild(QtWidgets.QLabel, 'LamynusSurfaceStatus')
     check('valid native preview: ' + status.text(), button.isEnabled())
     button.click()
     events()
 
 def surface(doc, feature_id):
-    matches = [o for o in doc.Objects if getattr(o, 'OM9FeatureId', '') == feature_id]
+    matches = [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == feature_id]
     check(feature_id + ': one committed output', len(matches) == 1)
     obj = matches[0]
     check(feature_id + ': valid surface, no solid', obj.Shape.isValid()
@@ -96,13 +96,13 @@ def persist(doc, obj, feature_id):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__
-        if os.environ.get('OM9_TEST_NATIVE_DIR'):
-            check('isolated native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
+        result['native_module']=LamynusGui.__file__
+        if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+            check('isolated native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         check('shared native command console', console is not None)
         # OM9-SURFACE-009: equal-radius circles loft to an uncapped cylinder.
         doc = App.newDocument('LoftTest')
@@ -110,7 +110,7 @@ def run():
         a = feature(doc, 'A', Part.Wire([Part.makeCircle(3)]))
         b = feature(doc, 'B', Part.Wire([Part.makeCircle(3, App.Vector(0, 0, 8))]))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(a, ''), (b, '')])
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-009')
         check('Loft cylinder analytic area', abs(obj.Shape.Area - 2*math.pi*3*8) < 1e-5)
@@ -124,7 +124,7 @@ def run():
         group.addObject(b)
         group.Placement = App.Placement(App.Vector(20, 30, 40), App.Rotation(App.Vector(0, 0, 1), 90))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(a, ''), (b, '')])
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-009')
         center = obj.Shape.CenterOfMass
@@ -136,7 +136,7 @@ def run():
         rail = feature(doc, 'Rail', Part.makeLine(App.Vector(0, 0, 0), App.Vector(0, 0, 8)))
         profile = feature(doc, 'Profile', Part.Wire([Part.makeCircle(2)]))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep1Rail', [(rail, ''), (profile, '')])
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep1Rail', [(rail, ''), (profile, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-001')
         check('Sweep1 cylinder analytic area', abs(obj.Shape.Area - 2*math.pi*2*8) < 1e-5)
@@ -149,7 +149,7 @@ def run():
         p1 = feature(doc, 'P1', Part.makeLine(App.Vector(0, 0, 0), App.Vector(5, 0, 0)))
         p2 = feature(doc, 'P2', Part.makeLine(App.Vector(0, 0, 10), App.Vector(8, 0, 10)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p1, ''), (p2, '')])
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p1, ''), (p2, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-003')
         check('Sweep2 follows second rail: trapezoid area', abs(obj.Shape.Area - 65) < 1e-4)
@@ -163,7 +163,7 @@ def run():
         r2 = feature(doc, 'R2', Part.makeLine(App.Vector(5, 0, 0), App.Vector(9, 0, 10)))
         p = feature(doc, 'P', Part.makeLine(App.Vector(0, 0, 0), App.Vector(5, 0, 0)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p, '')])
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep2Rails', [(r1, ''), (r2, ''), (p, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-003')
         check('Sweep2 one section varies width from second rail', abs(obj.Shape.Area - 70) < 1e-4)
@@ -174,7 +174,7 @@ def run():
         r = feature(doc, 'RingRail', Part.makeCircle(10))
         p = feature(doc, 'Profile', Part.makeCircle(2, App.Vector(10, 0, 0), App.Vector(0, 1, 0)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceSweepSweep1Rail', [(r, ''), (p, '')])
+        d = start(doc, 'LAMYNUS_SurfaceSweepSweep1Rail', [(r, ''), (p, '')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-001')
         check('closed ring Sweep1 torus area', abs(obj.Shape.Area - 4*math.pi**2*10*2) < 1e-3)
@@ -185,8 +185,8 @@ def run():
         a = feature(doc, 'A', Part.makeCircle(3))
         b = feature(doc, 'B', Part.makeCircle(3, App.Vector(0, 0, 8)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(a, ''), (b, '')])
-        table = d.findChild(QtWidgets.QTableWidget, 'OM9SurfaceInputs')
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, '')])
+        table = d.findChild(QtWidgets.QTableWidget, 'LamynusSurfaceInputs')
         table.cellWidget(0, 2).setValue(.25)
         table.cellWidget(1, 2).setValue(.25)
         table.cellWidget(0, 1).setChecked(True)
@@ -215,7 +215,7 @@ def run():
         enter()
         d = dialog()
         check('Loft CMD alias uses same native options', d is not None)
-        d.findChild(QtWidgets.QComboBox, 'OM9LoftStyle').setCurrentIndex(1)
+        d.findChild(QtWidgets.QComboBox, 'LamynusLoftStyle').setCurrentIndex(1)
         check('Straight Sections preview succeeds', d.findChild(QtWidgets.QDialogButtonBox)
               .button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
         before = len(doc.Objects)
@@ -235,7 +235,7 @@ def run():
         a = feature(doc, 'A', Part.makePlane(4, 3))
         b = feature(doc, 'B', Part.makePlane(4, 3, App.Vector(0, 0, 5)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(a, 'Edge1'), (b, 'Edge1')])
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, 'Edge1'), (b, 'Edge1')])
         accept(d)
         obj = surface(doc, 'OM9-SURFACE-009')
         check('Loft retains edge subreferences', all(ref[1] == ('Edge1',) for ref in obj.SourceCurves))
@@ -246,8 +246,8 @@ def run():
         b = feature(doc, 'B', Part.makeLine(App.Vector(0, 3, 0), App.Vector(2, 3, 0)))
         c = feature(doc, 'C', Part.makeLine(App.Vector(0, 0, 3), App.Vector(2, 0, 3)))
         doc.recompute()
-        d = start(doc, 'OM9_SurfaceLoft', [(a, ''), (b, ''), (c, '')])
-        d.findChild(QtWidgets.QCheckBox, 'OM9ClosedLoft').setChecked(True)
+        d = start(doc, 'LAMYNUS_SurfaceLoft', [(a, ''), (b, ''), (c, '')])
+        d.findChild(QtWidgets.QCheckBox, 'LamynusClosedLoft').setChecked(True)
         check('closed Loft preview is valid', d.findChild(QtWidgets.QDialogButtonBox)
               .button(QtWidgets.QDialogButtonBox.Ok).isEnabled())
         App.closeDocument(doc.Name)
@@ -262,12 +262,12 @@ def run():
         Gui.Selection.addSelection(b)
         Gui.runCommand('F6')
         events()
-        menu = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'OM9F6Menu')
+        menu = Gui.getMainWindow().findChild(QtWidgets.QMenu, 'LAMYNUSF6Menu')
         actions = [action for sub in menu.findChildren(QtWidgets.QMenu) for action in sub.actions()]
-        for command in ('OM9_SurfaceSweepSweep1Rail', 'OM9_SurfaceSweepSweep2Rails', 'OM9_SurfaceLoft'):
-            check('F6 exposes ' + command, any(action.property('om9OriginalCommand') == command
+        for command in ('LAMYNUS_SurfaceSweepSweep1Rail', 'LAMYNUS_SurfaceSweepSweep2Rails', 'LAMYNUS_SurfaceLoft'):
+            check('F6 exposes ' + command, any(action.property('lamynusOriginalCommand') == command
                   and action.isEnabled() for action in actions))
-        next(a for a in actions if a.property('om9OriginalCommand') == 'OM9_SurfaceLoft').trigger()
+        next(a for a in actions if a.property('lamynusOriginalCommand') == 'LAMYNUS_SurfaceLoft').trigger()
         events()
         enter()
         check('F6 Loft uses the same native options', dialog() is not None)

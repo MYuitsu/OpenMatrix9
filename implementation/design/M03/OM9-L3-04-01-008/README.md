@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-007`
 - Authored script: `! _Bend`
 - Menu: Transform ▸ Bend (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -40,8 +40,8 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_008_bend_turns_the_curve_into_an_arc`
-- `cargo test -p om9-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_008_bend_turns_the_curve_into_an_arc`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_deform_rows_refuse_a_solid`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: path (0,0,0)->(10,0,0), base (0,0,0), axis (1,0,0), bend direction (0,1,0), 90 degrees -> the far end lands on (10/(pi/2), 10/(pi/2), 0) = (6.3662, 6.3662, 0) as a polycurve of the mapped samples, one Undo entry.

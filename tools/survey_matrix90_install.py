@@ -1,6 +1,6 @@
 """Survey the live Matrix9 install at L:\\Matrix90.
 
-Purpose: decide which files are worth decoding for OM9, and which must never be
+Purpose: decide which files are worth decoding for Lamynus, and which must never be
 touched. Records only paths, sizes, kinds and small structural facts - no content
 from licence, credential or vendor files is read.
 """
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path("L:/Matrix90")
-OUT = Path("H:/OpenMatrix9/build/matrix90-install-survey.json")
+OUT = (Path(__file__).resolve().parents[1] / "build/matrix90-install-survey.json")
 
 # never read the bytes of these: licence/activation, credentials, or the running binaries
 BLOCKED = ("SentinelKeyW.DLL", "SentinelSetupW.dll", "MatrixKey.dll",
@@ -50,7 +50,7 @@ def main():
         print("L:/Matrix90 not found")
         raise SystemExit(1)
 
-    payload = {"schema": "om9.matrix90_install_survey.v1", "folders": {}, "files": {}}
+    payload = {"schema": "lamynus.matrix90_install_survey.v1", "folders": {}, "files": {}}
 
     for entry in sorted(ROOT.iterdir()):
         if entry.is_dir():

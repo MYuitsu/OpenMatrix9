@@ -223,7 +223,7 @@ pub fn preflight_loops(raw: &str) -> Result<(), InputError> {
 /// allocation for this synchronous call. No pointer is retained. Address/length
 /// guards cannot prove accessibility. Native caller owns UTF8 and exceptions.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_hatch_loop_input(bytes: *const u8, length: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_hatch_loop_input(bytes: *const u8, length: usize) -> u32 {
     if bytes.is_null()
         || length == 0
         || length > MAX_JSON_BYTES

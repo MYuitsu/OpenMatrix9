@@ -1,11 +1,11 @@
 # M01 OM9-L2-03-10 — Febe Matrix Commandline Feedback Adapter
 
-**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust OM9
+**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust Lamynus
 **Owner:** `OM9-L2-03-10` (M01)
 
 ## Delivered
 
-- `Transcript` (`crates/om9-app/src/transcript.rs`) owns the ordered, bounded history, current
+- `Transcript` (`crates/lamynus-app/src/transcript.rs`) owns the ordered, bounded history, current
   prompt, draft, caret/IME text buffer and history scrolling.
 - `MatrixApp` routes Enter/typed input through the same Controller used by menus and shortcuts:
   aliases resolve to canonical feature IDs, and an accepted command echoes `[feature-id]`.

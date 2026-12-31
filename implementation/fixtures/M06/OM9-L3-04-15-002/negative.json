@@ -1,9 +1,9 @@
 {
-  "schema": "om9.negative_fixtures.v1",
+  "schema": "lamynus.negative_fixtures.v1",
   "task_id": "OM9-L3-04-15-002",
   "cases": [
     {
-      "input": "selection without an om9.settings.prong payload",
+      "input": "selection without an lamynus.settings.prong payload",
       "error": "prong editor needs prong bodies"
     },
     {

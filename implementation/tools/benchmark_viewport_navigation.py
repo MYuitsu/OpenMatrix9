@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded native OM9 replay; reports app/submit/GPU timing, never presentation acceptance.
+"""Bounded native Lamynus replay; reports app/submit/GPU timing, never presentation acceptance.
 
 Python is a process/JSON evidence harness only. Runtime navigation and render orchestration are Rust.
 Fixtures stay private under ignored build/. Each process warms all requested viewport resources before
@@ -19,7 +19,7 @@ import shutil
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = {125: "bong-125-whole-stone.om9", 729: "bong-729-whole.om9", 27000: "bong-27k.om9"}
+FIXTURES = {125: "bong-125-whole-stone.lamynus", 729: "bong-729-whole.lamynus", 27000: "bong-27k.lamynus"}
 
 
 def percentiles(values):
@@ -52,7 +52,7 @@ def analyze(records):
     active_keys={(r["view"],r["frame_id"]) for r in active}
     gpu = {(r["view"],r["gpu_frame_id"]): r["gpu_ms"] for r in frames if (r["view"],r.get("gpu_frame_id")) in active_keys and r.get("gpu_ms") is not None}
     finals = {(r["view"],r["revision"],r["generation"]): r["refinement_ms"] for r in frames if r.get("generation",0)>0 and r.get("final_complete") and r.get("published_frame_id",r.get("encoded_frame_id")) == r.get("frame_id") and r.get("refinement_ms") is not None}
-    return {"active_frames": len(active),"active_app_records":sum(r.get("phase") in ("dragging","settling") for r in frames),"active_frame_scope":"OM9 geometry submissions; not every app/present frame","geometry_timestamp_resolution_ms":1,"geometry_submit_interval_ms":percentiles(submit_gaps), "application_frame_interval_ms": percentiles(r.get("interval_ms") for r in active), "cpu_encode_ms": percentiles(r.get("submit_cpu_ms") for r in active), "receive_to_submit_ms": percentiles(r.get("receive_to_submit_ms") for r in active), "gpu_ms": percentiles(gpu.values()), "refinement_ms": percentiles(finals.values()), "qualities": sorted({r["quality"] for r in active}), "hz": sorted({r["hz"] for r in active}), "closed_cleanly": any(r.get("event")=="diagnostic_end" for r in records), "dropped_records": max((r.get("dropped_records",0) for r in records),default=0), "errors": [r for r in records if r.get("event")=="viewport_prepare" and r.get("error")], "fingerprint": next((r for r in records if r.get("event")=="diagnostic_start"),None), "gpu_configuration": next((r for r in records if r.get("event")=="gpu_configuration"),None), "presentation": "NOT_MEASURED", "human_acceptance": "PENDING"}
+    return {"active_frames": len(active),"active_app_records":sum(r.get("phase") in ("dragging","settling") for r in frames),"active_frame_scope":"Lamynus geometry submissions; not every app/present frame","geometry_timestamp_resolution_ms":1,"geometry_submit_interval_ms":percentiles(submit_gaps), "application_frame_interval_ms": percentiles(r.get("interval_ms") for r in active), "cpu_encode_ms": percentiles(r.get("submit_cpu_ms") for r in active), "receive_to_submit_ms": percentiles(r.get("receive_to_submit_ms") for r in active), "gpu_ms": percentiles(gpu.values()), "refinement_ms": percentiles(finals.values()), "qualities": sorted({r["quality"] for r in active}), "hz": sorted({r["hz"] for r in active}), "closed_cleanly": any(r.get("event")=="diagnostic_end" for r in records), "dropped_records": max((r.get("dropped_records",0) for r in records),default=0), "errors": [r for r in records if r.get("event")=="viewport_prepare" and r.get("error")], "fingerprint": next((r for r in records if r.get("event")=="diagnostic_start"),None), "gpu_configuration": next((r for r in records if r.get("event")=="gpu_configuration"),None), "presentation": "NOT_MEASURED", "human_acceptance": "PENDING"}
 
 
 def analyze_presentation(path,records,clock=None):
@@ -91,7 +91,7 @@ def calibrate_clock():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--exe",type=Path,default=(Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "debug/om9.exe"))
+    parser.add_argument("--exe",type=Path,default=(Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "debug/lamynus.exe"))
     parser.add_argument("--counts",type=int,nargs="+",choices=FIXTURES,default=[125,729,27000])
     parser.add_argument("--hz",type=int,nargs="+",choices=[30,60],default=[30,60])
     parser.add_argument("--auto",action="store_true",help="Exercise default adaptive cadence; no mixed-Hz SLA certification")
@@ -110,9 +110,9 @@ def main():
     output.mkdir(parents=True,exist_ok=False)
     # Freeze the executable for the entire batch: a concurrent Cargo link must not change later runs
     # or hold the developer's build output open. SDK DLLs resolve from the original binary directory.
-    executable=output/"om9-navigation-benchmark.exe"
+    executable=output/"lamynus-navigation-benchmark.exe"
     shutil.copy2(args.exe,executable)
-    report={"schema_version":2,"binary":str(args.exe),"binary_sha256":hashlib.sha256(args.exe.read_bytes()).hexdigest(),"session_name":os.environ.get("SESSIONNAME"),"timing_scope":"app/OM9-submit/GPU; not presentation","dpi_scope":"egui scale simulation","runs":[]}
+    report={"schema_version":2,"binary":str(args.exe),"binary_sha256":hashlib.sha256(args.exe.read_bytes()).hexdigest(),"session_name":os.environ.get("SESSIONNAME"),"timing_scope":"app/Lamynus-submit/GPU; not presentation","dpi_scope":"egui scale simulation","runs":[]}
     for count,hz,views,dpi,latency,repeat in itertools.product(args.counts,args.hz,args.views,args.dpi,args.latencies,range(1,args.repeats+1)):
         name=f"n{count}-h{'auto' if args.auto else hz}-v{views}-dpi{dpi:g}-q{latency}-r{repeat}"
         directory=output/name;directory.mkdir()
@@ -121,14 +121,14 @@ def main():
         env=os.environ.copy()
         env["PATH"]=str(args.exe.parent)+os.pathsep+env.get("PATH","")
         # Audit-owned paths keep replay startup and any future preference writes
-        # independent from an existing OM9 session and the user's settings.
-        env["OM9_UI_LAYOUT"]=str(directory/"ui-layout.json")
-        env["OM9_GUMBALL_SETTINGS"]=str(directory/"gumball.json")
-        for key in ("OM9_GPU_STRESS","OM9_GPU_CLUSTER","OM9_CAMERA_AUDIT","OM9_VIEWPORT_LOD"):
+        # independent from an existing Lamynus session and the user's settings.
+        env["LAMYNUS_UI_LAYOUT"]=str(directory/"ui-layout.json")
+        env["LAMYNUS_GUMBALL_SETTINGS"]=str(directory/"gumball.json")
+        for key in ("LAMYNUS_GPU_STRESS","LAMYNUS_GPU_CLUSTER","LAMYNUS_CAMERA_AUDIT","LAMYNUS_VIEWPORT_LOD"):
             env.pop(key,None)
-        env.update(OM9_NAVIGATION_AUDIT=str(args.frames),OM9_FRAME_HZ=str(hz),OM9_FRAME_LATENCY=str(latency),OM9_NAV_SPEED="1",OM9_NAVIGATION_AUDIT_STDIN_GATE="0",OM9_NAVIGATION_AUDIT_VIEWS=str(views),OM9_NAVIGATION_AUDIT_DPI=str(dpi),OM9_NAVIGATION_AUDIT_SCREENSHOT=str(directory/"final.png"),OM9_INTERACTION_LOG=str(directory/"interaction.jsonl"),OM9_STARTUP_DIALOG="0")
-        if args.auto:env["OM9_FRAME_HZ"]="auto"
-        if args.presentmon:env["OM9_NAVIGATION_AUDIT_STDIN_GATE"]="1"
+        env.update(LAMYNUS_NAVIGATION_AUDIT=str(args.frames),LAMYNUS_FRAME_HZ=str(hz),LAMYNUS_FRAME_LATENCY=str(latency),LAMYNUS_NAV_SPEED="1",LAMYNUS_NAVIGATION_AUDIT_STDIN_GATE="0",LAMYNUS_NAVIGATION_AUDIT_VIEWS=str(views),LAMYNUS_NAVIGATION_AUDIT_DPI=str(dpi),LAMYNUS_NAVIGATION_AUDIT_SCREENSHOT=str(directory/"final.png"),LAMYNUS_INTERACTION_LOG=str(directory/"interaction.jsonl"),LAMYNUS_STARTUP_DIALOG="0")
+        if args.auto:env["LAMYNUS_FRAME_HZ"]="auto"
+        if args.presentmon:env["LAMYNUS_NAVIGATION_AUDIT_STDIN_GATE"]="1"
         started=time.monotonic();timed_out=False;clock=calibrate_clock()
         with (directory/"stdout.log").open("w") as stdout,(directory/"stderr.log").open("w") as stderr:
             startup = None
@@ -139,7 +139,7 @@ def main():
             child=subprocess.Popen([str(executable),"--ui",str(fixture)],cwd=args.exe.parent,env=env,stdin=subprocess.PIPE if args.presentmon else subprocess.DEVNULL,stdout=stdout,stderr=stderr,startupinfo=startup)
             monitor=None
             monitor_log=(directory/"presentmon.log").open("w")
-            session=f"OM9-nav-{child.pid}-{time.time_ns()}"
+            session=f"Lamynus-nav-{child.pid}-{time.time_ns()}"
             if args.presentmon:
                 monitor=subprocess.Popen([str(args.presentmon),"--process_id",str(child.pid),"--session_name",session,"--output_file",str(directory/"presentmon.csv"),"--qpc_time_ms","--timed",str(math.ceil(args.timeout)),"--terminate_after_timed","--terminate_on_proc_exit","--no_console_stats"],stdout=monitor_log,stderr=monitor_log)
                 time.sleep(2)

@@ -65,7 +65,7 @@ Cold restore retains the warm saved report/query/target basis unchanged before r
 
 ## Final byte fingerprints
 
-SHA-256 was independently read from actual files. Repo-relative paths are relative to `H:/FreeCAD-src/Mod/OpenMatrix9`. Absolute host paths identify the FreeCAD source used to inspect lifecycle, placement and persistence. Mutable plan checkboxes and validation/evidence documentation are outside this frozen source table.
+SHA-256 was independently read from actual files. Repo-relative paths are relative to `H:/FreeCAD-src/Mod/Lamynus`. Absolute host paths identify the FreeCAD source used to inspect lifecycle, placement and persistence. Mutable plan checkboxes and validation/evidence documentation are outside this frozen source table.
 
 | File | SHA-256 |
 | --- | --- |
@@ -74,7 +74,7 @@ SHA-256 was independently read from actual files. Repo-relative paths are relati
 | `Gui/CurveConversionContract.h` | `d6604efaf0b30cf61d201f984633c2c844162290c74c576df698f27cfd9c7a74` |
 | `Gui/CurveConversionContract.cpp` | `5c950c807e3b7aa2537b9919d4589c6fb0b7521fb462a22ff2d76a6a2dbe0e03` |
 | `Gui/ThreeDmCurves.cpp` | `4c65cb8baf9e194c5888125da7ce63841f132ada867767237cd136c6ea457669` |
-| `Gui/AppOpenMatrix9Gui.cpp` | `88b52edab835accbb22db0c44930f7cbd56d0e8a380f2be551c780bbcc4900da` |
+| `Gui/AppLamynusGui.cpp` | `88b52edab835accbb22db0c44930f7cbd56d0e8a380f2be551c780bbcc4900da` |
 | `Gui/CMakeLists.txt` | `73167d03ec4ded4b14ad80cd41e7730eebbe558d0d883dba7bda964694a10d45` |
 | `Gui/HistoryFeature.cpp` | `821914fc271c76c855c6cb9c2485c1836c7a388f9afb8a17b331c51581e31de5` |
 | `Gui/CoreObjects.cpp` | `fedbdfba5593f89d5b4bf2f6148aabd58112e4f2c7bb5cc43e105d3c8acaa98e` |
@@ -106,7 +106,7 @@ Accepted binary, launcher, result, manifest, persistence and numerical-control r
 
 | File | SHA-256 |
 | --- | --- |
-| `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | `e9f49c9e5b78814aa39da86110243cca05e11574f75c784c226a72de0f9a6d4f` |
+| `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` | `e9f49c9e5b78814aa39da86110243cca05e11574f75c784c226a72de0f9a6d4f` |
 | `build/merge_replay-1/ae32ae1dad1d4ffb92b9b1454f003e6d/process.json` | `90c847cfce380bb9acf6a440cf310edf8e218d9d39d4b3c7e6da011950ff3750` |
 | `build/merge_replay-1/ae32ae1dad1d4ffb92b9b1454f003e6d/results.json` | `484495f5217fd4186e058e8187c55ceba1e4f0c1874bce53af4064ee9e954422` |
 | `build/merge_replay-1/ae32ae1dad1d4ffb92b9b1454f003e6d/merge-native-module.json` | `148d9efcde4c1566df44adaea75b639f8bdcd526a647d3beddc989fde33d764a` |

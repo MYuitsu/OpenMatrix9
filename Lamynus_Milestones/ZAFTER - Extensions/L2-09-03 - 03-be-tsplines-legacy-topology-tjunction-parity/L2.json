@@ -1,0 +1,152 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-09-03",
+  "milestone": "AFTER",
+  "title": "03-be-tsplines-legacy-topology-tjunction-parity",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "scope": "T-spline topological model including T-junctions.",
+  "source_original_path": "specs/90-after/04-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/module.json",
+  "definition": {
+    "module_id": "OM9-L2-09-03",
+    "milestone_id": "AFTER",
+    "module_path": "specs/90-after/04-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/",
+    "tag": "be",
+    "delivery": "after",
+    "original_l1": "09-organic-clayoo-tsplines-after",
+    "legacy_v07_path": "specs/09-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/",
+    "scope": "T-spline topological model including T-junctions.",
+    "exclude": "Không phải OCCT native NURBS; không nằm trên critical path.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          267,
+          324
+        ],
+        "pdf_pages_1based": [
+          41,
+          98
+        ]
+      }
+    ],
+    "dependencies": [],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_NOT_CREATED_V09",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": false,
+    "acceptance_gate": "AUTO",
+    "l3_count": 7,
+    "l3_catalog_path": "specs/90-after/04-organic-clayoo-tsplines-after/03-be-tsplines-legacy-topology-tjunction-parity/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-09-03-001",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-001 - T-Spline Control Mesh Topology/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-002",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-002 - T-Spline Tjunction And Extraordinary Points/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-003",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-003 - T-Spline Insert Edges And Points/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-004",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-004 - T-Spline Subdivide And Unweld Weld/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-005",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-005 - T-Spline Bridge Append Fill And Extrude/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-006",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-006 - T-Spline Crease Weight And Smoothness/l3.json",
+      "target_implementation_milestone": "AFTER"
+    },
+    {
+      "id": "OM9-L3-09-03-007",
+      "file": "AFTER - Post-Release Extensions/L2-09-03 - 03-be-tsplines-legacy-topology-tjunction-parity/L3-007 - T-Spline Topology Geometry Regression/l3.json",
+      "target_implementation_milestone": "AFTER"
+    }
+  ],
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-09-03",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "AFTER",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → CO-IMPLEMENT nếu thiếu",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "T-junction/topology model SDK độc lập, validate edits và revision-scoped refs.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-09-03-001",
+      "OM9-L3-09-03-002",
+      "OM9-L3-09-03-003",
+      "OM9-L3-09-03-004",
+      "OM9-L3-09-03-005",
+      "OM9-L3-09-03-006",
+      "OM9-L3-09-03-007"
+    ],
+    "deferred_execution": [
+      {
+        "l3_id": "OM9-L3-09-03-001",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-002",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-003",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-004",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-005",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-006",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      },
+      {
+        "l3_id": "OM9-L3-09-03-007",
+        "execution_milestone": "AFTER",
+        "owner_unchanged": true
+      }
+    ]
+  }
+}

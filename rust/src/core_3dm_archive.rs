@@ -45,15 +45,15 @@ impl ArchiveIdentity {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_archive_mode_valid(mode: u32) -> bool {
+pub extern "C" fn lamynus_3dm_archive_mode_valid(mode: u32) -> bool {
     mode <= 1
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_archive_capability_valid(capability: u32) -> bool {
+pub extern "C" fn lamynus_3dm_archive_capability_valid(capability: u32) -> bool {
     (1..=4).contains(&capability)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_archive_legacy_export_allowed(mode: u32) -> bool {
+pub extern "C" fn lamynus_3dm_archive_legacy_export_allowed(mode: u32) -> bool {
     mode == ArchiveMode::GeometryOnly as u32
 }
 
@@ -67,7 +67,7 @@ pub const MAX_ARCHIVE_NODES: usize = 1_000_000;
 pub const MAX_ARCHIVE_EDGES: usize = 16_000_000;
 pub const MAX_COPY_BYTES: usize = 512 * 1024 * 1024;
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_copy_budget(bytes: usize, copies: usize, total: usize) -> isize {
+pub extern "C" fn lamynus_3dm_copy_budget(bytes: usize, copies: usize, total: usize) -> isize {
     match bytes
         .checked_mul(copies)
         .and_then(|value| total.checked_add(value))
@@ -79,13 +79,13 @@ pub extern "C" fn om9_3dm_copy_budget(bytes: usize, copies: usize, total: usize)
 // actions: unchanged=0, replace geometry=1, transform instance=2, duplicate=3,
 // native non-instance geometry transform=4.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_overlay_allowed(
+pub extern "C" fn lamynus_3dm_overlay_allowed(
     capability: u32,
     action: u32,
     known_references: bool,
     is_instance: bool,
 ) -> bool {
-    if !known_references || !om9_3dm_archive_capability_valid(capability) || capability == 4 {
+    if !known_references || !lamynus_3dm_archive_capability_valid(capability) || capability == 4 {
         return false;
     }
     match action {
@@ -154,7 +154,7 @@ pub fn dependency_closure(
 /// Nonempty pointer ranges must be aligned and readable for the declared lengths.
 /// Output must be writable for capacity entries and must not overlap input ranges.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_3dm_dependency_closure(
+pub unsafe extern "C" fn lamynus_3dm_dependency_closure(
     node_count: usize,
     offsets: *const usize,
     edges: *const usize,
@@ -379,7 +379,7 @@ pub fn validate_export_manifest(raw: &str) -> Result<(), &'static str> {
 /// `raw` must be readable for `length` bytes for the duration of this call.
 /// Oversized lengths are rejected before dereferencing the pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_3dm_export_manifest_valid(raw: *const u8, length: usize) -> bool {
+pub unsafe extern "C" fn lamynus_3dm_export_manifest_valid(raw: *const u8, length: usize) -> bool {
     if raw.is_null() || length == 0 || length > MAX_MANIFEST_BYTES {
         return false;
     }

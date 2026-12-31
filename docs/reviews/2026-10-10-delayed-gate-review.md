@@ -8,7 +8,7 @@ Reviewed the complete `rust/src/result_publication.rs` and `rust/tests/result_pu
 
 After the native implementation was repaired outside this review, `Gui/CoreRebuild.cpp:42-49` was reread and its final whole-file fingerprint was refreshed below. Those declarations are unchanged and remain compatible with the reviewed Rust ABI. The final whole-file hash identifies the declaration context; it does not imply review or acceptance of the native repair. The gate, tests, module export and plan fingerprints remain unchanged.
 
-The following are exact SHA256 fingerprints measured from disk during review; paths are relative to `H:/FreeCAD-src/Mod/OpenMatrix9` unless absolute. The two gate file hashes were measured twice and remained unchanged.
+The following are exact SHA256 fingerprints measured from disk during review; paths are relative to `H:/FreeCAD-src/Mod/Lamynus` unless absolute. The two gate file hashes were measured twice and remained unchanged.
 
 | Inspected file | SHA256 | Role |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The following are exact SHA256 fingerprints measured from disk during review; pa
 | `Gui/CoreRebuild.cpp` | `05d0f861bd0205e857aebce7d514d4a7a852349ff43db5e77e0a46428a1f6166` | Final declaration context only; host implementation excluded |
 | `docs/superpowers/plans/2026-10-10-rhino-core-delayed-publication.md` | `30bb03bc564b1e9e5496496843dd5583ab13fd58625536409e78af54c2b07cb5` | Task 1 requirements |
 | `AGENTS.md` | `0cc33cbf2c3f31763d1c444bb9d33ecbbb5fee9f60a46328106c2c1156a295c8` | Repository review constraints |
-| `skills/openmatrix9-workflow/references/rust-first.md` | `057df2bc2af436dd967eb5e2d85413a2733c015506fe0b4476cd4e3aea7ec951` | Ownership/FFI constraints |
+| `skills/lamynus-workflow/references/rust-first.md` | `057df2bc2af436dd967eb5e2d85413a2733c015506fe0b4476cd4e3aea7ec951` | Ownership/FFI constraints |
 | `H:/FreeCAD-src/build/p0-delayed-gate-red.log` | `bbd1736bad4f71ad871c194a44f0f89720e5f9924433eb8a92b6d26af5be13af` | Inspected behavioral RED evidence |
 | `H:/FreeCAD-src/build/p0-delayed-rust-results.json` | `a38c60799b3f77124698c51b0943d4b3439d33a69d29e2693de4da85824a0c49` | Fresh Rust/Clippy exits and log paths |
 | `H:/FreeCAD-src/build/p0-delayed-rust-tests.log` | `2cd09d896da4eaf96bbf2318fa508eba341335940268ffd7e58cdf519c900164` | Inspected full Rust suite GREEN |

@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-010`
 - Authored script: `! _ProjectToCPlane`
 - Menu: Transform ▸ Project To C-Plane (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -31,7 +31,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_010`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_010`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: one box on the CPlane and one raised 10 mm, both selected → each object moves along the normal by its own signed height, so both end on the plane, in one Undo entry.

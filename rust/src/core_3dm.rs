@@ -46,12 +46,12 @@ pub fn scale(unit_mm: f64, override_mm: f64) -> f64 {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_scale(unit_mm: f64, override_mm: f64) -> f64 {
+pub extern "C" fn lamynus_3dm_scale(unit_mm: f64, override_mm: f64) -> f64 {
     scale(unit_mm, override_mm)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_operation(index: usize) -> u32 {
-    let p = crate::ffi::om9_command_id(index);
+pub extern "C" fn lamynus_3dm_operation(index: usize) -> u32 {
+    let p = crate::ffi::lamynus_command_id(index);
     if p.is_null() {
         return 0;
     }
@@ -67,6 +67,6 @@ pub extern "C" fn om9_3dm_operation(index: usize) -> u32 {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_type_supported(kind: u32) -> bool {
+pub extern "C" fn lamynus_3dm_type_supported(kind: u32) -> bool {
     (1..=5).contains(&kind)
 }

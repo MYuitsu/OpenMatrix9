@@ -1,5 +1,5 @@
 //! OM9-CURVE-005: analytic plans, dimensions, spatial construction and lifecycle.
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 fn session() -> CurveSession {
     let mut s = CurveSession::default();
     s.start("Circle").unwrap();
@@ -12,7 +12,7 @@ fn near(a: [f64; 3], b: [f64; 3]) {
     );
 }
 #[test]
-fn om9_curve_005_center_radius_is_not_a_polygon_plan() {
+fn lamynus_curve_005_center_radius_is_not_a_polygon_plan() {
     let mut s = session();
     s.input("1,2,3").unwrap();
     assert_eq!(s.input("5").unwrap(), Effect::Commit);
@@ -23,7 +23,7 @@ fn om9_curve_005_center_radius_is_not_a_polygon_plan() {
     assert_eq!(s.prompt(), "Command: ");
 }
 #[test]
-fn om9_curve_005_size_modes_and_area_units_agree() {
+fn lamynus_curve_005_size_modes_and_area_units_agree() {
     for (mode, size) in [
         ("Radius", "4"),
         ("Diameter", "8"),
@@ -42,7 +42,7 @@ fn om9_curve_005_size_modes_and_area_units_agree() {
     }
 }
 #[test]
-fn om9_curve_005_two_points_are_exact_3d_diameter_ends() {
+fn lamynus_curve_005_two_points_are_exact_3d_diameter_ends() {
     let mut s = session();
     s.input("2Point").unwrap();
     s.input("1,2,3").unwrap();
@@ -53,7 +53,7 @@ fn om9_curve_005_two_points_are_exact_3d_diameter_ends() {
     assert!((c.normal[0] * 6. + c.normal[2] * 8.).abs() < 1e-7);
 }
 #[test]
-fn om9_curve_005_three_points_define_spatial_circumcircle() {
+fn lamynus_curve_005_three_points_define_spatial_circumcircle() {
     let mut s = session();
     s.input("3Point").unwrap();
     for p in ["1,2,6", "5,2,2", "1,2,-2"] {
@@ -65,7 +65,7 @@ fn om9_curve_005_three_points_define_spatial_circumcircle() {
     assert!(c.normal[1].abs() > 0.999999);
 }
 #[test]
-fn om9_curve_005_collinear_and_invalid_sizes_are_recoverable() {
+fn lamynus_curve_005_collinear_and_invalid_sizes_are_recoverable() {
     let mut s = session();
     s.input("3Point").unwrap();
     s.input("0,0").unwrap();
@@ -96,7 +96,7 @@ fn om9_curve_005_collinear_and_invalid_sizes_are_recoverable() {
     assert_eq!(s.circle().unwrap().radius, 4.);
 }
 #[test]
-fn om9_curve_005_orientation_changes_plane_and_projects_radius() {
+fn lamynus_curve_005_orientation_changes_plane_and_projects_radius() {
     let mut s = session();
     s.input("2,3,4").unwrap();
     s.input("Orientation").unwrap();
@@ -108,7 +108,7 @@ fn om9_curve_005_orientation_changes_plane_and_projects_radius() {
     assert!((c.radius - 5.).abs() < 1e-7);
 }
 #[test]
-fn om9_curve_005_vertical_point_and_numeric_planes_are_explicit() {
+fn lamynus_curve_005_vertical_point_and_numeric_planes_are_explicit() {
     let mut s = session();
     s.input("Vertical").unwrap();
     s.input("0,0").unwrap();
@@ -124,7 +124,7 @@ fn om9_curve_005_vertical_point_and_numeric_planes_are_explicit() {
     near(s.circle().unwrap().normal, [0., 1., 0.]);
 }
 #[test]
-fn om9_curve_005_frame_preview_and_undo_are_non_destructive() {
+fn lamynus_curve_005_frame_preview_and_undo_are_non_destructive() {
     let mut s = session();
     s.set_frame([10., 20., 30.], [[0., 1., 0.], [0., 0., 1.], [1., 0., 0.]])
         .unwrap();
@@ -150,7 +150,7 @@ fn om9_curve_005_frame_preview_and_undo_are_non_destructive() {
     assert_eq!(s.prompt(), "Command: ");
 }
 #[test]
-fn om9_curve_005_small_three_point_circle_respects_radius_tolerance() {
+fn lamynus_curve_005_small_three_point_circle_respects_radius_tolerance() {
     let mut s = session();
     s.input("3Point").unwrap();
     for p in ["0,0", "0.0001,0", "0,0.0001"] {
@@ -159,7 +159,7 @@ fn om9_curve_005_small_three_point_circle_respects_radius_tolerance() {
     assert!((s.circle().unwrap().radius - 0.00005 * 2f64.sqrt()).abs() < 1e-12);
 }
 #[test]
-fn om9_curve_005_extent_failure_and_orientation_undo_are_atomic() {
+fn lamynus_curve_005_extent_failure_and_orientation_undo_are_atomic() {
     let mut s = session();
     s.input("999999999,0").unwrap();
     assert!(s.input("Diameter=8").is_err());

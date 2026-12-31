@@ -2,7 +2,7 @@
 #pragma once
 #include <QJsonObject>
 namespace App {class Document;class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Proves source bytes and stored/native manifest agreement only. Caller must
 // separately prove model/helper roles, bindings, dependencies and current edits.
 QJsonObject verifyLayerSourceArchive(App::Document&,App::DocumentObject&);

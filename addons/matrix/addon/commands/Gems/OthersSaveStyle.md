@@ -1,6 +1,6 @@
 # Save Style
 
-Lưu style của viên đá ra tệp .om9style.
+Lưu style của viên đá ra tệp .lamynusstyle.
 
 - **Mã lệnh:** `OthersSaveStyle`
 - **Vị trí:** menu Gems, ô số 29
@@ -19,5 +19,5 @@ Lưu style của viên đá ra tệp .om9style.
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `Folder=` | Thư mục style (trống = ~/OM9 Styles) |  |  |
+| `Folder=` | Thư mục style (trống = ~/Lamynus Styles) |  |  |
 | `Slot=` | Ô / tên style | 1 |  |

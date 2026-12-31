@@ -4,10 +4,10 @@ import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input, command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
@@ -20,7 +20,7 @@ def enter(text):
     (out/'progress.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     field.setFocus();field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);settle()
 def outputs(document,role='Ellipse'):
-    return [o for o in document.Objects if 'OM9FeatureId' in o.PropertiesList and o.OM9FeatureId=='OM9-CURVE-006' and o.OM9Role==role]
+    return [o for o in document.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-006' and o.LamynusRole==role]
 def ellipse(*inputs,menu=False):
     old={o.Name for o in outputs(doc)}
     if menu:window.findChild(QtGui.QAction,'Ellipse').trigger();settle()
@@ -40,9 +40,9 @@ def screen(point):
 def run():
     global doc,window,field,view
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__
-        check('New isolated native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui
+        result['native_module']=LamynusGui.__file__
+        check('New isolated native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         window=Gui.getMainWindow();window.resize(1400,950);field=command_input(window)
         action=window.findChild(QtGui.QAction,'Ellipse');check('Ellipse action exists',action is not None)
         doc=App.newDocument('EllipseNative');doc.UndoMode=1;view=Gui.activeDocument().activeView();view.viewTop();settle()
@@ -76,45 +76,45 @@ def run():
         count=len(doc.Objects);enter('Ellipse');enter('AroundCurve');enter('Curve=SpatialPath.Edge1');enter('OnCurve=2');check('Around invalid fraction is recoverable',len(doc.Objects)==count and '0..1' in command_prompt(window).text());enter('OnCurve=0.5');enter('Undo');enter('OnCurve=0.75');enter('5');enter('3');check('Around center Undo keeps selected path',len(doc.Objects)==count+1 and exact(outputs(doc)[-1],5,3,(8.5,2,3),n=(1,0,0)))
         count=len(doc.Objects);enter('Ellipse');enter('AroundCurve');enter('Curve=SpatialPath.Edge1');path.Placement.Base=App.Vector(2,0,0);doc.recompute();enter('OnCurve=0.5');check('Changed reference rejected before center',len(doc.Objects)==count and ('changed' in command_prompt(window).text().lower() or 'stale' in command_prompt(window).text().lower()));enter('Undo');enter('Curve=SpatialPath.Edge1');enter('OnCurve=0.5');enter('5');enter('3');check('Stale reference Undo and reselect recovers',len(doc.Objects)==count+1 and exact(outputs(doc)[-1],5,3,(8,2,3),n=(1,0,0)))
         # Active layer membership/style and all three MarkFoci outputs are atomic.
-        enter('Layer=Metal 02');g=next(o for o in doc.Objects if 'OM9LayerSchema' in o.PropertiesList and o.OM9LayerIndex==2)
+        enter('Layer=Metal 02');g=next(o for o in doc.Objects if 'LamynusLayerSchema' in o.PropertiesList and o.LamynusLayerIndex==2)
         previous={o.Name for o in doc.Objects};undo=doc.UndoCount
         o=ellipse('FromFoci','MarkFoci=Yes','-4,0','4,0','0,3');made=[x for x in doc.Objects if x.Name not in previous];names=[x.Name for x in made]
-        check('MarkFoci exactly ellipse and two separate point objects',len(made)==3 and sorted(x.OM9Role for x in made)==['Ellipse','Focus1','Focus2'])
-        focus=[x for x in made if x.OM9Role!='Ellipse'];check('MarkFoci exact input focus positions',sorted((x.Shape.Vertexes[0].Point.x,x.Shape.Vertexes[0].Point.y,x.Shape.Vertexes[0].Point.z) for x in focus)==[(-4.,0.,0.),(4.,0.,0.)])
-        check('Ellipse and foci current layer membership',all(x in g.Group and x.OM9OutputLayerIndex==2 for x in made))
-        check('Layer ellipse and focus colors',tuple(o.ViewObject.LineColor)[:3]==tuple(g.OM9LayerColor)[:3] and all(tuple(x.ViewObject.PointColor)[:3]==tuple(g.OM9LayerColor)[:3] for x in focus))
+        check('MarkFoci exactly ellipse and two separate point objects',len(made)==3 and sorted(x.LamynusRole for x in made)==['Ellipse','Focus1','Focus2'])
+        focus=[x for x in made if x.LamynusRole!='Ellipse'];check('MarkFoci exact input focus positions',sorted((x.Shape.Vertexes[0].Point.x,x.Shape.Vertexes[0].Point.y,x.Shape.Vertexes[0].Point.z) for x in focus)==[(-4.,0.,0.),(4.,0.,0.)])
+        check('Ellipse and foci current layer membership',all(x in g.Group and x.LamynusOutputLayerIndex==2 for x in made))
+        check('Layer ellipse and focus colors',tuple(o.ViewObject.LineColor)[:3]==tuple(g.LamynusLayerColor)[:3] and all(tuple(x.ViewObject.PointColor)[:3]==tuple(g.LamynusLayerColor)[:3] for x in focus))
         check('MarkFoci one Undo transaction',doc.UndoCount==undo+1);doc.undo();settle();check('Single Undo removes all three outputs',all(doc.getObject(n) is None for n in names));doc.redo();settle();check('Redo restores all three layer members',all(doc.getObject(n) in g.Group for n in names))
-        old_color=tuple(g.OM9LayerColor);chosen=QtGui.QColor(12,100,180);dialog_accepted={'yes':False}
+        old_color=tuple(g.LamynusLayerColor);chosen=QtGui.QColor(12,100,180);dialog_accepted={'yes':False}
         def accept_color():
             dialog=next((w for w in QtWidgets.QApplication.topLevelWidgets() if isinstance(w,QtWidgets.QColorDialog)),None)
             if dialog is None:QtCore.QTimer.singleShot(100,accept_color)
             else:dialog.setCurrentColor(chosen);dialog.accept();dialog_accepted['yes']=True
         QtCore.QTimer.singleShot(100,accept_color)
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');dock.findChild(QtWidgets.QToolButton,'OM9LayerSwatch1').click();settle()
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');dock.findChild(QtWidgets.QToolButton,'LamynusLayerSwatch1').click();settle()
         def all_layer_colors(color):
-            return all(all(abs(a-b)<1e-6 for a,b in zip(tuple(doc.getObject(n).ViewObject.PointColor if doc.getObject(n).OM9Role!='Ellipse' else doc.getObject(n).ViewObject.LineColor)[:3],color[:3])) for n in names)
-        check('Layer swatch recolors ellipse and both focus markers',dialog_accepted['yes'] and all_layer_colors(tuple(g.OM9LayerColor)))
-        doc.undo();settle();check('Layer color Undo restores ellipse and focus marker colors',all_layer_colors(old_color));doc.redo();settle();check('Layer color Redo restores all output colors',all_layer_colors(tuple(g.OM9LayerColor)))
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');lock_button=dock.findChild(QtWidgets.QToolButton,'OM9LayerLock1');lock_button.click();settle();locked_count=len(doc.Objects);locked_undo=doc.UndoCount
+            return all(all(abs(a-b)<1e-6 for a,b in zip(tuple(doc.getObject(n).ViewObject.PointColor if doc.getObject(n).LamynusRole!='Ellipse' else doc.getObject(n).ViewObject.LineColor)[:3],color[:3])) for n in names)
+        check('Layer swatch recolors ellipse and both focus markers',dialog_accepted['yes'] and all_layer_colors(tuple(g.LamynusLayerColor)))
+        doc.undo();settle();check('Layer color Undo restores ellipse and focus marker colors',all_layer_colors(old_color));doc.redo();settle();check('Layer color Redo restores all output colors',all_layer_colors(tuple(g.LamynusLayerColor)))
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');lock_button=dock.findChild(QtWidgets.QToolButton,'LamynusLayerLock1');lock_button.click();settle();locked_count=len(doc.Objects);locked_undo=doc.UndoCount
         ellipse_inputs=['Ellipse','FromFoci','MarkFoci=Yes','-4,0','4,0','0,3']
         for text in ellipse_inputs:enter(text)
         check('Locked layer rejects ellipse and foci atomically',len(doc.Objects)==locked_count and doc.UndoCount==locked_undo and 'locked' in command_prompt(window).text().lower());enter('Cancel');lock_button.click();settle()
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');dock.findChild(QtWidgets.QToolButton,'OM9Group5').click();settle()
-        button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('om9IconKey')=='CurveEllipseFromCenter');check('Ellipse sidebar enabled',button.isEnabled())
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');dock.findChild(QtWidgets.QToolButton,'LamynusGroup5').click();settle()
+        button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurveEllipseFromCenter');check('Ellipse sidebar enabled',button.isEnabled())
         QtTest.QTest.mouseClick(button,QtCore.Qt.RightButton);settle();check('Ellipse right-click Diameter prompt','First axis start' in command_prompt(window).text());enter('-5,0');enter('5,0');enter('0,3');check('Right-click Diameter commits analytic ellipse',exact(outputs(doc)[-1],5,3,(0,0,0)))
-        enter('Osnap Off');view.viewTop();view.fitAll();settle();dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('om9IconKey')=='CurveEllipseFromCenter');button.click();settle()
+        enter('Osnap Off');view.viewTop();view.fitAll();settle();dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurveEllipseFromCenter');button.click();settle()
         viewer=next(w for w in window.findChild(QtWidgets.QMdiArea).activeSubWindow().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer' and w.isVisible());target=viewer.viewport();center=target.rect().center();first=center+QtCore.QPoint(75,-25);second=center+QtCore.QPoint(-15,-55)
         count=len(doc.Objects);QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=center);settle();QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=first);settle()
         motion=QtGui.QMouseEvent(QtCore.QEvent.MouseMove,QtCore.QPointF(second),QtCore.QPointF(target.mapToGlobal(second)),QtCore.Qt.NoButton,QtCore.Qt.NoButton,QtCore.Qt.ShiftModifier);QtWidgets.QApplication.sendEvent(target,motion);settle()
         from pivy import coin
-        search=coin.SoSearchAction();search.setSearchingAll(True);search.setName('OM9CurvePreviewLine');search.apply(view.getSceneGraph());preview=search.getPath()
+        search=coin.SoSearchAction();search.setSearchingAll(True);search.setName('LamynusCurvePreviewLine');search.apply(view.getSceneGraph());preview=search.getPath()
         check('Mouse hover closed ellipse preview without objects',preview is not None and preview.getTail().point.getNum()==129 and len(doc.Objects)==count)
         QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,QtCore.Qt.ShiftModifier,pos=second);settle();check('Mouse axes commit exact closed ellipse',len(doc.Objects)==count+1 and isinstance(outputs(doc)[-1].Shape.Edges[0].Curve,Part.Ellipse) and outputs(doc)[-1].Shape.isClosed());search.apply(view.getSceneGraph());check('Commit clears transient preview',search.getPath() is None)
         # Native edge and center picks on a bounded elevated path.
         mousepath=feature('MousePath',Part.makeLine(App.Vector(30,35,5),App.Vector(40,35,5)));view.fitAll();settle();enter('Ellipse');enter('AroundCurve');target,pos=screen((35,35,5));QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pos);settle();check('Mouse selects native AroundCurve edge','OnCurve' in command_prompt(window).text());QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pos);settle();enter('5');enter('3');c=outputs(doc)[-1].Shape.Edges[0].Curve;check('Mouse center stays on exact elevated edge',abs(c.Center.y-35)<1e-6 and abs(c.Center.z-5)<1e-6 and abs(c.Axis.x)>0.999999)
         count=len(doc.Objects);enter('Ellipse');enter('0,0');other=App.newDocument('EllipseOther');settle();enter('5');check('Document switch cancels Ellipse',len(doc.Objects)==count and not other.Objects);App.closeDocument(other.Name);Gui.setActiveDocument(doc.Name);settle()
-        group_name=g.Name;saved={o.Name:(o.OM9Role,o.Shape.copy()) for o in doc.Objects if 'OM9FeatureId' in o.PropertiesList and o.OM9FeatureId=='OM9-CURVE-006'};file=out/'ellipses.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
-        check('FCStd restores ellipse/foci identities and geometry',all(doc.getObject(n) is not None and doc.getObject(n).OM9Role==role and doc.getObject(n).Shape.isValid() and abs(doc.getObject(n).Shape.Length-shape.Length)<1e-6 for n,(role,shape) in saved.items()))
+        group_name=g.Name;saved={o.Name:(o.LamynusRole,o.Shape.copy()) for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-006'};file=out/'ellipses.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
+        check('FCStd restores ellipse/foci identities and geometry',all(doc.getObject(n) is not None and doc.getObject(n).LamynusRole==role and doc.getObject(n).Shape.isValid() and abs(doc.getObject(n).Shape.Length-shape.Length)<1e-6 for n,(role,shape) in saved.items()))
         group=doc.getObject(group_name);check('FCStd restores layer membership',all(doc.getObject(n) in group.Group for n in names))
         window.grab().save(str(out/'ellipse-runtime.png'));result['ok']=True
     except Exception:

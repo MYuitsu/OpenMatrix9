@@ -10,7 +10,7 @@
 
 ## Test
 
-`crates/om9-kernel/tests/l2_01_05.rs::the_sphere_normal_is_the_unit_radial_direction` (cùng 18 test khác của crate).
+`crates/lamynus-kernel/tests/l2_01_05.rs::the_sphere_normal_is_the_unit_radial_direction` (cùng 18 test khác của crate).
 
 ## Ca âm
 
@@ -18,5 +18,5 @@ a degenerate parameter pair is rejected instead of returning a zero normal
 
 ## Nguồn
 
-Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
+Crate sản phẩm `crates/lamynus-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
 `G00-02` đóng. OCCT pin `8.0.1` (`native/occt/pin.json`).

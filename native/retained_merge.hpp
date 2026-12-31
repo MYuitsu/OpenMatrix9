@@ -219,7 +219,7 @@ private:
 // It neither chooses output identities/units nor admits any host mutation.
 inline J prepare_retained_source(const std::filesystem::path& path) {
   auto source=NativeSourceArchive::open(path);const auto& original=source->inventory();const auto& archive=original["archive"];
-  J result{{"schema_version",4},{"status","retained_source_prepared"},{"decoder_policy","om9-retained-source-v1"},
+  J result{{"schema_version",4},{"status","retained_source_prepared"},{"decoder_policy","lamynus-retained-source-v1"},
     {"archive",{{"version",archive["version"]},{"opennurbs_version",archive["opennurbs_version"]},
       {"file_bytes",source->byte_length()},{"endmark_bytes",archive["endmark_bytes"]},{"source_sha256",source->sha256()}}},
     {"original_units",{{"model",native_units(source->settings().m_ModelUnitsAndTolerances)},
@@ -281,7 +281,7 @@ inline J prepare_retained_source(const std::filesystem::path& path) {
 // needs a separately admitted context/codec; it is intentionally unavailable.
 inline std::vector<unsigned char> retained_table_fragment(ON__UINT32 code,const std::function<void(ON_BinaryArchive&)>& records) {
   ON_Write3dmBufferArchive a(0,max_archive_bytes,50,ON::Version());ON_3dmProperties p;ON_3dmSettings s;
-  require(a.Write3dmStartSection(50,"OM9 native retained fragment")&&a.Write3dmProperties(p)&&a.Write3dmSettings(s),"retained fragment required prefix");
+  require(a.Write3dmStartSection(50,"Lamynus native retained fragment")&&a.Write3dmProperties(p)&&a.Write3dmSettings(s),"retained fragment required prefix");
   a.SetReferencedComponentIndexMapping(false);a.SetShouldSerializeUserDataDefault(true);const auto start=static_cast<size_t>(a.CurrentPosition());
   bool(ON_BinaryArchive::*begin)()=nullptr;bool(ON_BinaryArchive::*end)()=nullptr;
   switch(code) {
@@ -402,7 +402,7 @@ struct RetainedRequest {
   void revalidate() const {require(source_sha256(held->value,request_bytes)==request_sha256,"retained held request changed");for(const auto& s:sources)s->revalidate_bytes();}
   void validate_shape() {
     fields(value,{"schema_version","writer_policy","metadata_policy","bounds_policy","primary_namespace","model_mm_per_unit","document","sources","additions","default_layer","table_order"});
-    require(count(value["schema_version"])==4&&value["writer_policy"]=="om9-retained-current-v1"&&value["bounds_policy"]=="cold_leaf_hull_v1","retained request schema/policies");
+    require(count(value["schema_version"])==4&&value["writer_policy"]=="lamynus-retained-current-v1"&&value["bounds_policy"]=="cold_leaf_hull_v1","retained request schema/policies");
     require(value["metadata_policy"]=="primary_archive"||value["metadata_policy"]=="new_mm","retained metadata policy");(void)retained_factor(value["model_mm_per_unit"]);
     if(value["metadata_policy"]=="new_mm")require(value["primary_namespace"].is_null()&&real(value["model_mm_per_unit"])==1,"retained new_mm model context");
     else (void)uuid(value["primary_namespace"]);
@@ -682,10 +682,10 @@ inline void retained_selected_table(ON_BinaryArchive& archive,const RetainedRequ
 }
 inline void retained_new_mm_archive(const RetainedRequest& request,const std::filesystem::path& destination) {
   ON_Write3dmBufferArchive archive(0,max_archive_bytes,50,ON::Version());ON_3dmProperties properties;ON_3dmSettings settings;
-  properties.m_Application.m_application_name=L"OpenMatrix9 selected retained adapter";properties.m_Notes.m_notes=ON_wString(text(request.value["document"]["name"]).c_str());
+  properties.m_Application.m_application_name=L"Lamynus selected retained adapter";properties.m_Notes.m_notes=ON_wString(text(request.value["document"]["name"]).c_str());
   settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem::Millimeters;settings.m_PageUnitsAndTolerances.m_unit_system=ON_UnitSystem(unit(request.value["document"]["page_unit"]));
   const auto& current=request.value["document"]["current_layer"];settings.SetCurrentLayerId(uuid(current["id"]));settings.SetV5CurrentLayerIndex(retained_index(current["archive_reference_index"]));
-  require(archive.Write3dmStartSection(50,"OM9 current-state selected native serializer")&&archive.Write3dmProperties(properties)&&archive.Write3dmSettings(settings),"retained new_mm metadata serializer");
+  require(archive.Write3dmStartSection(50,"Lamynus current-state selected native serializer")&&archive.Write3dmProperties(properties)&&archive.Write3dmSettings(settings),"retained new_mm metadata serializer");
   archive.SetReferencedComponentIndexMapping(false);archive.SetShouldSerializeUserDataDefault(true);
   auto empty=[&](bool(ON_BinaryArchive::*begin)(),bool(ON_BinaryArchive::*end)()){require((archive.*begin)()&&(archive.*end)(),"retained new_mm empty public table serializer");};
   empty(&ON_BinaryArchive::BeginWrite3dmBitmapTable,&ON_BinaryArchive::EndWrite3dmBitmapTable);
@@ -703,7 +703,7 @@ inline void retained_new_mm_archive(const RetainedRequest& request,const std::fi
 }
 inline J retained_ack(const RetainedRequest& request,const char* status) {
   auto n=[&](unsigned type){return request.order.contains(type)?request.order.at(type).size():0;};
-  return J{{"schema_version",4},{"writer_policy","om9-retained-current-v1"},{"bounds_policy","cold_leaf_hull_v1"},{"status",status},{"archive_version",50},{"objects",n(12)},{"definitions",n(11)},{"layers",n(5)},{"primary_source_sha256",request.primary?J(request.primary->sha256()):J(nullptr)},{"cold_validation_required",true},{"admission_required",true},{"host_ready",false}};
+  return J{{"schema_version",4},{"writer_policy","lamynus-retained-current-v1"},{"bounds_policy","cold_leaf_hull_v1"},{"status",status},{"archive_version",50},{"objects",n(12)},{"definitions",n(11)},{"layers",n(5)},{"primary_source_sha256",request.primary?J(request.primary->sha256()):J(nullptr)},{"cold_validation_required",true},{"admission_required",true},{"host_ready",false}};
 }
 inline J write_retained(const std::filesystem::path& packet_path,const std::filesystem::path& destination) {
   RetainedRequest request(packet_path);retained_build_current(request);retained_refresh_caches(request);

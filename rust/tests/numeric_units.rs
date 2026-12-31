@@ -1,4 +1,4 @@
-use openmatrix9_rust::units::{UnitError, parse_angle, parse_length};
+use lamynus_rust::units::{UnitError, parse_angle, parse_length};
 
 fn close(actual: f64, expected: f64) {
     assert!(

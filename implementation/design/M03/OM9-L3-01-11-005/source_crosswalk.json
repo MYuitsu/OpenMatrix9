@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-01-11.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-01-11.source_crosswalk.v1",
   "l3_id": "OM9-L3-01-11-005",
   "owner_l2_id": "OM9-L2-01-11",
   "date": "2026-10-22",
@@ -28,11 +28,11 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-kernel",
+    "crate": "lamynus-kernel",
     "files": [
-      "crates/om9-kernel/src/transform_ops.rs",
-      "crates/om9-kernel/src/transform_bridge.cpp",
-      "crates/om9-kernel/tests/l2_01_11.rs"
+      "crates/lamynus-kernel/src/transform_ops.rs",
+      "crates/lamynus-kernel/src/transform_bridge.cpp",
+      "crates/lamynus-kernel/tests/l2_01_11.rs"
     ],
     "symbols": [
       "transform_ops::translation",
@@ -56,7 +56,7 @@
   "rationale": "The matrix/frame/pattern service is new safe Rust; the B-Rep application is a new OCCT 8.0.1 adapter (BRepBuilderAPI_GTransform + ShapeFix). QymCAD exposes typed transform/copy asks over its own native ABI with a different naming model, so no code is copied; only the ABI idea (typed request in, one complete result out) is aligned.",
   "not_reused": [
     "QymCAD Roles/GeoName naming and its native C ABI.",
-    "QymCAD has no placement-frame/pattern policy service; the bake/instance policy is OM9's."
+    "QymCAD has no placement-frame/pattern policy service; the bake/instance policy is Lamynus's."
   ],
   "l3_scope": "arc-length sampled placement frames along a curve"
 }

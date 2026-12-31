@@ -30,7 +30,7 @@ pub struct Summary {
 // Tri-state: 0 unknown, 1 false, 2 true. Orientation: 0 unknown, 1 outward,
 // 2 inward. TopAbs kind tags are native representation provenance, not validity.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_shape_validation(i: Input, sign: i32) -> Summary {
+pub extern "C" fn lamynus_shape_validation(i: Input, sign: i32) -> Summary {
     let flags=[i.has_faces,i.edge_manifold,i.vertex_manifold,i.edge_closed,
         i.face_oriented,i.loose_geometry,i.duplicate_faces];
     if i.root_kind>7 || i.native_valid>2 || i.native_orientation>2 ||
@@ -60,13 +60,13 @@ pub extern "C" fn om9_shape_validation(i: Input, sign: i32) -> Summary {
     // Orientation of a rejected/uninspected solid is not a usable certificate.
     let native_orientation=if valid_solid==2{i.native_orientation}else{0};
     Summary{status:0,native_valid:i.native_valid,manifold,closed,valid_solid,
-        native_orientation,world_orientation:om9_shape_orientation(native_orientation,sign),reasons}
+        native_orientation,world_orientation:lamynus_shape_orientation(native_orientation,sign),reasons}
 }
 
 /// Reframe from immutable native orientation; never flip a previous world value.
 /// No pointers, allocation, native owners or panic paths cross this ABI.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_shape_orientation(native: u32, sign: i32) -> u32 {
+pub extern "C" fn lamynus_shape_orientation(native: u32, sign: i32) -> u32 {
     if native>2 || (sign!=1 && sign!=-1) {3}
     else if native==0 || sign==1 {native}
     else {3-native}

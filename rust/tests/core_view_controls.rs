@@ -1,8 +1,8 @@
-use openmatrix9_rust::core_view_controls::{Drag, Outcome, Tool, apparent_height};
+use lamynus_rust::core_view_controls::{Drag, Outcome, Tool, apparent_height};
 
 #[test]
 fn dynamic_zoom_preserves_projection_scale_and_bounds() {
-    use openmatrix9_rust::core_view_controls::scaled_value;
+    use lamynus_rust::core_view_controls::scaled_value;
     let angle = std::f64::consts::FRAC_PI_4;
     let zoomed = scaled_value(true, angle, 0.5).unwrap();
     let before = apparent_height(100.0, angle).unwrap();
@@ -19,7 +19,7 @@ fn dynamic_zoom_preserves_projection_scale_and_bounds() {
 }
 
 #[test]
-fn om9_view_003_perspective_focal_plane_scale_is_finite() {
+fn lamynus_view_003_perspective_focal_plane_scale_is_finite() {
     assert!(
         (apparent_height(100.0, std::f64::consts::FRAC_PI_4).unwrap() - 82.842712474619).abs()
             < 1e-9
@@ -35,7 +35,7 @@ fn om9_view_003_perspective_focal_plane_scale_is_finite() {
     }
 }
 #[test]
-fn om9_view_008_window_accepts_reverse_drag_and_rejects_tiny_pick() {
+fn lamynus_view_008_window_accepts_reverse_drag_and_rejects_tiny_pick() {
     let mut drag = Drag::new(Tool::Window);
     assert_eq!(drag.release([1.0, 1.0]), Outcome::Waiting);
     drag.press([100.0, 80.0]).unwrap();
@@ -50,7 +50,7 @@ fn om9_view_008_window_accepts_reverse_drag_and_rejects_tiny_pick() {
     assert!(drag.active());
 }
 #[test]
-fn om9_view_004_incremental_dynamic_drag_and_cancel() {
+fn lamynus_view_004_incremental_dynamic_drag_and_cancel() {
     let mut drag = Drag::new(Tool::Dynamic);
     drag.press([10.0, 10.0]).unwrap();
     assert_eq!(

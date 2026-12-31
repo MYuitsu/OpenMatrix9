@@ -5,7 +5,7 @@ from pathlib import Path
 import json,os,sys,traceback,tempfile,hashlib
 sys.path.insert(0,str(Path(__file__).parent))
 from phase3_oracle import measure
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);(out/'temp').mkdir(exist_ok=True);tempfile.tempdir=str(out/'temp')
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);(out/'temp').mkdir(exist_ok=True);tempfile.tempdir=str(out/'temp')
 report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
@@ -19,9 +19,9 @@ def compare(shape,before,label):
     if before['solids']:check(label+' current material volume',abs(after['volume']-before['volume'])<=max(.001,.0001*abs(before['volume'])))
 def run():
     try:
-        import ThreeDm,Part,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        source=Path(os.environ['OM9_PHASE3_RING_REPORT']);prior=json.loads(source.read_text())
+        import ThreeDm,Part,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        source=Path(os.environ['LAMYNUS_PHASE3_RING_REPORT']);prior=json.loads(source.read_text())
         check('consumed successful ring workflow report',prior['ok'] and not (Path(prior['fcstd']).parent/'independent-ring-source.3dm').exists())
         doc=App.openDocument(prior['fcstd']);objects=[doc.getObject(n) for n in prior['selected_names']]
         check('fresh process loads current geometry after source deletion',all(o is not None for o in objects))

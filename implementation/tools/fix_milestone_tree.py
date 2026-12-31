@@ -23,7 +23,7 @@ import pathlib
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TREE = ROOT / "OM9_Milestones"
+TREE = ROOT / "Lamynus_Milestones"
 M01 = TREE / "M01 - CAD Shell, Viewport"
 M03 = TREE / "M03 - Geometry 3DM"
 M07 = TREE / "M07 - Cutters"
@@ -90,7 +90,7 @@ def main() -> int:
         write(
             PLACEMENT / "placement.json",
             {
-                "schema": "om9.placement.v1",
+                "schema": "lamynus.placement.v1",
                 "l3_id": "OM9-L3-01-12-008",
                 "owner_milestone": "M01",
                 "owner_l2_id": duplicate_l2.get("id"),

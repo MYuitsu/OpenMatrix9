@@ -3,7 +3,7 @@
 #include <TopoDS_Shape.hxx>
 #include <QJsonObject>
 #include <cstdint>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Synchronous, read-only observations of a live immutable native source.
 // Rust owns the combination policy. No shape/owner is retained in JSON or FFI.
 QJsonObject shapeValidation(const TopoDS_Shape&,const QJsonObject& topology);

@@ -1,4 +1,4 @@
-// Independent SDK2013 program. No modern OM9 decoder/schema/resolver is linked.
+// Independent SDK2013 program. No modern Lamynus decoder/schema/resolver is linked.
 #include "opennurbs.h"
 #include "opennurbs_polyedgecurve.h"
 #include <QJsonArray>
@@ -65,7 +65,7 @@ int main(int argc,char** argv){try{
     ONX_Model model;require(model.Read(input.c_str(),nullptr)&&model.m_3dm_file_version==50,"Legacy version5 model read");QJsonArray records;std::vector<QString> roots;
     for(int i=0;i<model.m_object_table.Count();++i){auto c=ON_CurveOnSurface::Cast(model.m_object_table[i].m_object);if(!c)continue;auto id=uuid(model.m_object_table[i].m_attributes.m_uuid);records.append(QJsonObject{{"source_uuid",id},{"fields",curve(*c,0)}});roots.push_back(id);}
     require(!roots.empty(),"Native COS roots decoded by legacy class registry");
-    QFile report(QString::fromStdWString(reportPath.wstring()));require(report.open(QIODevice::WriteOnly),"Report open");auto bytes=QJsonDocument(QJsonObject{{"sdk_version",201307115},{"source_version",50},{"read_repairs",OM9_LEGACY_REPAIR_DESCRIPTION},{"records",records}}).toJson();require(bytes.size()<=32*1024*1024&&report.write(bytes)==bytes.size(),"Bounded report write");report.close();
+    QFile report(QString::fromStdWString(reportPath.wstring()));require(report.open(QIODevice::WriteOnly),"Report open");auto bytes=QJsonDocument(QJsonObject{{"sdk_version",201307115},{"source_version",50},{"read_repairs",LAMYNUS_LEGACY_REPAIR_DESCRIPTION},{"records",records}}).toJson();require(bytes.size()<=32*1024*1024&&report.write(bytes)==bytes.size(),"Bounded report write");report.close();
     Links linker{model};for(const auto& id:roots)linker.bindOwner(id,0);
-    require(model.Write(output.c_str(),5,"OM9 declared SDK2013 native reference oracle",nullptr),"Legacy linked reencode version5");std::cout<<"SDK201307115 decoded/reencoded "<<roots.size()<<" native roots; declared "<<OM9_LEGACY_REPAIR_DESCRIPTION<<'\n';return 0;
+    require(model.Write(output.c_str(),5,"Lamynus declared SDK2013 native reference oracle",nullptr),"Legacy linked reencode version5");std::cout<<"SDK201307115 decoded/reencoded "<<roots.size()<<" native roots; declared "<<LAMYNUS_LEGACY_REPAIR_DESCRIPTION<<'\n';return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

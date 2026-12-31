@@ -3,8 +3,8 @@
 - Owner: `OM9-L3-04-05-003` (Smartflow Rigid Object Placement), M08
 - Command id: `OM9-TRANSFORM-012`
 - Menu: Transform ▸ Smart Flow family
-- Body: `crates/om9-app/src/session/transform/flow.rs`
-- Kernel owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/flow.rs`
+- Kernel owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -28,12 +28,12 @@ rigid transport of each selected object: its origin keeps its (u, v) on the base
 
 ## Milestone ownership
 
-Early M03 bridge of the M08 owner `OM9-L3-04-05-003`: the flow kernel and the `om9.flow`
+Early M03 bridge of the M08 owner `OM9-L3-04-05-003`: the flow kernel and the `lamynus.flow`
 extension slot carry the behaviour; M08 keeps its acceptance and the row keeps its manual gate.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_012_smart_flow_rigid_moves_the_frame`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_012_smart_flow_rigid_moves_the_frame`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: solid at placement (2,2,0) -> origin lands on (2,2,2), the geometry is unchanged and the link records rigid = true.

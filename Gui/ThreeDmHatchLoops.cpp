@@ -2,7 +2,7 @@
 #include <QJsonArray>
 #include <QRegularExpression>
 #include <set>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 QString uuid(ON_UUID v){char s[37]{};ON_UuidToString(v,s);return QString::fromLatin1(s);}
 QString text(const ON_wString& v){ON_String s(v);return QString::fromUtf8(s.Array());}

@@ -1,8 +1,8 @@
 # OM9-L3-03-14-003 — Layer Visible And Locked Controls (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**).
-Implementation owners: `crates/om9-app/src/session/layers.rs` (the rules),
-`crates/om9-app/src/ui/layers.rs` (the controls), `crates/om9-core/src/model.rs`
+Implementation owners: `crates/lamynus-app/src/session/layers.rs` (the rules),
+`crates/lamynus-app/src/ui/layers.rs` (the controls), `crates/lamynus-core/src/model.rs`
 (`display_attributes`, `permissions`).
 
 Oracle — positive: *Toggle visible/locked on Gems affects viewport and picking

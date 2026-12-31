@@ -22,7 +22,7 @@ W7 ported the deterministic dependency kernel (`stale_recipes`, `mark_stale`,
 | `OM9-L3-01-04-008` | Delete Parent Or Change Input Policy | 3 | child marked broken; the report offers KeepBroken/DetachDependents/RemoveDependents and the chosen policy leaves no dangling reference |
 | `OM9-L3-01-04-009` | Associative Rebuild Geometry Fixtures | 4 | deterministic baseline hash across sessions; an edited rebuild matches a fresh build |
 
-The code is `crates/om9-core/src/associative.rs` plus additive fields on
+The code is `crates/lamynus-core/src/associative.rs` plus additive fields on
 `Recipe` (`input_ports`, `output_ports`) and `HistoryGraph` (`references`), and two
 borrow-splitting helpers in `history_ops.rs`. Both new `Recipe` vectors and the reference
 map are `serde(default)` and skipped when empty, so an existing document round-trips byte
@@ -63,20 +63,20 @@ for byte.
 
 ## Real producer chain (follow-up)
 
-`crates/om9-core/src/producers.rs` supplies the chain and the registry:
+`crates/lamynus-core/src/producers.rs` supplies the chain and the registry:
 
 - `RingRailProducer` — closed circle centerline at `diameter_mm`;
 - `RailProfileProducer` — closed rectangle on the rail start frame (`width_mm`, `height_mm`),
   derived from the rail tangent rather than a hard-coded world plane;
 - `RailSweepProducer<B>` — profile swept along the rail through a `SweepBackend`; the
   analytic reference backend is `surface_kernel::sweep1`, the OCCT backend is
-  `om9_kernel::associative::OcctSweepBackend` (`creation::pipe_shell`);
+  `lamynus_kernel::associative::OcctSweepBackend` (`creation::pipe_shell`);
 - `SnapshotTopology`/`OcctTopology` — names `edge:*`, `face:*`, `vertex:*` (or
   `curve:0`/`face:0`) with anchor/measure fingerprints from the B-Rep snapshot;
 - `ProducerRegistry` + `recompute_registered` — one call from a host, and the registry
   validates produced subshapes against the feature's references before commit.
 
-`crates/om9-kernel/tests/associative_history.rs` proves the chain end to end with the real
+`crates/lamynus-kernel/tests/associative_history.rs` proves the chain end to end with the real
 OCCT sweep: a B-Rep whose source is the OCCT bridge, published edge/face/vertex names, and a
 semantic reference that still resolves after a profile edit.
 
@@ -108,5 +108,5 @@ mutation route.
 ```text
 python tools/record_m04_l2_01_04_evidence.py --workspace-log build/m04-l2-01-04-evidence/workspace-tests.log
 python tools/record_m04_l2_01_04_followup.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```

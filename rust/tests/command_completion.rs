@@ -1,4 +1,4 @@
-use openmatrix9_rust::command_completion::{names, rank};
+use lamynus_rust::command_completion::{names, rank};
 #[test]
 fn original_names_and_match_order() {
     assert!(names().contains(&"Polygon"));

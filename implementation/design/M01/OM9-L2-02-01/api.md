@@ -1,8 +1,8 @@
 # `OM9-L2-02-01` — Be Rhino Nurbs Object Semantics: API contract
 
-Milestone `M01` · Stage `E02` · Target `standalone Rust OM9`
+Milestone `M01` · Stage `E02` · Target `standalone Rust Lamynus`
 Audited tree: `b5a15dae9ece3ba4a01e7c26fe60b051c9837e2a` · 2026-10-19
-Specification: `OM9_Milestones/M01 - CAD Shell, Viewport/L2-02-01 - Be Rhino Nurbs Object Semantics`
+Specification: `Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-02-01 - Be Rhino Nurbs Object Semantics`
 Status: **10 active L3, 50/50 active L4 verified with automated evidence** (`crosswalk.json`, `l4-matrix.json`).
 
 ## 1. Scope and exclusions
@@ -29,12 +29,12 @@ M07 STL export command; native pointer/ABI work.
 
 | Concept | Owner | Decision |
 | --- | --- | --- |
-| `NurbsCurve`, `NurbsSurface`, `Curve`, `Geometry` | `om9-core::geometry` | REUSE |
-| Curve sampling, basis, builders | `om9-core::curve_build`, `surface_kernel` | REUSE |
-| B-Rep topology validation | `om9-core::brep_kernel` | REUSE |
-| Semantic kinds, closed/planar, seam/orientation, trim, isocurve, solid, extrusion, instances | `om9-core::rhino_semantics` (new) | ADD |
-| Known extension slots and document validation hook | `om9-core::model` | EXTEND |
-| Persistence proof | `om9-archive` tests | REUSE codec |
+| `NurbsCurve`, `NurbsSurface`, `Curve`, `Geometry` | `lamynus-core::geometry` | REUSE |
+| Curve sampling, basis, builders | `lamynus-core::curve_build`, `surface_kernel` | REUSE |
+| B-Rep topology validation | `lamynus-core::brep_kernel` | REUSE |
+| Semantic kinds, closed/planar, seam/orientation, trim, isocurve, solid, extrusion, instances | `lamynus-core::rhino_semantics` (new) | ADD |
+| Known extension slots and document validation hook | `lamynus-core::model` | EXTEND |
+| Persistence proof | `lamynus-archive` tests | REUSE codec |
 
 `rhino_semantics` adds no geometry record and no native code. It is `#![forbid(unsafe_code)]` by
 crate policy.
@@ -147,7 +147,7 @@ pub fn set_instance_transform(&mut Document, ObjectId, Transform) -> Result<()>;
 - Loops need at least three finite points, no repeated consecutive point, a non-zero area, and all
   points inside the surface domain; every inner point must be inside the outer loop.
 - The entity geometry remains the underlying `Geometry::Surface`; the trim is stored in the known
-  extension slot `om9.trim.surface`.
+  extension slot `lamynus.trim.surface`.
 - `to_untrimmed()` always fails: a trimmed patch is never promoted to the full surface.
 - `Document::validate` parses and validates the slot, so an archive with a damaged trim payload is
   refused before publication.
@@ -177,7 +177,7 @@ pub fn set_instance_transform(&mut Document, ObjectId, Transform) -> Result<()>;
 
 - Record = closed planar polyline profile + finite non-zero direction + finite non-zero height +
   `capped = true` (an open extrusion is not a solid and is refused).
-- The entity geometry is the profile `Geometry::Curve`; parameters live in `om9.extrusion`.
+- The entity geometry is the profile `Geometry::Curve`; parameters live in `lamynus.extrusion`.
 - `to_brep_body` builds a closed portable `BrepBody`: `2n` vertices, `2n + 4n` directed edges,
   `n + 2` faces, one closed shell, `ShapeKind::Solid`. Each face owns its own directed edges; the
   kernel sews on submission.
@@ -201,8 +201,8 @@ pub fn set_instance_transform(&mut Document, ObjectId, Transform) -> Result<()>;
 
 ## 5. Persistence
 
-- `om9.trim.surface` and `om9.extrusion` are registered known slots
-  (`om9-core/src/model.rs:100-111`).
+- `lamynus.trim.surface` and `lamynus.extrusion` are registered known slots
+  (`lamynus-core/src/model.rs:100-111`).
 - `Document::validate` dispatches known slots to `rhino_semantics::validate_extension`
   (`model.rs:716`), so an invalid payload fails `Archive::encode`/`decode` before publication.
 - The archive tests prove save/open equality, trim/extrusion record equality, conversion after

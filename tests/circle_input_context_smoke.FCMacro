@@ -5,7 +5,7 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[],'feature_ids':['OM9-CURVE-005']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[],'feature_ids':['OM9-CURVE-005']}
 def enter(text):
     field.setFocus();field.setText(text);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);QtTest.QTest.qWait(120)
 def check(name,passed):result['checks'].append({'name':name,'passed':bool(passed)})
@@ -27,7 +27,7 @@ def exact(obj,r,p,n):
 def run():
     global doc,field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('CircleInputContext');doc.UndoMode=1
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('CircleInputContext');doc.UndoMode=1
         field=command_input(Gui.getMainWindow());path=feature('Path',Part.makeLine(App.Vector(10,20,30),App.Vector(30,20,30)))
         obj=create(['AroundCurve','Curve='+path.Name+'.Edge1','Center','Undo','OnCurve=.5','2'])
         check('Undo mode restores selected path identity',exact(obj,2,(20,20,30),(1,0,0)))

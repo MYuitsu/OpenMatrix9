@@ -3,7 +3,7 @@ import json,os,tempfile,traceback,hashlib
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -14,9 +14,9 @@ def rejected(work):
 def run():
     docs=[]
     try:
-        import OpenMatrix9Gui as native,ThreeDm
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        fixtures=Path(os.environ.get('OM9_LAYER_FIXTURES',str(Path(native.__file__).parents[2]/'layer-abi/archive-fixtures')))
+        import LamynusGui as native,ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench')
+        fixtures=Path(os.environ.get('LAMYNUS_LAYER_FIXTURES',str(Path(native.__file__).parents[2]/'layer-abi/archive-fixtures')))
         source_file=fixtures/'layer-source.3dm';source_hash=hashlib.sha256(source_file.read_bytes()).hexdigest()
         doc=App.newDocument('LayerReceive');docs.append(doc.Name);doc.UndoMode=1
         keep=doc.addObject('Part::Feature','Keep');keep.Shape=Part.makeBox(2,3,4)
@@ -41,11 +41,11 @@ def run():
             check('receive adds exactly source geometry without layer helper models',len(objects)==2 and len(after['snapshot']['objects'])==4 and len(doc.Objects)==5)
             check('full source palette wins exact RGB/local/persistent flags',all(all(layers[tuple(src['path_components'])][key]==src[key] for key in ['name','rgb','locked','visible','persistent_locked','persistent_visible']) for src in source['layers']))
             check('destination-only nested layer survives receive',layers[('Parent','Destination only')]['rgb']==[31,32,33] and layers[('Parent','Destination only')]['parent_id']=='keep-layer')
-            check('preexisting ByLayer reflects source-wins parent color and lock',keep.OM9LayerId=='keep-layer' and rgb(keep)==tuple(layers[('Parent',)]['rgb']) and keep.OM9Locked and not rows[keep.OM9LayerObjectId]['locked'])
+            check('preexisting ByLayer reflects source-wins parent color and lock',keep.LamynusLayerId=='keep-layer' and rgb(keep)==tuple(layers[('Parent',)]['rgb']) and keep.LamynusLocked and not rows[keep.LamynusLayerObjectId]['locked'])
             check('preexisting ByObject exception and geometry are unchanged',rgb(exception)==(51,52,53) and all(doc.getObject(name).Shape.hashCode()==value for name,value in signatures.items()))
             for obj,(item,geometry) in zip(objects,prepared['host_geometry']):
-                src=sourceRows[item['layer_object_id']];row=rows[obj.OM9LayerObjectId]
-                check('incoming own state remains separate '+obj.Label,all(row[key]==src[key] for key in ['locked','visible','color_source','rgb']) and obj.OM9LayerObjectId!=src['id'])
+                src=sourceRows[item['layer_object_id']];row=rows[obj.LamynusLayerObjectId]
+                check('incoming own state remains separate '+obj.Label,all(row[key]==src[key] for key in ['locked','visible','color_source','rgb']) and obj.LamynusLayerObjectId!=src['id'])
             names=[o.Name for o in objects];check('receive owns one geometry/full-state Undo',doc.UndoCount==undo+1 and not doc.HasPendingTransaction)
             doc.undo();Gui.updateGui();check('receive Undo restores preexisting state and removes additions together',snapshot()==before and all(doc.getObject(name) is None for name in names) and rgb(keep)==(180,181,182) and keep.ViewObject.Selectable)
             check('Import Undo keeps original source file bytes on disk',source_file.is_file() and hashlib.sha256(source_file.read_bytes()).hexdigest()==source_hash)

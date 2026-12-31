@@ -1,4 +1,4 @@
-"""Check the actual OM9 native command table before packaging a Windows DLL.
+"""Check the actual Lamynus native command table before packaging a Windows DLL.
 
 This intentionally loads trusted, locally built code. It does not change a profile.
 """
@@ -10,31 +10,31 @@ from pathlib import Path
 import tomllib
 
 
-class Om9Str(ctypes.Structure):
+class LamynusStr(ctypes.Structure):
     _fields_ = [("data", ctypes.c_void_p), ("length", ctypes.c_size_t)]
 
 
 def verify(dll, manifest, catalog):
     spec = tomllib.loads(manifest.read_text(encoding="utf-8-sig"))
     library = ctypes.CDLL(str(dll.resolve()))
-    library.om9_addon_abi_version.restype = ctypes.c_uint32
-    if library.om9_addon_abi_version() != 1:
-        raise ValueError("unsupported OM9 add-on ABI")
-    library.om9_addon_command_count.restype = ctypes.c_size_t
-    count = library.om9_addon_command_count()
+    library.lamynus_addon_abi_version.restype = ctypes.c_uint32
+    if library.lamynus_addon_abi_version() != 1:
+        raise ValueError("unsupported Lamynus add-on ABI")
+    library.lamynus_addon_command_count.restype = ctypes.c_size_t
+    count = library.lamynus_addon_command_count()
     if not 0 < count <= 4096:
         raise ValueError(f"invalid command count: {count}")
-    library.om9_addon_command_name.argtypes = [ctypes.c_size_t]
-    library.om9_addon_command_name.restype = Om9Str
+    library.lamynus_addon_command_name.argtypes = [ctypes.c_size_t]
+    library.lamynus_addon_command_name.restype = LamynusStr
     names = []
     for index in range(count):
-        value = library.om9_addon_command_name(index)
+        value = library.lamynus_addon_command_name(index)
         if not value.data or not 0 < value.length <= 512:
             raise ValueError(f"invalid command name at {index}")
         names.append(ctypes.string_at(value.data, value.length).decode("utf-8"))
     expected = {command["id"] for command in spec["commands"]}
     tools = set()
-    if spec["id"] == "om9_matrix":
+    if spec["id"] == "lamynus_matrix":
         layout = json.loads(catalog.read_text(encoding="utf-8-sig"))
         tools = set(next(menu["commands"] for menu in layout["menus"] if menu["name"] == "Tools"))
     actual = set(names)

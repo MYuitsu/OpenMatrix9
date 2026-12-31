@@ -1,0 +1,482 @@
+# Manifest của gói add-on. tools/ci/build-addons-windows.ps1 điền @ENTRY@/@PLATFORM@ theo nền tảng build.
+schema_version = "1.0.0"
+id = "lamynus_curve_tools"
+version = "0.1.0"
+name = "Curve Tools"
+tagline = "Menu Curve kiểu Matrix: blend, offset, fillet, chiếu, giao, mặt cắt …"
+maintainer = "Lamynus contributors"
+type = "add-on"
+license = ["SPDX:LGPL-2.1-or-later"]
+lamynus_version_min = "0.1.0"
+platforms = ["@PLATFORM@"]
+runtime = "native"
+entry = "@ENTRY@"
+tags = ["Curve"]
+
+[[commands]]
+id = "OthersCurveRebuild"
+label = "Rebuild Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Rebuild", "RebuildCrv"]
+summary = "Dựng lại đường cong với số điểm điều khiển và bậc mới (Rhino Rebuild): nút đều, giữ hai đầu, báo độ lệch lớn nhất."
+steps = ["Chọn các đường cần dựng lại rồi nhấp phải trong vùng vẽ.", "Bấm vào ô Degree hoặc PointCount, nhập số nguyên rồi nhấn Enter để áp dụng giá trị trong ô.", "Bật Preview để xem đường mới và dấu chỉ nơi có độ lệch lớn nhất trong các điểm đã lấy mẫu trên đường gốc. Tắt Preview để ẩn cả hai.", "Bấm OK hoặc nhấp phải trong vùng vẽ để hoàn tất. Bấm Cancel để giữ nguyên bản vẽ."]
+options = ["PointCount mặc định là 10. Chọn ít nhất Degree + 1 điểm, tối đa 400 cho đường kín hoặc 401 cho đường mở trong bộ khớp hiện tại.", "Degree mặc định là 3, cho phép từ 1 đến 11.", "DeleteInput=Yes thay đường gốc. No giữ đường gốc và thêm đường mới.", "CurrentLayer=Yes đặt kết quả trên lớp hiện hành. No dùng lớp của từng đường nguồn.", "SelectMasterCurve lấy số điểm và bậc của đường mẫu."]
+
+[[commands]]
+id = "CurveCurveEditToolsRefitToTolerance"
+label = "Refit to Tolerance"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["FitCrv", "Refit"]
+summary = "Làm lại đường cong với ít điểm điều khiển nhất mà vẫn nằm trong dung sai (Rhino FitCrv)."
+steps = ["Chọn đường cần làm khớp lại rồi nhấp phải trong vùng vẽ để xác nhận lựa chọn.", "Chọn lớp đầu ra và quyết định có giữ đường gốc hay không.", "Nhập trực tiếp dung sai để áp dụng hoặc dùng `FittingTolerance=0.01` rồi nhấp phải để xác nhận. Nếu không có đường thử nào đạt dung sai tại các điểm đo, lệnh giữ nguyên bản vẽ."]
+options = ["DeleteInput=Yes thay đường gốc. No giữ cả hai.", "OutputLayer=Input dùng lớp của đường gốc. Current dùng lớp hiện hành.", "Degree=3.", "FittingTolerance=0.001."]
+
+[[commands]]
+id = "CurveBlendCurvesBlendCurves"
+label = "Quick Curve Blend"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+aliases = ["Blend", "QuickBlend"]
+summary = "Nối nhanh hai đầu đường cong bằng đường chuyển tiếp (Rhino Blend): bấm gần đầu cần nối của mỗi đường."
+steps = ["Nhấp gần đầu cần nối trên từng đường. Lệnh tạo một đường riêng sau lần chọn thứ hai.", "Muốn đặt hướng, bật AtAngle trước khi chọn đủ hai đường. Nhấp điểm trên đường đầu rồi nhấp điểm chỉ hướng. Giữ Shift để khóa theo tiếp tuyến hoặc phương vuông góc."]
+options = ["Continuity1 và Continuity2 đặt độ liên tục cho từng đầu. Có thể chọn Position, Tangency hoặc Curvature.", "Bật Perpendicular trước lần chọn cạnh để đi theo pháp tuyến của mặt đơn tại điểm nhấp. Cạnh chung của nhiều mặt cần xác định mặt trước.", "Ctrl+Shift và nhấp để chọn cạnh BRep theo hướng của cạnh.", "Bật Record History để đường nối riêng cập nhật khi di chuyển đường nguồn có hình học chính xác. Liên kết này cần hai đường độc lập."]
+
+[[commands]]
+id = "CurveBlendCurvesBlendCrv"
+label = "Adjustable Curve Blend"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+aliases = ["BlendCrv", "AdjustableBlend"]
+summary = "Nối chuyển tiếp chỉnh được (Rhino BlendCrv): chọn hai đầu, chỉnh độ liên tục và độ phình rồi Enter."
+steps = ["Nhấp gần đầu cần nối trên mỗi đường. Chọn Edges để nhấp cạnh, Point để đặt điểm hoặc Curves để trở lại chọn đường.", "Kéo tay nắm màu vàng để chỉnh độ phình. Giữ Shift để chỉnh cả hai đầu hoặc Alt để đổi hướng. Nhấp phải hoặc nhấn Enter để tạo đường nối."]
+options = ["Continuity1 và Continuity2 nhận Position, Tangency, Curvature, G3 hoặc G4. Đầu chỉ có vị trí không có tay nắm tiếp tuyến.", "Flip1 và Flip2 đổi sang đầu kia của đường hở. Reset đặt lại độ phình và hướng đã kéo.", "Bulge1 và Bulge2 đặt độ phình bằng số. ShowCurvature bật đồ thị độ cong khi xem trước.", "Trim cắt đường hở tại vị trí đã nhấp. Chọn trước cả đường sẽ dùng đầu mút.", "Join ghép đường nối và đường nguồn. Khi chọn cạnh BRep, Join tạo đường mới và giữ nguyên khối.", "Bật Record History để đường nối riêng cập nhật khi di chuyển đường nguồn có hình học chính xác. Liên kết này cần hai đường độc lập."]
+
+[[commands]]
+id = "CurveBlendCurvesArcBlend"
+label = "Arc Blend"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+aliases = ["ArcBlend"]
+summary = "Nối hai đầu đường cong bằng hai cung tròn tiếp xúc (Rhino ArcBlend)."
+steps = ["Bấm gần đầu cần nối trên đường thứ nhất rồi trên đường thứ hai.", "Kéo điểm nối hai cung hoặc nhập `0` để giảm chênh lệch bán kính. Có thể chỉnh `RadiusDifference`, `AlternateSolution` hoặc `Join` trước khi xác nhận."]
+options = ["AlternateSolution: lấy lời giải dài hơn.", "RadiusDifference: chênh lệch bán kính hai cung (dạng chữ S).", "Join: nối với hai đường cong."]
+
+[[commands]]
+id = "CurveCurveFrom2Views"
+label = "Curve from 2 Views"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+aliases = ["Crv2View"]
+summary = "Dựng đường cong 3D từ hai đường ở hai góc nhìn (Rhino Crv2View)."
+steps = ["Bật `Direction` trước khi chọn đủ hai đường nếu muốn tự đặt hướng.", "Chọn hai đường hình chiếu. Khi bật `Direction`, bấm hai điểm khác nhau để xác định hướng."]
+options = ["Direction dùng hai điểm để đặt hướng."]
+
+[[commands]]
+id = "BuilderCrv2ViewHistory"
+label = "Curve from 2 Views Builder"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+aliases = ["Crv2ViewBuilder", "gvCrv2ViewHistory"]
+summary = "Như Crv2View (bản Builder của Matrix)."
+steps = ["Chọn lần lượt hai đường hình chiếu.", "Chọn `Full=True` để lấy cả hai nhánh nếu có hoặc `Full=False` để lấy một nhánh. Xác nhận để tạo đường."]
+options = ["Full=True lấy cả hai nhánh nếu có."]
+
+[[commands]]
+id = "CurveCurveFromObjectsPullback"
+label = "Pullback"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Pull", "PullCrv"]
+summary = "Kéo đường cong và điểm về mặt theo điểm gần nhất (Rhino Pull)."
+steps = ["Select curves and points to pull, Enter.", "Select surface, polysurface or mesh to pull onto, Enter."]
+options = ["Loose=No: Yes chỉ dời điểm điều khiển.", "DeleteInput=No."]
+
+[[commands]]
+id = "CurveCurveFromObjectsProject"
+label = "Project"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Project", "ProjectCrv"]
+summary = "Chiếu đường cong và điểm thẳng xuống mặt theo pháp tuyến CPlane (Rhino Project); tách đường khi ra ngoài mặt."
+steps = ["Select curves and points to project, Enter.", "Select surfaces, polysurfaces and meshes to project onto, Enter."]
+options = ["Loose=No: Yes chỉ dời điểm điều khiển.", "DeleteInput=No."]
+
+[[commands]]
+id = "CurveCurveFromObjectsIntersection"
+label = "Intersection"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Intersect"]
+summary = "Giao giữa các vật như Rhino 5 Intersect: đường cắt đường hoặc đường xuyên mặt cho điểm, mặt/khối/lưới cắt nhau cho đường giao."
+steps = ["Select objects to intersect, Enter."]
+
+[[commands]]
+id = "CurveCurveFromObjectsIntersectTwoSets"
+label = "Intersect Two Sets"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["IntersectTwoSets"]
+summary = "Giao giữa nhóm thứ nhất và nhóm thứ hai (Rhino 5 IntersectTwoSets): điểm cho đường cong, đường giao cho mặt/khối/lưới."
+steps = ["Select first set of objects, Enter.", "Select second set of objects, Enter."]
+
+[[commands]]
+id = "CurveOffsetCurve"
+label = "Offset Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Offset", "OffsetCrv"]
+summary = "Offset đường cong như Rhino: đoạn thẳng giữ thẳng, cung giữ đồng tâm, góc polyline theo Corner; nằm trong mặt phẳng của đường cong."
+steps = ["Select curve to offset: bấm đường cong (gõ số để đặt Distance).", "Side to offset: bấm phía cần offset."]
+options = ["Distance=1.", "Corner=Sharp/Round/Smooth/Chamfer (chỉ góc phía ngoài).", "ThroughPoint: offset qua điểm bấm.", "Tolerance=0.001.", "BothSides: offset hai phía.", "InCPlane: offset trong CPlane thay vì mặt phẳng đường cong.", "Cap=None/Flat/Round: bịt hai đầu khi BothSides."]
+
+[[commands]]
+id = "CurveOffsetOffsetCrvOnSrf"
+label = "Offset Curve on Surface"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["OffsetCrvOnSrf"]
+summary = "Offset đường cong đi trên mặt (Rhino OffsetCrvOnSrf)."
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Bấm phía cần offset. Với `ThroughPoint`, bấm các vị trí muốn đi qua rồi xác nhận. Dùng `Flip` để đảo phía."]
+options = ["Distance=1.", "ThroughPoint: offset qua điểm bấm.", "Number=1 đặt số đường mỗi lần bấm.", "Flip đảo phía lấy đường."]
+
+[[commands]]
+id = "CurveOffsetOffsetCrvNormalToSurface"
+label = "Offset Curve Normal to Surface"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["OffsetNormal", "OffsetNormalToSrf"]
+summary = "Dời đường cong trên mặt theo pháp tuyến của mặt (Rhino OffsetNormal)."
+steps = ["Chọn đường trên mặt rồi chọn mặt đỡ.", "Nhập khoảng cách hoặc bấm để đo. Dùng `SetBasePoint` để đặt điểm gốc và `Flip` để đảo phía.", "Bấm vị trí tiếp theo và nhập khoảng cách mới nếu muốn thay đổi dọc theo đường. Nhấn Enter hoặc nhấp phải để tạo."]
+options = ["SetBasePoint đặt điểm gốc để đo.", "Flip đảo hướng offset.", "Undo bỏ bước cuối."]
+
+[[commands]]
+id = "CurveCurveFromObjectsExtractIsocurve"
+label = "Extract Isocurve"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["ExtractIsocurve"]
+summary = "Lấy đường đẳng tham số của mặt tại các vị trí bấm (Rhino ExtractIsocurve)."
+steps = ["Select surface for isocurve extraction.", "Select isocurve location on surface (bấm nhiều lần).", "Enter để kết thúc."]
+options = ["Direction=U/V/Both.", "Toggle: đổi U/V.", "ExtractAll: lấy mọi đường nút theo hướng đã chọn."]
+
+[[commands]]
+id = "CurveGVExtractIsocurve"
+label = "Extract Angle Isocurve"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["AngleIsocurve"]
+summary = "Lấy đường cắt mặt theo góc so với trục x của CPlane qua điểm bấm."
+steps = ["Chọn mặt rồi xác nhận.", "Nhập góc theo độ. Khi chờ vị trí, nhấn A để giảm góc hoặc D để tăng góc, mỗi lần 1°.", "Bấm vị trí cần trích đường."]
+
+[[commands]]
+id = "CurveFilletCurves"
+label = "Fillet Curves"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Fillet", "FilletCrv"]
+summary = "Bo cung tròn giữa hai đường cong như Rhino Fillet: chỗ bấm trên mỗi đường quyết định phần được giữ."
+steps = ["Select first curve to fillet: bấm đường thứ nhất ở phía cần giữ.", "Select second curve to fillet: bấm đường thứ hai; cung bo tạo ngay."]
+options = ["Radius=1 (0 = kéo hoặc cắt tới góc nhọn).", "Join=No: nối thành một đường.", "Trim=Yes: cắt hoặc kéo dài hai đường tới điểm tiếp xúc.", "ExtendArcsBy=Arc/Line: kéo dài cung bằng cung hay đoạn thẳng."]
+
+[[commands]]
+id = "CurveFilletCorners"
+label = "Fillet Corners"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["FilletCorners"]
+summary = "Bo tròn mọi góc của đường gấp khúc (Rhino FilletCorners)."
+steps = ["Select curves to fillet corners, Enter.", "Radius <1>: gõ bán kính."]
+
+[[commands]]
+id = "CurveChamferCurves"
+label = "Chamfer Curves"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Chamfer", "ChamferCrv"]
+summary = "Vát góc giữa hai đường cong như Rhino Chamfer; khoảng vát đo từ giao điểm."
+steps = ["Select first curve to chamfer: bấm phía cần giữ.", "Select second curve to chamfer."]
+options = ["Distances=1,1 (gõ Distances=a,b).", "Join=No.", "Trim=Yes.", "ExtendArcsBy=Arc/Line."]
+
+[[commands]]
+id = "CurveCurveFromObjectsCreateUVCurves"
+label = "Create UV Curves"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["CreateUVCrv"]
+summary = "Trải đường biên và các đường cong trên mặt ra mặt phẳng UV (Rhino CreateUVCrv)."
+steps = ["Select surface to create UV curves (and curves on it), Enter."]
+
+[[commands]]
+id = "CurveCurveFromObjectsApplyUVCurves"
+label = "Apply UV Curves"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["ApplyCrv"]
+summary = "Áp đường cong phẳng lên mặt theo UV (Rhino ApplyCrv)."
+steps = ["Select curves to apply and the surface to apply them to, Enter."]
+
+[[commands]]
+id = "CurveFreeFormThroughPoints"
+label = "Curve Through Points"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CurveThroughPt", "CrvThroughPt"]
+summary = "Dựng đường cong lấy các điểm đã chọn làm điểm điều khiển (Rhino CurveThroughPt)."
+steps = ["Select points for control points of curve, Enter."]
+options = ["Degree=3.", "CurveType=ControlPoint: điểm là điểm điều khiển; Interpolated: đường đi qua các điểm.", "Knots=Uniform/Chord/SqrtChrd: cách chia nút khi Interpolated."]
+
+[[commands]]
+id = "CurveExtendCurveExtendCurve"
+label = "Extend Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Extend", "ExtendCrv"]
+summary = "Kéo dài đường cong như Matrix (_Extend Type=Natural): tới vật biên, theo chiều dài gõ vào, hoặc tự do tới điểm bấm."
+steps = ["Select boundary objects or enter extension length: chọn biên rồi Enter, gõ chiều dài, hoặc Enter để kéo tự do.", "Select curve to extend: bấm gần đầu cần kéo (bấm thêm đường khác được).", "Kéo tự do: End of extension.", "Enter để áp dụng."]
+options = ["Type=Natural/Line/Arc/Smooth (mặc định Natural).", "Khi kéo tự do với Type=Arc: Center (bấm tâm cung rồi điểm cuối), ToPoint (cung tiếp tuyến kết thúc đúng điểm bấm)."]
+
+[[commands]]
+id = "CurvePointObjectMarkCurveStart"
+label = "Mark Curve Start"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CrvStart", "MarkStart"]
+summary = "Đặt điểm tại đầu đường cong (Rhino CrvStart)."
+steps = ["Select curves for start point, Enter."]
+
+[[commands]]
+id = "CurvePointObjectMarkCurveEnd"
+label = "Mark Curve End"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CrvEnd", "MarkEnd"]
+summary = "Đặt điểm tại cuối đường cong (Rhino CrvEnd)."
+steps = ["Select curves for end point, Enter."]
+
+[[commands]]
+id = "CurveCurveEditToolsAdjustClosedCurveSeam"
+label = "Adjust Closed Curve Seam"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CrvSeam"]
+summary = "Dời điểm nối (seam) của đường cong kín (Rhino CrvSeam)."
+steps = ["Chọn các đường kín rồi nhấn Enter.", "Kéo từng dấu nối đến vị trí mới. Dùng `Flip` để đảo chiều đường đang chỉnh, `Natural` để trở về ban đầu hoặc `Automatic` để căn các dấu nối. Xác nhận để áp dụng."]
+options = ["Flip đảo hướng đường đang chỉnh.", "Natural đưa dấu nối về vị trí ban đầu.", "Automatic căn dấu nối của nhóm theo đường đang chỉnh."]
+
+[[commands]]
+id = "CurveFreeFormContinueInterpCurve"
+label = "Continue Interp Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["ContinueInterpCrv"]
+summary = "Vẽ tiếp đường cong qua điểm từ đầu được bấm (Rhino ContinueInterpCrv)."
+steps = ["Select curve to continue near end.", "Next point (Enter để xong)."]
+
+[[commands]]
+id = "CurveFreeFormContinueCurve"
+label = "Continue Control Point Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["ContinueCurve"]
+summary = "Vẽ tiếp đường cong điểm điều khiển từ đầu được bấm (Rhino ContinueCurve)."
+steps = ["Select curve to continue near end.", "Next point (Enter để xong)."]
+
+[[commands]]
+id = "OthersCurveDivideCurve"
+label = "Divide Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Divide"]
+summary = "Chia đường cong thành các đoạn bằng nhau theo số đoạn hoặc theo chiều dài (Rhino Divide): đặt điểm hoặc tách đường."
+steps = ["Chọn đường cần chia rồi nhấn Enter.", "Nhập số đoạn hoặc chọn `Length`. Trong chế độ này, bấm trên từng đường để đổi đầu đo hoặc chọn `Flip` rồi nhập chiều dài mỗi đoạn."]
+options = ["Length: chia theo chiều dài (từ đầu đường cong).", "Split=No: tách đường cong thành các đoạn thay vì đặt điểm.", "MarkEnds=Yes: đặt điểm ở hai đầu.", "Flip đảo đầu đo khi chia theo chiều dài."]
+
+[[commands]]
+id = "CurveCurveEditToolsCurveBoolean"
+label = "Curve Boolean"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CurveBoolean", "CrvBoolean"]
+summary = "Phép toán vùng giữa các đường cong phẳng (Rhino CurveBoolean): bấm vào các vùng cần giữ, ra đường cong kín đúng theo đường gốc."
+steps = ["Select curves to perform boolean operation, Enter.", "Click inside the regions to keep: bấm vào vùng (bấm lại để bỏ).", "Enter để tạo."]
+options = ["DeleteInput=None/All/Used.", "CombineRegions=Yes: gộp các vùng kề nhau.", "AllRegions: chọn mọi vùng."]
+
+[[commands]]
+id = "CurveTweenCurves"
+label = "Tween Curves"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["TweenCurves", "Tween"]
+summary = "Tạo các đường cong trung gian giữa hai đường cong (Rhino TweenCurves)."
+steps = ["Select start curve.", "Select end curve.", "Chỉnh Number, MatchMethod, SampleNumber, Flip; xem trước; Enter."]
+options = ["Number=1: số đường trung gian.", "MatchMethod=None/Refit/SamplePoints.", "SampleNumber=10.", "Flip: đảo hướng đường cuối."]
+
+[[commands]]
+id = "CurveMeanCurve"
+label = "Mean Curve"
+handler = "lamynus_addon_session"
+interactive = true
+new = true
+group = "Curve"
+aliases = ["MeanCrv", "MeanCurve"]
+summary = "Tạo đường cong ở giữa hai đường cong (Rhino MeanCrv)."
+steps = ["Select first curve.", "Select second curve: đường giữa được tạo ngay (chọn sẵn hai đường rồi gọi lệnh cũng được)."]
+options = ["AdjustCurveDirections=Yes: tự đảo đường thứ hai cho cùng chiều với đường thứ nhất."]
+
+[[commands]]
+id = "CurveCurveFromObjectsDuplicateEdge"
+label = "Duplicate Edge"
+handler = "lamynus_addon_session"
+interactive = true
+brep_data = true
+mesh_data = true
+aliases = ["DupEdge"]
+summary = "Sao chép cạnh của mặt/khối/lưới thành đường cong (Rhino DupEdge)."
+steps = ["Bấm các cạnh cần sao chép trên khối BRep. Nhấn Enter hoặc nhấp phải để tạo các đường đã chọn. Với lưới, lệnh trích các cạnh đặc trưng của toàn lưới."]
+
+[[commands]]
+id = "CurveCurveFromObjectsDuplicateBorder"
+label = "Duplicate Border"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["DupBorder"]
+summary = "Sao chép đường biên của mặt/khối (Rhino DupBorder)."
+steps = ["Select surface or polysurface for border duplication, Enter."]
+
+[[commands]]
+id = "CurveCrossSectionProfiles"
+label = "Cross Section Profiles"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["CSec"]
+summary = "Tạo mặt cắt ngang qua các đường dọc theo thứ tự (Rhino CSec), mỗi đường cắt một mặt cắt."
+steps = ["Select longitudinal curves in order, Enter.", "Start of cross section line, End of cross section line (lặp lại).", "Enter để kết thúc."]
+
+[[commands]]
+id = "CurveFreeFormSketch"
+label = "Sketch"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Sketch"]
+summary = "Phác thảo đường cong theo chuyển động chuột. Dùng OnSurface hoặc OnMesh để vẽ lên mặt hoặc lưới."
+steps = ["Nhấn giữ chuột trái, rê chuột để vẽ, thả để kết thúc.", "Cũng có thể nhấp trái một lần, di chuột, rồi nhấp lần nữa hoặc xác nhận để kết thúc."]
+options = ["Closed=No: khép kín nét vẽ.", "Planar=No: giữ nét vẽ phẳng.", "OnSurface=No.", "OnMesh=No."]
+
+[[commands]]
+id = "CurveFreeFormSketchonSurface"
+label = "Sketch on Surface"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["SketchOnSrf"]
+summary = "Phác thảo trên mặt (Matrix: _Sketch _OnSurface=Yes)."
+steps = ["Chọn mặt cần vẽ.", "Giữ chuột trái, rê trên mặt và thả để kết thúc nét."]
+
+[[commands]]
+id = "CurveFreeFormSketchonPolygonMesh"
+label = "Sketch on Polygon Mesh"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["SketchOnMesh"]
+summary = "Phác thảo trên lưới (Matrix: _Sketch _OnMesh=Yes)."
+steps = ["Chọn lưới cần vẽ.", "Giữ chuột trái, rê trên lưới và thả để kết thúc nét."]
+
+[[commands]]
+id = "BuilderPolylineOnSurface"
+label = "Polyline on Surface"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["PolylineOnSrf", "gvPolylineOnSurface"]
+summary = "Đường gấp khúc nằm trên mặt."
+steps = ["Select surface for polyline.", "Start of polyline, Next point of polyline, Enter."]
+
+[[commands]]
+id = "CurveFreeFormInterpolateonSurface"
+label = "Interpolate on Surface"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["InterpCrvOnSrf"]
+summary = "Đường cong qua điểm nằm trên mặt (Rhino InterpCrvOnSrf)."
+steps = ["Select surface to draw curve on.", "Start of curve, Next point, Enter."]
+
+[[commands]]
+id = "CurveConvertCurveToLines"
+label = "Curve to Lines"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Convert", "CrvToLines"]
+summary = "Đổi đường cong thành đoạn thẳng hoặc cung tròn trong dung sai (Matrix: _Convert Output=Lines DeleteInput=Yes)."
+steps = ["Select curves to convert, chỉnh tuỳ chọn, Enter."]
+options = ["Output=Lines/Arcs.", "DeleteInput=Yes.", "Angle=5: góc lệch lớn nhất giữa hai đoạn.", "Tolerance=0.01.", "MinimumLength=0, MaximumLength=0 (0 = không giới hạn)."]
+
+[[commands]]
+id = "CurveCurveFromObjectsSection"
+label = "Section"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Section"]
+summary = "Cắt mặt/khối/lưới bằng mặt phẳng đứng qua đường bấm (Rhino Section); đường cong cho điểm giao."
+steps = ["Select objects for section, Enter.", "Start of section, End of section (lặp lại).", "Enter để kết thúc."]
+
+[[commands]]
+id = "CurveCurveEditToolsMatch"
+label = "Match Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["Match", "MatchCrv"]
+summary = "Khớp đầu một đường cong vào đầu đường cong khác (Rhino Match)."
+steps = ["Select open curve to change - select near end.", "Select open curve to match - select near end.", "Chỉnh tuỳ chọn, Enter."]
+options = ["Continuity=Position/Tangency/Curvature (mặc định Curvature).", "PreserveOtherEnd=None/Position/Tangency/Curvature.", "AverageCurves: cả hai đường cùng đổi, gặp nhau ở giữa.", "Join: nối hai đường sau khi khớp.", "Merge: gộp thành một đường (khi Continuity=Curvature)."]
+
+[[commands]]
+id = "CurveCurveFromObjectsSilhouette"
+label = "Silhouette"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["Silhouette"]
+summary = "Đường bao của vật nhìn theo pháp tuyến CPlane (Rhino Silhouette)."
+steps = ["Select objects for silhouette creation, Enter."]
+
+[[commands]]
+id = "CurveCurveFromObjectsExtractWireframe"
+label = "Extract Wireframe"
+handler = "lamynus_addon_session"
+interactive = true
+mesh_data = true
+aliases = ["ExtractWireframe"]
+summary = "Lấy khung dây của mặt/khối/lưới (Rhino ExtractWireframe)."
+steps = ["Select surfaces, polysurfaces or meshes for wireframe extraction, Enter."]
+
+[[commands]]
+id = "CurveCurveEditToolsSoftEdit"
+label = "Soft Edit Curve"
+handler = "lamynus_addon_session"
+interactive = true
+aliases = ["SoftEditCrv"]
+summary = "Sửa mềm đường cong: kéo một điểm, các điểm điều khiển lân cận đi theo với độ suy giảm (Rhino SoftEditCrv)."
+steps = ["Chọn đường và bấm điểm cần sửa.", "Chọn `Distance` rồi gõ khoảng tác động hoặc bấm điểm thứ hai trên đường để đo.", "Bấm vị trí đích, xem trước rồi xác nhận."]
+options = ["Distance=1: khoảng ảnh hưởng dọc đường cong.", "Copy=No: tạo bản sao.", "FixEnds=No: giữ hai đầu."]

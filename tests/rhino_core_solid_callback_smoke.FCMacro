@@ -4,11 +4,11 @@ import gc, json, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
-import Part, OpenMatrix9Gui as OM
+import Part, LamynusGui as OM
 from PySide6 import QtCore, QtGui, QtWidgets
-sys.path.insert(0, os.environ['OM9_PUBLICATION_FAULT_DIR'])
-import OM9PublicationFault as Fault
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+sys.path.insert(0, os.environ['LAMYNUS_PUBLICATION_FAULT_DIR'])
+import LamynusPublicationFault as Fault
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, probe=Fault.__file__, checks=[], observations=[])
 
 def check(name, value):
@@ -48,8 +48,8 @@ class Observer:
             replacement = ('Line' if self.action == 'restart-line' else
                            self.operation if self.action == 'restart-same' else 'Sphere')
             Gui.runCommand('Line' if replacement == 'Line' else
-                           'OM9_SolidBoxCornertoCornerHeight' if replacement == 'Box'
-                           else 'OM9_SolidSphereCenterRadius')
+                           'LAMYNUS_SolidBoxCornertoCornerHeight' if replacement == 'Box'
+                           else 'LAMYNUS_SolidSphereCenterRadius')
     def slotChangedObject(self, obj, prop):
         if self.action == 'shape-root':
             return
@@ -71,7 +71,7 @@ class Observer:
             elif self.action == 'orientation':
                 Fault.mutate_output(self.doc,obj.Name,'orientation')
             elif self.action.startswith('remove-'):
-                obj.removeProperty({'remove-command':'OM9Command','remove-feature':'OM9FeatureId','remove-parameters':'SolidParameters'}[self.action])
+                obj.removeProperty({'remove-command':'LamynusCommand','remove-feature':'LamynusFeatureId','remove-parameters':'SolidParameters'}[self.action])
     def slotRecomputedObject(self, obj):
         if self.action == 'shape-root' and self.matches(obj):
             self.armed = False
@@ -140,7 +140,7 @@ def case(operation, action, console):
                 outputs = [o for o in doc.Objects if o.Name not in ['Source', 'Witness']
                            and 'Shape' in o.PropertiesList]
                 report['observations'].append(dict(case=label+'/replacement',
-                    prompt=console.property('om9Prompt'),objects=[o.Name for o in doc.Objects],
+                    prompt=console.property('lamynusPrompt'),objects=[o.Name for o in doc.Objects],
                     lengths=[o.Shape.Length for o in outputs],undo=doc.UndoCount))
                 check(label + ' newer non-solid prompt and command survive', len(outputs) == 1
                       and len(outputs[0].Shape.Edges) == 1 and abs(outputs[0].Shape.Length - 1.) < 1e-7
@@ -157,7 +157,7 @@ def case(operation, action, console):
                     enter(console, 'Radius=1')
                     expected, volume = 'Sphere', 4.0 * 3.141592653589793 / 3.0
                 settle()
-                outputs = [o for o in doc.Objects if getattr(o, 'OM9Command', None) == expected]
+                outputs = [o for o in doc.Objects if getattr(o, 'LamynusCommand', None) == expected]
                 check(label + ' replacement session completes independently', len(outputs) == 1
                       and abs(outputs[0].Shape.Volume - volume) < 1e-7 and doc.UndoCount == before[1] + 1)
         else:
@@ -175,9 +175,9 @@ def case(operation, action, console):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         settle()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         for operation in ['Box', 'Sphere']:
             for action in ['restart-same', 'shape', 'placement', 'metadata', 'nan-placement', 'parent', 'tolerance', 'orientation', 'shape-root', 'remove-command', 'remove-feature', 'remove-parameters']:
                 case(operation, action, console)

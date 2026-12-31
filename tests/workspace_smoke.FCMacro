@@ -6,7 +6,7 @@ import FreeCADGui as Gui
 import Part
 from PySide6 import QtCore, QtGui, QtWidgets
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[], 'scale':os.environ.get('QT_SCALE_FACTOR','1')}
 
 def check(name, ok):
@@ -19,8 +19,8 @@ def settle():
     loop.exec()
 
 def history():
-    return [b.property('om9Command') for b in dock.findChildren(QtWidgets.QToolButton)
-            if b.objectName().startswith('OM9History')]
+    return [b.property('lamynusCommand') for b in dock.findChildren(QtWidgets.QToolButton)
+            if b.objectName().startswith('LamynusHistory')]
 
 def wait_camera(predicate):
     # FreeCAD animates camera changes; verify the destination after completion.
@@ -32,24 +32,24 @@ def wait_camera(predicate):
     return predicate()
 
 def click(key):
-    button=dock.findChild(QtWidgets.QToolButton,'OM9Workspace'+key)
+    button=dock.findChild(QtWidgets.QToolButton,'LamynusWorkspace'+key)
     check(key+' available',button is not None and button.isEnabled())
     button.click();settle()
 
 def run():
     global dock
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         window=Gui.getMainWindow();window.resize(1440,1000)
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar')
-        check('workspace row installed',dock is not None and dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceSelectAll') is not None)
-        resources=Path(App.getHomePath())/'Mod/OpenMatrix9/Resources'
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar')
+        check('workspace row installed',dock is not None and dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceSelectAll') is not None)
+        resources=Path(App.getHomePath())/'Mod/Lamynus/Resources'
         assets=configparser.ConfigParser();assets.read(resources/'menu/icons.ini')
         manifest=json.loads((resources/'menu/source-manifest.json').read_text())
         workspace_keys=('SelectAll','SelectNone','Delete','ViewLeft','ViewRear','ViewBottom','ViewIsometric')
         check('all new workspace images packaged',all(key in assets and not QtGui.QImage(str(resources/assets[key]['image'])).isNull() for key in workspace_keys))
         check('workspace RGB+5 hashes match provenance',all(hashlib.sha256((resources/assets[key]['image']).read_bytes()).hexdigest()==manifest['shifted_icons'][key]['sha256'] for key in workspace_keys[:-1]))
-        check('workspace disabled without document',all(not dock.findChild(QtWidgets.QToolButton,'OM9Workspace'+key).isEnabled()
+        check('workspace disabled without document',all(not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspace'+key).isEnabled()
             for key in ('SelectAll','SelectNone','Delete','FitAll','ViewZoomZoomSelected','Views')))
         doc=App.newDocument('WorkspaceTest');doc.UndoMode=1
         one=doc.addObject('Part::Feature','One');one.Shape=Part.makeBox(4,6,8)
@@ -64,15 +64,15 @@ def run():
             def isAllowedAlterView(self): return True
         task=RestrictedTask();Gui.Control.showDialog(task);settle()
         check('task permission fixture has no edited object',Gui.activeDocument().getInEdit() is None)
-        check('restricted task disables sidebar selection and deletion',all(not dock.findChild(QtWidgets.QToolButton,'OM9Workspace'+key).isEnabled() for key in ('SelectAll','SelectNone','Delete')))
-        check('restricted task permits sidebar camera',dock.findChild(QtGui.QAction,'OM9WorkspaceViewTop').isEnabled())
-        camera_menu=window.findChild(QtGui.QAction,'OM9_ViewTop')
+        check('restricted task disables sidebar selection and deletion',all(not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspace'+key).isEnabled() for key in ('SelectAll','SelectNone','Delete')))
+        check('restricted task permits sidebar camera',dock.findChild(QtGui.QAction,'LamynusWorkspaceViewTop').isEnabled())
+        camera_menu=window.findChild(QtGui.QAction,'LAMYNUS_ViewTop')
         check('restricted task permits menu bar camera',camera_menu is not None and camera_menu.isEnabled())
-        check('restricted task preserves native Undo availability',dock.findChild(QtWidgets.QToolButton,'OM9Undo').isEnabled())
-        check('restricted task preserves native file availability',all(any(b.property('om9IconKey')==key and b.isEnabled() for b in dock.findChildren(QtWidgets.QToolButton)) for key in ('FileNew','FileOpen','FileSave','FileSaveAs')))
-        Gui.runCommand('OM9_Undo');settle();check('Undo works inside restricted task',two.Label=='Two')
-        Gui.runCommand('OM9_Redo');settle();check('Redo works inside restricted task',two.Label=='Workspace two')
-        count=list(history());Gui.runCommand('OM9_SelectNone');Gui.runCommand('OM9_Delete');settle()
+        check('restricted task preserves native Undo availability',dock.findChild(QtWidgets.QToolButton,'LamynusUndo').isEnabled())
+        check('restricted task preserves native file availability',all(any(b.property('lamynusIconKey')==key and b.isEnabled() for b in dock.findChildren(QtWidgets.QToolButton)) for key in ('FileNew','FileOpen','FileSave','FileSaveAs')))
+        Gui.runCommand('LAMYNUS_Undo');settle();check('Undo works inside restricted task',two.Label=='Two')
+        Gui.runCommand('LAMYNUS_Redo');settle();check('Redo works inside restricted task',two.Label=='Workspace two')
+        count=list(history());Gui.runCommand('LAMYNUS_SelectNone');Gui.runCommand('LAMYNUS_Delete');settle()
         check('restricted task rejects commands without changing document',history()==count and doc.getObject('One') is not None and {o.Name for o in Gui.Selection.getSelection()}=={'One'})
         Gui.Control.closeDialog();settle()
         click('SelectAll')
@@ -85,8 +85,8 @@ def run():
         check('SelectAll includes grouped objects and document siblings',{o.Name for o in Gui.Selection.getSelection()}=={'One','Two','Group'})
         doc.removeObject('Group');doc.recompute();settle()
         click('SelectNone');check('SelectNone clears active selection',not Gui.Selection.getSelection())
-        check('delete and selected fit disabled without selection',all(not dock.findChild(QtWidgets.QToolButton,'OM9Workspace'+key).isEnabled() for key in ('Delete','ViewZoomZoomSelected','SelectNone')))
-        count=len(history());Gui.runCommand('OM9_SelectNone');Gui.runCommand('OM9_Delete');settle()
+        check('delete and selected fit disabled without selection',all(not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspace'+key).isEnabled() for key in ('Delete','ViewZoomZoomSelected','SelectNone')))
+        count=len(history());Gui.runCommand('LAMYNUS_SelectNone');Gui.runCommand('LAMYNUS_Delete');settle()
         check('disabled no-op commands keep history and objects',len(history())==count and len(doc.Objects)==2)
         Gui.Selection.addSelection(doc.Name,'One');settle()
         click('FitAll')
@@ -100,26 +100,26 @@ def run():
         check('Zoom Selected frames chosen object',camera.height.getValue()<height/2 and {o.Name for o in Gui.Selection.getSelection()}=={'One'})
         for key,direction in [('ViewTop',(0,0,-1)),('ViewFront',(0,1,0)),('ViewRight',(-1,0,0)),
                               ('ViewLeft',(1,0,0)),('ViewRear',(0,-1,0)),('ViewBottom',(0,0,1))]:
-            action=dock.findChild(QtGui.QAction,'OM9Workspace'+key)
+            action=dock.findChild(QtGui.QAction,'LamynusWorkspace'+key)
             check(key+' action available',action is not None and action.isEnabled())
             action.trigger();settle()
             check(key+' completes camera transition',wait_camera(lambda: sum((Gui.activeDocument().activeView().getViewDirection()[i]-direction[i])**2 for i in range(3))<1e-8))
             actual=Gui.activeDocument().activeView().getViewDirection()
             result.setdefault('camera_directions',{})[key]=list(actual)
             check(key+' changes camera',sum((actual[i]-direction[i])**2 for i in range(3))<1e-8)
-        action=dock.findChild(QtGui.QAction,'OM9WorkspaceViewIsometric');action.trigger();settle()
+        action=dock.findChild(QtGui.QAction,'LamynusWorkspaceViewIsometric');action.trigger();settle()
         check('Isometric completes camera transition',wait_camera(lambda: all(abs(abs(Gui.activeDocument().activeView().getViewDirection()[i])-3**-0.5)<1e-5 for i in range(3))))
         direction=Gui.activeDocument().activeView().getViewDirection()
         check('Isometric camera has three nonzero axes',all(abs(direction[i])>0.3 for i in range(3)))
         count=len(history());click('Delete')
         check('Delete removes only selected object',doc.getObject('One') is None and doc.getObject('Two') is not None)
         check('successful Delete enters history',len(history())==min(count+1,20))
-        undo=dock.findChild(QtWidgets.QToolButton,'OM9Undo');check('Undo enabled after Delete',undo.isEnabled())
+        undo=dock.findChild(QtWidgets.QToolButton,'LamynusUndo');check('Undo enabled after Delete',undo.isEnabled())
         undo.click();settle()
         check('Undo restores deleted shape',doc.getObject('One') is not None and abs(doc.getObject('One').Shape.Volume-192)<1e-8)
-        redo=dock.findChild(QtWidgets.QToolButton,'OM9Redo');check('Redo enabled after Undo',redo.isEnabled())
+        redo=dock.findChild(QtWidgets.QToolButton,'LamynusRedo');check('Redo enabled after Undo',redo.isEnabled())
         redo.click();settle();check('Redo deletes again',doc.getObject('One') is None and doc.getObject('Two') is not None)
-        dock.findChild(QtWidgets.QToolButton,'OM9Undo').click();settle()
+        dock.findChild(QtWidgets.QToolButton,'LamynusUndo').click();settle()
         # Dependencies trigger the real FreeCAD dialog; cancel must leave history unchanged.
         dependent=doc.addObject('App::FeaturePython','Dependent')
         dependent.addProperty('App::PropertyLink','Target');dependent.Target=doc.getObject('One')
@@ -131,37 +131,37 @@ def run():
                 seen.append(True);dialogs[0].done(QtWidgets.QMessageBox.No)
             else: QtCore.QTimer.singleShot(50,reject_dependency)
         count=list(history());QtCore.QTimer.singleShot(50,reject_dependency)
-        dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceDelete').click();settle()
+        dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceDelete').click();settle()
         check('cancel dependency Delete preserves document and history',seen and doc.getObject('One') is not None and dependent.Target==doc.getObject('One') and history()==count)
         # A foreign-document selection must never make Delete act on that document.
         other=App.newDocument('OtherWorkspace');other.addObject('Part::Feature','Foreign').Shape=Part.makeBox(1,1,1);other.recompute()
         App.setActiveDocument(doc.Name);Gui.Selection.clearSelection();Gui.Selection.addSelection(other.Name,'Foreign');settle()
-        check('foreign selection does not enable active Delete',not dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceDelete').isEnabled())
-        count=list(history());Gui.runCommand('OM9_Delete');settle()
+        check('foreign selection does not enable active Delete',not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceDelete').isEnabled())
+        count=list(history());Gui.runCommand('LAMYNUS_Delete');settle()
         check('foreign selection command preserves both documents',other.getObject('Foreign') is not None and doc.getObject('One') is not None and history()==count)
         Gui.Selection.addSelection(doc.Name,'One');settle()
-        check('mixed document selection Delete disabled',not dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceDelete').isEnabled())
+        check('mixed document selection Delete disabled',not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceDelete').isEnabled())
         click('SelectNone')
         check('SelectNone preserves foreign selection',{o.Name for o in Gui.Selection.getSelection('*')}=={'Foreign'})
         Gui.Selection.clearSelection();doc.recompute()
         path=out/'workspace.FCStd';doc.saveAs(str(path))
         App.closeDocument(doc.Name);Gui.Selection.clearSelection();App.closeDocument(other.Name);settle()
-        check('workspace disables after closing documents',not dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceFitAll').isEnabled())
+        check('workspace disables after closing documents',not dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceFitAll').isEnabled())
         loaded=App.openDocument(str(path));settle()
         check('save and reload preserve surviving geometry',loaded.getObject('One') is not None and loaded.getObject('Two') is not None and abs(loaded.getObject('One').Shape.Volume-192)<1e-8)
-        for _ in range(3): Gui.activateWorkbench('PartWorkbench');Gui.activateWorkbench('OpenMatrix9Workbench')
-        check('one workspace row after workbench switches',len(dock.findChildren(QtWidgets.QToolButton,'OM9WorkspaceSelectAll'))==1)
+        for _ in range(3): Gui.activateWorkbench('PartWorkbench');Gui.activateWorkbench('LamynusWorkbench')
+        check('one workspace row after workbench switches',len(dock.findChildren(QtWidgets.QToolButton,'LamynusWorkspaceSelectAll'))==1)
         Gui.Selection.addSelection(loaded.Name,'One')
-        dock.findChild(QtWidgets.QToolButton,'OM9Group1').click();settle()
-        selected_fit=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.objectName().startswith('OM9Command') and b.property('om9IconKey')=='ViewZoomZoomSelected'),None)
+        dock.findChild(QtWidgets.QToolButton,'LamynusGroup1').click();settle()
+        selected_fit=next((b for b in dock.findChildren(QtWidgets.QToolButton) if b.objectName().startswith('LamynusCommand') and b.property('lamynusIconKey')=='ViewZoomZoomSelected'),None)
         check('original Zoom Selected icon enabled',selected_fit is not None and selected_fit.isEnabled())
         selected_fit.click();settle()
         window.resize(1024,600);settle()
-        first=dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceSelectAll');last=dock.findChild(QtWidgets.QToolButton,'OM9WorkspaceViews')
+        first=dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceSelectAll');last=dock.findChild(QtWidgets.QToolButton,'LamynusWorkspaceViews')
         check('workspace row fits compact width',first.y()==last.y())
-        dock.findChild(QtWidgets.QToolButton,'OM9Group0').click();Gui.activeDocument().activeView().viewIsometric();Gui.activeDocument().activeView().fitAll();settle()
+        dock.findChild(QtWidgets.QToolButton,'LamynusGroup0').click();Gui.activeDocument().activeView().viewIsometric();Gui.activeDocument().activeView().fitAll();settle()
         dock.grab().save(str(out/'workspace-sidebar.png'))
-        dock.findChild(QtWidgets.QAbstractButton,'OM9SectionTitle1').parentWidget().parentWidget().grab().save(str(out/'workspace-main.png'))
+        dock.findChild(QtWidgets.QAbstractButton,'LamynusSectionTitle1').parentWidget().parentWidget().grab().save(str(out/'workspace-main.png'))
         dock.widget().widget().grab().save(str(out/'workspace-full-sidebar.png'))
         window.grab().save(str(out/'workspace-window.png'))
         result['ok']=True

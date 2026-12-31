@@ -1,4 +1,4 @@
-use openmatrix9_rust::layers::{self, ObjectAction};
+use lamynus_rust::layers::{self, ObjectAction};
 
 #[test]
 fn object_hiding_is_independent_of_layer_state() {

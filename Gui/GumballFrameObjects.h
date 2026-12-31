@@ -8,11 +8,11 @@
 #include "GumballParametric.h"
 class SoSeparator;
 struct _object;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Physical pose belongs to native Placement. Local -Z is camera/emission
 // direction; +Y is up. Symbols are display geometry, never a replacement Shape.
 class GumballCamera final:public App::GeoFeature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::GumballCamera);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::GumballCamera);
 public:
     GumballCamera();
     App::PropertyLength FocalDistance;
@@ -20,18 +20,18 @@ public:
     App::PropertyLength Height;
     App::PropertyBool Perspective;
     App::PropertyFloat AspectRatio;
-    const char* getViewProviderName()const override{return "OpenMatrix9Gui::ViewProviderGumballFrameObject";}
+    const char* getViewProviderName()const override{return "LamynusGui::ViewProviderGumballFrameObject";}
 };
 class GumballLight final:public App::GeoFeature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::GumballLight);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::GumballLight);
 public:
     GumballLight();
     App::PropertyLength SizeU,SizeV,Reach;
     App::PropertyFloat Power;
-    const char* getViewProviderName()const override{return "OpenMatrix9Gui::ViewProviderGumballFrameObject";}
+    const char* getViewProviderName()const override{return "LamynusGui::ViewProviderGumballFrameObject";}
 };
 class ViewProviderGumballFrameObject final:public Gui::ViewProviderGeometryObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::ViewProviderGumballFrameObject);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::ViewProviderGumballFrameObject);
 public:
     void attach(App::DocumentObject*)override;
     void updateData(const App::Property*)override;

@@ -7,10 +7,10 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
-import OpenMatrix9Gui as OM
+import LamynusGui as OM
 from PySide6 import QtCore, QtGui, QtWidgets
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = dict(module=OM.__file__, checks=[], observations=[])
 
 
@@ -80,13 +80,13 @@ def run_case(kind, history, console):
         for obj in sources:
             Gui.Selection.addSelection(obj)
         console.clear()
-        Gui.runCommand(['OM9_SurfaceSweepSweep1Rail', 'OM9_SurfaceSweepSweep2Rails',
-                        'OM9_SurfaceLoft'][kind-1])
+        Gui.runCommand(['LAMYNUS_SurfaceSweepSweep1Rail', 'LAMYNUS_SurfaceSweepSweep2Rails',
+                        'LAMYNUS_SurfaceLoft'][kind-1])
         events()
         enter(console)
         dialog = next(widget for widget in Gui.getMainWindow().findChildren(
-            QtWidgets.QDialog, 'OM9SurfaceOptions') if widget.isVisible())
-        dialog.findChild(QtWidgets.QCheckBox, 'OM9SurfaceHistory').setChecked(history)
+            QtWidgets.QDialog, 'LamynusSurfaceOptions') if widget.isVisible())
+        dialog.findChild(QtWidgets.QCheckBox, 'LamynusSurfaceHistory').setChecked(history)
         observer = Observer(doc, sources[-1])
         App.addDocumentObserver(observer)
         try:
@@ -121,9 +121,9 @@ def run_case(kind, history, console):
 
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         for kind in [1, 2, 3]:
             for history in [False, True]:
                 run_case(kind, history, console)

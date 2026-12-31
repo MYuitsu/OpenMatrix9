@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-03-006-01",
   "l3_id": "OM9-L3-01-03-006",
   "l3_title": "Layer Selection Visibility Rules",
@@ -11,11 +11,11 @@
   "positive_oracle": "Layer ẩn thì không vẽ/không pick; layer khoá vẫn vẽ nhưng không sửa.",
   "negative_oracle": "Mọi ghi vào đối tượng thuộc layer khoá bị từ chối, tài liệu không đổi.",
   "reuse_decision": "REUSE",
-  "method": "No QymCAD or OCCT source is copied for this L3. The document model, its records, the transaction mutations and the tests are OM9-owned Rust; the audit below names the exact existing OM9 symbols this L3 extends, so REUSE vs ADD is checkable against the checkout without an upstream fork. The planning record's QymCAD anchors belong to other modules (viewport/render); they are not used here.",
+  "method": "No QymCAD or OCCT source is copied for this L3. The document model, its records, the transaction mutations and the tests are Lamynus-owned Rust; the audit below names the exact existing Lamynus symbols this L3 extends, so REUSE vs ADD is checkable against the checkout without an upstream fork. The planning record's QymCAD anchors belong to other modules (viewport/render); they are not used here.",
   "verified_utc": "2026-10-17",
-  "existing_om9_symbols": [
+  "existing_lamynus_symbols": [
     {
-      "path": "crates/om9-core/src/model.rs",
+      "path": "crates/lamynus-core/src/model.rs",
       "symbols": [
         "Permissions",
         "Document::layer_permissions",
@@ -25,9 +25,9 @@
       "decision": "REUSE"
     }
   ],
-  "om9_owner": "crates/om9-core/src/model.rs (Document::layer_permissions, permissions_for_entity)",
+  "lamynus_owner": "crates/lamynus-core/src/model.rs (Document::layer_permissions, permissions_for_entity)",
   "runtime_tests": [
-    "cargo test -p om9-core --test document_graph l3_006 -> 2 passed"
+    "cargo test -p lamynus-core --test document_graph l3_006 -> 2 passed"
   ],
   "notes": "REUSE the existing permission chain; prove it with the locked/hidden cases"
 }

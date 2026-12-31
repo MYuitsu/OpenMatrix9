@@ -5,19 +5,19 @@
 - **Delivery date:** 2026-10-22
 - **Status:** `AUTOMATED_TARGET_VALIDATED` (`manual_test_gate: AUTO_ONLY`)
 - **Kernel:** OCCT 8.0.1, pinned at `native/occt/pin.json` (`V8_0_1`, `b8f597c…`)
-- **Crate:** `crates/om9-kernel` — `src/editing.rs` (safe Rust) over `src/editing_bridge.cpp`
+- **Crate:** `crates/lamynus-kernel` — `src/editing.rs` (safe Rust) over `src/editing_bridge.cpp`
   and the shared `src/brep_snapshot.hxx`
 
 ## What was delivered
 
 | L3 | Capability | Rust / native entry point |
 |---|---|---|
-| `OM9-L3-01-10-001` | B-Rep boolean union | `editing::boolean(.., BooleanOp::Union)`, `om9_occt_boolean` |
+| `OM9-L3-01-10-001` | B-Rep boolean union | `editing::boolean(.., BooleanOp::Union)`, `lamynus_occt_boolean` |
 | `OM9-L3-01-10-002` | B-Rep boolean difference | `editing::boolean(.., BooleanOp::Difference)` |
 | `OM9-L3-01-10-003` | B-Rep boolean intersection | `editing::boolean(.., BooleanOp::Intersection)`, typed `BooleanOutcome::Empty` |
-| `OM9-L3-01-10-004` | Curve and face split | `editing::split_face`, `om9_occt_split_face` |
-| `OM9-L3-01-10-005` | Planar cap and close solid | `editing::cap_planar`, `om9_occt_cap` |
-| `OM9-L3-01-10-006` | Fillet and chamfer | `editing::fillet`, `editing::chamfer`, `om9_occt_fillet/chamfer` |
+| `OM9-L3-01-10-004` | Curve and face split | `editing::split_face`, `lamynus_occt_split_face` |
+| `OM9-L3-01-10-005` | Planar cap and close solid | `editing::cap_planar`, `lamynus_occt_cap` |
+| `OM9-L3-01-10-006` | Fillet and chamfer | `editing::fillet`, `editing::chamfer`, `lamynus_occt_fillet/chamfer` |
 | `OM9-L3-01-10-007` | Offset face and thicken shell | `editing::thicken`, `editing::offset_shape` |
 | `OM9-L3-01-10-008` | Face extract, unjoin, rejoin | `editing::extract_face`, `remove_face`, `sew`, `sew_all` |
 | `OM9-L3-01-10-009` | Geometry health and naked edges | `editing::geometry_health` over the exact B-Rep measure |
@@ -37,7 +37,7 @@
 
 ## Measured acceptance (this checkout)
 
-`cargo test -p om9-kernel --features 3dm-brep --test l2_01_10 m03_01_10_receipt -- --exact --nocapture`
+`cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10 m03_01_10_receipt -- --exact --nocapture`
 
 | Fixture | Measured |
 |---|---:|
@@ -62,14 +62,14 @@ refused before the call (`Invalid`).
 ## Verification commands
 
 ```
-cargo test -p om9-kernel --features 3dm-brep --test l2_01_10
-cargo test -p om9-kernel --features 3dm-brep --test l2_01_09
-cargo test -p om9-kernel --features 3dm-brep
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_10
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_09
+cargo test -p lamynus-kernel --features 3dm-brep
 cargo check --workspace --all-targets -j 2
-cargo clippy -p om9-kernel --features 3dm-brep --all-targets -- -D warnings
+cargo clippy -p lamynus-kernel --features 3dm-brep --all-targets -- -D warnings
 cargo fmt --all -- --check
 python tools/public_source_audit.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 
 ### Runtime DLLs

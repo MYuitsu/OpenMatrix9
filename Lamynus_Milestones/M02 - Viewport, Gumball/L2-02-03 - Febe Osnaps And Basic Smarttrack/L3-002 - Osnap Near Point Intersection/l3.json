@@ -1,0 +1,439 @@
+{
+  "level": "L3",
+  "id": "OM9-L3-02-03-002",
+  "milestone": "M02",
+  "parent_l2_id": "OM9-L2-02-03",
+  "title": "Osnap Near Point Intersection",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "specification": {
+    "l3_id": "OM9-L3-02-03-002",
+    "capability_id": "cap.02-03.osnap-near-point-intersection",
+    "stable_owner_key": "OM9-L2-02-03/osnap-near-point-intersection",
+    "title": "Osnap Near Point Intersection",
+    "slug": "osnap-near-point-intersection",
+    "module_id": "OM9-L2-02-03",
+    "tag": "febe",
+    "implementation_role": "interactive_feature",
+    "milestone_id": "M02",
+    "target_milestone": "M02",
+    "delivery": "mainline",
+    "origin_source_taxonomy": "02-rhino5",
+    "goal": "Near/Point/Intersection object snap queries",
+    "owner_rule": "This L3 exclusively owns the described capability within its parent L2; any other menu/panel calls it through the parent service contract.",
+    "parent_scope": "End/Mid/Cen/Near/Point/Int/Tan/Perp/Quad và SmartTrack cơ bản.",
+    "parent_exclusions": "Không tạo picking engine thứ hai; GUI toggle Matrix thuộc 03.",
+    "depends_on_module_ids": [
+      "OM9-L2-02-02",
+      "OM9-L2-01-07"
+    ],
+    "reuses_or_dispatches_to_module_ids": [],
+    "downstream_consumers": [],
+    "origin_manual_refs": [
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          37,
+          40
+        ],
+        "pdf_pages_1based": [
+          45,
+          48
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          57,
+          62
+        ],
+        "pdf_pages_1based": [
+          67,
+          72
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_command": null,
+    "api_contract": {
+      "state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+      "input": "Typed command/document/geometry data and any selection or builder parameters required by this feature.",
+      "output": "Validated operation result and observable document changes; never silently claim success.",
+      "edge_cases": "Invalid/empty geometry, cancellation and tolerance/pathological input must be handled explicitly.",
+      "integration": "Register one capability owner; adapters dispatch to owning kernel/domain service."
+    },
+    "acceptance_tests_auto": [
+      "Automated: valid input exercises “Osnap Near Point Intersection” without panic, leaked handle or stale scene reference.",
+      "Automated: invalid, empty, or degenerate input yields an explicit error and leaves document state consistent.",
+      "Automated: each operation changes only its documented state and supports undo/cancel where applicable."
+    ],
+    "acceptance_tests_manual": [
+      "Manual gate M02: run Lamynus UI; perform “Osnap Near Point Intersection”; observe preview/feedback and commit/cancel behavior.",
+      "A visible failure/warning must be shown for unsupported input; the command must never silently do nothing."
+    ],
+    "requires_manual_test": true,
+    "manual_test_gate": "M02-UI",
+    "invariants": [
+      "No `90-after` dependency for any M01–M09 deliverable.",
+      "No implementation may be assumed from QymCAD until source paths are checked.",
+      "Existing document IDs/layer flags/units/history remain consistent after operation.",
+      "No separate OCCT operation should be coded inside a Matrix toolbar/menu adapter."
+    ],
+    "qymcad_source_paths_verified": [],
+    "reuse_decision": "UNDETERMINED_PENDING_SOURCE_AUDIT",
+    "execution_stage": "E03",
+    "planning_risk": "NORMAL",
+    "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
+  },
+  "execution_design": {
+    "l3_id": "OM9-L3-02-03-002",
+    "title": "Osnap Near Point Intersection",
+    "owner_module_id": "OM9-L2-02-03",
+    "tag": "febe",
+    "risk": "CRITICAL",
+    "mini_gate_id": "G02-B",
+    "execution_stage": "E03",
+    "positive_case": "Hai đoạn cắt ở (5,0) trả INTERSECTION; NEAR trả closest point có tham số t hợp lệ",
+    "negative_case": "Hai đoạn song song không trả giao điểm giả; point ngoài curve được clamp",
+    "algorithm_hint": "Giao chính xác trong plane rồi map world; near solve t; typed no-solution",
+    "manual_refs_inherited_not_precise": [
+      {
+        "manual_id": "rhino5",
+        "filename": "windows_pdf_user_s_guide (1).pdf",
+        "printed_pages": [
+          37,
+          40
+        ],
+        "pdf_pages_1based": [
+          45,
+          48
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          57,
+          62
+        ],
+        "pdf_pages_1based": [
+          67,
+          72
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_anchors": [
+      {
+        "path": "crates/qymcad-pick/src/infer.rs",
+        "purpose": "snap inference",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/infer.rs",
+        "blob_sha": "f72416780901cd46f897a1c586ed8f684143561f",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-pick/src/body_hits.rs",
+        "purpose": "edge/face candidates",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-pick/src/body_hits.rs",
+        "blob_sha": "1e1c79df869909d157021396578a551c0d955a89",
+        "review_state": "CONTENT_READ"
+      },
+      {
+        "path": "crates/qymcad-core/src/refs.rs",
+        "purpose": "stable topology references",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-core/src/refs.rs",
+        "blob_sha": "1de4b60ad153267ac98b46330b8880da1ce90485",
+        "review_state": "CONTENT_READ"
+      }
+    ],
+    "depends_on_l3_ids": [
+      "OM9-L3-02-03-001"
+    ],
+    "deferred_integration": null,
+    "l4_task_ids": [
+      "OM9-L4-02-03-002-01",
+      "OM9-L4-02-03-002-02",
+      "OM9-L4-02-03-002-03",
+      "OM9-L4-02-03-002-04",
+      "OM9-L4-02-03-002-05",
+      "OM9-L4-02-03-002-06"
+    ],
+    "l4_count": 6,
+    "qymcad_symbol_candidate_hints_not_proven_feature_equivalence": "qymcad-pick/src/infer.rs: infer_hints, snap_infer_glyph; qymcad-core/src/refs.rs: Query, Cardinality"
+  },
+  "task_ids": [
+    "OM9-L4-02-03-002-01",
+    "OM9-L4-02-03-002-02",
+    "OM9-L4-02-03-002-03",
+    "OM9-L4-02-03-002-04",
+    "OM9-L4-02-03-002-05",
+    "OM9-L4-02-03-002-06"
+  ],
+  "children_l4": [
+    {
+      "id": "OM9-L4-02-03-002-01",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-01 - Source Audit/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-002-02",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-02 - API Contract and Test Design/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-002-03",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-03 - Implementation/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-002-04",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-04 - Integration/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-002-05",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-05 - Regression and Stress Test/l4.json"
+    },
+    {
+      "id": "OM9-L4-02-03-002-06",
+      "file": "M02 - Viewport, Gumball/L2-02-03 - Febe Osnaps And Basic Smarttrack/L3-002 - Osnap Near Point Intersection/L4-06 - Acceptance Test/l4.json"
+    }
+  ],
+  "proposed_fixture": {
+    "fixture_id": "G02-B-02-03-002",
+    "l3_id": "OM9-L3-02-03-002",
+    "fixture_status": "REFERENCE_BLUEPRINT_NOT_RUNTIME",
+    "positive": {
+      "setup": "Hai đoạn cắt ở (5,0) trả INTERSECTION; NEAR trả closest point có tham số t hợp lệ",
+      "expected_kind": "geometry_or_state_contract",
+      "comparison": "exact_or_near_after_M01_tolerance_is_resolved"
+    },
+    "negative": {
+      "setup": "Hai đoạn song song không trả giao điểm giả; point ngoài curve được clamp",
+      "expected_kind": "typed_error_or_unchanged_state"
+    },
+    "algorithm_and_coverage": "Giao chính xác trong plane rồi map world; near solve t; typed no-solution",
+    "tolerance_policy": "Use document absolute tolerance of M01; do not guess at source pin; pixel threshold calibrated for DPR."
+  },
+  "runtime_implementation": {
+    "date": "2026-10-22",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "standalone Rust Lamynus",
+    "scope": "Near is a clamped segment solve with a finite t; Intersection is an exact 3D segment/segment solve over distinct roots, skipping parallel pairs.",
+    "evidence": [
+      "implementation/design/M02/OM9-L3-02-03-002/api.md",
+      "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-03-implementation.json",
+      "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-04-integration.json",
+      "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-05-regression.json",
+      "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-06-acceptance.md"
+    ],
+    "tests": [
+      "lamynus-scene osnap: 11 passed",
+      "lamynus-app osnap UI: 3 passed"
+    ],
+    "human_approval": null,
+    "remaining": [
+      "Manual M02-UI review pending; no human sign-off is claimed."
+    ],
+    "imported_line_intersection_2026_11_21": {
+      "status": "WINDOWS_NATIVE_IMPORT_AND_SIMULATED_VIEWPORT_VALIDATED",
+      "scope": "For straight source pairs without recorded creation order whose crossings share the same screen location, Int compares the screen distance to the supporting source Lines. Equal source distances favor the true intersection. Both Rhino 5 fixtures passed exact and offset clicks after repeated import.",
+      "tests": ["unordered_line_intersections_use_source_distance_then_true_intersection", "int_after_repeated_import_of_both_rhino5_archives"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#lamynus-int-after-repeated-import-of-the-two-rhino-5-archives"]
+    },
+    "application_default_apparent_intersection_2026_11_21": {
+      "status": "LAMYNUS_APP_DEFAULT_AND_SIMULATED_VIEWPORT_VALIDATED",
+      "scope": "Select Int in a fresh Lamynus app to snap to an apparent crossing by default. The viewport regression checks the marker, both source paths, Project off and on, committed Line geometry and Undo. Explicit Off refuses the apparent crossing while allowing a true 3D crossing.",
+      "tests": ["osnap_ui::default_apparent_int_keeps_distinct_nested_occurrences_through_line_commit", "snap_panel_modes::intersection_keeps_isolated_hit_among_overlaps_and_refuses_projected_crossing", "chrome_actions::apparent_intersection_option_uses_the_osnap_context_menu"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#lamynus-starts-with-apparent-intersections-enabled"]
+    },
+    "standalone_verification_2026_10_22": {
+      "date": "2026-10-22",
+      "status": "AUTOMATED_TARGET_VALIDATED",
+      "manual_gate": "M02-UI",
+      "design": "implementation/design/M02/OM9-L3-02-03-002/api.md",
+      "fixtures": [
+        "implementation/fixtures/M02/OM9-L3-02-03-002/positive.json",
+        "implementation/fixtures/M02/OM9-L3-02-03-002/negative.json"
+      ],
+      "evidence": [
+        "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-03-implementation.json",
+        "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-04-integration.json",
+        "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-05-regression.json",
+        "implementation/evidence/M02/OM9-L3-02-03-002/OM9-L4-02-03-002-06-acceptance.md"
+      ],
+      "acceptance": "Crossing segments return (5,0); parallel segments return no intersection; a point beyond a segment clamps to its endpoint with t=1."
+    },
+    "standalone_verification_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "A loaded SDK Point query returns the exact source and releases queued NURBS extraction from a superseded End query while the worker permit is held.",
+      "tests": ["lamynus-app plugin_native::native_plugin_point_query_cancels_queued_edge_source"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md"]
+    },
+    "isolated_intersection_among_overlaps_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "Line viewport fixtures report overlap-only cases and commit isolated 3D intersections with both source identities. One fixture refuses a screen crossing between sources at different depths. A second verifies that a Line and cubic NURBS overlap at Z=2 cannot suppress a Line/Line crossing at Z=0 at the same screen location.",
+      "tests": [
+        "lamynus-app snap_panel_modes::intersection_keeps_isolated_hit_among_overlaps_and_refuses_projected_crossing",
+        "lamynus-app snap_panel_modes::intersection_keeps_isolated_hit_when_a_line_and_nurbs_may_overlap"
+      ],
+      "evidence": [
+        "docs/validation/2026-11-17-snaps-p07.md",
+        "docs/validation/2026-11-17-snaps-p07.md#isolated-intersection-beside-a-line-and-nurbs-overlap"
+      ]
+    },
+    "intersection_touch_and_visibility_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "Synchronous Intersection resolves a placed collinear endpoint contact. Native viewport and SDK Intersection resolve a line crossing in Wireframe and refuse it behind a mesh in Shaded.",
+      "tests": ["lamynus-scene osnap::collinear_placed_line_touch_is_an_isolated_intersection", "lamynus-app osnap_ui::shaded_mesh_hides_line_intersection_from_native_viewport", "lamynus-app plugin_native::native_plugin_intersection_follows_shaded_visibility"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md"]
+    },
+    "apparent_intersection_shaded_visibility_2026_11_19": {
+      "status": "WINDOWS_VIEWPORT_AND_LOADED_SDK_VALIDATED",
+      "scope": "A Shaded mesh between Z=0 and Z=8 leaves the upper apparent witness usable before Project maps the point to Z=0. A mesh at Z=10 suppresses the viewport marker and leaves the one-shot armed, and the SDK returns a completed miss.",
+      "tests": ["lamynus-app osnap_ui::shaded_mesh_hides_line_intersection_from_native_viewport", "lamynus-app plugin_native::native_plugin_apparent_int_checks_source_visibility_before_project"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-checks-shaded-visibility-before-project"]
+    },
+    "shared_instance_intersection_2026_11_18": {
+      "date": "2026-11-18",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "scope": "Synchronous Intersection reports the placed crossing and two source member paths under one root. A loaded SDK query also preserves both member identities in Wireframe and respects occlusion in Shaded.",
+      "tests": ["lamynus-scene osnap::shared_leaf_occurrences_in_one_block_produce_an_intersection", "lamynus-app plugin_native::native_plugin_intersection_follows_shaded_visibility"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md"]
+    },
+    "installed_apparent_intersection_default_2026_11_18": {
+      "status": "REFERENCE_FACTORY_DEFAULT_TRACED_MANUAL_UI_PENDING",
+      "scope": "The installed Rhino 5 native Osnap menu, profile setting and defaults use the same apparent-intersection field. The factory enables it and the shipped Matrix90 scheme has no override. Viewport acceptance depth, tie, true/apparent ranking, and Project still require Matrix9 runtime evidence.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#installed-rhino-5-defaults-for-apparent-intersection-and-smarttrack"]
+    },
+    "apparent_intersection_perspective_reference_2026_11_18": {
+      "status": "REFERENCE_BINARY_AND_FIXTURE_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The installed host's apparent Intersection check uses the camera-to-source rays on the Perspective near plane. An off-axis fixture distinguishes both original source points after World Top Project and exercises unequal source parameter and screen chord fraction.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-in-perspective"]
+    },
+    "perspective_segment_source_parameter_2026_11_18": {
+      "status": "AUTOMATED_SOURCE_MAPPING_VERIFIED",
+      "scope": "Near resolves both sources of the off-axis Perspective fixture. The remaining source retains its point and fraction after near-plane clipping. Line-based snaps and ordinary edge picking share a camera interpolation.",
+      "tests": ["lamynus-scene osnap::off_axis_perspective_near_recovers_the_two_source_parameters", "lamynus-scene selection_regressions", "lamynus-scene subobject_pick"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#source-parameters-for-projected-segments"]
+    },
+    "opt_in_apparent_intersection_segments_2026_11_18": {
+      "status": "AUTOMATED_SEGMENT_FALLBACK_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The opt-in viewport fallback retains both visible segment sources and resolves the selected world point before Project. Curved apparent sources and Matrix9 multi-pair ordering remain open.",
+      "tests": ["lamynus-scene osnap", "lamynus-app snap_panel_modes::apparent_intersection_keeps_the_selected_perspective_source_before_project", "lamynus-app chrome_actions::apparent_intersection_option_uses_the_osnap_context_menu"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#opt-in-apparent-intersection-for-straight-segments"]
+    },
+    "apparent_intersection_curves_2026_11_18": {
+      "status": "AUTOMATED_CURVE_FALLBACK_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The default-feature worker handles circular arcs and positive-weight rational NURBS in the apparent fallback. The Perspective replay verifies original source parameters, clipping, both source IDs and Project applied after picking a source.",
+      "tests": ["lamynus-scene osnap::apparent_curves_preserve_rational_parameters_and_arc_membership", "lamynus-app snap_panel_modes::apparent_intersection_keeps_the_selected_perspective_source_before_project"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-on-arcs-and-rational-nurbs"]
+    },
+    "apparent_intersection_cylinder_rim_2026_11_19": {
+      "status": "WINDOWS_OCCT_SOURCE_AND_EGUI_REPLAY_VALIDATED",
+      "scope": "The viewport worker resolves an apparent crossing of an OCCT cylinder rim and a Line in Perspective. Wireframe and Shaded retain the two source IDs and the rim point before Project. Four Line commits cover both Project settings and individual Undo.",
+      "tests": ["lamynus-app snap_panel_modes::apparent_intersection_uses_cylinder_rim_before_project"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-on-a-cylinder-rim"]
+    },
+    "single_cubic_nurbs_intersection_2026_11_19": {
+      "status": "WINDOWS_OCCT_SOURCE_AND_EGUI_REPLAY_VALIDATED",
+      "scope": "The viewport resolves a true self-crossing of one cubic NURBS and retains the source in both identity fields. The replay evaluates the issued fraction on the original curve and checks the Line commit with each Project setting and one Undo.",
+      "tests": ["lamynus-app snap_panel_modes::line_intersection_snap_uses_a_single_cubic_nurbs_crossing"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#true-intersection-on-one-cubic-nurbs"]
+    },
+    "trim_hole_intersection_reopen_2026_11_19": {
+      "status": "WINDOWS_EGUI_REOPENED_TRIM_BOUNDARY_VALIDATED",
+      "scope": "A Line intersects only the inner boundary of a reopened, rotated and nonuniformly scaled planar NURBS surface. Wireframe and Shaded retain both source identities and the verified World point before Project. Each display mode checks both Project states and one Undo per Line.",
+      "tests": ["lamynus-app snap_panel_modes::intersection_on_a_trim_hole_uses_the_placed_surface_boundary"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#true-intersection-on-a-reopened-trim-hole-boundary"]
+    },
+    "apparent_int_partly_visible_nurbs_2026_11_19": {
+      "status": "AUTOMATED_OM9_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The Perspective worker splits mixed-depth positive-weight NURBS and restores the original source fraction. The scene test covers a split endpoint, reversed traversal and near-plane rejection. The Windows egui replay verifies two source IDs and Line commits with Project on and off.",
+      "tests": ["lamynus-scene osnap::apparent_intersection_survives_a_nurbs_control_point_behind_the_eye", "lamynus-app snap_panel_modes::apparent_intersection_keeps_the_selected_perspective_source_before_project"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-int-on-a-partly-visible-perspective-curve"]
+    },
+    "polycurve_intersection_parent_parameter_2026_11_19": {
+      "status": "WINDOWS_VIEWPORT_REPLAY_VALIDATED",
+      "scope": "The default worker maps Line and arc constituent witnesses to the connected nested Polycurve's original normalized traversal. The replay covers reversal, one shared source ID, true and apparent crossings, and Project applied to the accepted Line point.",
+      "tests": ["lamynus-app snap_panel_modes::polycurve_int_parameter_resolves_on_the_reversed_source"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#intersection-parameter-on-a-reversed-polycurve"]
+    },
+    "scene_intersection_source_parameters_2026_11_19": {
+      "status": "AUTOMATED_SCENE_VALIDATED",
+      "scope": "Synchronous supported pairs report parameters on the selected original curve. Verified examples cover nested reversed Polycurve, degree-one rational NURBS with clipped active domain, a Line–circle tangency and a Polycurve arc crossing a circle. The fixture checks original point evaluation and both source IDs.",
+      "tests": ["lamynus-scene osnap::scene_intersection_parameter_follows_the_original_curve"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#scene-intersection-source-parameters"]
+    },
+    "nested_apparent_intersection_viewport_2026_11_19": {
+      "status": "WINDOWS_EGUI_OCCURRENCE_AND_COMMIT_VALIDATED",
+      "scope": "Viewport Apparent Int preserves two distinct member paths under the same root and leaf. The rotated and nonuniformly scaled source reevaluates at the reported parameter. Wireframe and Shaded each retain the unprojected witness and commit the correct Line with Project off or on. One Undo restores the block and definitions.",
+      "tests": ["lamynus-app osnap_ui::apparent_int_keeps_distinct_nested_occurrences_through_line_commit"],
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-between-two-placements-of-one-block-member"]
+    },
+    "sdk_apparent_intersection_2026_11_18": {
+      "status": "AUTOMATED_LOADED_SDK_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The optional SDK query kind binds two source member paths. Consuming the issued hit applies Project to the selected source witness and allows one staged Point commit.",
+      "tests": ["lamynus-app plugin_native::native_plugin_apparent_intersection_applies_project_to_the_issued_source", "lamynus-app plugin_native::native_plugin_intersection_follows_shaded_visibility"],
+      "evidence": [
+        "docs/validation/2026-11-17-snaps-p07.md#apparent-intersection-through-the-sdk",
+        "docs/validation/2026-11-17-snaps-p07.md#loaded-sdk-snaps-on-the-windows-host-without-occt"
+      ]
+    },
+    "imported_apparent_int_repeatability_2026_11_19": {
+      "status": "IMPORTED_APPARENT_TIE_VARIATION_REPRODUCED_DECISION_PENDING",
+      "scope": "Five fresh imports of the same version-50 3DM retain exact source geometry but yield two different World heights for an apparent-option Int tie. Authored creation stamps are retained in the Lamynus control. Matrix9 ordering and the proposed import tie rule remain pending.",
+      "evidence": [
+        "docs/validation/2026-11-17-snaps-p07.md#repeatability-of-int-after-3dm-import",
+        "docs/validation/2026-11-17-snaps-p07.md#rhino-5-ordinary-3dm-open-order-in-int"
+      ]
+    },
+    "apparent_intersection_creation_order_2026_11_19": {
+      "status": "AUTOMATED_CREATION_ORDER_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "At equal screen distance, two creation orders of the same three Lines select apparent Z=8 and true Z=2, respectively. A strictly closer true candidate can replace a prior hit. The replay covers Undo/Redo and .om9 reopen. Direct Matrix9 viewport observation remains pending.",
+      "tests": ["lamynus-core document_graph::object_creation_order_follows_insertions_in_a_committed_batch", "lamynus-scene osnap::apparent_segment_pairs_respect_document_insertion_order", "lamynus-app snap_panel_modes::competing_intersections_follow_line_creation_order_and_keep_an_exact_tie"],
+      "evidence": [
+        "docs/validation/2026-11-17-snaps-p07.md#lamynus-creation-order-for-competing-intersections",
+        "docs/validation/2026-11-17-snaps-p07.md#v5-compatibility-for-apparent-int-creation-order"
+      ]
+    },
+    "apparent_int_project_windows_2026_11_19": {
+      "status": "WINDOWS_OM9_POINTER_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The same Looking Down pixel on two Lines shows Apparent Int and commits World (-8,6,8) with Project off and (-8,6,0) with Project on. The native Windows run used the O-Snap context menu and preserved both sources through Undo.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#windows-apparent-int-with-project-on-and-off"]
+    },
+    "apparent_int_project_review_build_2026_11_19": {
+      "status": "CURRENT_WINDOWS_POINTER_VERIFIED_MATRIX9_VIEWPORT_PENDING",
+      "scope": "The current alternate Windows Lamynus build accepted (-8,6,8) and (-8,6,0) at the same Looking Down pointer position, with Project off and on respectively. Both showed the apparent marker and added one Line Undo. Undo restored both source objects.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#windows-snaps-review-build"]
+    },
+    "matrix9_fixture_native_viewport_2026_11_19": {
+      "status": "NATIVE_FIXTURE_OPEN_WORLD_READBACK_PENDING",
+      "scope": "The separate Matrix90 viewport displayed the matching two-Line archive and native CMD reported a successful read. Automated CMD and Int clicks showed no state change. The native preference and both Project coordinate results remain pending.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#matrix9-fixture-opens-in-the-native-viewport"]
+    },
+    "matrix9_native_cmd_replay_2026_11_18": {
+      "status": "MATRIX9_VIEWPORT_CAPTURE_PENDING",
+      "scope": "The Matrix9 replay creates the source geometry at two known heights using native Line input. The elevated window prevented automated input, and the archive workflow produced a Rhino RDK version warning. A Matrix9 observer still needs to capture the point cue and accepted World coordinates with Project off and on.",
+      "evidence": ["docs/validation/2026-11-17-snaps-p07.md#matrix9-replay-using-geometry-drawn-in-cmd"]
+    },
+    "snaps_menu_audit_2026_11_17": {
+      "date": "2026-11-17",
+      "status": "STATIC_AUDIT_GAPS_OPEN_IMPLEMENTATION_NOT_STARTED",
+      "plan": "docs/plans/2026-11-17-snaps-menu-gap-plan.md",
+      "receipt": "docs/validation/2026-11-17-snaps-menu-audit.json",
+      "gap_ids": [
+        "G07",
+        "G08",
+        "G09"
+      ],
+      "current_complete_menu_acceptance": false,
+      "tests_this_audit": "NOT_RUN_USER_DEFERRED_TO_FINAL_P07",
+      "historical_evidence_preserved": true,
+      "human_gate_promoted": false,
+      "qualification": "Historical technical_scope_complete is limited to its recorded fixtures; it is not current whole-menu acceptance"
+    }
+  }
+}

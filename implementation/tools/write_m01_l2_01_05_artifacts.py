@@ -22,7 +22,7 @@ EVIDENCE = ROOT / "implementation/evidence/M01"
 FIXTURES = ROOT / "implementation/fixtures/M01"
 MODULE = "OM9-L2-01-05"
 UTC = "2026-10-17"
-TEST = "cargo test -p om9-core --test brep_kernel"
+TEST = "cargo test -p lamynus-core --test brep_kernel"
 
 ITEMS = [
     {
@@ -31,7 +31,7 @@ ITEMS = [
         "goal": "a kernel object handle is safe: stale handles never resolve, drops are not silent",
         "positive": "HandleStore cấp phát slot + generation; get/remove O(1); slot được tái dùng với generation mới.",
         "negative": "Handle cũ sau khi xoá là stale (không alias object mới); xoá hai lần trả StaleHandle; store không rò slot.",
-        "owner": "crates/om9-core/src/brep_kernel.rs (HandleStore)",
+        "owner": "crates/lamynus-core/src/brep_kernel.rs (HandleStore)",
         "legacy": ["rust/src/geometry_contract.rs", "rust/src/topology_snapshot.rs", "rust/src/ffi.rs"],
         "api": [
             "pub struct KernelHandle { pub slot: u32, pub generation: u32 }",
@@ -51,7 +51,7 @@ ITEMS = [
         "goal": "B-Rep records validate topology and tolerances before a kernel sees them",
         "positive": "Tam giác hợp lệ qua validate; shape kind đọc được; tolerance biên đúng.",
         "negative": "Index thiếu, wire không nối, cạnh trùng, wire hở, face/shell sai, cạnh dài 0, cặp đỉnh gần hơn dung sai, vượt budget đều bị từ chối.",
-        "owner": "crates/om9-core/src/brep_kernel.rs (BrepBody)",
+        "owner": "crates/lamynus-core/src/brep_kernel.rs (BrepBody)",
         "legacy": ["rust/src/solid/geometry.rs", "rust/src/topology_snapshot.rs", "rust/src/shape_validation.rs"],
         "api": [
             "pub struct BrepBody { vertices, edges, wires, faces, shells, kind, tolerance }",
@@ -73,7 +73,7 @@ ITEMS = [
         "goal": "every native failure maps to exactly one document error",
         "positive": "9 KernelError map sang đúng Error và giữ thông điệp người dùng.",
         "negative": "Không có biến thể nào map mơ hồ; Unavailable là Unsupported (capability), NativeFault là Invalid (defect).",
-        "owner": "crates/om9-core/src/brep_kernel.rs (KernelError)",
+        "owner": "crates/lamynus-core/src/brep_kernel.rs (KernelError)",
         "legacy": ["rust/src/phase3_modeling.rs (Reason)", "rust/src/solid_result.rs"],
         "api": [
             "pub enum KernelError { Unavailable, InvalidShape, ClosedSolidRequired, NoSolution, BudgetExceeded, Cancelled, StaleHandle, BelowTolerance, NativeFault }",
@@ -93,7 +93,7 @@ ITEMS = [
         "goal": "one kernel call at a time, one transaction per document, thread affinity honoured",
         "positive": "Policy rảnh nhận call và transaction; policy thread-locked chỉ nhận đúng thread.",
         "negative": "Call chồng -> Busy; transaction chồng -> Busy; sai thread -> Permission.",
-        "owner": "crates/om9-core/src/brep_kernel.rs (KernelPolicy)",
+        "owner": "crates/lamynus-core/src/brep_kernel.rs (KernelPolicy)",
         "legacy": ["rust/src/native_builder_capability.rs", "rust/src/native_solid_capability.rs"],
         "api": [
             "pub struct KernelPolicy { in_flight, open_transaction, thread_locked }",
@@ -151,7 +151,7 @@ def design_api(row: dict) -> str:
 def crosswalk(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.source_crosswalk.v1",
+        "schema": "lamynus.m01.source_crosswalk.v1",
         "task_id": f"OM9-L4-01-05-{n}-01",
         "l3_id": f"OM9-L3-01-05-{n}",
         "l3_title": row["title"],
@@ -169,20 +169,20 @@ def crosswalk(row: dict) -> dict:
             "safe Rust; the native kernel boundary is not ported and is refused by name."
         ),
         "verified_utc": UTC,
-        "om9_owner": row["owner"],
+        "lamynus_owner": row["owner"],
         "runtime_tests": [TEST],
     }
 
 
 def fixtures(row: dict) -> tuple[dict, dict]:
     n = row["n"]
-    base = {"schema": "om9.m01.fixture.v1", "l3": f"OM9-L3-01-05-{n}", "title": row["title"]}
+    base = {"schema": "lamynus.m01.fixture.v1", "l3": f"OM9-L3-01-05-{n}", "title": row["title"]}
     positive = dict(base)
-    positive.update({"case": f"om9-l3-01-05-{n}-positive", "positive_oracle": row["positive"], "runtime_tests": [TEST]})
+    positive.update({"case": f"lamynus-l3-01-05-{n}-positive", "positive_oracle": row["positive"], "runtime_tests": [TEST]})
     negative = dict(base)
     negative.update(
         {
-            "case": f"om9-l3-01-05-{n}-negative",
+            "case": f"lamynus-l3-01-05-{n}-negative",
             "negative_oracle": row["negative"],
             "refusals": row["errors"],
             "runtime_tests": [TEST],
@@ -194,7 +194,7 @@ def fixtures(row: dict) -> tuple[dict, dict]:
 def ui_review(row: dict) -> dict:
     n = row["n"]
     return {
-        "schema": "om9.m01.ui-review.v1",
+        "schema": "lamynus.m01.ui-review.v1",
         "task_id": f"OM9-L4-01-05-{n}-05",
         "l3_id": f"OM9-L3-01-05-{n}",
         "title": row["title"],
@@ -268,9 +268,9 @@ def main() -> int:
         (evidence / f"OM9-L4-01-05-{n}-03.target-test.log").write_text(
             f"# command: {TEST}\n# exit: {code}\n\n{text}\n", encoding="utf-8"
         )
-        code, text = run("cargo test -p om9-core -j 2")
+        code, text = run("cargo test -p lamynus-core -j 2")
         (evidence / f"OM9-L4-01-05-{n}-05.regression.log").write_text(
-            f"# command: cargo test -p om9-core -j 2\n# exit: {code}\n\n{text}\n", encoding="utf-8"
+            f"# command: cargo test -p lamynus-core -j 2\n# exit: {code}\n\n{text}\n", encoding="utf-8"
         )
         print("wrote", n, row["title"])
     return 0

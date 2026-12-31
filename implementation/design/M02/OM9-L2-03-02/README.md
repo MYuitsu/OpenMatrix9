@@ -1,7 +1,7 @@
 # M02 `OM9-L2-03-02` — Febe Viewport Navigation Pan Zoom Orbit
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-03-02` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-03-02` (M02)
 
 ## Audit result
 
@@ -33,16 +33,16 @@ second renderer was introduced.
 
 | Suite | Result | Log |
 |---|---:|---|
-| `om9-scene --test camera_fit` | **4 passed** | `implementation/evidence/M02/2026-10-22-nav-camera-fit.log` |
-| `om9-app --test navigation_commands` | **6 passed** | `implementation/evidence/M02/2026-10-22-nav-commands.log` |
-| `om9-app --test navigation_drag` | **3 passed** | `implementation/evidence/M02/2026-10-22-nav-drag.log` |
-| `om9-app` navigation regressions | **25 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-nav-regressions.log` |
-| `om9-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-nav-scene-full.log` |
-| `om9-core` full | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-nav-core-full.log` |
-| `om9-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-nav-app-lib.log` |
-| `om9-app navigation_maximize` | **2 passed** | `implementation/evidence/M02/2026-10-22-nav-maximize.log` |
-| `om9-app viewport_title_menu` + `chrome_actions` | **17 + 13 passed** | `implementation/evidence/M02/2026-10-22-nav-title-menu.log` |
-| `cargo clippy -p om9-scene --lib --test camera_fit -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-nav-clippy.log` |
+| `lamynus-scene --test camera_fit` | **4 passed** | `implementation/evidence/M02/2026-10-22-nav-camera-fit.log` |
+| `lamynus-app --test navigation_commands` | **6 passed** | `implementation/evidence/M02/2026-10-22-nav-commands.log` |
+| `lamynus-app --test navigation_drag` | **3 passed** | `implementation/evidence/M02/2026-10-22-nav-drag.log` |
+| `lamynus-app` navigation regressions | **25 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-nav-regressions.log` |
+| `lamynus-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-nav-scene-full.log` |
+| `lamynus-core` full | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-nav-core-full.log` |
+| `lamynus-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-nav-app-lib.log` |
+| `lamynus-app navigation_maximize` | **2 passed** | `implementation/evidence/M02/2026-10-22-nav-maximize.log` |
+| `lamynus-app viewport_title_menu` + `chrome_actions` | **17 + 13 passed** | `implementation/evidence/M02/2026-10-22-nav-title-menu.log` |
+| `cargo clippy -p lamynus-scene --lib --test camera_fit -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-nav-clippy.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-nav-public-source-audit.log` |
 
 ## Manual gate and limits

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.fixture.positive.v1",
+  "schema": "lamynus.fixture.positive.v1",
   "l3": "OM9-L3-04-17-003",
   "recorded_at": "2026-10-28",
   "feature": "BuilderBrightCutChannel",
@@ -17,7 +17,7 @@
     {
       "case": "the committed record",
       "input": "Enter",
-      "expect": "om9.cutter kind=bright_cut_channel with the row provenance"
+      "expect": "lamynus.cutter kind=bright_cut_channel with the row provenance"
     }
   ]
 }

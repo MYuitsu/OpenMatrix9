@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
 #include "EditGeometry.h"
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 void initializeEditSpecialTypes();
 bool specialExplodeSource(PyObject*);
 EditShapes specialExplodeComponents(PyObject*,bool allowBlocks);

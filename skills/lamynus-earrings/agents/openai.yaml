@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Bông tai và hoa tai"
+  short_description: "Dựng bông nụ, khoen, bông tòn teng theo đôi"
+  default_prompt: "Dùng $lamynus-earrings để dựng đôi bông tòn teng, kiểm hướng chốt và đếm đá riêng từng chiếc."

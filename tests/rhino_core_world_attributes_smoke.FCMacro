@@ -3,8 +3,8 @@ import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[],'descriptors':{}}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
@@ -20,8 +20,8 @@ def terminal_definition(row):
     return row
 def run():
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('WorldAttributes');doc.UndoMode=1
         curve=Part.BezierCurve();curve.setPoles([App.Vector(1,2,3),App.Vector(4,-1,5),App.Vector(7,8,2)]);curve.setWeight(2,.5)
         outer=doc.addObject('App::Part','Outer');outer.Placement=placement(10,20,30,37)

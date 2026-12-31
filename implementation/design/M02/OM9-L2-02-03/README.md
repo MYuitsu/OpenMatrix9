@@ -1,7 +1,7 @@
 # M02 `OM9-L2-02-03` — Febe Osnaps And Basic Smarttrack
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-02-03` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-02-03` (M02)
 
 ## Audit result
 
@@ -32,17 +32,17 @@ icons). This delivery adds a Rust-owned snap query over the captured `Scene`:
 
 | Suite | Result | Log |
 |---|---:|---|
-| `cargo test -p om9-scene --test osnap` | **11 passed** | `implementation/evidence/M02/2026-10-22-osnap-scene.log` |
-| `cargo test -p om9-app --features occt-brep --test osnap_brep` | **1 passed** | `implementation/evidence/M02/2026-10-22-osnap-brep.log` |
-| `cargo test -p om9-app --test osnap_ui` | **3 passed** | `implementation/evidence/M02/2026-10-22-osnap-ui.log` |
-| `cargo test -p om9-scene -j 2` | **99 passed**, 20 suites | `implementation/evidence/M02/2026-10-22-osnap-scene-full.log` |
-| `cargo test -p om9-core -j 2` | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-osnap-core-full.log` |
-| `om9-app` viewport/selection regressions | **60 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-osnap-regressions.log` |
-| `om9-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-osnap-app-lib.log` |
-| `cargo clippy -p om9-scene --lib --test osnap -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-osnap-clippy.log` |
+| `cargo test -p lamynus-scene --test osnap` | **11 passed** | `implementation/evidence/M02/2026-10-22-osnap-scene.log` |
+| `cargo test -p lamynus-app --features occt-brep --test osnap_brep` | **1 passed** | `implementation/evidence/M02/2026-10-22-osnap-brep.log` |
+| `cargo test -p lamynus-app --test osnap_ui` | **3 passed** | `implementation/evidence/M02/2026-10-22-osnap-ui.log` |
+| `cargo test -p lamynus-scene -j 2` | **99 passed**, 20 suites | `implementation/evidence/M02/2026-10-22-osnap-scene-full.log` |
+| `cargo test -p lamynus-core -j 2` | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-osnap-core-full.log` |
+| `lamynus-app` viewport/selection regressions | **60 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-osnap-regressions.log` |
+| `lamynus-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-osnap-app-lib.log` |
+| `cargo clippy -p lamynus-scene --lib --test osnap -- -D warnings` | exit 0 | `implementation/evidence/M02/2026-10-22-osnap-clippy.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-osnap-public-source-audit.log` |
 
-`cargo clippy -p om9-app --lib --no-deps -D warnings` remains blocked by pre-existing lints in
+`cargo clippy -p lamynus-app --lib --no-deps -D warnings` remains blocked by pre-existing lints in
 `gpu_viewport.rs`, `ui.rs`, `camera_rig.rs` and `navigation.rs`, outside this module.
 
 ## Manual gate and limits

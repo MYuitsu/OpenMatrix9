@@ -36,39 +36,39 @@ unsigned int modeBit(const QString& id){
     if(id.compare("Osnap P",Qt::CaseInsensitive)==0)return 8;
     return 0;
 }
-auto preferences(){return App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Osnap");}
+auto preferences(){return App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/Lamynus/Osnap");}
 void syncAction(){
     for(const auto& entry:{std::pair{"Osnap E",2U},std::pair{"Osnap M",4U},std::pair{"Osnap P",8U}}){
         auto* command=Gui::Application::Instance->commandManager().getCommandByName(entry.first);
-        if(command&&command->getAction())command->getAction()->setBlockedChecked((om9_snap_state()&entry.second)!=0);
+        if(command&&command->getAction())command->getAction()->setBlockedChecked((lamynus_snap_state()&entry.second)!=0);
     }
-    if(auto* button=Gui::getMainWindow()->findChild<QToolButton*>("OM9OsnapMaster")){
-        const QSignalBlocker blocker(button);button->setChecked((om9_snap_state()&1U)!=0);button->setEnabled(enabled);
+    if(auto* button=Gui::getMainWindow()->findChild<QToolButton*>("LamynusOsnapMaster")){
+        const QSignalBlocker blocker(button);button->setChecked((lamynus_snap_state()&1U)!=0);button->setEnabled(enabled);
     }
 }
-void save(){preferences()->SetInt("State",static_cast<long>(om9_snap_state()));syncAction();}
+void save(){preferences()->SetInt("State",static_cast<long>(lamynus_snap_state()));syncAction();}
 }
-namespace OpenMatrix9Gui {
-void CoreSnaps::activate(){enabled=true;if(!om9_snap_load(static_cast<unsigned int>(preferences()->GetInt("State",0))))om9_snap_load(0);syncAction();}
+namespace LamynusGui {
+void CoreSnaps::activate(){enabled=true;if(!lamynus_snap_load(static_cast<unsigned int>(preferences()->GetInt("State",0))))lamynus_snap_load(0);syncAction();}
 void CoreSnaps::deactivate(){enabled=false;clearTransient();syncAction();}
-bool CoreSnaps::handles(std::size_t index){auto* id=om9_command_id(index);return id&&modeBit(QString::fromUtf8(id));}
-bool CoreSnaps::available(){return enabled&&!Gui::Application::Instance->isClosing()&&om9AlterView(App::GetApplication().getActiveDocument());}
-bool CoreSnaps::checked(std::size_t command){return handles(command)&&(om9_snap_state()&modeBit(QString::fromUtf8(om9_command_id(command))))!=0;}
-bool CoreSnaps::execute(std::size_t command){if(!handles(command)||!available())return false;om9_snap_toggle(modeBit(QString::fromUtf8(om9_command_id(command))));save();return true;}
+bool CoreSnaps::handles(std::size_t index){auto* id=lamynus_command_id(index);return id&&modeBit(QString::fromUtf8(id));}
+bool CoreSnaps::available(){return enabled&&!Gui::Application::Instance->isClosing()&&lamynusAlterView(App::GetApplication().getActiveDocument());}
+bool CoreSnaps::checked(std::size_t command){return handles(command)&&(lamynus_snap_state()&modeBit(QString::fromUtf8(lamynus_command_id(command))))!=0;}
+bool CoreSnaps::execute(std::size_t command){if(!handles(command)||!available())return false;lamynus_snap_toggle(modeBit(QString::fromUtf8(lamynus_command_id(command))));save();return true;}
 bool CoreSnaps::submit(const QString& text){
     const auto input=text.trimmed();
     if(input.left(5).compare("Osnap",Qt::CaseInsensitive)!=0||(input.size()>5&&!input[5].isSpace()))return false;
     if(!available()){CurveController::instance().setPrompt("Object snaps are unavailable in the current view");return true;}
-    const auto effect=om9_snap_submit(input.toUtf8().constData());
+    const auto effect=lamynus_snap_submit(input.toUtf8().constData());
     if(effect==1)save();
     else if(effect==2)syncAction();
     else if(effect==3)CurveController::instance().setPrompt("Osnap: End / Mid / Point, On / Off / Toggle, Once / Only <mode>, Suspend / Resume / Clear");
     return effect!=0;
 }
-void CoreSnaps::acceptedPoint(bool accepted){om9_snap_accept_point(accepted);}
-void CoreSnaps::clearTransient(){om9_snap_transient_clear();}
+void CoreSnaps::acceptedPoint(bool accepted){lamynus_snap_accept_point(accepted);}
+void CoreSnaps::clearTransient(){lamynus_snap_transient_clear();}
 bool CoreSnaps::pick(Gui::View3DInventor* view,const QPoint& pixel,Base::Vector3d& output){
-    const auto state=om9_snap_effective_state();
+    const auto state=lamynus_snap_effective_state();
     if(!enabled||!(state&1U)||!(state&14U)||!view)return false;
     try {
         SnapQuery query;query.cursor_px=pixel;query.modes=state&14U;

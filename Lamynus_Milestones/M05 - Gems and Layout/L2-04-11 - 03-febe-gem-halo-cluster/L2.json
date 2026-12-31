@@ -1,0 +1,166 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-11",
+  "milestone": "M05",
+  "title": "03-febe-gem-halo-cluster-baguette-layouts",
+  "planning_state": "SPECIFIED_L4_PLANNED_NOT_IMPLEMENTED",
+  "scope": "Halo/Cluster/Baguette Channel/Between Curves",
+  "source_original_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-11",
+    "milestone_id": "M05",
+    "module_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/11-febe-gem-halo-cluster-baguette-layouts/",
+    "scope": "Halo/Cluster/Baguette Channel/Between Curves",
+    "exclude": "Không duplicate gem placement primitive.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          429,
+          446
+        ],
+        "pdf_pages_1based": [
+          203,
+          220
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-04-10"
+    ],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M05-UI",
+    "l3_count": 7,
+    "l3_catalog_path": "specs/05-ms05-gems-and-layout/03-febe-gem-halo-cluster-baguette-layouts/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-11-001",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-001 - Halo Builder/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-002",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-002 - Cluster Builder/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-003",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-003 - Baguette Channel Layout/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-004",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-004 - Tapered Baguettes Between Two Curves/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-005",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-005 - Gems Between Two Curves/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-006",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-006 - Orient To Gem/l3.json",
+      "target_implementation_milestone": "M05"
+    },
+    {
+      "id": "OM9-L3-04-11-007",
+      "file": "M05 - Gems and Layout/L2-04-11 - 03-febe-gem-halo-cluster/L3-007 - Halo Cluster Edit Parameters/l3.json",
+      "target_implementation_milestone": "M05"
+    }
+  ],
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "planned_l4_count_m05": 21,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-11",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M05",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Audit Rust service và evidence đúng L3; phần có xuất public adapter, phần thiếu triển khai shared service + SDK theo Gems/Settings/Cutters/Advanced Jewelry cùng lượt.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-11-001",
+      "OM9-L3-04-11-002",
+      "OM9-L3-04-11-003",
+      "OM9-L3-04-11-004",
+      "OM9-L3-04-11-005",
+      "OM9-L3-04-11-006",
+      "OM9-L3-04-11-007"
+    ]
+  },
+  "runtime_implementation": {
+    "date": "2026-10-27",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+    "scope": "Halo, Cluster, Baguette Channel, Tapered Baguette between two curves, Gems between two curves, Orient to Gem and the persisted halo/cluster edit feature: typed layout plans in lamynus-core::gem_cluster, six builder commands in lamynus-app plus the live viewport preview and one-transaction Apply/Undo.",
+    "owner": {
+      "crates": [
+        "lamynus-core",
+        "lamynus-app"
+      ],
+      "tests": [
+        "crates/lamynus-core/tests/gem_cluster.rs",
+        "crates/lamynus-app/tests/gem_cluster_panel.rs"
+      ]
+    },
+    "evidence": [
+      "implementation/evidence/M05/OM9-L2-04-11/observed.json",
+      "implementation/evidence/M05/OM9-L2-04-11/README.md",
+      "implementation/evidence/M05/OM9-L2-04-11/core-gem-cluster.log",
+      "implementation/evidence/M05/OM9-L2-04-11/app-gem-cluster-panel.log",
+      "implementation/evidence/M05/OM9-L2-04-11/workspace-check.log",
+      "implementation/evidence/M05/OM9-L2-04-11/clippy-gem-cluster.log"
+    ],
+    "notes": "Halo/cluster/channel plans are typed and reuse lamynus_core::gem_placement curve measurement (không duplicate placement primitive). Channel/prong metal geometry thuộc M06/M07; owner này ghi đủ tham số channel/prong để metal builder dùng lại feature. Halo style presets (Load) chưa có catalogue nên chỉ có default + Reset. Gate M05-UI của 7 L3 còn mở, không có chữ ký reviewer.",
+    "l3_coverage": {
+      "OM9-L3-04-11-001": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-002": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-003": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-004": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-005": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-006": "automated_verified_manual_gate_open",
+      "OM9-L3-04-11-007": "automated_verified_manual_gate_open"
+    },
+    "l4": {
+      "planned": 21,
+      "artifacts": 21,
+      "receipts": [
+        "OM9-L4-11-001-03",
+        "OM9-L4-11-002-03",
+        "OM9-L4-11-003-03",
+        "OM9-L4-11-004-03",
+        "OM9-L4-11-005-03",
+        "OM9-L4-11-006-03",
+        "OM9-L4-11-007-03"
+      ]
+    }
+  }
+}

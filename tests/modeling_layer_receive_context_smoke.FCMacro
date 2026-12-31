@@ -3,7 +3,7 @@ import json,os,tempfile,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]};docs=[]
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]};docs=[]
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -14,11 +14,11 @@ def rejected(work):
 def run():
     old=None
     try:
-        import OpenMatrix9Gui as native,ThreeDm
-        Gui.activateWorkbench('OpenMatrix9Workbench');fixtures=Path(os.environ.get('OM9_LAYER_FIXTURES',str(Path(native.__file__).parents[2]/'layer-abi/archive-fixtures')))
+        import LamynusGui as native,ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench');fixtures=Path(os.environ.get('LAMYNUS_LAYER_FIXTURES',str(Path(native.__file__).parents[2]/'layer-abi/archive-fixtures')))
         doc=App.newDocument('ReceiveContext');docs.append(doc.Name);doc.UndoMode=1
         keep=doc.addObject('Part::Feature','Keep');keep.Shape=Part.makeBox(2,3,4);doc.recompute()
-        native.layerDocumentCommand(doc.Name,json.dumps(dict(operation='set_current',layer_id='om9-preset-7')))
+        native.layerDocumentCommand(doc.Name,json.dumps(dict(operation='set_current',layer_id='lamynus-preset-7')))
         stable=json.loads(native.layerDocumentSnapshot(doc.Name));undo=doc.UndoCount;count=len(doc.Objects);shape=keep.Shape.hashCode()
         foreign=App.newDocument('ForeignReceiveDraft');docs.append(foreign.Name);foreign.UndoMode=1
         other=foreign.addObject('Part::Feature','Other');other.Shape=Part.makeBox(1,2,3);foreign.recompute()

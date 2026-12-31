@@ -15,7 +15,7 @@ def bind(manifest,report,macro,exe,pid,exit_code):
     if r.get('macro_sha256') and r['macro_sha256']!=sha(macro):raise RuntimeError('Executed macro changed before evidence binding')
     if not pid:pid=r.get('pid')
     if r.get('module'):
-        if Path(r['module']).resolve()!= (runtime/'bin/OpenMatrix9Gui.pyd').resolve():raise RuntimeError('Unexpected loaded native module')
+        if Path(r['module']).resolve()!= (runtime/'bin/LamynusGui.pyd').resolve():raise RuntimeError('Unexpected loaded native module')
         if r.get('module_sha256') and r['module_sha256']!=sha(r['module']):raise RuntimeError('Loaded module hash mismatch')
         r['module_sha256']=sha(r['module'])
     fixture_hashes={p.relative_to(report.parent).as_posix():sha(p) for p in report.parent.rglob('*') if p.is_file() and p.suffix.lower() in ('.3dm','.fcstd')}

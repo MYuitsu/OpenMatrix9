@@ -14,7 +14,7 @@ The reviewed change also validates supported original Explode curves, BReps and
 surfaces before `Duplicate()`, validates cages before CV extraction, and bounds
 the cage control-point product, knot storage, strides, capacities, coordinates
 and weights. The native fixture result is 73/73 with zero failures; six related
-archive/block CTests and the existing positive `OM9ThreeDmExplodeTest` pass.
+archive/block CTests and the existing positive `LamynusThreeDmExplodeTest` pass.
 
 This approval covers only post-decode preflight. It does not cover allocations
 inside `ONX_Model::Read()`, process-wide allocation or worker budgets, other

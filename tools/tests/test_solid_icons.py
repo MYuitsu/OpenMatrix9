@@ -27,7 +27,7 @@ class SolidIconExportTests(unittest.TestCase):
             ini=configparser.ConfigParser(interpolation=None)
             ini.read(output/'menu/icons.ini',encoding='utf-8')
             for key in ('SolidUnion','SolidTube','SolidBooleanSplit','SolidCreateSolid'):
-                self.assertEqual(ini[key]['source'],'OpenMatrix9-authored-svg')
+                self.assertEqual(ini[key]['source'],'Lamynus-authored-svg')
                 self.assertTrue(ini[key]['image'].endswith('.svg'))
                 self.assertIn(key,report['authored_symbols'])
                 self.assertNotIn(key,report['shifted_icons'])

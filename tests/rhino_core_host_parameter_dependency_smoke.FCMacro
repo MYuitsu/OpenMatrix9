@@ -3,8 +3,8 @@ import json,math,os,sys,traceback,hashlib
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[],'observations':[],'rejections':[]};serial=0
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[],'observations':[],'rejections':[]};serial=0
 def check(name,value):
     result['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -21,7 +21,7 @@ def inventory(doc):
     return {'objects':sorted((o.Name,o.TypeId) for o in doc.Objects),'shapes':shapes,'undo':doc.UndoCount,'redo':doc.RedoCount}
 def make_doc(name):
     d=App.newDocument('HostParameter'+name);d.UndoMode=1;OM.setUnitContext(d.Name,1,1,0.001,0.01,0.01)
-    s=d.addObject('OpenMatrix9Gui::HistorySettings','HistorySettings');s.BrokenHistoryWarning=False
+    s=d.addObject('LamynusGui::HistorySettings','HistorySettings');s.BrokenHistoryWarning=False
     return d,s
 def circle(d,r=10,name='Circle'):
     o=d.addObject('Part::Feature',name);o.Shape=Part.makeCircle(r);d.recompute();return o
@@ -56,9 +56,9 @@ class FailingSource:
     def execute(self,o):
         if o.Fail:raise RuntimeError('authored source error retaining nonnull Shape')
 def cold():
-    path=Path(os.environ['OM9_HOST_PARAMETER_RESTORE_FILE']);base=json.loads((path.parent/'host-parameter-persistence.json').read_text(encoding='utf-8'))
+    path=Path(os.environ['LAMYNUS_HOST_PARAMETER_RESTORE_FILE']);base=json.loads((path.parent/'host-parameter-persistence.json').read_text(encoding='utf-8'))
     d=App.openDocument(str(path));d.UndoMode=1;s=d.getObject('Circle');p=d.getObject('CurveParameterPoint');old=json.loads(p.QueryReport);result['cold_before_recompute']=old
-    check('cold native source link/query recipe survive',p.TypeId=='OpenMatrix9Gui::CurveParameterPoint' and p.Source==(s,['Edge1']) and p.SourceParameter==base['parameter'] and p.LengthTolerance==1e-7 and p.ParameterTolerance==1e-10)
+    check('cold native source link/query recipe survive',p.TypeId=='LamynusGui::CurveParameterPoint' and p.Source==(s,['Edge1']) and p.SourceParameter==base['parameter'] and p.LengthTolerance==1e-7 and p.ParameterTolerance==1e-10)
     check('cold query/basis/durable source identity survive',old['queries']==base['report']['queries'] and old['target_basis']==base['report']['target_basis'] and old['source_identity']==base['report']['source_identity'])
     check('cold report dirty until runtime refreshed',p.HistoryDirty)
     restored={key:brep(shape,'cold-restored-'+key) for key,shape in [('source',s.Shape),('point',p.Shape),('converted',p.ConvertedShape)]};result['cold_restored_breps']=restored
@@ -149,13 +149,13 @@ def main():
 def run():
     global OM
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM;result['native_module']=OM.__file__
-        if os.environ.get('OM9_HOST_PARAMETER_RESTORE_FILE'):cold()
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM;result['native_module']=OM.__file__
+        if os.environ.get('LAMYNUS_HOST_PARAMETER_RESTORE_FILE'):cold()
         else:main()
         result['ok']=True
     except Exception:result['ok']=False;result['error']=traceback.format_exc()
     finally:
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         for name in list(App.listDocuments()):App.closeDocument(name)
-        if os.environ.get('OM9_SMOKE_KEEP_OPEN')!='1':QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
+        if os.environ.get('LAMYNUS_SMOKE_KEEP_OPEN')!='1':QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
 QtCore.QTimer.singleShot(1800,run)

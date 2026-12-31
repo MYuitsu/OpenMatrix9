@@ -1,7 +1,7 @@
 """Test the native-ready gate in the actual generator, without native Rhino edits."""
 from pathlib import Path
 import types,unittest
-source=Path('H:/FreeCAD-src/build/om9-layer-edits/tests/rhino5_verify_matrix_om9_handoff.py').read_text()
+source=Path('H:/FreeCAD-src/build/lamynus-layer-edits/tests/rhino5_verify_matrix_lamynus_handoff.py').read_text()
 class NativeSettlement(unittest.TestCase):
     def prepare(self,ready):
         self.now=0.0

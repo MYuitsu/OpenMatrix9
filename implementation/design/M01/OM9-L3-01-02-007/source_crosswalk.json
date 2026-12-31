@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-02-007-01",
   "l3_id": "OM9-L3-01-02-007",
   "l3_title": "Undo Redo Journal",
@@ -15,7 +15,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -24,8 +24,8 @@
         "gui.rs:118 comment: only the nodes that depend on a datum are marked dirty"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "the document is not the interface. OM9 keeps the idea that the document is the source of truth and adds the journal proper.",
-      "om9_owner": "standalone/crates/om9-core/src/transaction.rs + standalone/crates/om9-app/src/session.rs"
+      "what_is_missing": "the document is not the interface. Lamynus keeps the idea that the document is the source of truth and adds the journal proper.",
+      "lamynus_owner": "standalone/crates/lamynus-core/src/transaction.rs + standalone/crates/lamynus-app/src/session.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -35,7 +35,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No journal.",
-      "om9_owner": "standalone/crates/om9-core/src/transaction.rs + standalone/crates/om9-app/src/session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/transaction.rs + standalone/crates/lamynus-app/src/session.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -45,7 +45,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No journal.",
-      "om9_owner": "standalone/crates/om9-core/src/transaction.rs + standalone/crates/om9-app/src/session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/transaction.rs + standalone/crates/lamynus-app/src/session.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -55,7 +55,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "standalone/crates/om9-core/src/transaction.rs + standalone/crates/om9-app/src/session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-core/src/transaction.rs + standalone/crates/lamynus-app/src/session.rs"
     }
   ],
   "implemented_api_before_this_task": [
@@ -70,6 +70,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-02-007/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-02-007/negative.json",
-    "standalone/crates/om9-app/tests/command_transactions.rs"
+    "standalone/crates/lamynus-app/tests/command_transactions.rs"
   ]
 }

@@ -18,11 +18,11 @@ import argparse
 import json
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-M01 = (ROOT / "OM9_Milestones" /
+ROOT = Path(__file__).resolve().parents[1]
+M01 = (ROOT / "Lamynus_Milestones" /
        "M01 - CAD Shell, Viewport")
-M07 = ROOT / "OM9_Milestones" / "M07 - Cutters"
-PATCH = ROOT / "build" / "m07-incoming" / "OpenMatrix9" / "specs"
+M07 = ROOT / "Lamynus_Milestones" / "M07 - Cutters"
+PATCH = ROOT / "build" / "m07-incoming" / "Lamynus" / "specs"
 L2_SRC = (PATCH / "01-ms01-workbench-shell" /
           "05-be-native-project-codec-stl-export")
 L2_ID = "OM9-L2-01-12"
@@ -92,7 +92,7 @@ def main():
     }
 
     report = {
-        "schema": "om9.m07.module_add.v1",
+        "schema": "lamynus.m07.module_add.v1",
         "l2": L2_ID, "l3": L3_ID,
         "l2_dir": L2_DIRNAME, "l3_dir": L3_DIRNAME,
         "source_module_json": str(L2_SRC.relative_to(ROOT).as_posix()),

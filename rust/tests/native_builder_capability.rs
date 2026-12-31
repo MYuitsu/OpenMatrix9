@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::geometry_contract::*;
-use openmatrix9_rust::native_builder_capability::{Request,Stage};
+use lamynus_rust::geometry_contract::*;
+use lamynus_rust::native_builder_capability::{Request,Stage};
 fn request()->Request {
     Request{stage:Stage::Capture,feature_id:"OM9-SETTING-001".into(),
-        recipe:r#"{"schema":1,"evaluator":"om9.affine-template","version":1,"settings":{},"scale":[1,2,3],"offset":[4,5,6]}"#.into(),
+        recipe:r#"{"schema":1,"evaluator":"lamynus.affine-template","version":1,"settings":{},"scale":[1,2,3],"offset":[4,5,6]}"#.into(),
         scale_to_gem:true,record_count:1,template_count:1,target_count:1,dimensions:None}
 }
 fn capability(input:RepresentationKind,request:Request)->Result<OperationCapability,CapabilityError>{

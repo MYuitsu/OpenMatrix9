@@ -6,8 +6,8 @@
   "oracle": "Ortho/Planar/Project toggle thay mode core và ký hiệu bật đúng",
   "expected": "The documented snap/Ortho/Planar/Project/SmartTrack state and marker.",
   "evidence": [
-    "om9-app sidebar_palettes toggle: 1 passed",
-    "om9-app snap_panel_modes: 4 passed"
+    "lamynus-app sidebar_palettes toggle: 1 passed",
+    "lamynus-app snap_panel_modes: 4 passed"
   ],
   "status": "PASS"
 }

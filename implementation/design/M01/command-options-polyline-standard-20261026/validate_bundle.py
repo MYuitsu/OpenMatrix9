@@ -22,7 +22,7 @@ def validate(project_root: Path, folder: Path) -> dict:
 
     inventory = json.loads((folder / "source-inventory.json").read_text(encoding="utf-8"))
     groups = inventory["groups"]
-    adapter = (project_root / "crates/om9-app/src/session/command_options.rs").read_text(encoding="utf-8")
+    adapter = (project_root / "crates/lamynus-app/src/session/command_options.rs").read_text(encoding="utf-8")
     providers = re.findall(r'\(\s*"(\w+)",\s*Controller::(\w+_option_tokens),?\s*\)', adapter)
     if len(providers) != inventory["registered_provider_count"]:
         errors.append("registered provider count changed; refresh and review inventory")
@@ -31,7 +31,7 @@ def validate(project_root: Path, folder: Path) -> dict:
     if len(groups) != inventory["existing_option_group_count"] or len({g["owner"] for g in groups}) != len(groups):
         errors.append("group count/uniqueness mismatch")
 
-    session = (project_root / "crates/om9-app/src/session.rs").read_text(encoding="utf-8")
+    session = (project_root / "crates/lamynus-app/src/session.rs").read_text(encoding="utf-8")
     fields = re.search(r"pub struct Controller \{(.*?)\n\}", session, re.S).group(1)
     pending = set(re.findall(r"(\w+_pending): Option<[^\n]+>", fields))
     covered = {g["pending_field"] for g in groups} - {"session"}

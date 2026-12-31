@@ -4,10 +4,10 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* message){if(!value)throw ExchangeError(message);}
 static QByteArray bytes(const std::filesystem::path& path){QFile file(QString::fromStdWString(path.wstring()));require(file.open(QIODevice::ReadOnly),"Read surface-curve proof");return file.readAll();}
-int main(){try{ON::Begin();QDir root(QStringLiteral(OM9_COS_V5_FIXTURES)),out(QStringLiteral(OM9_COS_V5_EVIDENCE));require(QDir().mkpath(out.path()),"Surface-curve evidence folder");QJsonArray cases;int checks=0;
+int main(){try{ON::Begin();QDir root(QStringLiteral(LAMYNUS_COS_V5_FIXTURES)),out(QStringLiteral(LAMYNUS_COS_V5_EVIDENCE));require(QDir().mkpath(out.path()),"Surface-curve evidence folder");QJsonArray cases;int checks=0;
     for(int kind=0;kind<4;++kind){auto source=std::filesystem::path(root.filePath(QString("coherent-reference-%1.3dm").arg(kind)).toStdWString());auto immutable=bytes(source);auto input=inspectArchive(source);QJsonObject record;for(auto value:input.document["records"].toArray())if(value.toObject()["class_name"]=="ON_CurveOnSurface")record=value.toObject();require(!record.isEmpty(),"Exact original native CurveOnSurface source");
         QJsonObject archive{{"namespace","11223344-1122-3344-5566-112233445566"},{"snapshot",QString::fromStdWString(source.wstring())},{"archive_sha256",input.document["archive_sha256"]},{"scale_mm",1}};
         for(bool moved:{false,true}){ON_Xform transform=ON_Xform::TranslationTransformation(ON_3dVector(5,6,7));QJsonArray matrix;for(int i=0;i<16;++i)matrix.append(transform[i/4][i%4]);
@@ -22,7 +22,7 @@ int main(){try{ON::Begin();QDir root(QStringLiteral(OM9_COS_V5_FIXTURES)),out(QS
         }
         if(kind>0){auto target=std::filesystem::path(out.filePath(QString("direct-%1.3dm").arg(kind)).toStdWString());QFile sentinel(QString::fromStdWString(target.wstring()));require(sentinel.open(QIODevice::WriteOnly),"Direct writer sentinel");sentinel.write("keep destination");sentinel.close();bool rejected=false;try{writeModelRhino5(*input.nativeModel,target);}catch(const ExchangeError& e){rejected=std::string(e.what()).find("m_c3")!=std::string::npos;}require(rejected&&bytes(target)=="keep destination","Direct File/CMD native writer also checks target compatibility before opening destination");++checks;}
     }
-    QDir matrixRoot(QStringLiteral(OM9_COS_V5_MATRIX));auto proof=QJsonDocument::fromJson(bytes(std::filesystem::path(matrixRoot.filePath("oracle.json").toStdWString()))).object();
+    QDir matrixRoot(QStringLiteral(LAMYNUS_COS_V5_MATRIX));auto proof=QJsonDocument::fromJson(bytes(std::filesystem::path(matrixRoot.filePath("oracle.json").toStdWString()))).object();
     require(proof["cases"].toArray().size()==30,"Thirty actual Rhino5 UV/surface profile fixtures");
     for(auto value:proof["cases"].toArray()){auto row=value.toObject();auto source=std::filesystem::path(matrixRoot.filePath(row["fixture"].toString()).toStdWString());auto immutable=bytes(source);auto input=inspectArchive(source);require(input.document["archive_sha256"]==row["source_sha256"],"Matrix source bound to actual Rhino5 oracle");auto record=input.document["records"].toArray()[0].toObject();
         for(bool moved:{false,true}){auto transform=ON_Xform::TranslationTransformation(ON_3dVector(5,6,7));QJsonArray matrix;for(int i=0;i<16;++i)matrix.append(transform[i/4][i%4]);
@@ -39,7 +39,7 @@ int main(){try{ON::Begin();QDir root(QStringLiteral(OM9_COS_V5_FIXTURES)),out(QS
             require(bytes(source)==immutable,"Frozen matrix source remains immutable");++checks;
         }
     }
-    QDir nestedRoot(QStringLiteral(OM9_COS_V5_NESTED));auto oraclePath=std::filesystem::path(nestedRoot.filePath("oracle.json").toStdWString());
+    QDir nestedRoot(QStringLiteral(LAMYNUS_COS_V5_NESTED));auto oraclePath=std::filesystem::path(nestedRoot.filePath("oracle.json").toStdWString());
     auto nestedProof=QJsonDocument::fromJson(bytes(oraclePath)).object();auto actualProof=QJsonDocument::fromJson(bytes(std::filesystem::path(nestedRoot.filePath("rhino5-exchange-profile-results.json").toStdWString()))).object();
     require(actualProof["ok"].toBool()&&actualProof["active_document_untouched"].toBool()&&nestedProof["cases"].toArray().size()==6,"Actual Rhino5 nested read/write evidence prerequisite");
     QJsonArray nestedWriterCases;
@@ -82,8 +82,8 @@ int main(){try{ON::Begin();QDir root(QStringLiteral(OM9_COS_V5_FIXTURES)),out(QS
             require(refused&&bytes(protectedTarget)=="keep destination","Direct native writer refuses unverified nested property atomically");++checks;
         }
     }
-    QFile nestedWriterOracle(out.filePath("nested-writer-oracle.json"));require(nestedWriterOracle.open(QIODevice::WriteOnly),"Nested OM9 writer independent physical oracle");nestedWriterOracle.write(QJsonDocument(QJsonObject{{"ok",true},{"cases",nestedWriterCases}}).toJson());
-    QDir expandedRoot(QStringLiteral(OM9_COS_V5_EXPANDED));auto expandedProof=QJsonDocument::fromJson(bytes(std::filesystem::path(expandedRoot.filePath("oracle.json").toStdWString()))).object();auto expandedActual=QJsonDocument::fromJson(bytes(std::filesystem::path(expandedRoot.filePath("rhino5-exchange-profile-results.json").toStdWString()))).object();
+    QFile nestedWriterOracle(out.filePath("nested-writer-oracle.json"));require(nestedWriterOracle.open(QIODevice::WriteOnly),"Nested Lamynus writer independent physical oracle");nestedWriterOracle.write(QJsonDocument(QJsonObject{{"ok",true},{"cases",nestedWriterCases}}).toJson());
+    QDir expandedRoot(QStringLiteral(LAMYNUS_COS_V5_EXPANDED));auto expandedProof=QJsonDocument::fromJson(bytes(std::filesystem::path(expandedRoot.filePath("oracle.json").toStdWString()))).object();auto expandedActual=QJsonDocument::fromJson(bytes(std::filesystem::path(expandedRoot.filePath("rhino5-exchange-profile-results.json").toStdWString()))).object();
     require(expandedActual["ok"].toBool()&&expandedActual["active_document_untouched"].toBool()&&expandedActual["cases"].toArray().size()==90&&expandedProof["cases"].toArray().size()==90,"Actual90 expanded target evidence prerequisite");QJsonArray expandedWriterCases;
     for(auto value:expandedProof["cases"].toArray()){
         auto row=value.toObject();auto source=std::filesystem::path(expandedRoot.filePath(row["fixture"].toString()).toStdWString());auto immutable=bytes(source);auto input=inspectArchive(source);auto record=input.document["records"].toArray()[0].toObject();require(input.document["archive_sha256"]==row["source_sha256"],"Expanded source binds independent oracle");

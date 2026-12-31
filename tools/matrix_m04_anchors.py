@@ -38,7 +38,7 @@ M04_ANCHORS = {
     'OM9-L3-01-04-008': dict(
         rcore=['RCORE-09', 'RCORE-06'],
         mx={'mx-manual-history': 'delete/clear history entry behaviour', 'mx-manual-matrix-clear-history': 'Matrix Clear Object History command', 'mx-sheet-m8book1-p48-53-031-history': 'authored sheet in this L3: m8book1__p48-53__031-history'},
-        focus='Chính sách khi parent bị xoá/đổi input topology; đối chiếu Clear Object History nhưng policy OM9 ghi riêng.'),
+        focus='Chính sách khi parent bị xoá/đổi input topology; đối chiếu Clear Object History nhưng policy Lamynus ghi riêng.'),
     'OM9-L3-01-04-009': dict(
         rcore=['RCORE-09', 'RCORE-01', 'RCORE-08'],
         mx={'mx-manual-history': 'reference regression cases', 'mx-manual-join-history': 'history-enabled edit case', 'mx-sheet-m8book1-p48-53-031-history': 'authored sheet in this L3: m8book1__p48-53__031-history'},

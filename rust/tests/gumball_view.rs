@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::gumball::Frame;
-use openmatrix9_rust::gumball_view::{layout, ViewProjection, ViewSettings};
+use lamynus_rust::gumball::Frame;
+use lamynus_rust::gumball_view::{layout, ViewProjection, ViewSettings};
 
 fn projection(right: [f64;3], up: [f64;3], forward: [f64;3]) -> ViewProjection {
     ViewProjection { right, up, forward, world_per_pixel: 0.1 }
@@ -59,7 +59,7 @@ fn invalid_observations_and_settings_are_rejected() {
 
 #[test]
 fn mesh_component_directions_require_one_oriented_plane() {
-    use openmatrix9_rust::gumball_view::mesh_directions;
+    use lamynus_rust::gumball_view::mesh_directions;
     let triangles=[[0.,0.,0.],[0.,2.,0.],[0.,2.,3.],[0.,0.,0.],[0.,2.,3.],[0.,0.,3.]];
     let (x,n)=mesh_directions(&triangles).unwrap();
     assert_eq!(x,[0.,1.,0.]);assert_eq!(n,[1.,0.,0.]);

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-03-14-002-01",
   "l3_id": "OM9-L3-03-14-002",
   "l3_title": "Current Layer And Assignment UI",
@@ -11,7 +11,7 @@
   "positive_oracle": "Select current layer Metals, assign object A, panel and model both reflect same LayerId",
   "negative_oracle": "Assign onto locked/unavailable layer must refuse explicitly",
   "behaviour_reference": {
-    "source": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
+    "source": "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
     "quote": "It also organizes things by turning off or hiding those parts you don't need to see right at the moment; selecting things you need to use all at once, and \"locking\" layers you don't wish to change with a certain operation.",
     "decision": "The manual says locking protects a layer from certain operations. Moving objects onto a locked layer is such an operation, so it is refused, explicitly and without a transaction."
   },
@@ -29,8 +29,8 @@
         "gui.rs:354 comment: THE ONE DOORWAY OF THE FEATURE TREE"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "One doorway for a user action: the idea OM9 keeps. QymCAD has no layer and therefore no lock rule for it.",
-      "om9_owner": "crates/om9-app/src/session/layers.rs"
+      "what_is_missing": "One doorway for a user action: the idea Lamynus keeps. QymCAD has no layer and therefore no lock rule for it.",
+      "lamynus_owner": "crates/lamynus-app/src/session/layers.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -40,7 +40,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layers.",
-      "om9_owner": "crates/om9-app/src/ui/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -50,7 +50,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layer state.",
-      "om9_owner": "crates/om9-app/src/session/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/session/layers.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -60,7 +60,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "crates/om9-core/Cargo.toml"
+      "lamynus_owner": "crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -77,6 +77,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-03-14-002/positive.json",
     "implementation/fixtures/M01/OM9-L3-03-14-002/negative.json",
-    "crates/om9-app/tests/layer_current_and_assign.rs"
+    "crates/lamynus-app/tests/layer_current_and_assign.rs"
   ]
 }

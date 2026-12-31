@@ -8,9 +8,9 @@
 #include <App/PropertyUnits.h>
 #include <Mod/Part/App/PartFeature.h>
 #include <fastsignals/signal.h>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CircleHistory final:public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::CircleHistory);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::CircleHistory);
 public:
     CircleHistory();
     ~CircleHistory() override;

@@ -1,0 +1,184 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-03",
+  "milestone": "M04",
+  "title": "06-febe-jewelry-ring-builder-family",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "scope": "Eternity/Signet/Raised/Award ring builders theo NURBS",
+  "source_original_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-03",
+    "milestone_id": "M04",
+    "module_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/03-febe-jewelry-ring-builder-family/",
+    "scope": "Eternity/Signet/Raised/Award ring builders theo NURBS",
+    "exclude": "T-Spline Signet builder được hoãn sang 09 organic.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          340,
+          357
+        ],
+        "pdf_pages_1based": [
+          114,
+          131
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-04-02",
+      "OM9-L2-03-11",
+      "OM9-L2-01-04"
+    ],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M04-UI",
+    "l3_count": 7,
+    "l3_catalog_path": "specs/04-ms04-builder-history-ring/06-febe-jewelry-ring-builder-family/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-03-001",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-001 - Eternity Band Builder/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-002",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-002 - Signet Ring Builder/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-003",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-003 - Raised Band Builder/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-004",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-004 - Award Ring Builder/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-005",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-005 - Ring Builder Style Presets/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-006",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-006 - Ring Builder History Updates/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-03-007",
+      "file": "M04 - Builder and History/L2-04-03 - 06-febe-jewelry-ring-builder-family/L3-007 - Ring Builder Final B-Rep Validation/l3.json",
+      "target_implementation_milestone": "M04"
+    }
+  ],
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "planned_l4_count_m04": 48,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-03",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M04",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Ring-family typed builders theo từng L3; không dùng private UI algorithm để tạo geometry.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-03-001",
+      "OM9-L3-04-03-002",
+      "OM9-L3-04-03-003",
+      "OM9-L3-04-03-004",
+      "OM9-L3-04-03-005",
+      "OM9-L3-04-03-006",
+      "OM9-L3-04-03-007"
+    ]
+  },
+  "runtime_implementation": {
+    "date": "2026-10-27",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
+    "scope": "Eternity/Signet/Raised/Award ring builders: portable sections previewed as mesh, committed as an OCCT B-Rep sewn from the same sections, stone frames, viewport handles, preset roundtrip, associative resize and the shared closed/volume gate",
+    "owner": {
+      "crates": [
+        "lamynus-core",
+        "lamynus-app",
+        "lamynus-kernel"
+      ],
+      "tests": [
+        "crates/lamynus-core/src/ring_builder.rs (unit)",
+        "crates/lamynus-core/tests/ring_family.rs",
+        "crates/lamynus-app/tests/ring_family_panel.rs",
+        "crates/lamynus-kernel/tests/ring_family_brep.rs"
+      ]
+    },
+    "evidence": [
+      "implementation/evidence/M04/OM9-L2-04-03/observed.json",
+      "implementation/evidence/M04/OM9-L2-04-03/README.md",
+      "implementation/evidence/M04/OM9-L2-04-03/core-ring-family.log",
+      "implementation/evidence/M04/OM9-L2-04-03/app-ring-family.log",
+      "implementation/evidence/M04/OM9-L2-04-03/kernel-ring-brep.log",
+      "implementation/evidence/M04/OM9-L2-04-03/workspace-check.log"
+    ],
+    "notes": "Ring body là một surface of revolution; preview là mesh portable, body commit là B-Rep OCCT sew từ đúng các section qua RingFamilyBrepProducer, cả hai qua cổng chung inspect_measures/inspect_geometry nên không có body hở. Viewport handle sửa cùng field với panel (adjust_field). Gem solids ngoài scope (frames only). Builtin style vocabulary vẫn là width/height; ring-preset vocabulary cần approval.",
+    "l3_coverage": {
+      "OM9-L3-04-03-001": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-002": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-003": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-004": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-005": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-006": "automated_verified_manual_gate_open",
+      "OM9-L3-04-03-007": "automated_verified_manual_gate_open"
+    },
+    "l4": {
+      "planned": 47,
+      "artifacts": 47,
+      "receipts": 34
+    },
+    "tests": [
+      "core-ring-unit.log: exit 0",
+      "core-ring-family.log: exit 0",
+      "core-builder-regression.log: exit 0",
+      "app-ring-family.log: exit 0",
+      "kernel-ring-brep.log: exit 0",
+      "app-builder-regression.log: exit 0",
+      "clippy-core-lib.log: exit 0",
+      "kernel-clippy.log: exit 0",
+      "workspace-check.log: exit 0"
+    ],
+    "human_approval": null,
+    "manual_gate": "M04-UI",
+    "remaining": [
+      "The B-Rep is a closed solid of planar triangles sewn from the sampled sections (chord error about 5 um at 96 segments), not a NURBS surface; a later surface rebuild must pass the same inspect_geometry gate.",
+      "Gem solids are out of scope: the Eternity builder publishes placement frames only (M05 gem integration).",
+      "The builtin style vocabulary still speaks rail-profile width/height; a ring-preset vocabulary (stone count, top pad) is a business-rule change that needs approval.",
+      "Handles cover diameter, width, wall and one kind-specific grip (stone, ridge or shoulder); stone count and shoulder taper have no grip because they are not a single silhouette distance.",
+      "clippy runs with `-A clippy::type_complexity` because one concurrent session's in-flight file (crates/lamynus-core/src/curve_ops.rs:600) trips that lint; no ring-family file needs the allow.",
+      "macOS runtime is unverified; the evidence is Windows x64 only."
+    ]
+  }
+}

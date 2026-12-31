@@ -1,7 +1,7 @@
 #pragma once
 #include <cstddef>
 namespace App {class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreNotes {
 public:
     static void registerTypes();

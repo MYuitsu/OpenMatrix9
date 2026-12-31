@@ -37,7 +37,7 @@ impl BorrowedCage<'_>{
 /// for the synchronous call. Invalid headers need no live array data. No handle
 /// or array is retained; native callers retain allocation/free responsibility.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_validate_descriptor(d:*const Om9CageDescriptor,pose:*const f64)->i32{
+pub unsafe extern "C" fn lamynus_cage_validate_descriptor(d:*const LamynusCageDescriptor,pose:*const f64)->i32{
     ffi_status(||{
         if !readable(d,1)||!readable(pose,16){return Err(Error::InvalidBuffer);}
         // SAFETY: caller supplies initialized descriptor/pose; borrowed arrays
@@ -51,7 +51,7 @@ pub unsafe extern "C" fn om9_cage_validate_descriptor(d:*const Om9CageDescriptor
 /// signed native integers of index_bytes4 or8, with their natural alignment.
 /// Counts/byte overflow are checked before access. No buffers are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_binding_admit(source:*const [f64;3],source_count:usize,
+pub unsafe extern "C" fn lamynus_cage_binding_admit(source:*const [f64;3],source_count:usize,
     parameters:*const [f64;3],parameter_count:usize,indices:*const std::ffi::c_void,
     index_count:usize,index_bytes:u32,mesh:bool)->i32{
     ffi_status(||{
@@ -680,7 +680,7 @@ fn invert_affine(m: [f64; 16]) -> Option<[f64; 16]> {
     Some(inverse)
 }
 #[repr(C)]
-pub struct Om9CageDescriptor {
+pub struct LamynusCageDescriptor {
     pub counts: [usize; 3],
     pub degrees: [usize; 3],
     pub knots: [*const f64; 3],
@@ -813,7 +813,7 @@ fn validate_region(region:&Region)->Result<(),Error>{
 // SAFETY: caller owns initialized immutable foreign storage until the returned
 // view is dropped. Header/address arithmetic is checked before slices; no view
 // may escape the enclosing synchronous FFI call or become a retained handle.
-unsafe fn borrow_descriptor<'a>(d:&Om9CageDescriptor,pose:&[f64;16])->Result<(BorrowedCage<'a>,Region),Error>{
+unsafe fn borrow_descriptor<'a>(d:&LamynusCageDescriptor,pose:&[f64;16])->Result<(BorrowedCage<'a>,Region),Error>{
     validate_frame(pose)?;
     let total=cage_dimensions(d.counts,d.degrees)?;
     if d.point_count!=total||d.weight_count!=total||!readable(d.points.cast::<[f64;3]>(),total)||!readable(d.weights,total){
@@ -835,7 +835,7 @@ fn owned_copy<T:Copy>(values:&[T])->Result<Vec<T>,Error>{
 /// are copied before output writes. Invalid/nonintegral/out-of-range doubles
 /// are rejected before integer conversion. All outputs remain unchanged on error.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_box_parameters(
+pub unsafe extern "C" fn lamynus_cage_box_parameters(
     counts: *const f64,
     degrees: *const f64,
     out_counts: *mut usize,
@@ -874,7 +874,7 @@ pub unsafe extern "C" fn om9_cage_box_parameters(
 /// in doubles, and reference has 16 writable doubles. Outputs must be mutually
 /// non-overlapping. Inputs are copied first; every output is unchanged on error.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_box_fill(
+pub unsafe extern "C" fn lamynus_cage_box_fill(
     counts: *const usize,
     degrees: *const usize,
     lo: *const f64,
@@ -934,21 +934,21 @@ pub unsafe extern "C" fn om9_cage_box_fill(
 /// descriptor. Output is unchanged on error. The returned handle belongs to
 /// Rust and must be destroyed exactly once after all concurrent calls finish.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_create(
-    d: *const Om9CageDescriptor,
+pub unsafe extern "C" fn lamynus_cage_create(
+    d: *const LamynusCageDescriptor,
     out: *mut *mut CageHandle,
 ) -> i32 {
-    unsafe { om9_cage_create_placed(d, IDENTITY.as_ptr(), out) }
+    unsafe { lamynus_cage_create_placed(d, IDENTITY.as_ptr(), out) }
 }
 /// # Safety
-/// Same descriptor/output/ownership contract as `om9_cage_create`. Descriptor
+/// Same descriptor/output/ownership contract as `lamynus_cage_create`. Descriptor
 /// points are LOCAL cage XYZ; pose points to 16 readable aligned doubles in
 /// row-major order mapping cage-local XYZ to WORLD. The pose is copied and
 /// validated as finite, affine and invertible. Descriptor layout is unchanged;
 /// world_to_parameter remains the original WORLD reference-to-normalized frame.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_create_placed(
-    d: *const Om9CageDescriptor,
+pub unsafe extern "C" fn lamynus_cage_create_placed(
+    d: *const LamynusCageDescriptor,
     pose: *const f64,
     out: *mut *mut CageHandle,
 ) -> i32 {
@@ -985,7 +985,7 @@ pub unsafe extern "C" fn om9_cage_create_placed(
 /// A nonnull handle must come from either cage constructor, still be live, and have no
 /// concurrent users. It must not have been destroyed before. Null is allowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_destroy(h: *mut CageHandle) {
+pub unsafe extern "C" fn lamynus_cage_destroy(h: *mut CageHandle) {
     if !h.is_null() {
         let _ = std::panic::catch_unwind(|| {
             drop(unsafe { Box::from_raw(h) });
@@ -999,7 +999,7 @@ pub unsafe extern "C" fn om9_cage_destroy(h: *mut CageHandle) {
 /// immutable handles are safe for concurrent independent output arrays.
 /// No output is written unless all points succeed. At most 1,000,000 points.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_deform(
+pub unsafe extern "C" fn lamynus_cage_deform(
     h: *const CageHandle,
     input: *const f64,
     count: usize,
@@ -1009,11 +1009,11 @@ pub unsafe extern "C" fn om9_cage_deform(
     unsafe { batch(h, input, count, out, capacity, 0) }
 }
 /// # Safety
-/// Same pointer/ownership contract as `om9_cage_deform`. Outputs normalized
+/// Same pointer/ownership contract as `lamynus_cage_deform`. Outputs normalized
 /// CURRENT cage parameters. Non-affine inverse is bounded and conservatively
 /// checked, with no exhaustive uniqueness guarantee or outside solver.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_inverse(
+pub unsafe extern "C" fn lamynus_cage_inverse(
     h: *const CageHandle,
     input: *const f64,
     count: usize,
@@ -1023,9 +1023,9 @@ pub unsafe extern "C" fn om9_cage_inverse(
     unsafe { batch(h, input, count, out, capacity, 1) }
 }
 /// # Safety
-/// Same contract as `om9_cage_deform`; input is normalized UVW, output world XYZ.
+/// Same contract as `lamynus_cage_deform`; input is normalized UVW, output world XYZ.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_evaluate(
+pub unsafe extern "C" fn lamynus_cage_evaluate(
     h: *const CageHandle,
     input: *const f64,
     count: usize,
@@ -1043,7 +1043,7 @@ pub unsafe extern "C" fn om9_cage_evaluate(
 /// normalized parameters for evaluation, independent of the reference frame.
 /// No output is written unless the entire batch succeeds.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_apply(
+pub unsafe extern "C" fn lamynus_cage_apply(
     h: *const CageHandle,
     source: *const f64,
     uvw: *const f64,
@@ -1121,7 +1121,7 @@ unsafe fn batch(
 /// Handle must be live; out must point to 16 writable aligned doubles. Returns
 /// 1 for a non-affine cage, leaving out unchanged; 0 writes row-major transform.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_affine(h: *const CageHandle, out: *mut f64) -> i32 {
+pub unsafe extern "C" fn lamynus_cage_affine(h: *const CageHandle, out: *mut f64) -> i32 {
     ffi_status(|| {
         if !aligned(h) || !aligned(out) {
             return Err(Error::InvalidBuffer);

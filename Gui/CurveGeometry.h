@@ -8,7 +8,7 @@
 #include <string>
 namespace App {class Document;class DocumentObject;}
 class TopoDS_Wire;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Owned references for the typed native Part adapter; command input is never evaluated.
 class CurvePyRef {
 public:
@@ -30,7 +30,7 @@ CurvePyRef createCurveFeature(App::Document&,PyObject* shape,const char* name);
 std::vector<std::array<double,3>> sampleCurve(PyObject* edge,std::size_t count);
 }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 TopoDS_Shape publishedNativeSplineShape();
 App::DocumentObject* createCurveFeature(App::Document&,const TopoDS_Shape&,const char*);
 std::vector<std::array<double,3>> sampleCurve(const TopoDS_Shape&,std::size_t);

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{circle::{Circle,Mode},circle_history::{Recipe,replay,om9_circle_history_capability as gate}};
-use openmatrix9_rust::geometry_contract::*;
+use lamynus_rust::{circle::{Circle,Mode},circle_history::{Recipe,replay,lamynus_circle_history_capability as gate}};
+use lamynus_rust::geometry_contract::*;
 
 #[test]
 fn replay_rejects_options_the_shared_circle_policy_rejects(){
@@ -41,17 +41,17 @@ fn invalid_headers_and_budgets_are_rejected_before_foreign_array_access(){unsafe
 }}
 #[test]
 fn replay_request_is_owned_and_does_not_modify_current_line(){
-    unsafe extern "C"{fn om9_curve_start(text:*const std::ffi::c_char)->bool;fn om9_curve_cancel();}
-    unsafe{om9_curve_cancel();assert!(om9_curve_start(c"Line".as_ptr()));}
+    unsafe extern "C"{fn lamynus_curve_start(text:*const std::ffi::c_char)->bool;fn lamynus_curve_cancel();}
+    unsafe{lamynus_curve_cancel();assert!(lamynus_curve_start(c"Line".as_ptr()));}
     let mut r=Recipe::new(&Circle{mode:Mode::AroundCurve,..Circle::default()},Some(2.));
     let cap=r.construction_capability(RepresentationKind::Curve,1).unwrap();
     assert_eq!(cap.backend,Backend::OcctEdit);assert_eq!(cap.evidence_id,"OM9-CURVE-005");
     r.options.mode=Mode::Center;
     let OperationOptions::NativeCurve(request)=cap.options else{panic!("wrong shared request")};
-    assert!(matches!(request.options,openmatrix9_rust::native_curve_capability::Options::Circle(Circle{mode:Mode::AroundCurve,..})));
+    assert!(matches!(request.options,lamynus_rust::native_curve_capability::Options::Circle(Circle{mode:Mode::AroundCurve,..})));
     let encoded=Recipe::new(&Circle{mode:Mode::AroundCurve,..Circle::default()},Some(2.)).encode();
     assert_eq!(unsafe{gate(encoded.as_ptr(),encoded.len(),2,1)},4);
-    assert_eq!(openmatrix9_rust::native_curve_capability::om9_native_curve_capability(2,2),101);
-    assert_eq!(openmatrix9_rust::native_curve_capability::om9_native_curve_capability(1,2),4);
-    unsafe{om9_curve_cancel();}
+    assert_eq!(lamynus_rust::native_curve_capability::lamynus_native_curve_capability(2,2),101);
+    assert_eq!(lamynus_rust::native_curve_capability::lamynus_native_curve_capability(1,2),4);
+    unsafe{lamynus_curve_cancel();}
 }

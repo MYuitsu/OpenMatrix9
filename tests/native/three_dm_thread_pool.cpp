@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <BRepGProp.hxx>
 #include <GProp_GProps.hxx>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool b,const char* text){if(!b)throw std::runtime_error(text);}
 int main(){try{
     std::atomic<int> live=0,peak=0,done=0;
@@ -18,8 +18,8 @@ int main(){try{
     require(done==24&&peak>1&&peak<=7,"bounded actual concurrency");
     bool failed=false;try{runNativeJobs(24,7,[&](size_t i){++live;--live;if(i==3)throw std::runtime_error("owned task failure");});}catch(const std::runtime_error&){failed=true;}
     require(failed&&live==0,"failure propagated after join");
-    auto serial=readArchive(OM9_POOL_FIXTURE);
-    auto deferred=readWorkingArchiveDeferred(OM9_POOL_FIXTURE);
+    auto serial=readArchive(LAMYNUS_POOL_FIXTURE);
+    auto deferred=readWorkingArchiveDeferred(LAMYNUS_POOL_FIXTURE);
     runNativeJobs(deferred.pendingBreps.size(),7,[&](size_t i){finishDeferredBrep(deferred,i);});
     require(serial.items.size()==deferred.items.size(),"stable occurrence count");
     for(size_t i=0;i<serial.items.size();++i){auto& a=serial.items[i];auto& b=deferred.items[i];require(a.name==b.name&&a.sourceRootUuid==b.sourceRootUuid,"stable names and root order");

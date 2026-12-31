@@ -204,7 +204,7 @@ def build_policy() -> dict:
                             "Rhino 5 RhinoCommon",
                             "Rhino 5 ghidra export"],
                 "use": "Bề mặt type/thao tác hình học openNURBS và C ABI native: dùng để ràng buộc "
-                       "tên và phân rã thao tác cho lớp FFI/geometry của OM9.",
+                       "tên và phân rã thao tác cho lớp FFI/geometry của Lamynus.",
                 "does_not_contain": "Thuật toán domain của tập lệnh gem (prong/pave/halo/azure/"
                                     "milgrain). Những thứ đó nằm ở code Matrix9, không ở đây.",
                 "known_limit": "Struct trong listing Ghidra là placeholder: không thu hồi được "

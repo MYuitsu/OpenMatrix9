@@ -37,7 +37,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-TREE = ROOT / "OM9_Milestones" / "M04 - Builder and History"
+TREE = ROOT / "Lamynus_Milestones" / "M04 - Builder and History"
 L2_DIR = TREE / "L2-01-04 - 01-be-associative-dependency-rebuild"
 DESIGN = ROOT / "implementation" / "design" / "M04"
 FIXTURES = ROOT / "implementation" / "fixtures" / "M04"
@@ -49,7 +49,7 @@ TEST_BIN = "associative_rebuild"
 SOURCE_REVISION_COMMAND = ["git", "rev-parse", "HEAD"]
 
 # The whole associative surface, one entry per L3. ``tests`` is the exact set of Rust
-# tests that proves the L3 oracle in ``crates/om9-core/tests/associative_rebuild.rs``.
+# tests that proves the L3 oracle in ``crates/lamynus-core/tests/associative_rebuild.rs``.
 L3 = {
     "OM9-L3-01-04-001": {
         "title": "Feature Record And Typed Dependency Edges",
@@ -63,8 +63,8 @@ L3 = {
             "expect": "Invalid('object bound to scalar input'), Invalid('typed input port role'), Invalid('typed feature output')",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: PortKind, FeaturePort, record_feature, typed_edges, validate_typed_ports",
-            "crates/om9-core/src/history.rs: Recipe.input_ports / Recipe.output_ports (serde default, skipped when empty)",
+            "crates/lamynus-core/src/associative.rs: PortKind, FeaturePort, record_feature, typed_edges, validate_typed_ports",
+            "crates/lamynus-core/src/history.rs: Recipe.input_ports / Recipe.output_ports (serde default, skipped when empty)",
         ],
         "tests": [
             "typed_edges_follow_the_declared_io_and_link_producers",
@@ -79,15 +79,15 @@ L3 = {
                 "observed": "feature timeline model; references use stable ids only, never indices",
                 "decision": "ADAPT",
                 "missing": "no typed input/output port on a node: a feature is an ordered timeline entry, so a curve fed into a scalar parameter is refused by the command layer, not recorded on the node",
-                "owner": "om9-core/src/history.rs (Recipe.input_ports/output_ports) + associative.rs (typed_edges)",
+                "owner": "lamynus-core/src/history.rs (Recipe.input_ports/output_ports) + associative.rs (typed_edges)",
             },
             {
                 "path": "crates/qymcad-core/src/feature.rs",
                 "line": 27,
                 "observed": "FaceKey { index, centroid, normal, id }: positional index plus a geometric fingerprint",
                 "decision": "ADAPT",
-                "missing": "the fingerprint idea returns as SubshapeSignature; OM9 attaches it to a reference, not to every node",
-                "owner": "om9-core/src/associative.rs (SubshapeSignature)",
+                "missing": "the fingerprint idea returns as SubshapeSignature; Lamynus attaches it to a reference, not to every node",
+                "owner": "lamynus-core/src/associative.rs (SubshapeSignature)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/rebuild.rs",
@@ -95,7 +95,7 @@ L3 = {
                 "observed": "pub fn regenerate_all(rc: &mut RebuildCtx): rebuilds the timeline nodes the scheduler marked",
                 "decision": "ADD",
                 "missing": "no persisted dependency edge: the node order is the timeline order, not a DAG the document can validate after reload",
-                "owner": "om9-core/src/history.rs (execution_order) + associative.rs (DependencyEdge)",
+                "owner": "lamynus-core/src/history.rs (execution_order) + associative.rs (DependencyEdge)",
             },
         ],
     },
@@ -111,7 +111,7 @@ L3 = {
             "expect": "Invalid('feature parameter unit/type'), Invalid('feature input identity'), Invalid('feature input role'), Invalid('feature input selection')",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: FeatureProvenance, RecordedInput, ReopenFeature, feature_provenance, reopen_feature, replay_environment",
+            "crates/lamynus-core/src/associative.rs: FeatureProvenance, RecordedInput, ReopenFeature, feature_provenance, reopen_feature, replay_environment",
         ],
         "tests": [
             "provenance_reopens_the_exact_command_parameters_inputs_and_unit",
@@ -124,15 +124,15 @@ L3 = {
                 "observed": "pub timeline: Vec<crate::feature::FeatureNode> is what the saved document carries",
                 "decision": "ADAPT",
                 "missing": "the timeline records the node, not the request that produced a result; reopening is the node editor, with no recorded command version or unit",
-                "owner": "om9-core/src/associative.rs (FeatureProvenance/ReopenFeature)",
+                "owner": "lamynus-core/src/associative.rs (FeatureProvenance/ReopenFeature)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/records/frame.rs",
                 "line": 442,
                 "observed": "pub struct Rebuilding keeps the last rebuild's reference rebindings until the next rebuild, and they never reach the file",
                 "decision": "ADD",
-                "missing": "provenance is deliberately transient here; OM9 makes the command/parameters/unit durable on the recipe",
-                "owner": "om9-core/src/history.rs (ReplayEnvironment, Recipe.parameters)",
+                "missing": "provenance is deliberately transient here; Lamynus makes the command/parameters/unit durable on the recipe",
+                "owner": "lamynus-core/src/history.rs (ReplayEnvironment, Recipe.parameters)",
             },
         ],
     },
@@ -148,8 +148,8 @@ L3 = {
             "expect": "Invalid('History cycle') from execution_order, plan_recompute and typed_edges",
         },
         "code": [
-            "crates/om9-core/src/history_ops.rs: stale_recipes, mark_stale, mark_document_stale, plan_recompute, plan_document_recompute",
-            "crates/om9-core/src/history.rs: HistoryGraph::execution_order (Kahn, cycle refusal)",
+            "crates/lamynus-core/src/history_ops.rs: stale_recipes, mark_stale, mark_document_stale, plan_recompute, plan_document_recompute",
+            "crates/lamynus-core/src/history.rs: HistoryGraph::execution_order (Kahn, cycle refusal)",
         ],
         "tests": [
             "editing_the_source_dirties_b_and_d_then_c_in_topological_order",
@@ -161,8 +161,8 @@ L3 = {
                 "line": 414,
                 "observed": "pub fn mark_dirty_for_rebuild(rc: &mut RebuildCtx): the document is marked, the scheduler does the counting",
                 "decision": "ADAPT",
-                "missing": "the dirty flag lives on the timeline node and the order is the timeline order; OM9 derives the order from recorded output->input edges and refuses a cycle",
-                "owner": "om9-core/src/history_ops.rs + history.rs::execution_order",
+                "missing": "the dirty flag lives on the timeline node and the order is the timeline order; Lamynus derives the order from recorded output->input edges and refuses a cycle",
+                "owner": "lamynus-core/src/history_ops.rs + history.rs::execution_order",
             },
             {
                 "path": "crates/qymcad-ui-state/src/rebuild.rs",
@@ -170,15 +170,15 @@ L3 = {
                 "observed": "rebuild_if_dirty compares (rebuild_key, dirty node ids, live shape count)",
                 "decision": "ADAPT",
                 "missing": "the dirty set is not expressed as a graph edge set, so a reloaded document cannot re-derive it",
-                "owner": "om9-core/src/history_ops.rs (stale_recipes/mark_stale)",
+                "owner": "lamynus-core/src/history_ops.rs (stale_recipes/mark_stale)",
             },
             {
                 "path": "crates/qymcad-part/src/topology.rs",
                 "line": 85,
                 "observed": "deletion cascade marks the nodes that actually need rebuilding, then regenerate_all",
                 "decision": "ADAPT",
-                "missing": "the cascade is per workbench operation; OM9 keeps it in the graph kernel so every builder shares it",
-                "owner": "om9-core/src/history.rs::invalidate + history_ops::mark_stale",
+                "missing": "the cascade is per workbench operation; Lamynus keeps it in the graph kernel so every builder shares it",
+                "owner": "lamynus-core/src/history.rs::invalidate + history_ops::mark_stale",
             },
         ],
     },
@@ -194,10 +194,10 @@ L3 = {
             "expect": "Invalid('ambiguous semantic reference'), Invalid('semantic subshape kind'), Stale('semantic reference moved'), Stale('semantic reference revision'), Invalid('semantic reference detached feature')",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: SubshapeKind, SubshapeSignature, SemanticReference, ReferenceAnchor, bind_reference, resolve_semantic_reference, relink_reference, drop_references_of",
-            "crates/om9-core/src/history.rs: HistoryGraph.references",
-            "crates/om9-core/src/producers.rs: SnapshotTopology/TopologyProvider names edge/face/vertex/curve subshapes",
-            "crates/om9-kernel/src/associative.rs: OcctTopology reads the OCCT B-Rep snapshot and refuses a non-OCCT source",
+            "crates/lamynus-core/src/associative.rs: SubshapeKind, SubshapeSignature, SemanticReference, ReferenceAnchor, bind_reference, resolve_semantic_reference, relink_reference, drop_references_of",
+            "crates/lamynus-core/src/history.rs: HistoryGraph.references",
+            "crates/lamynus-core/src/producers.rs: SnapshotTopology/TopologyProvider names edge/face/vertex/curve subshapes",
+            "crates/lamynus-kernel/src/associative.rs: OcctTopology reads the OCCT B-Rep snapshot and refuses a non-OCCT source",
         ],
         "tests": [
             "a_semantic_reference_survives_an_allowed_edit_and_refuses_ambiguity",
@@ -210,23 +210,23 @@ L3 = {
                 "observed": "FaceKey.id: persistent B-rep face id that survives a rebuild; centroid/normal are the fallback fingerprint",
                 "decision": "REUSE",
                 "missing": "nothing: the semantic-name-plus-fingerprint policy is taken from here",
-                "owner": "om9-core/src/associative.rs (SemanticReference.fingerprint)",
+                "owner": "lamynus-core/src/associative.rs (SemanticReference.fingerprint)",
             },
             {
                 "path": "crates/qymcad-kernel/src/shape/edges.rs",
                 "line": 10,
                 "observed": "edges carry persistent ids in parallel with the edge list; an id survives a rebuild",
                 "decision": "ADAPT",
-                "missing": "the id is positional/persistent from OCCT; OM9 keeps its own named reference so a rebuild can refuse a duplicate name before trusting a kernel id",
-                "owner": "om9-core/src/associative.rs (resolve_semantic_reference)",
+                "missing": "the id is positional/persistent from OCCT; Lamynus keeps its own named reference so a rebuild can refuse a duplicate name before trusting a kernel id",
+                "owner": "lamynus-core/src/associative.rs (resolve_semantic_reference)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/records/frame.rs",
                 "line": 468,
                 "observed": "the last rebuild's reference rebindings are shown in the status line and marked in the tree, then dropped",
                 "decision": "ADD",
-                "missing": "rebindings are a report of the last rebuild; OM9 persists the reference so a later edit can be checked against it",
-                "owner": "om9-core/src/history.rs (references map)",
+                "missing": "rebindings are a report of the last rebuild; Lamynus persists the reference so a later edit can be checked against it",
+                "owner": "lamynus-core/src/history.rs (references map)",
             },
         ],
     },
@@ -242,7 +242,7 @@ L3 = {
             "expect": "both are cache misses and A is planned even while the graph still calls it Clean",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: CacheEntry, RecomputeCache::{is_valid, record, invalidate, plan}, output_hash (SHA-256 over canonical geometry)",
+            "crates/lamynus-core/src/associative.rs: CacheEntry, RecomputeCache::{is_valid, record, invalidate, plan}, output_hash (SHA-256 over canonical geometry)",
         ],
         "tests": [
             "only_the_affected_chain_recomputes_and_independent_cache_entries_are_untouched",
@@ -254,16 +254,16 @@ L3 = {
                 "line": 332,
                 "observed": "pub fn rebuild_if_dirty(rc: &mut RebuildCtx): computes only when the rebuild key or the dirty node set moved",
                 "decision": "ADAPT",
-                "missing": "the key is the document rebuild key; OM9 keys each feature by (revision, parameters, input stamps) so an unrelated edit cannot invalidate it",
-                "owner": "om9-core/src/associative.rs (RecomputeCache)",
+                "missing": "the key is the document rebuild key; Lamynus keys each feature by (revision, parameters, input stamps) so an unrelated edit cannot invalidate it",
+                "owner": "lamynus-core/src/associative.rs (RecomputeCache)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/jobs.rs",
                 "line": 176,
                 "observed": "Project::rebuild_key is the fingerprint of the document the rebuild computes",
                 "decision": "ADAPT",
-                "missing": "one fingerprint for the whole document; OM9 keeps one entry per recipe",
-                "owner": "om9-core/src/associative.rs (CacheEntry)",
+                "missing": "one fingerprint for the whole document; Lamynus keeps one entry per recipe",
+                "owner": "lamynus-core/src/associative.rs (CacheEntry)",
             },
         ],
     },
@@ -279,7 +279,7 @@ L3 = {
             "expect": "transient nodes disappear; Stale('preview base document')",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: PreviewSession::{begin, base_revision, staged_counts, set_parameter, stage_recipe, stage_entity, stage_result, plan, commit, discard}",
+            "crates/lamynus-core/src/associative.rs: PreviewSession::{begin, base_revision, staged_counts, set_parameter, stage_recipe, stage_entity, stage_result, plan, commit, discard}",
             "PreviewSession stores only staged recipes/entities/results; begin copies the base identity/revision, not the document",
         ],
         "tests": [
@@ -292,16 +292,16 @@ L3 = {
                 "line": 112,
                 "observed": "pub fn commit_edit(rc): the edit is pushed onto the undo stack only when the document changed, then one rebuild runs",
                 "decision": "ADAPT",
-                "missing": "the preview and the document are the same object in QymCAD (the edit is committed or rolled back); OM9 gives the builder a private draft so a preview cannot touch the saved design",
-                "owner": "om9-core/src/associative.rs (PreviewSession)",
+                "missing": "the preview and the document are the same object in QymCAD (the edit is committed or rolled back); Lamynus gives the builder a private draft so a preview cannot touch the saved design",
+                "owner": "lamynus-core/src/associative.rs (PreviewSession)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/edits.rs",
                 "line": 6,
                 "observed": "pub fn abort_edit(rc): the operation is rolled back and nothing is rebuilt",
                 "decision": "ADAPT",
-                "missing": "rollback of a mutation; OM9's discard drops a copy that was never committed",
-                "owner": "om9-core/src/associative.rs (PreviewSession::discard)",
+                "missing": "rollback of a mutation; Lamynus's discard drops a copy that was never committed",
+                "owner": "lamynus-core/src/associative.rs (PreviewSession::discard)",
             },
         ],
     },
@@ -317,7 +317,7 @@ L3 = {
             "expect": "Failed('invalid rebuilt output set' / 'invalid typed feature output'); no corrupt committed node",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: RebuildRequest, RebuiltOutput, RecomputeOutcome, FeatureSnapshot, recompute_feature",
+            "crates/lamynus-core/src/associative.rs: RebuildRequest, RebuiltOutput, RecomputeOutcome, FeatureSnapshot, recompute_feature",
         ],
         "tests": [
             "a_successful_rebuild_updates_geometry_published_result_and_cache",
@@ -331,15 +331,15 @@ L3 = {
                 "observed": "a node that no longer builds keeps its last good body, as a partial rebuild keeps it",
                 "decision": "REUSE",
                 "missing": "nothing: the retain-last-good policy is the same",
-                "owner": "om9-core/src/associative.rs (FeatureSnapshot/recompute_feature)",
+                "owner": "lamynus-core/src/associative.rs (FeatureSnapshot/recompute_feature)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/rebuild.rs",
                 "line": 246,
                 "observed": "regenerate_all walks the dirty nodes and stops reporting at the end",
                 "decision": "ADAPT",
-                "missing": "the failure is reported as a rebuild message; OM9 records Failed(reason) on the feature and keeps the published result Current with the previous snapshot",
-                "owner": "om9-core/src/associative.rs (RecomputeOutcome::Failed)",
+                "missing": "the failure is reported as a rebuild message; Lamynus records Failed(reason) on the feature and keeps the published result Current with the previous snapshot",
+                "owner": "lamynus-core/src/associative.rs (RecomputeOutcome::Failed)",
             },
         ],
     },
@@ -355,7 +355,7 @@ L3 = {
             "expect": "Error::Busy and the document is unchanged",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: BrokenInputPolicy, BrokenDependency, DeleteSourceReport, RebuildActivity, delete_source_input, drop_references_of",
+            "crates/lamynus-core/src/associative.rs: BrokenInputPolicy, BrokenDependency, DeleteSourceReport, RebuildActivity, delete_source_input, drop_references_of",
         ],
         "tests": [
             "deleting_the_parent_marks_the_child_broken_and_reports_the_policy_choices",
@@ -368,24 +368,24 @@ L3 = {
                 "line": 25,
                 "observed": "delete feature together with its body, clear the caches and rebuild",
                 "decision": "ADAPT",
-                "missing": "the cascade is mechanical and has no user policy; OM9 reports the broken children and lets the caller choose repair/removal",
-                "owner": "om9-core/src/associative.rs (delete_source_input)",
+                "missing": "the cascade is mechanical and has no user policy; Lamynus reports the broken children and lets the caller choose repair/removal",
+                "owner": "lamynus-core/src/associative.rs (delete_source_input)",
             },
             {
                 "path": "crates/qymcad-ui-state/src/edits.rs",
                 "line": 209,
                 "observed": "a node with nothing to rebuild from is counted as changed, marked, and a rebuild of nothing is started",
                 "decision": "ADD",
-                "missing": "nothing names the missing input; OM9 keeps Unresolved('source missing') and lists it in the report",
-                "owner": "om9-core/src/history_ops.rs + associative.rs",
+                "missing": "nothing names the missing input; Lamynus keeps Unresolved('source missing') and lists it in the report",
+                "owner": "lamynus-core/src/history_ops.rs + associative.rs",
             },
             {
                 "path": "crates/qymcad-ui-state/src/jobs.rs",
                 "line": 99,
                 "observed": "a rebuild starts only when no job is in hand, so no job is dropped while the window works",
                 "decision": "ADAPT",
-                "missing": "the exclusion is job-level; OM9 states it per feature with RebuildActivity and refuses the delete with Error::Busy",
-                "owner": "om9-core/src/associative.rs (RebuildActivity)",
+                "missing": "the exclusion is job-level; Lamynus states it per feature with RebuildActivity and refuses the delete with Error::Busy",
+                "owner": "lamynus-core/src/associative.rs (RebuildActivity)",
             },
         ],
     },
@@ -401,7 +401,7 @@ L3 = {
             "expect": "load/verify fails with Io/Invalid('feature baseline node order'/'feature baseline edge')/Stale('feature baseline hash')",
         },
         "code": [
-            "crates/om9-core/src/associative.rs: BaselineNode, BaselineEdge, FeatureGraphBaseline, feature_graph_baseline, load_baseline, node_content_key",
+            "crates/lamynus-core/src/associative.rs: BaselineNode, BaselineEdge, FeatureGraphBaseline, feature_graph_baseline, load_baseline, node_content_key",
         ],
         "tests": [
             "the_baseline_is_deterministic_across_sessions_and_round_trips",
@@ -415,16 +415,16 @@ L3 = {
                 "line": 10,
                 "observed": "persistent ids survive a rebuild, which is what lets a regression compare two rebuilds",
                 "decision": "ADAPT",
-                "missing": "no deterministic baseline record; OM9 hashes content order, parameters and output geometry",
-                "owner": "om9-core/src/associative.rs (FeatureGraphBaseline)",
+                "missing": "no deterministic baseline record; Lamynus hashes content order, parameters and output geometry",
+                "owner": "lamynus-core/src/associative.rs (FeatureGraphBaseline)",
             },
             {
                 "path": "crates/qymcad-acceptance/tests/acceptance/chains.rs",
                 "line": 125,
                 "observed": "a chain check keeps stepping the scenario and notices when rebuilding everything never comes to rest",
                 "decision": "ADAPT",
-                "missing": "the chain is an acceptance script; OM9 keeps a machine-readable baseline that a later run can verify",
-                "owner": "om9-core/src/associative.rs (load_baseline)",
+                "missing": "the chain is an acceptance script; Lamynus keeps a machine-readable baseline that a later run can verify",
+                "owner": "lamynus-core/src/associative.rs (load_baseline)",
             },
         ],
     },
@@ -509,10 +509,10 @@ def main() -> int:
 
     # One whole-binary run first: a per-test log is only meaningful after this passes.
     code, full = run(
-        ["cargo", "test", "-p", "om9-core", "--test", TEST_BIN, "-j", "2"], env=env
+        ["cargo", "test", "-p", "lamynus-core", "--test", TEST_BIN, "-j", "2"], env=env
     )
     write(CAPTURE / "associative-rebuild.log", log_header(
-        "cargo test -p om9-core --test associative_rebuild -j 2", code, full))
+        "cargo test -p lamynus-core --test associative_rebuild -j 2", code, full))
     if code != 0:
         print(full)
         print("FAIL: the associative_rebuild suite is red; no evidence was written.", file=sys.stderr)
@@ -524,15 +524,15 @@ def main() -> int:
     failures: list[str] = []
     # Integration and workspace checks are per batch, not per L3: the same crate is the
     # calling surface and the same workspace is the regression.
-    integration_code, integration = run(["cargo", "test", "-p", "om9-core", "-j", "2"], env=env)
+    integration_code, integration = run(["cargo", "test", "-p", "lamynus-core", "-j", "2"], env=env)
     if integration_code != 0:
-        failures.append("cargo test -p om9-core is red")
+        failures.append("cargo test -p lamynus-core is red")
     clippy_code, clippy_text = run(
         [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--all-targets",
             "-j",
             "2",
@@ -543,7 +543,7 @@ def main() -> int:
         env=env,
     )
     if clippy_code != 0:
-        failures.append("cargo clippy -p om9-core --all-targets -D warnings is red")
+        failures.append("cargo clippy -p lamynus-core --all-targets -D warnings is red")
 
     if arguments.check_log and arguments.check_log.exists():
         check_text = arguments.check_log.read_text(encoding="utf-8", errors="replace")
@@ -584,7 +584,7 @@ def main() -> int:
             design_dir / "source_crosswalk.json",
             json.dumps(
                 {
-                    "schema": "om9.m04.source_crosswalk.v1",
+                    "schema": "lamynus.m04.source_crosswalk.v1",
                     "task_id": f"{l3_id.replace('OM9-L3', 'OM9-L4')}-01",
                     "l3_id": l3_id,
                     "l3_title": meta["title"],
@@ -597,7 +597,7 @@ def main() -> int:
                     "source_revision": revision,
                     "source_dirty": dirty,
                     "checkout": "QymCAD/ (vendored subtree of the main repository; no independent .git)",
-                    "method": "bounded file reads with line numbers; decisions are OM9-owned and no upstream code is copied",
+                    "method": "bounded file reads with line numbers; decisions are Lamynus-owned and no upstream code is copied",
                     "planned_anchors": [
                         {
                             "path": anchor["path"],
@@ -605,14 +605,14 @@ def main() -> int:
                             "observed_symbols": [anchor["observed"]],
                             "decision": anchor["decision"],
                             "what_is_missing": anchor["missing"],
-                            "om9_owner": anchor["owner"],
+                            "lamynus_owner": anchor["owner"],
                         }
                         for anchor in meta["anchors"]
                     ],
                     "implemented_api": meta["code"],
                     "reuse_decision": "ADAPT the rebuild/dirty/persistent-id ideas; ADD the typed durable ports, the persisted semantic reference and the content baselines.",
                     "evidence": [
-                        f"crates/om9-core/tests/associative_rebuild.rs ({', '.join(meta['tests'])})",
+                        f"crates/lamynus-core/tests/associative_rebuild.rs ({', '.join(meta['tests'])})",
                         f"implementation/fixtures/M04/{l3_id}/positive.json",
                         f"implementation/fixtures/M04/{l3_id}/negative.json",
                     ],
@@ -646,7 +646,7 @@ def main() -> int:
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 {os.linesep.join(f'- `{test}`' for test in meta['tests'])}
 
@@ -658,7 +658,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
             fixture_dir / "positive.json",
             json.dumps(
                 {
-                    "schema": "om9.m04.l3_fixture.v1",
+                    "schema": "lamynus.m04.l3_fixture.v1",
                     "l3_id": l3_id,
                     "case": "positive",
                     "input": meta["positive"]["input"],
@@ -674,7 +674,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
             fixture_dir / "negative.json",
             json.dumps(
                 {
-                    "schema": "om9.m04.l3_fixture.v1",
+                    "schema": "lamynus.m04.l3_fixture.v1",
                     "l3_id": l3_id,
                     "case": "negative",
                     "input": meta["negative"]["input"],
@@ -696,7 +696,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
                     "cargo",
                     "test",
                     "-p",
-                    "om9-core",
+                    "lamynus-core",
                     "--test",
                     TEST_BIN,
                     "--",
@@ -707,7 +707,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
             )
             target_ok = target_ok and code == 0
             target_log.append(log_header(
-                "cargo test -p om9-core --test associative_rebuild -- --exact " + test,
+                "cargo test -p lamynus-core --test associative_rebuild -- --exact " + test,
                 code,
                 captured,
             ))
@@ -726,10 +726,10 @@ record of the same oracles; the Rust tests are the executable form and are the a
             elif kind == "integration":
                 write(
                     evidence_dir / f"{prefix}.integration.log",
-                    log_header("cargo test -p om9-core -j 2", integration_code, integration)
+                    log_header("cargo test -p lamynus-core -j 2", integration_code, integration)
                     + "\n---\n"
                     + log_header(
-                        "cargo clippy -p om9-core --all-targets -j 2 -- -D warnings",
+                        "cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings",
                         clippy_code,
                         clippy_text,
                     )
@@ -740,7 +740,7 @@ record of the same oracles; the Rust tests are the executable form and are the a
                 write(
                     evidence_dir / f"{prefix}.regression.log",
                     log_header(
-                        "cargo test -p om9-core -j 2 (result lines)",
+                        "cargo test -p lamynus-core -j 2 (result lines)",
                         0 if "FAILED" not in integration else 1,
                         summary + "\n",
                     )
@@ -798,8 +798,8 @@ Tests: {', '.join(meta['tests'])}
                 )
             elif kind == "ui-review":
                 checks = [
-                    f"cargo test -p om9-core --test {TEST_BIN} -j 2 -> {summary}",
-                    "cargo test -p om9-core -j 2 -> exit "
+                    f"cargo test -p lamynus-core --test {TEST_BIN} -j 2 -> {summary}",
+                    "cargo test -p lamynus-core -j 2 -> exit "
                     + str(integration_code)
                     + " ("
                     + (
@@ -814,7 +814,7 @@ Tests: {', '.join(meta['tests'])}
                         if "# exit code: 0" in check_text
                         else "NOT CAPTURED" if check_text == "not captured in this batch" else "non-zero"
                     ),
-                    "cargo clippy -p om9-core --all-targets -j 2 -- -D warnings -> exit "
+                    "cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings -> exit "
                     + str(clippy_code),
                     "cargo test --workspace -j 2 --no-fail-fast -> "
                     + (
@@ -827,7 +827,7 @@ Tests: {', '.join(meta['tests'])}
                     evidence_dir / f"{prefix}.ui-review.json",
                     json.dumps(
                         {
-                            "schema": "om9.m04.ui-review.v1",
+                            "schema": "lamynus.m04.ui-review.v1",
                             "task_id": prefix,
                             "l3_id": l3_id,
                             "title": meta["title"],
@@ -907,7 +907,7 @@ W7 ported the deterministic dependency kernel (`stale_recipes`, `mark_stale`,
 |---|---|---:|---|
 {rows}
 
-The code is `crates/om9-core/src/associative.rs` plus additive fields on
+The code is `crates/lamynus-core/src/associative.rs` plus additive fields on
 `Recipe` (`input_ports`, `output_ports`) and `HistoryGraph` (`references`), and two
 borrow-splitting helpers in `history_ops.rs`. Both new `Recipe` vectors and the reference
 map are `serde(default)` and skipped when empty, so an existing document round-trips byte
@@ -948,20 +948,20 @@ for byte.
 
 ## Real producer chain (follow-up)
 
-`crates/om9-core/src/producers.rs` supplies the chain and the registry:
+`crates/lamynus-core/src/producers.rs` supplies the chain and the registry:
 
 - `RingRailProducer` -- closed circle centerline at `diameter_mm`;
 - `RailProfileProducer` -- closed rectangle on the rail start frame (`width_mm`,
   `height_mm`), derived from the rail tangent rather than a hard-coded world plane;
 - `RailSweepProducer` -- profile swept along the rail through a `SweepBackend`; the analytic
   reference backend is `surface_kernel::sweep1`, the OCCT backend is
-  `om9_kernel::associative::OcctSweepBackend` (`creation::pipe_shell`);
+  `lamynus_kernel::associative::OcctSweepBackend` (`creation::pipe_shell`);
 - `SnapshotTopology`/`OcctTopology` -- names `edge:*`, `face:*`, `vertex:*` (or
   `curve:0`/`face:0`) with anchor/measure fingerprints from the B-Rep snapshot;
 - `ProducerRegistry` + `recompute_registered` -- one call from a host, and the registry
   validates produced subshapes against the feature's references before commit.
 
-`crates/om9-kernel/tests/associative_history.rs` proves the chain end to end with the real
+`crates/lamynus-kernel/tests/associative_history.rs` proves the chain end to end with the real
 OCCT sweep: a B-Rep whose source is the OCCT bridge, published edge/face/vertex names, and a
 semantic reference that still resolves after a profile edit.
 
@@ -993,13 +993,13 @@ mutation route.
 ```text
 python tools/record_m04_l2_01_04_evidence.py --workspace-log build/m04-l2-01-04-evidence/workspace-tests.log
 python tools/record_m04_l2_01_04_followup.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 """,
     )
 
     # The live ledger gets one entry per verified batch, idempotently.
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     key = "m04-l2-01-04-associative-rebuild-2026-10-26"
     entry = {
@@ -1007,7 +1007,7 @@ python tools/om9_milestone_dashboard.py
         "date": "2026-10-26",
         "stage": "feature-port",
         "status": "implemented_core_verified_l3_evidence_recorded",
-        "target": f"Standalone Rust OM9 history backend (om9-core); Windows x64, CARGO_TARGET_DIR={TARGET_DIR}, -j 2",
+        "target": f"Standalone Rust Lamynus history backend (lamynus-core); Windows x64, CARGO_TARGET_DIR={TARGET_DIR}, -j 2",
         "feature_ids": ["OM9-L2-01-04"] + sorted(L3),
         "scope": (
             "M04 OM9-L2-01-04: hoàn tất backend DAG/history còn thiếu sau W7 — typed input/output ports, "
@@ -1016,12 +1016,12 @@ python tools/om9_milestone_dashboard.py
             "rebuild baselines. Không sửa cây kế hoạch; trạng thái L3 do evidence quyết định."
         ),
         "outputs": [
-            "crates/om9-core/src/associative.rs",
-            "crates/om9-core/src/history.rs",
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-core/src/identity.rs",
-            "crates/om9-core/src/model.rs",
-            "crates/om9-core/tests/associative_rebuild.rs",
+            "crates/lamynus-core/src/associative.rs",
+            "crates/lamynus-core/src/history.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-core/src/identity.rs",
+            "crates/lamynus-core/src/model.rs",
+            "crates/lamynus-core/tests/associative_rebuild.rs",
             "tools/record_m04_l2_01_04_evidence.py",
             "implementation/design/M04/OM9-L3-01-04-001..009/api.md + source_crosswalk.json",
             "implementation/fixtures/M04/OM9-L3-01-04-001..009/{positive,negative}.json",
@@ -1035,11 +1035,11 @@ python tools/om9_milestone_dashboard.py
         ],
         "tests": {
             "associative_rebuild": summary,
-            "om9_core": f"cargo test -p om9-core -j 2 -> exit {integration_code}",
+            "lamynus_core": f"cargo test -p lamynus-core -j 2 -> exit {integration_code}",
             "workspace": "cargo test --workspace -j 2 --no-fail-fast -> " + workspace_note,
             "check": "cargo check --workspace --all-targets -j 2 -> "
             + ("exit 0" if "# exit code: 0" in check_text else "not captured"),
-            "clippy": f"cargo clippy -p om9-core --all-targets -j 2 -- -D warnings -> exit {clippy_code}",
+            "clippy": f"cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings -> exit {clippy_code}",
             "rustfmt": "changed files are rustfmt-clean; the repository already had pre-existing fmt diffs outside this batch",
         },
         "code_added": [
@@ -1058,12 +1058,12 @@ python tools/om9_milestone_dashboard.py
             "Chưa nối producer hình học thật (OCCT/rail/sweep): recompute_feature nhận producer closure; phần builder L2-04-02/OCCT L2-01-05 vẫn là bước tiếp theo, nên batch này chứng minh graph kernel chứ không chứng minh builder UI.",
             "Semantic reference phân giải trên PublishedSubshapes do producer công bố; chưa có topology provider OCCT nối vào.",
             "PreviewSession clone cả document (base + draft): đúng nhưng tốn bộ nhớ với document lớn; nếu cần, bước sau là draft dạng diff.",
-            "Workspace chưa sạch cargo fmt --check trước batch này (diff có sẵn ở om9-app...); chỉ các file của batch được rustfmt.",
+            "Workspace chưa sạch cargo fmt --check trước batch này (diff có sẵn ở lamynus-app...); chỉ các file của batch được rustfmt.",
             "cargo test --workspace có "
             + workspace_note
-            + " trong 7 binary om9-app/om9-render; batch này không sửa file nguồn/test nào của hai crate đó và không test nào trong số đó chạm API history. om9-core suite + clippy của batch xanh.",
+            + " trong 7 binary lamynus-app/lamynus-render; batch này không sửa file nguồn/test nào của hai crate đó và không test nào trong số đó chạm API history. lamynus-core suite + clippy của batch xanh.",
             "Không có log RED-before-GREEN riêng: batch làm trong một phiên; các test negative/adversarial là bằng chứng từ chối thực tế.",
-            "SDK export cho owner này (OM9_Milestones/SDK-INTEGRATION-PLAN.md) chưa thực hiện: chưa thêm public DTO/wrapper trong om9-sdk.",
+            "SDK export cho owner này (Lamynus_Milestones/SDK-INTEGRATION-PLAN.md) chưa thực hiện: chưa thêm public DTO/wrapper trong lamynus-sdk.",
         ],
         "manual_gate": "AUTO_ONLY: evidence tự động; không tuyên bố chữ ký người thật",
         "next_action": "Nối producer thật cho ring rail/profile/sweep (M04 L2-04-02), rồi SDK export cho history owner hoặc sang L2-03-11 builder UI.",

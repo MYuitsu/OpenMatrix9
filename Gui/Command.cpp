@@ -57,93 +57,93 @@ class RustCommand final:public Gui::Command {
 public:
     RustCommand(std::size_t i,const char* id):Gui::Command(id),index(i),ownedName(id) {
         sName=ownedName.c_str();
-        sAppModule="OpenMatrix9";sGroup="OpenMatrix9";sMenuText=om9_command_menu_text(i);sToolTipText=om9_command_tooltip(i);sStatusTip=sToolTipText;sWhatsThis=sToolTipText;sPixmap="";
-        if(const auto exchange=om9_3dm_operation(i))sPixmap=exchange==1?"Std_Import":"Std_Export";
-        for(std::size_t key=0;key<om9_keyboard_count();++key)if(std::string(id)==om9_keyboard_target(key)){accelerator=om9_keyboard_key(key);sAccel=accelerator.c_str();break;}
-        const auto permissions=om9_command_permissions(i);
+        sAppModule="Lamynus";sGroup="Lamynus";sMenuText=lamynus_command_menu_text(i);sToolTipText=lamynus_command_tooltip(i);sStatusTip=sToolTipText;sWhatsThis=sToolTipText;sPixmap="";
+        if(const auto exchange=lamynus_3dm_operation(i))sPixmap=exchange==1?"Std_Import":"Std_Export";
+        for(std::size_t key=0;key<lamynus_keyboard_count();++key)if(std::string(id)==lamynus_keyboard_target(key)){accelerator=lamynus_keyboard_key(key);sAccel=accelerator.c_str();break;}
+        const auto permissions=lamynus_command_permissions(i);
         // The dispatched host command owns its transaction, including Undo/Redo.
         eType=NoTransaction;
         if(permissions&1U)eType|=AlterDoc;
         if(permissions&2U)eType|=Alter3DView;
         if(permissions&4U)eType|=AlterSelection;
     }
-    const char* className() const override{return "OpenMatrix9Gui::RustCommand";}
-    void activated(int) override{om9_sidebar_record_execution(index,om9ExecuteNativeCommand(index));}
-    bool isActive() override{if(_pcAction){if(OpenMatrix9Gui::GumballController::handles(index))_pcAction->setBlockedChecked(OpenMatrix9Gui::GumballController::checked(index));if(OpenMatrix9Gui::CoreSnaps::handles(index))_pcAction->setBlockedChecked(OpenMatrix9Gui::CoreSnaps::checked(index));if(OpenMatrix9Gui::CoreKeyboard::handles(index))_pcAction->setBlockedChecked(OpenMatrix9Gui::CoreKeyboard::checked(index));}return om9NativeCommandAvailable(index);}
-    Gui::Action* createAction() override{auto* action=Gui::Command::createAction();if(OpenMatrix9Gui::CoreSnaps::handles(index)||std::string(om9_command_id(index))=="Ortho"||std::string(om9_command_id(index))=="OM9_Gumball")action->setCheckable(true);return action;}
+    const char* className() const override{return "LamynusGui::RustCommand";}
+    void activated(int) override{lamynus_sidebar_record_execution(index,lamynusExecuteNativeCommand(index));}
+    bool isActive() override{if(_pcAction){if(LamynusGui::GumballController::handles(index))_pcAction->setBlockedChecked(LamynusGui::GumballController::checked(index));if(LamynusGui::CoreSnaps::handles(index))_pcAction->setBlockedChecked(LamynusGui::CoreSnaps::checked(index));if(LamynusGui::CoreKeyboard::handles(index))_pcAction->setBlockedChecked(LamynusGui::CoreKeyboard::checked(index));}return lamynusNativeCommandAvailable(index);}
+    Gui::Action* createAction() override{auto* action=Gui::Command::createAction();if(LamynusGui::CoreSnaps::handles(index)||std::string(lamynus_command_id(index))=="Ortho"||std::string(lamynus_command_id(index))=="LAMYNUS_Gumball")action->setCheckable(true);return action;}
 private:std::size_t index;std::string ownedName,accelerator;
 };
 }
-bool om9NativeCommandAvailable(std::size_t index) {
+bool lamynusNativeCommandAvailable(std::size_t index) {
     if(!Gui::Application::Instance || !qApp || QThread::currentThread()!=qApp->thread())return false;
-    if(OpenMatrix9Gui::GumballController::handles(index))return OpenMatrix9Gui::GumballController::instance().available(index);
-    const char* nativeId=om9_command_native_id(index);
-    if(((om9_command_permissions(index)&1U)&&(!nativeId||std::string(nativeId)=="Std_Delete"))&&!OpenMatrix9Gui::CoreLayers::selectionEditable())return false;
-    if(OpenMatrix9Gui::HistoryController::handles(index))return OpenMatrix9Gui::HistoryController::instance().available(index);
-    if(OpenMatrix9Gui::CageController::handles(index))return OpenMatrix9Gui::CageController::instance().available(index);
-    if(auto operation=om9_3dm_operation(index)) {
+    if(LamynusGui::GumballController::handles(index))return LamynusGui::GumballController::instance().available(index);
+    const char* nativeId=lamynus_command_native_id(index);
+    if(((lamynus_command_permissions(index)&1U)&&(!nativeId||std::string(nativeId)=="Std_Delete"))&&!LamynusGui::CoreLayers::selectionEditable())return false;
+    if(LamynusGui::HistoryController::handles(index))return LamynusGui::HistoryController::instance().available(index);
+    if(LamynusGui::CageController::handles(index))return LamynusGui::CageController::instance().available(index);
+    if(auto operation=lamynus_3dm_operation(index)) {
         auto* doc=App::GetApplication().getActiveDocument();auto* gui=Gui::Application::Instance->activeDocument();
-        if(!doc||!gui||gui->getInEdit()||!om9AlterDocument(doc))return false;
+        if(!doc||!gui||gui->getInEdit()||!lamynusAlterDocument(doc))return false;
         if(operation<3)return operation==1||Gui::Selection().hasSelection(doc->getName());
         Base::PyGILStateLocker lock;auto* module=PyImport_ImportModule("ThreeDmClipboard");
         auto* result=module?PyObject_CallMethod(module,"available","i",static_cast<int>(operation)):nullptr;
         Py_XDECREF(module);if(!result){PyErr_Clear();return false;}bool allowed=PyObject_IsTrue(result)==1;Py_DECREF(result);return allowed;
     }
-    if(std::string(om9_command_id(index))=="PointsOn")return OpenMatrix9Gui::modelingCurveEditorAvailable();
-    if(OpenMatrix9Gui::CoreKeyboard::handles(index))return OpenMatrix9Gui::CoreKeyboard::instance().available(index);
-    if(OpenMatrix9Gui::CoreSnaps::handles(index))return OpenMatrix9Gui::CoreSnaps::available();
-    if(OpenMatrix9Gui::CoreDistance::handles(index))return OpenMatrix9Gui::CoreDistance::instance().available();
-    if(OpenMatrix9Gui::CorePictureFrame::handles(index))return OpenMatrix9Gui::CorePictureFrame::instance().available();
-    if(OpenMatrix9Gui::CoreNotes::handles(index))return OpenMatrix9Gui::CoreNotes::available(index);
-    if(OpenMatrix9Gui::SurfaceController::handles(index))return OpenMatrix9Gui::SurfaceController::instance().available(index);
-    if(OpenMatrix9Gui::EditController::handles(index))return OpenMatrix9Gui::EditController::instance().available(index);
-    if(OpenMatrix9Gui::SolidController::handles(index))return OpenMatrix9Gui::SolidController::instance().available(index);
-    if(OpenMatrix9Gui::isCurveCommand(index))return OpenMatrix9Gui::CurveController::instance().available(index);
-    if(OpenMatrix9Gui::CoreWorkspace::handles(index))return OpenMatrix9Gui::CoreWorkspace::instance().available(index);
-    if(OpenMatrix9Gui::CoreViewControls::handles(index))return OpenMatrix9Gui::CoreViewControls::instance().available(index);
-    const char* native=om9_command_native_id(index);if(!native)return false;
+    if(std::string(lamynus_command_id(index))=="PointsOn")return LamynusGui::modelingCurveEditorAvailable();
+    if(LamynusGui::CoreKeyboard::handles(index))return LamynusGui::CoreKeyboard::instance().available(index);
+    if(LamynusGui::CoreSnaps::handles(index))return LamynusGui::CoreSnaps::available();
+    if(LamynusGui::CoreDistance::handles(index))return LamynusGui::CoreDistance::instance().available();
+    if(LamynusGui::CorePictureFrame::handles(index))return LamynusGui::CorePictureFrame::instance().available();
+    if(LamynusGui::CoreNotes::handles(index))return LamynusGui::CoreNotes::available(index);
+    if(LamynusGui::SurfaceController::handles(index))return LamynusGui::SurfaceController::instance().available(index);
+    if(LamynusGui::EditController::handles(index))return LamynusGui::EditController::instance().available(index);
+    if(LamynusGui::SolidController::handles(index))return LamynusGui::SolidController::instance().available(index);
+    if(LamynusGui::isCurveCommand(index))return LamynusGui::CurveController::instance().available(index);
+    if(LamynusGui::CoreWorkspace::handles(index))return LamynusGui::CoreWorkspace::instance().available(index);
+    if(LamynusGui::CoreViewControls::handles(index))return LamynusGui::CoreViewControls::instance().available(index);
+    const char* native=lamynus_command_native_id(index);if(!native)return false;
     auto* doc=App::GetApplication().getActiveDocument();
     const std::string id=native;
-    const auto permissions=om9_command_permissions(index);
-    if((permissions&1U) && !om9AlterDocument(doc))return false;
-    if((permissions&2U) && !om9AlterView(doc))return false;
-    if((permissions&4U) && !om9AlterSelection(doc))return false;
-    if(id=="OM9_SelectAllObjects" || id=="OM9_ClearSelection" || id=="Std_Delete" || id=="Std_ViewFitSelection") {
+    const auto permissions=lamynus_command_permissions(index);
+    if((permissions&1U) && !lamynusAlterDocument(doc))return false;
+    if((permissions&2U) && !lamynusAlterView(doc))return false;
+    if((permissions&4U) && !lamynusAlterSelection(doc))return false;
+    if(id=="LAMYNUS_SelectAllObjects" || id=="LAMYNUS_ClearSelection" || id=="Std_Delete" || id=="Std_ViewFitSelection") {
         if(!doc)return false;
         auto* guiDoc=Gui::Application::Instance->activeDocument();
         if(!guiDoc || guiDoc->getInEdit())return false;
-        if(id=="OM9_SelectAllObjects" && doc->countObjects()==0)return false;
-        if(id!="OM9_SelectAllObjects" && !Gui::Selection().hasSelection(doc->getName()))return false;
+        if(id=="LAMYNUS_SelectAllObjects" && doc->countObjects()==0)return false;
+        if(id!="LAMYNUS_SelectAllObjects" && !Gui::Selection().hasSelection(doc->getName()))return false;
         if(id=="Std_Delete")for(const auto& sel:Gui::Selection().getCompleteSelection())if(sel.pDoc!=doc)return false;
-        if(id=="OM9_ClearSelection" || id=="OM9_SelectAllObjects")return true;
+        if(id=="LAMYNUS_ClearSelection" || id=="LAMYNUS_SelectAllObjects")return true;
     }
     auto* command=Gui::Application::Instance->commandManager().getCommandByName(native);
     return command && command->isActive();
 }
-bool om9ExecuteNativeCommand(std::size_t index) {
-    if(!om9NativeCommandAvailable(index))return false;
-    if(std::string(om9_command_id(index))=="PointsOn")return OpenMatrix9Gui::startModelingCurveEditor();
-    if(OpenMatrix9Gui::GumballController::handles(index))return OpenMatrix9Gui::GumballController::instance().execute(index);
-    if(OpenMatrix9Gui::HistoryController::handles(index))return OpenMatrix9Gui::HistoryController::instance().start(index);
-    if(OpenMatrix9Gui::CageController::handles(index))return OpenMatrix9Gui::CageController::instance().start(index);
-    if(OpenMatrix9Gui::EditController::handles(index))return OpenMatrix9Gui::EditController::instance().start(index);
-    if(OpenMatrix9Gui::SolidController::handles(index))return OpenMatrix9Gui::SolidController::instance().start(index);
-    if(OpenMatrix9Gui::SurfaceController::handles(index))return OpenMatrix9Gui::SurfaceController::instance().start(index);
-    if(auto operation=om9_3dm_operation(index)) {
-        if(!om9NativeCommandAvailable(index))return false;
-    if(std::string(om9_command_id(index))=="PointsOn")return OpenMatrix9Gui::startModelingCurveEditor();
+bool lamynusExecuteNativeCommand(std::size_t index) {
+    if(!lamynusNativeCommandAvailable(index))return false;
+    if(std::string(lamynus_command_id(index))=="PointsOn")return LamynusGui::startModelingCurveEditor();
+    if(LamynusGui::GumballController::handles(index))return LamynusGui::GumballController::instance().execute(index);
+    if(LamynusGui::HistoryController::handles(index))return LamynusGui::HistoryController::instance().start(index);
+    if(LamynusGui::CageController::handles(index))return LamynusGui::CageController::instance().start(index);
+    if(LamynusGui::EditController::handles(index))return LamynusGui::EditController::instance().start(index);
+    if(LamynusGui::SolidController::handles(index))return LamynusGui::SolidController::instance().start(index);
+    if(LamynusGui::SurfaceController::handles(index))return LamynusGui::SurfaceController::instance().start(index);
+    if(auto operation=lamynus_3dm_operation(index)) {
+        if(!lamynusNativeCommandAvailable(index))return false;
+    if(std::string(lamynus_command_id(index))=="PointsOn")return LamynusGui::startModelingCurveEditor();
         return executeThreeDm(operation);
     }
-    if(OpenMatrix9Gui::CoreKeyboard::handles(index))return OpenMatrix9Gui::CoreKeyboard::instance().execute(index);
-    if(OpenMatrix9Gui::CoreSnaps::handles(index))return OpenMatrix9Gui::CoreSnaps::execute(index);
-    if(OpenMatrix9Gui::CoreDistance::handles(index))return OpenMatrix9Gui::CoreDistance::instance().start(index);
-    if(OpenMatrix9Gui::CorePictureFrame::handles(index))return OpenMatrix9Gui::CorePictureFrame::instance().start(index);
-    if(OpenMatrix9Gui::CoreNotes::handles(index))return OpenMatrix9Gui::CoreNotes::execute(index);
-    if(OpenMatrix9Gui::CoreViewControls::handles(index))return OpenMatrix9Gui::CoreViewControls::instance().execute(index);
-    if(OpenMatrix9Gui::CoreWorkspace::handles(index))return OpenMatrix9Gui::CoreWorkspace::instance().execute(index);
-    if(OpenMatrix9Gui::isCurveCommand(index)){OpenMatrix9Gui::CurveController::instance().start(index);return false;} // Record successful history only on geometry commit.
-    if(dispatching || !om9NativeCommandAvailable(index))return false;
-    const std::string native=om9_command_native_id(index);
+    if(LamynusGui::CoreKeyboard::handles(index))return LamynusGui::CoreKeyboard::instance().execute(index);
+    if(LamynusGui::CoreSnaps::handles(index))return LamynusGui::CoreSnaps::execute(index);
+    if(LamynusGui::CoreDistance::handles(index))return LamynusGui::CoreDistance::instance().start(index);
+    if(LamynusGui::CorePictureFrame::handles(index))return LamynusGui::CorePictureFrame::instance().start(index);
+    if(LamynusGui::CoreNotes::handles(index))return LamynusGui::CoreNotes::execute(index);
+    if(LamynusGui::CoreViewControls::handles(index))return LamynusGui::CoreViewControls::instance().execute(index);
+    if(LamynusGui::CoreWorkspace::handles(index))return LamynusGui::CoreWorkspace::instance().execute(index);
+    if(LamynusGui::isCurveCommand(index)){LamynusGui::CurveController::instance().start(index);return false;} // Record successful history only on geometry commit.
+    if(dispatching || !lamynusNativeCommandAvailable(index))return false;
+    const std::string native=lamynus_command_native_id(index);
     auto before=documents();auto* doc=App::GetApplication().getActiveDocument();
     const std::string name=doc?doc->getName():"";
     bool saved=false;
@@ -154,15 +154,15 @@ bool om9ExecuteNativeCommand(std::size_t index) {
     const auto selected=name.empty()?SelectionKeys{}:selectionKeys(name.c_str());
     QScopedValueRollback<bool> guard(dispatching,true);
     try {
-        if(native=="OM9_SelectAllObjects") {
+        if(native=="LAMYNUS_SelectAllObjects") {
             Gui::Selection().clearSelection(name.c_str());
             if(auto* current=App::GetApplication().getDocument(name.c_str())) {
                 std::vector<App::DocumentObject*> objects;
-                for(auto* object:current->getObjects())if(OpenMatrix9Gui::CoreLayers::objectEditable(object)&&!OpenMatrix9Gui::isLayerStorageObject(object)&&!OpenMatrix9Gui::CoreNotes::isStorageObject(object)&&!dynamic_cast<OpenMatrix9Gui::HistorySettings*>(object)&&!OpenMatrix9Gui::isBuilderStorageObject(object)&&!OpenMatrix9Gui::isCageStorageObject(object))objects.push_back(object);
+                for(auto* object:current->getObjects())if(LamynusGui::CoreLayers::objectEditable(object)&&!LamynusGui::isLayerStorageObject(object)&&!LamynusGui::CoreNotes::isStorageObject(object)&&!dynamic_cast<LamynusGui::HistorySettings*>(object)&&!LamynusGui::isBuilderStorageObject(object)&&!LamynusGui::isCageStorageObject(object))objects.push_back(object);
                 Gui::Selection().setSelection(name.c_str(),objects);
             }
         }
-        else if(native=="OM9_ClearSelection")Gui::Selection().clearSelection(name.c_str());
+        else if(native=="LAMYNUS_ClearSelection")Gui::Selection().clearSelection(name.c_str());
         else Gui::Application::Instance->commandManager().runCommandByName(native.c_str());
         // Reacquire by name after modal operations: a document may have closed.
         auto* after=name.empty()?nullptr:App::GetApplication().getDocument(name.c_str());
@@ -174,13 +174,13 @@ bool om9ExecuteNativeCommand(std::size_t index) {
             if(after->countObjects()<objects)effects|=16U;
         }
         if(native.rfind("Std_View",0)==0)effects|=32U;
-        return om9_command_success(index,effects);
-    } catch(const std::exception& error) {Base::Console().error("OpenMatrix9: %s\n",error.what());return false;}
-      catch(...) {Base::Console().error("OpenMatrix9: native command failed\n");return false;}
+        return lamynus_command_success(index,effects);
+    } catch(const std::exception& error) {Base::Console().error("Lamynus: %s\n",error.what());return false;}
+      catch(...) {Base::Console().error("Lamynus: native command failed\n");return false;}
 }
-void CreateOpenMatrix9Commands() {
+void CreateLamynusCommands() {
     auto& manager=Gui::Application::Instance->commandManager();
-    for(std::size_t i=0;i<om9_command_count();++i){if(const char* id=om9_command_id(i);id && !manager.getCommandByName(id))manager.addCommand(new RustCommand(i,id));
-        if(OpenMatrix9Gui::GumballController::handles(i)){const auto alias=std::string("OM9_")+om9_command_icon(i);if(!manager.getCommandByName(alias.c_str()))manager.addCommand(new RustCommand(i,alias.c_str()));}
+    for(std::size_t i=0;i<lamynus_command_count();++i){if(const char* id=lamynus_command_id(i);id && !manager.getCommandByName(id))manager.addCommand(new RustCommand(i,id));
+        if(LamynusGui::GumballController::handles(i)){const auto alias=std::string("LAMYNUS_")+lamynus_command_icon(i);if(!manager.getCommandByName(alias.c_str()))manager.addCommand(new RustCommand(i,alias.c_str()));}
     }
 }

@@ -5,7 +5,7 @@
 use super::sharp::Sharpness;
 use super::{Edge, Poly, edge, vertex_normals};
 use crate::path::Path;
-use om9_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 // ---- carrying creases through an edit -------------------------------------------------------
@@ -341,7 +341,7 @@ pub fn unweld(p: &Poly, cut: &BTreeSet<Edge>) -> (Poly, Vec<(u32, u32)>) {
 // ---- Insert Point ----------------------------------------------------------------------------
 
 /// A new vertex on edge `e` at fraction `t` (from `e.0`). Each quad on the edge becomes a quad
-/// and a triangle (the cage stays made of faces of three and four sides, as OM9 stores them);
+/// and a triangle (the cage stays made of faces of three and four sides, as Lamynus stores them);
 /// other faces just take the point.
 pub fn insert_point(p: &Poly, e: Edge, t: f64) -> (Poly, u32) {
     let mut out = p.clone();
@@ -977,7 +977,7 @@ mod tests {
 
     #[test]
     fn hard_wrapper_matches_the_old_step_without_darts() {
-        use om9_addon_abi::session::sub as vsub;
+        use lamynus_addon_abi::session::sub as vsub;
         let cube = box_cage([-1.0; 3], [2.0, 1.0, 1.5], [3, 2, 2]);
         let p = plate();
         // Creases: a closed loop round the cube's middle, and none.

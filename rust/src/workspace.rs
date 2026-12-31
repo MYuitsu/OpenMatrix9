@@ -17,8 +17,8 @@ pub const ICONS: [&str; 12] = [
 
 pub fn native(icon: &str) -> Option<&'static str> {
     match icon {
-        "SelectAll" => Some("OM9_SelectAllObjects"),
-        "SelectNone" => Some("OM9_ClearSelection"),
+        "SelectAll" => Some("LAMYNUS_SelectAllObjects"),
+        "SelectNone" => Some("LAMYNUS_ClearSelection"),
         "Delete" => Some("Std_Delete"),
         "ViewZoomZoomSelected" => Some("Std_ViewFitSelection"),
         "ViewLeft" => Some("Std_ViewLeft"),
@@ -55,7 +55,7 @@ pub fn success(native: &str, effects: u32) -> bool {
         "Std_New" | "Std_Open" => 1,
         "Std_Save" | "Std_SaveAs" => 2,
         "Std_Undo" | "Std_Redo" => 4,
-        "OM9_SelectAllObjects" | "OM9_ClearSelection" => 8,
+        "LAMYNUS_SelectAllObjects" | "LAMYNUS_ClearSelection" => 8,
         "Std_Delete" => 16,
         "Std_ViewFitAll"
         | "Std_ViewFitSelection"
@@ -74,7 +74,7 @@ pub fn success(native: &str, effects: u32) -> bool {
 // Host permission categories: document=1, view=2, selection=4.
 pub fn permissions(native: &str) -> u32 {
     match native {
-        "OM9_SelectAllObjects" | "OM9_ClearSelection" => 4,
+        "LAMYNUS_SelectAllObjects" | "LAMYNUS_ClearSelection" => 4,
         "Std_Delete" => 1,
         // File and undo/redo commands have special native task/edit policies.
         // Their own isActive checks decide availability; do not add AlterDoc gates.

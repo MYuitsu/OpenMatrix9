@@ -1,6 +1,6 @@
-use openmatrix9_rust::gumball_associative::scale_factors;
-use openmatrix9_rust::gumball::Frame;
-use openmatrix9_rust::geometry_frame::IDENTITY;
+use lamynus_rust::gumball_associative::scale_factors;
+use lamynus_rust::gumball::Frame;
+use lamynus_rust::geometry_frame::IDENTITY;
 
 #[test]
 fn recovers_signed_scales_in_rotated_pivot_frame() {

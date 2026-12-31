@@ -15,7 +15,7 @@
 #include <TopExp_Explorer.hxx>
 #include <iostream>
 #include <stdexcept>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 void closeTo(double a,double b){require(std::abs(a-b)<1e-7,"numerical mismatch");}
 int main(){try {

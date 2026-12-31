@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,hashlib,traceback,tempfile,math
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report={'checks':[],'fixture_length_unit':'mm','length_tolerance':1e-7,'ledgers':{}}
 TOL=1e-7
 A=((105,207,309),(107,207,309),(107,210,309),(105,210,309),(105,207,313),(107,207,313),(107,210,313),(105,210,313))
@@ -23,11 +23,11 @@ def brep(shape):return shape.exportBrepToString().encode('utf-8')
 def sha(data):return hashlib.sha256(data).hexdigest()
 def world(link):return Part.getShape(link,'',needSubElement=False,transform=True).copy(copyGeom=True,copyMesh=False)
 def member_stamp(member,definition):
-    return {'member_name':member.Name,'member_uuid':member.OM9NewGeometryUUID,'member_brep':sha(brep(member.Shape)),
-            'member_placement':list(member.Placement.toMatrix().A),'definition_uuid':definition.OM9NewDefinitionUUID,
+    return {'member_name':member.Name,'member_uuid':member.LamynusNewGeometryUUID,'member_brep':sha(brep(member.Shape)),
+            'member_placement':list(member.Placement.toMatrix().A),'definition_uuid':definition.LamynusNewDefinitionUUID,
             'definition_placement':list(definition.Placement.toMatrix().A),'members':[o.Name for o in definition.Group]}
 def link_stamp(link):
-    return {'uuid':link.OM9NewInstanceUUID,'target':link.LinkedObject.OM9NewDefinitionUUID,'placement':list(link.Placement.toMatrix().A),
+    return {'uuid':link.LamynusNewInstanceUUID,'target':link.LinkedObject.LamynusNewDefinitionUUID,'placement':list(link.Placement.toMatrix().A),
             'scale':xyz(link.ScaleVector),'link_transform':link.LinkTransform,'world_brep':sha(brep(world(link)))}
 def verify(name,shape,expected):
     copied=shape.copy(copyGeom=True,copyMesh=False)
@@ -69,8 +69,8 @@ def native_ledger(native,path,tag,expected_b):
 def run():
     documents=[]
     try:
-        import ThreeDm, OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm, LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         report['native_module']=str(native.__file__);report['native_sha256']=sha(Path(native.__file__).read_bytes())
         doc=App.newDocument('InstanceIsolation');documents.append(doc.Name);doc.UndoMode=1
         member=doc.addObject('Part::Feature','Member');member.Shape=Part.makeBox(2,3,4);member.Placement.Base=App.Vector(1,2,3)

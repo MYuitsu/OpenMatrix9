@@ -25,7 +25,7 @@ RUN_ROOTS = [
 ]
 
 # Cargo target directories: keep only the newest N (normally there is exactly one).
-TARGET_GLOBS = ["om9-target*"]
+TARGET_GLOBS = ["lamynus-target*"]
 
 
 def size_mb(path: pathlib.Path) -> float:

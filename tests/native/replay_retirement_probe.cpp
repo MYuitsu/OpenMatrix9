@@ -290,9 +290,9 @@ PyObject* failedEmptyRedo(PyObject*,PyObject* args){
     catch(const std::exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}
 }
 PyMethodDef methods[]={{"create",create,METH_VARARGS,nullptr},{"create_member",createMember,METH_VARARGS,nullptr},{"has_native_id",hasNativeId,METH_VARARGS,nullptr},{"run",run,METH_VARARGS,nullptr},{"rename",rename,METH_VARARGS,nullptr},{"source_roundtrip",sourceRoundtrip,METH_VARARGS,nullptr},{"history_disposal",historyDisposal,METH_VARARGS,nullptr},{"failed_empty_redo",failedEmptyRedo,METH_VARARGS,nullptr},{nullptr,nullptr,0,nullptr}};
-PyModuleDef module={PyModuleDef_HEAD_INIT,"OM9ReplayRetirement",nullptr,-1,methods};
+PyModuleDef module={PyModuleDef_HEAD_INIT,"LamynusReplayRetirement",nullptr,-1,methods};
 }
-PyMODINIT_FUNC PyInit_OM9ReplayRetirement(){
+PyMODINIT_FUNC PyInit_LamynusReplayRetirement(){
     SavepointLifetimeTest::RetirementString::init();
     SavepointLifetimeTest::Feature::init();
     SavepointLifetimeTest::MemberFeature::init();

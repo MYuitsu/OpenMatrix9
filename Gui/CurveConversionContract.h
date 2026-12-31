@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <span>
 
-namespace OpenMatrix9Gui::ThreeDm::CurveConversion {
+namespace LamynusGui::ThreeDm::CurveConversion {
 // Stable, copied value ABI. No native owner or allocator crosses this boundary.
 struct Input {
     std::uint32_t form, method, frame, reserved;
@@ -43,12 +43,12 @@ static_assert(offsetof(Observation, source_point) == 32);
 static_assert(sizeof(QuerySummary) == 168 && alignof(QuerySummary) == 8);
 static_assert(offsetof(QuerySummary, observation) == 16 && offsetof(QuerySummary, residuals) == 144);
 extern "C" {
-std::size_t om9_curve_conversion_query_limit();
-std::uint32_t om9_curve_conversion_preflight(Input, std::size_t);
-std::uint32_t om9_curve_conversion_request(Input, double);
-std::uint32_t om9_curve_conversion_mapped_parameter(Input, double, std::uint32_t success, std::uint32_t direction);
-QuerySummary om9_curve_conversion_observation(Input, Observation);
-DependencySummary om9_curve_parameter_dependency(DependencyInput);
+std::size_t lamynus_curve_conversion_query_limit();
+std::uint32_t lamynus_curve_conversion_preflight(Input, std::size_t);
+std::uint32_t lamynus_curve_conversion_request(Input, double);
+std::uint32_t lamynus_curve_conversion_mapped_parameter(Input, double, std::uint32_t success, std::uint32_t direction);
+QuerySummary lamynus_curve_conversion_observation(Input, Observation);
+DependencySummary lamynus_curve_parameter_dependency(DependencyInput);
 }
 struct Options {
     double conversionTolerance;

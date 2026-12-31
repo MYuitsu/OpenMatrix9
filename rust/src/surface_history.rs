@@ -98,7 +98,7 @@ impl Default for NativeSavedSurface {
 /// NativeSavedSurface, disjoint from raw. Address checks cannot prove allocation
 /// lifetime. Failure leaves out untouched; successful output contains values only.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_surface_history_decode(raw:*const u8,length:usize,source_count:usize,out:*mut NativeSavedSurface)->u32{
+pub unsafe extern "C" fn lamynus_surface_history_decode(raw:*const u8,length:usize,source_count:usize,out:*mut NativeSavedSurface)->u32{
     std::panic::catch_unwind(||{
         if length==0||length>BYTES||source_count>LINKS||raw.is_null()||out.is_null()
             ||(raw as usize).checked_add(length).is_none()

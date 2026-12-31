@@ -1,15 +1,15 @@
 """Verified Rhino 5 current-cage/captive reconstruction in the native host."""
 import os, sys, json, hashlib, traceback
 from pathlib import Path
-native_dir = os.environ.get('OM9_TEST_NATIVE_DIR', '')
+native_dir = os.environ.get('LAMYNUS_TEST_NATIVE_DIR', '')
 if native_dir:
     sys.path.insert(0, native_dir)
 import FreeCAD as App, FreeCADGui as Gui, Mesh
 from PySide6 import QtCore, QtWidgets
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-fixtures = Path(os.environ.get('OM9_3DM_CAGE_FIXTURES',
-    'H:/FreeCAD-src/Mod/OpenMatrix9/build/cage-fixtures'))
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+fixtures = Path(os.environ.get('LAMYNUS_3DM_CAGE_FIXTURES',
+    'H:/FreeCAD-src/Mod/Lamynus/build/cage-fixtures'))
 result = {'checks': [], 'fixtures': str(fixtures)}
 
 def check(name, value):
@@ -21,18 +21,18 @@ def events():
     QtWidgets.QApplication.processEvents()
 
 def bindings(doc):
-    return [o for o in doc.Objects if o.TypeId == 'OpenMatrix9Gui::CageBinding']
+    return [o for o in doc.Objects if o.TypeId == 'LamynusGui::CageBinding']
 
 def cages(doc):
-    return [o for o in doc.Objects if o.TypeId == 'OpenMatrix9Gui::CageControl']
+    return [o for o in doc.Objects if o.TypeId == 'LamynusGui::CageControl']
 
 def source(doc, identifier, namespace=None):
-    return next(o for o in doc.Objects if getattr(o, 'OM9SourceUUID', '') == identifier
-                and (namespace is None or o.OM9ImportNamespace == namespace))
+    return next(o for o in doc.Objects if getattr(o, 'LamynusSourceUUID', '') == identifier
+                and (namespace is None or o.LamynusImportNamespace == namespace))
 
 def archive(doc, namespace):
-    return next(o for o in doc.Objects if hasattr(o, 'OM9SourceArchive')
-                and o.OM9ImportNamespace == namespace)
+    return next(o for o in doc.Objects if hasattr(o, 'LamynusSourceArchive')
+                and o.LamynusImportNamespace == namespace)
 
 def world_vertices(obj):
     # Mesh.Topology already includes the object's own Placement, matching the
@@ -82,7 +82,7 @@ def restore_case(stem, grouped=False):
     retained = source(doc, ids['control'])
     captive = source(doc, ids['captive'])
     unrelated = source(doc, ids['unrelated'])
-    namespace = retained.OM9ImportNamespace
+    namespace = retained.LamynusImportNamespace
     original_file_hash = hashlib.sha256((fixtures/(stem+'.3dm')).read_bytes()).hexdigest()
     check(stem+' preserves authoritative current imported mesh',
           equal_points(world_vertices(captive), [App.Vector(*p) for p in ids['current_vertices_mm']]))
@@ -213,47 +213,47 @@ def invalid_cases():
     doc = imported('cage-native', 'RhinoCageAtomicFailures')
     retained = source(doc, ids['control'])
     captive = source(doc, ids['captive'])
-    container = archive(doc, retained.OM9ImportNamespace)
-    digest = container.OM9ArchiveHash
-    container.OM9ArchiveHash = '0'*64
+    container = archive(doc, retained.LamynusImportNamespace)
+    digest = container.LamynusArchiveHash
+    container.LamynusArchiveHash = '0'*64
     rejects_atomic(doc, retained, 'Corrupt archive hash rejects restoration before native mutation', 'integrity')
-    container.OM9ArchiveHash = digest
-    manifest = container.OM9ArchiveManifest
+    container.LamynusArchiveHash = digest
+    manifest = container.LamynusArchiveManifest
     changed = json.loads(manifest)
     changed['scale_mm'] = 2
-    container.OM9ArchiveManifest = json.dumps(changed)
+    container.LamynusArchiveManifest = json.dumps(changed)
     rejects_atomic(doc, retained, 'Mismatched archive units reject restoration atomically', 'units mismatch')
-    container.OM9ArchiveManifest = manifest
-    namespace = captive.OM9ImportNamespace
-    captive.OM9ImportNamespace = 'foreign-import'
+    container.LamynusArchiveManifest = manifest
+    namespace = captive.LamynusImportNamespace
+    captive.LamynusImportNamespace = 'foreign-import'
     rejects_atomic(doc, retained, 'Missing captive in original namespace rejects restoration atomically', 'missing')
-    captive.OM9ImportNamespace = namespace
+    captive.LamynusImportNamespace = namespace
     shadow = doc.addObject('Mesh::Feature', 'AmbiguousCaptive')
     shadow.Mesh = captive.Mesh.copy()
-    shadow.addProperty('App::PropertyString', 'OM9ImportNamespace')
-    shadow.addProperty('App::PropertyString', 'OM9SourceUUID')
-    shadow.OM9ImportNamespace, shadow.OM9SourceUUID = namespace, '{' + ids['captive'].upper() + '}'
+    shadow.addProperty('App::PropertyString', 'LamynusImportNamespace')
+    shadow.addProperty('App::PropertyString', 'LamynusSourceUUID')
+    shadow.LamynusImportNamespace, shadow.LamynusSourceUUID = namespace, '{' + ids['captive'].upper() + '}'
     rejects_atomic(doc, retained, 'Ambiguous captive UUID rejects restoration atomically', 'ambiguous')
     doc.removeObject(shadow.Name)
-    saved_namespace = retained.OM9ImportNamespace
+    saved_namespace = retained.LamynusImportNamespace
     duplicate_manifest = json.loads(manifest)
     duplicate_row = dict(duplicate_manifest['records'][0])
     duplicate_row['source_uuid'] = '{' + duplicate_row['source_uuid'].upper().strip('{}') + '}'
     duplicate_manifest['records'].append(duplicate_row)
-    container.OM9ArchiveManifest = json.dumps(duplicate_manifest)
+    container.LamynusArchiveManifest = json.dumps(duplicate_manifest)
     rejects_atomic(doc, retained, 'Semantically duplicate manifest UUID rejects atomically', 'identity')
-    container.OM9ArchiveManifest = manifest
-    retained.OM9ImportNamespace = ''
+    container.LamynusArchiveManifest = manifest
+    retained.LamynusImportNamespace = ''
     rejects_atomic(doc, retained, 'Malformed source namespace rejects restoration atomically', 'identity')
-    retained.OM9ImportNamespace = saved_namespace
+    retained.LamynusImportNamespace = saved_namespace
     # A second import with the same source IDs has a different namespace. Only
     # the first imported captive is bound; the second remains independent.
     ThreeDm.import_file(str(fixtures/'cage-native.3dm'), doc, mode='preserve')
-    second = next(o for o in doc.Objects if getattr(o, 'OM9SourceUUID', '') == ids['captive']
-                  and o.OM9ImportNamespace != namespace)
+    second = next(o for o in doc.Objects if getattr(o, 'LamynusSourceUUID', '') == ids['captive']
+                  and o.LamynusImportNamespace != namespace)
     second_points = world_vertices(second)
-    retained.OM9SourceUUID = '{' + ids['control'].upper() + '}'
-    captive.OM9SourceUUID = '{' + ids['captive'].upper() + '}'
+    retained.LamynusSourceUUID = '{' + ids['control'].upper() + '}'
+    captive.LamynusSourceUUID = '{' + ids['captive'].upper() + '}'
     c = om.restore3dmCage(retained)
     check('Braced uppercase retained source UUID decodes the canonical archive record',
           json.loads(c.SourceMetadata)['source_record_uuid'] == ids['control'])
@@ -268,7 +268,7 @@ def units_cases():
     for stem, scale, factor, knots in [('cage-unitless', 2.5, 2.5, [0,0,1,1]),
                                      ('cage-parameter-domain', 0, 25.4, [2,2,4,4])]:
         doc = imported(stem, 'RhinoCageUnits'+stem.replace('-', ''), scale)
-        retained = next(o for o in doc.Objects if getattr(o, 'OM9SourceClass', '') == 'ON_MorphControl')
+        retained = next(o for o in doc.Objects if getattr(o, 'LamynusSourceClass', '') == 'ON_MorphControl')
         c = om.restore3dmCage(retained)
         doc.recompute()
         check(stem+' restores archive units once with unchanged parameter knots',
@@ -281,8 +281,8 @@ def run():
     global om, ThreeDm, archive_state
     try:
         out.mkdir(parents=True, exist_ok=True)
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as om
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as om
         import ThreeDm
         import ThreeDmArchiveState as archive_state
         result['native_module_path'] = str(Path(om.__file__).resolve())

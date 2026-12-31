@@ -1,4 +1,4 @@
-use openmatrix9_rust::{solid::{Kind,Mode},native_solid_capability::{Request,Stage},geometry_contract::*};
+use lamynus_rust::{solid::{Kind,Mode},native_solid_capability::{Request,Stage},geometry_contract::*};
 fn request(kind:Kind,mode:Mode)->Request{
     let axes=[[1.,0.,0.],[0.,1.,0.],[0.,0.,1.]];
     Request{kind,mode,stage:Stage::Capture,phase:1,point_count:0,length:0.,width:0.,radius:0.,
@@ -61,7 +61,7 @@ fn output_geometry_checks_extrema_orientation_and_sphere_auxiliary_fields(){
 }
 #[test]
 fn actual_sessions_snapshot_modes_frame_and_owned_constraint_options(){
-    use openmatrix9_rust::solid::Session;
+    use lamynus_rust::solid::Session;
     for (kind,names) in [(Kind::Box,vec!["Diagonal","3Point","Vertical","Center","Cube"]),
         (Kind::Sphere,vec!["Center","Vertical","2Point","3Point","4Point","FitPoints","AroundCurve","Tangent"])]{
         for name in names{let mut s=Session::new(kind);s.input(name).unwrap();
@@ -78,7 +78,7 @@ fn actual_sessions_snapshot_modes_frame_and_owned_constraint_options(){
 }
 #[test]
 fn actual_signed_box_and_sphere_outputs_share_policy_without_mutating_preview(){
-    use openmatrix9_rust::solid::{Session,Effect};
+    use lamynus_rust::solid::{Session,Effect};
     let mut s=Session::new(Kind::Box);s.input("Diagonal").unwrap();s.point([0.;3]).unwrap();s.point([-2.,-3.,0.]).unwrap();
     let before=s.capability_request(Stage::Preview).unwrap();let preview=s.preview([0.,0.,-4.],false).unwrap();
     assert!(cap(RepresentationKind::Point,Request{output:Some(preview),..before.clone()}).is_ok());

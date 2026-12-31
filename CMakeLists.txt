@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 cmake_minimum_required(VERSION 3.24)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(OpenMatrix9Native LANGUAGES CXX)
+    project(LamynusNative LANGUAGES CXX)
     include(cmake/StandaloneSDK.cmake)
 endif()
 
@@ -9,7 +9,7 @@ if(BUILD_GUI)
     add_subdirectory(Gui)
 endif()
 
-set(OpenMatrix9_Scripts
+set(Lamynus_Scripts
     Init.py
     ThreeDm.py
     ThreeDmModeling.py
@@ -25,38 +25,38 @@ set(OpenMatrix9_Scripts
 )
 
 if(BUILD_GUI)
-    list(APPEND OpenMatrix9_Scripts
+    list(APPEND Lamynus_Scripts
         InitGui.py
     )
 endif()
 
 add_custom_target(
-    OpenMatrix9Scripts ALL
+    LamynusScripts ALL
     SOURCES
-        ${OpenMatrix9_Scripts}
+        ${Lamynus_Scripts}
 )
 
 fc_target_copy_resource(
-    OpenMatrix9Scripts
+    LamynusScripts
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_BINARY_DIR}/Mod/OpenMatrix9
-    ${OpenMatrix9_Scripts}
+    ${CMAKE_BINARY_DIR}/Mod/Lamynus
+    ${Lamynus_Scripts}
 )
-file(GLOB_RECURSE OpenMatrix9_Resources CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*")
-fc_target_copy_resource(OpenMatrix9Scripts "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/Mod/OpenMatrix9" ${OpenMatrix9_Resources})
+file(GLOB_RECURSE Lamynus_Resources CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*")
+fc_target_copy_resource(LamynusScripts "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/Mod/Lamynus" ${Lamynus_Resources})
 
-# Khi chỉ build OpenMatrix9Gui thì vẫn copy InitGui.py
+# Khi chỉ build LamynusGui thì vẫn copy InitGui.py
 if(BUILD_GUI)
     add_dependencies(
-        OpenMatrix9Gui
-        OpenMatrix9Scripts
+        LamynusGui
+        LamynusScripts
     )
 endif()
 
 install(
     FILES
-        ${OpenMatrix9_Scripts}
+        ${Lamynus_Scripts}
     DESTINATION
-        Mod/OpenMatrix9
+        Mod/Lamynus
 )
-install(DIRECTORY Resources DESTINATION Mod/OpenMatrix9)
+install(DIRECTORY Resources DESTINATION Mod/Lamynus)

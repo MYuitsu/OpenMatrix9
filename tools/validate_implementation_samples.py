@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import apply_implementation_samples as samples  # noqa: E402
 
@@ -23,7 +23,7 @@ def main():
     per_milestone = {}
     roles = {}
     for milestone, dirname in samples.MILESTONES.items():
-        base = ROOT / "OM9_Milestones" / dirname
+        base = ROOT / "Lamynus_Milestones" / dirname
         if not base.is_dir():
             errors.append(f"{milestone}: milestone directory not found: {dirname}")
             continue

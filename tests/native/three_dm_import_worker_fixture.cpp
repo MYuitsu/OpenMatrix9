@@ -1,6 +1,6 @@
 #include "ThreeDmArchive.h"
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 int main(int argc,char** argv){try{
     if(argc!=2)return 2;ON::Begin();ONX_Model model;model.AddDefaultLayer(L"Default",ON_Color(180,120,220));
     model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);

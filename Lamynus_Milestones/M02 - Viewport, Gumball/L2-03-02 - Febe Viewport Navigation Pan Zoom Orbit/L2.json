@@ -1,0 +1,194 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-03-02",
+  "milestone": "M02",
+  "title": "Febe Viewport Navigation Pan Zoom Orbit",
+  "implementation_analysis": {
+    "date": "2026-10-21",
+    "status": "ANALYSIS_ONLY_NO_NEW_RUNTIME_VALIDATION",
+    "review": "implementation/design/M01/VIEWPORT-NAVIGATION-FORENSICS-REVIEW-2026-10-21.md",
+    "evidence": "implementation/evidence/M01/2026-10-21-navigation-forensics-review.json",
+    "scope": "Source/log review of L3-001/002/003/004 navigation and M01 scheduling dependencies; proposed telemetry, gesture ownership, wheel-anchor and transition corrections. No new code, gesture mapping or M02-UI acceptance."
+  },
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "scope": "Pan/Zoom/Orbit, double-click maximize, view resets",
+  "definition": {
+    "module_id": "OM9-L2-03-02",
+    "milestone_id": "M02",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "03-matrix8-book1",
+    "scope": "Pan/Zoom/Orbit, double-click maximize, view resets",
+    "exclude": "Không viết camera math thứ hai.",
+    "manual_references": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          12,
+          16
+        ],
+        "pdf_pages_1based": [
+          22,
+          26
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-03-01"
+    ],
+    "downstream_contracts": [],
+    "early_slices": [],
+    "manual_test_required": true,
+    "acceptance_gate": "M02-UI",
+    "l3_count": 7
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-03-02-001",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-001 - Perspective Right Drag Orbit/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-002",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-002 - Orthographic Right Drag Pan/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-003",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-003 - Wheel Zoom To Cursor/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-004",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-004 - Perspective Shift Right Drag Pan/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-005",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-005 - Zoom Extents And Selected/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-006",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-006 - Viewport Center Reset And Home/l3.json"
+    },
+    {
+      "id": "OM9-L3-03-02-007",
+      "file": "M02 - Viewport, Gumball/L2-03-02 - Febe Viewport Navigation Pan Zoom Orbit/L3-007 - Viewport Maximize By Title/l3.json"
+    }
+  ],
+  "runtime_implementation": {
+    "options_view_2026_11_19": {
+      "scope": "Persisted wheel zoom scale and optional single-click viewport maximize are routed through Options. The default scale remains 0.9.",
+      "evidence": "docs/validation/2026-11-19-options-full-tree.md",
+      "limitations": "Desktop and remaining navigation controls are pending."
+    },
+    "toolbar_index_2026_11_02": {
+      "status": "PARTIAL_CHECKS_PASSED",
+      "scope": "Index icon lookups to eliminate repeated toolbar palette scans during navigation.",
+      "evidence": "docs/validation/2026-11-02-toolbar-icon-index-navigation.md",
+      "limitations": "Short visible wheel sample only; sustained 30 FPS, physical orbit and pan, and displayed-frame timing remain open."
+    },
+    "rhino_inspired_sensitivity_2026_11_01": {
+      "status": "AUTOMATED_CHECKS_PASSED_DESKTOP_PENDING",
+      "scope": "Orbit π/600 per logical point; wheel notch factor 0.81; projected pan verified",
+      "evidence": "docs/validation/2026-11-01-rhino-inspired-navigation.md",
+      "limitations": "Approximation from Rhino native analysis; physical mouse, DPI and actual Matrix9 parity remain unverified."
+    },
+    "navigation_checkpoint_2026_10_21": {
+      "date": "2026-10-21",
+      "status": "implemented_automated_checks_passed_performance_acceptance_open",
+      "plan": "implementation/design/M01/VIEWPORT-NAVIGATION-IMPLEMENTATION-PLAN.md",
+      "evidence": [
+        "implementation/evidence/M01/2026-10-21-navigation-implementation.md"
+      ],
+      "ledger_key": "viewport-navigation-runtime-2026-10-21",
+      "navigation_owner": "OM9-L2-03-02",
+      "render_owner": "OM9-L2-01-06",
+      "manual_gate_promoted": false,
+      "preview_mesh_policy": "LOD0 for all occurrences; resolution/MSAA adapt; certified decimation not integrated",
+      "presentation_acceptance": "NOT_PROVED"
+    },
+    "date": "2026-10-22",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "standalone Rust Lamynus",
+    "scope": "Orbit, orthographic/Perspective pan, wheel zoom-to-cursor, Zoom Extents/Selected, Home/Center and title maximize/restore.",
+    "evidence": [
+      "implementation/design/M02/OM9-L2-03-02/README.md",
+      "implementation/evidence/M02/2026-10-22-l2-03-02-navigation-checks.json",
+      "crates/lamynus-scene/src/camera.rs",
+      "crates/lamynus-scene/src/workspace.rs",
+      "crates/lamynus-app/src/navigation.rs",
+      "crates/lamynus-app/src/session.rs",
+      "crates/lamynus-app/src/ui.rs"
+    ],
+    "l3_with_verified_supported_scope": 7,
+    "full_l3_acceptance_promoted": 0,
+    "full_l2_complete": false,
+    "human_approval": null,
+    "remaining": [
+      "Manual M02-UI visual review of orbit/pan feel, fit/home/center and title maximize.",
+      "macOS runtime is unverified.",
+      "Presentation/performance acceptance remains open from the 2026-10-21 checkpoint."
+    ],
+    "manual_gate": "M02-UI",
+    "technical_scope_complete": true,
+    "latest_verification_2026_10_22": {
+      "date": "2026-10-22",
+      "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+      "checks": "implementation/evidence/M02/2026-10-22-l2-03-02-navigation-checks.json",
+      "readme": "implementation/design/M02/OM9-L2-03-02/README.md",
+      "tests": {
+        "lamynus-core": "407 passed, 48 suites",
+        "lamynus-scene": "103 passed, 21 suites",
+        "lamynus-scene camera_fit": "4 passed",
+        "lamynus-app navigation_commands": "6 passed",
+        "lamynus-app navigation_drag": "3 passed",
+        "lamynus-app navigation regressions": "25 passed",
+        "lamynus-app gpu library": "148 passed",
+        "title menu/chrome": "17 + 13 passed",
+        "title maximize": "2 passed"
+      },
+      "l4_evidence": {
+        "OM9-L3-03-02-001": "5/5",
+        "OM9-L3-03-02-002": "5/5",
+        "OM9-L3-03-02-003": "5/5",
+        "OM9-L3-03-02-004": "5/5",
+        "OM9-L3-03-02-005": "5/5",
+        "OM9-L3-03-02-006": "5/5",
+        "OM9-L3-03-02-007": "5/5"
+      },
+      "manual_gate": "M02-UI"
+    }
+  },
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-03-02",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M02",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "EVIDENCE-SCOPED; performance mở",
+      "sdk_signal": "EXPORT-BACKLOG + HOST-INTERNAL scheduler",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Xuất camera/view service theo nhu cầu; performance/manual nghiệm thu riêng.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-03-02-001",
+      "OM9-L3-03-02-002",
+      "OM9-L3-03-02-003",
+      "OM9-L3-03-02-004",
+      "OM9-L3-03-02-005",
+      "OM9-L3-03-02-006",
+      "OM9-L3-03-02-007"
+    ]
+  }
+}

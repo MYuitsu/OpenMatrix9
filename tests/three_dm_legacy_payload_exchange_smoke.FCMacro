@@ -3,18 +3,18 @@ import copy,hashlib,json,os,tempfile,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm,ThreeDmStorage as storage,ThreeDmHatch as hatch,OpenMatrix9Gui as native
-        fixture=Path(tempfile.gettempdir())/'om9-hatch-loops-mm.3dm'
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm,ThreeDmStorage as storage,ThreeDmHatch as hatch,LamynusGui as native
+        fixture=Path(tempfile.gettempdir())/'lamynus-hatch-loops-mm.3dm'
         external=out/'source.3dm';external.write_bytes(fixture.read_bytes())
         doc=App.newDocument('LegacyNativeExchange');objects=ThreeDm.import_file(str(external),doc,mode='preserve')
-        names=[o.Name for o in objects];expected=[json.loads(o.OM9SourceRecord) for o in objects]
+        names=[o.Name for o in objects];expected=[json.loads(o.LamynusSourceRecord) for o in objects]
         # Fixture construction deliberately uses old property types, without an
         # undo transaction; production migration never replaces a property type.
         for obj in doc.Objects:
@@ -29,7 +29,7 @@ def run():
         for p in out.glob('*.bin'):p.unlink()
         doc=App.openDocument(str(saved));Gui.updateGui();objects=[doc.getObject(n) for n in names]
         doc.recompute()
-        check('legacy native payloads migrate from embedded bytes',all('OM9HatchLoopFileChunks' in obj.PropertiesList and 'OM9SourceArchiveChunks' in obj.OM9ArchiveOwner.PropertiesList for obj in objects))
+        check('legacy native payloads migrate from embedded bytes',all('LamynusHatchLoopFileChunks' in obj.PropertiesList and 'LamynusSourceArchiveChunks' in obj.LamynusArchiveOwner.PropertiesList for obj in objects))
         target=out/'unchanged.3dm';ThreeDm.export_file(str(target),objects)
         decoded={r['source_uuid']:r for r in json.loads(native.inspect3dm(str(target)))['records']}
         check('migrated native archive preserves UUID and decoded Hatch fields',all(decoded[r['source_uuid']]['hatch_loop_current']==r['hatch_loop_current'] for r in expected))
@@ -44,7 +44,7 @@ def run():
         doc=App.openDocument(str(saved));Gui.updateGui();objects=[doc.getObject(n) for n in names]
         ThreeDm.export_file(str(target),objects)
         decoded={r['source_uuid']:r for r in json.loads(native.inspect3dm(str(target)))['records']}
-        check('migrated edited FCStd exports without original resources',decoded[objects[0].OM9SourceUUID]['hatch_loop_current']==edited and not external.exists())
+        check('migrated edited FCStd exports without original resources',decoded[objects[0].LamynusSourceUUID]['hatch_loop_current']==edited and not external.exists())
         result['ok']=True
     except Exception:result['ok']=False;result['error']=traceback.format_exc()
     finally:

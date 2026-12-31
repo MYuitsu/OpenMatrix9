@@ -1,6 +1,6 @@
 """RCORE-01 exact fixture acceptance; reuse ThreeDm and run_menu_smoke.
 
-Cold invocation requires BOTH OM9_KERNEL_COLD_FILE and OM9_KERNEL_COLD_BASELINE.
+Cold invocation requires BOTH LAMYNUS_KERNEL_COLD_FILE and LAMYNUS_KERNEL_COLD_BASELINE.
 This macro deliberately does not certify area from default Shape.Area.
 """
 import hashlib, json, math, os, sys, traceback
@@ -8,9 +8,9 @@ from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
 
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0, os.environ['OM9_TEST_NATIVE_DIR'])
-output = Path(os.environ['OM9_SMOKE_OUTPUT'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0, os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+output = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 output.mkdir(parents=True, exist_ok=True)
 TOL = 1e-7
 NAMES = {'CircleR10', 'Square20HoleR3', 'OpenCylinderR4H7'}
@@ -191,14 +191,14 @@ def close_numeric_tree(left, right, bound=1e-12):
 def run():
     opened = []
     try:
-        import OpenMatrix9Gui as OM, ThreeDm
+        import LamynusGui as OM, ThreeDm
         report['native_module'] = str(OM.__file__)
         report['native_sha256'] = digest(OM.__file__)
-        cold = os.environ.get('OM9_KERNEL_COLD_FILE')
+        cold = os.environ.get('LAMYNUS_KERNEL_COLD_FILE')
         if cold:
-            baseline_path = os.environ.get('OM9_KERNEL_COLD_BASELINE')
+            baseline_path = os.environ.get('LAMYNUS_KERNEL_COLD_BASELINE')
             if not baseline_path:
-                raise RuntimeError('Cold invocation needs explicit OM9_KERNEL_COLD_BASELINE')
+                raise RuntimeError('Cold invocation needs explicit LAMYNUS_KERNEL_COLD_BASELINE')
             baseline = json.loads(Path(baseline_path).read_text(encoding='utf-8'))
             check('cold invocation uses the same native module hash', baseline['native_sha256'] == report['native_sha256'])
             check('cold FCStd file matches the first saved hash', digest(cold) == baseline['fcstd_sha256'])
@@ -215,7 +215,7 @@ def run():
             report['restore_file_sha256'] = digest(cold)
             report['cold_baseline_sha256'] = digest(baseline_path)
         else:
-            Gui.activateWorkbench('OpenMatrix9Workbench')
+            Gui.activateWorkbench('LamynusWorkbench')
             source = App.newDocument('ExactKernelSource');opened.append(source.Name);source.UndoMode = 1
             analytic = Part.makeCircle(10)
             report['analytic_circle_source'] = {'radius_mm': analytic.Edges[0].Curve.Radius, 'source_kind': 'Part analytic circle'}

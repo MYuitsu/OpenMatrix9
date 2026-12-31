@@ -5,7 +5,7 @@
 #include <Base/Placement.h>
 #include <QJsonObject>
 #include <QByteArray>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct EditEvidence {QJsonObject context;std::string units;std::vector<ObjectSnapshot> sources;};
 struct PreparedEditOutput {Part::TopoShape shape;std::string name,result;Base::Placement parent;Base::Matrix4D rootFrame;QByteArray masterDigest;};
 // GUI thread/GIL: native shape ownership stays here; Rust owns scalar snapshots.

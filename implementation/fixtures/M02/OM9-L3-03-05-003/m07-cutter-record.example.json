@@ -1,6 +1,6 @@
 {
-  "schema": "om9.m07.cutter-record.example.v1",
-  "slot": "om9.cutter",
+  "schema": "lamynus.m07.cutter-record.example.v1",
+  "slot": "lamynus.cutter",
   "record": {
     "kind": "seat",
     "seat": "round"

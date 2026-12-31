@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Dựng nhẫn từ ảnh"
+  short_description: "Dựng và kiểm tra nhẫn theo ảnh bằng Lamynus"
+  default_prompt: "Dùng $lamynus-ring-from-image để dựng nhẫn trong Lamynus theo ảnh mẫu và đối chiếu kích thước, đá, chấu."

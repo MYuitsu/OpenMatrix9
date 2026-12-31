@@ -110,7 +110,7 @@ def publish_payload(payload):
 
 def available(operation):
     if _busy:return False
-    import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as native
+    import FreeCAD as App,FreeCADGui as Gui,LamynusGui as native
     doc=App.ActiveDocument
     if doc is None:return False
     try:native.validateDocument(doc.Name)
@@ -140,7 +140,7 @@ def _run_preparation(operation,work,finish,staging):
         try:state['value']=work()
         except BaseException as error:state['error']=error
         finally:state['done']=True
-    thread=threading.Thread(target=worker,name='OM9ClipboardCoordinator')
+    thread=threading.Thread(target=worker,name='LamynusClipboardCoordinator')
     loop=QtCore.QEventLoop();timer=QtCore.QTimer();timer.setInterval(20)
     def poll():
         if state.get('done'):loop.quit()
@@ -168,7 +168,7 @@ def copy_session():
 
 
 def _copy_scope(scope):
-    import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as native,ThreeDm
+    import FreeCAD as App,FreeCADGui as Gui,LamynusGui as native,ThreeDm
     if _busy:raise RuntimeError('A 3DM clipboard operation is already running')
     doc=App.ActiveDocument
     if doc is None:raise RuntimeError('Open an active project before Copy')
@@ -177,7 +177,7 @@ def _copy_scope(scope):
     native.validateDocument(doc.Name)
     objects=native.collectLayerTransfer3dm(doc.Name,[s.Object for s in selected],scope)
     document_name=doc.Name
-    with tempfile.TemporaryDirectory(prefix='om9-clipboard-copy-') as staging:
+    with tempfile.TemporaryDirectory(prefix='lamynus-clipboard-copy-') as staging:
         # Snapshot current geometry on GUI thread; workers only receive detached files/data.
         prepared=ThreeDm._stage_current_geometry(objects,staging)
         target=Path(staging,'copy.3dm')
@@ -194,13 +194,13 @@ def _copy_scope(scope):
         return _run_preparation('Copy' if scope==1 else 'Copy Session',work,finish,staging)
 
 def paste_selection():
-    import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as native,ThreeDm
+    import FreeCAD as App,FreeCADGui as Gui,LamynusGui as native,ThreeDm
     from ThreeDmModeling import validate_prepared
     if _busy:raise RuntimeError('A 3DM clipboard operation is already running')
     doc=App.ActiveDocument
     if doc is None:raise RuntimeError('Open an active project before Paste')
     native.validateDocument(doc.Name)
-    with tempfile.TemporaryDirectory(prefix='om9-clipboard-paste-') as staging:
+    with tempfile.TemporaryDirectory(prefix='lamynus-clipboard-paste-') as staging:
         source=Path(staging,'clipboard.3dm');metadata=Path(staging,'clipboard.layer.json')
         receipt=json.loads(native.captureLayerClipboard3dm(str(source),str(metadata)))
         def work():
@@ -225,7 +225,7 @@ def shortcut_context(widget):
     from PySide6 import QtWidgets
     import FreeCADGui as Gui
     if widget is None or QtWidgets.QApplication.activeModalWidget() or QtWidgets.QApplication.activePopupWidget():return False
-    if Gui.activeWorkbench().name()!='OpenMatrix9Workbench':return False
+    if Gui.activeWorkbench().name()!='LamynusWorkbench':return False
     tree=False;viewport=False
     while widget is not None:
         name=(widget.metaObject().className()+' '+widget.objectName()).lower()

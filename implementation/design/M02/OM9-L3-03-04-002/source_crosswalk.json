@@ -2,16 +2,16 @@
   "l3": "OM9-L3-03-04-002",
   "title": "Matrix Ortho Planar Project Toggles",
   "date": "2026-10-22",
-  "decision": "REUSE_EXISTING_OM9_RUST_IMPLEMENTATION",
+  "decision": "REUSE_EXISTING_LAMYNUS_RUST_IMPLEMENTATION",
   "source_paths": [
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/sidebar_palettes.rs",
-    "crates/om9-app/src/ui/chrome.rs",
-    "crates/om9-app/src/ui.rs"
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/sidebar_palettes.rs",
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/ui.rs"
   ],
   "tests": [
-    "om9-app sidebar_palettes toggle: 1 passed",
-    "om9-app snap_panel_modes: 4 passed"
+    "lamynus-app sidebar_palettes toggle: 1 passed",
+    "lamynus-app snap_panel_modes: 4 passed"
   ],
   "manual_reference": "Matrix8 Book 1 pp.57-62 (parent L2 range)",
   "qymcad": "Reference only; no QymCAD build-time dependency and no pinned-source reuse claimed.",

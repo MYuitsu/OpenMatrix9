@@ -1,0 +1,325 @@
+{
+  "level": "L3",
+  "id": "OM9-L3-01-06-004",
+  "milestone": "M01",
+  "parent_l2_id": "OM9-L2-01-06",
+  "title": "Wireframe And Isocurve Pass",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "specification": {
+    "l3_id": "OM9-L3-01-06-004",
+    "capability_id": "cap.01-06.wireframe-and-isocurve-pass",
+    "stable_owner_key": "OM9-L2-01-06/wireframe-and-isocurve-pass",
+    "title": "Wireframe And Isocurve Pass",
+    "slug": "wireframe-and-isocurve-pass",
+    "module_id": "OM9-L2-01-06",
+    "tag": "febe",
+    "implementation_role": "interactive_feature",
+    "milestone_id": "M01",
+    "target_milestone": "M01",
+    "delivery": "mainline",
+    "origin_source_taxonomy": "01-cad-base",
+    "goal": "draw curves, edges and NURBS isocurves",
+    "owner_rule": "This L3 exclusively owns the described capability within its parent L2; any other menu/panel calls it through the parent service contract.",
+    "parent_scope": "GPU viewport wireframe/shaded, gem display, camera draw, overlays và mesh tessellation.",
+    "parent_exclusions": "Không bao gồm offline render/V-Ray studio.",
+    "depends_on_module_ids": [
+      "OM9-L2-01-01",
+      "OM9-L2-01-05"
+    ],
+    "reuses_or_dispatches_to_module_ids": [],
+    "downstream_consumers": [
+      "viewport-render-and-overlay"
+    ],
+    "origin_manual_refs": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          12,
+          16
+        ],
+        "pdf_pages_1based": [
+          22,
+          26
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          63,
+          70
+        ],
+        "pdf_pages_1based": [
+          73,
+          80
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_command": null,
+    "api_contract": {
+      "state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+      "input": "Typed command/document/geometry data and any selection or builder parameters required by this feature.",
+      "output": "Validated operation result and observable document changes; never silently claim success.",
+      "edge_cases": "Invalid/empty geometry, cancellation and tolerance/pathological input must be handled explicitly.",
+      "integration": "Register one capability owner; adapters dispatch to owning kernel/domain service."
+    },
+    "acceptance_tests_auto": [
+      "Automated: valid input exercises “Wireframe And Isocurve Pass” without panic, leaked handle or stale scene reference.",
+      "Automated: invalid, empty, or degenerate input yields an explicit error and leaves document state consistent.",
+      "Automated: geometry fixture checks BRep validity/tolerance/closedness or documented intentional open output."
+    ],
+    "acceptance_tests_manual": [
+      "Manual gate M01: run Lamynus UI; perform “Wireframe And Isocurve Pass”; observe preview/feedback and commit/cancel behavior.",
+      "A visible failure/warning must be shown for unsupported input; the command must never silently do nothing."
+    ],
+    "requires_manual_test": true,
+    "manual_test_gate": "M01-UI",
+    "invariants": [
+      "No `90-after` dependency for any M01–M09 deliverable.",
+      "No implementation may be assumed from QymCAD until source paths are checked.",
+      "Existing document IDs/layer flags/units/history remain consistent after operation.",
+      "No separate OCCT operation should be coded inside a Matrix toolbar/menu adapter."
+    ],
+    "qymcad_source_paths_verified": [],
+    "reuse_decision": "UNDETERMINED_PENDING_SOURCE_AUDIT",
+    "execution_stage": "E02",
+    "planning_risk": "HIGH",
+    "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
+  },
+  "execution_design": {
+    "l3_id": "OM9-L3-01-06-004",
+    "module_id": "OM9-L2-01-06",
+    "owner_key": "OM9-L2-01-06/wireframe-and-isocurve-pass",
+    "title": "Wireframe And Isocurve Pass",
+    "goal_from_canonical": "draw curves, edges and NURBS isocurves",
+    "execution_stage": "E02",
+    "tag": "febe",
+    "risk": "HIGH",
+    "manual_references_inherited": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          12,
+          16
+        ],
+        "pdf_pages_1based": [
+          22,
+          26
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          63,
+          70
+        ],
+        "pdf_pages_1based": [
+          73,
+          80
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "manual_reference_precision": "PARENT_L2_RANGE_NOT_EXACT_COMMAND_CONFIRM_BEFORE_IMPLEMENTING_UI",
+    "positive_oracle_proposed": "Wireframe edges and isocurves appear separately from shaded geometry",
+    "negative_oracle_proposed": "Display isocurve must not be selectable as BRep edge",
+    "canonical_api_contract_state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+    "source_evidence_class": "PINNED_GITHUB_CONTENT_READ_WITH_CANDIDATES",
+    "source_anchors": [
+      {
+        "path": "crates/qymcad/src/viewport_gpu.rs",
+        "purpose": "wgpu scene pass",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad/src/viewport_gpu.rs",
+        "blob_sha": "3098ad046972390794f6c534a26e561287b02f46",
+        "evidence": "CONTENT_READ_AT_PINNED_SHA"
+      },
+      {
+        "path": "crates/qymcad-render/src/lib.rs",
+        "purpose": "render/draw layer",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-render/src/lib.rs",
+        "blob_sha": "8ca9c5ef80155cbca7a90ae1c0cec52c33f61d28",
+        "evidence": "CONTENT_READ_AT_PINNED_SHA"
+      },
+      {
+        "path": "crates/qymcad-ui-state/src/scene.rs",
+        "purpose": "scene state",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-ui-state/src/scene.rs",
+        "blob_sha": null,
+        "evidence": "CANDIDATE_RECHECK_LOCAL"
+      },
+      {
+        "path": "crates/qymcad/src/gui/a_machine_with_no_graphics.rs",
+        "purpose": "GPU fallback checks",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad/src/gui/a_machine_with_no_graphics.rs",
+        "blob_sha": "22fe0b5b2aea983ec2ea62153b27ba5df656fc5b",
+        "evidence": "CONTENT_READ_AT_PINNED_SHA"
+      }
+    ],
+    "reuse_decision_provisional": "ADAPT",
+    "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
+    "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
+    "l4_task_ids": [
+      "OM9-L4-01-06-004-01",
+      "OM9-L4-01-06-004-02",
+      "OM9-L4-01-06-004-03",
+      "OM9-L4-01-06-004-04",
+      "OM9-L4-01-06-004-05"
+    ],
+    "objectives": [
+      "Define typed seam + explicitly testable oracle",
+      "Implement one capability at its canonical owner",
+      "Verify failure rollback, stable IDs/units/geometry as relevant",
+      "Preserve manual approval for FEBE"
+    ]
+  },
+  "task_ids": [
+    "OM9-L4-01-06-004-01",
+    "OM9-L4-01-06-004-02",
+    "OM9-L4-01-06-004-03",
+    "OM9-L4-01-06-004-04",
+    "OM9-L4-01-06-004-05"
+  ],
+  "children_l4": [
+    {
+      "id": "OM9-L4-01-06-004-01",
+      "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/L4-01 - Source Audit/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-06-004-02",
+      "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/L4-02 - API Contract and Test Design/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-06-004-03",
+      "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/L4-03 - Implementation/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-06-004-04",
+      "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/L4-04 - Integration/l4.json"
+    },
+    {
+      "id": "OM9-L4-01-06-004-05",
+      "file": "M01 - CAD Shell, Viewport/L2-01-06 - Febe Viewport Gpu Draw Backend/L3-004 - Wireframe And Isocurve Pass/L4-05 - Acceptance Test/l4.json"
+    }
+  ],
+  "runtime_implementation": {
+    "round_top_and_palette_2026_11_22": {
+      "status": "WINDOWS_ROUND_TOP_COMPARED",
+      "scope": "Round-brilliant topology strokes and trimmed one-pixel isocurves, with a black Wireframe background. The Windows Top comparison covers 93.0% of reference wire pixels at a three-pixel tolerance.",
+      "evidence": "docs/validation/2026-11-22-round-wire-palette.md"
+    },
+    "camera_relative_strokes_2026_11_22": {
+      "status": "GPU_READBACK_AND_WINDOWS_CAPTURE_VERIFIED",
+      "evidence": "docs/validation/2026-11-22-wireframe-depth.md",
+      "scope": "Model-wire width and intensity, camera-relative depth, selected and unselected Windows viewport captures. Existing shared line buffers serve Wireframe and Shaded.",
+      "remaining": "Human comparison with Rhino 5 and Matrix9 reference images."
+    },
+    "wire_owner_source_lifetime_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Wire owners no longer retain a temporary BRep source candidate; they conservatively reserve topology for surviving display pins.",
+      "remaining": "Exact charge de-duplication, buffer and source lifetimes, memory pressure and runtime behavior remain unverified.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#wire-owner-no-longer-retains-source-candidate"
+    },
+    "extract_source_wires_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Synchronous, worker and multi-occurrence OCCT ExtractWireframe request default source wires even when the prior scene lacks a wire receipt.",
+      "remaining": "Native face binding, remaining scene paths and runtime geometry and invocation behavior remain unverified.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#extractwireframe-source-wire-completion"
+    },
+    "nested_wire_reuse_admission_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Edit preflight tracks full nested occurrence paths and plans reuse with the same source and display checks as capture.",
+      "remaining": "Nested mixed-reuse budgets, account ownership, rollback and runtime behavior remain unverified.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#nested-wire-reuse-admission"
+    },
+    "root_wire_reuse_admission_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Edit capture validates the prior scene account and plans eligible root wire reuse without a second ordinary buffer.",
+      "remaining": "Nested planning, cross-account behavior, memory ownership and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#root-wire-reuse-admission"
+    },
+    "edit_capture_wire_reuse_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Full edit capture reuses eligible prior source-bound wire buffers before ordinary buffer construction.",
+      "remaining": "Conservative admission, transform and instance behavior, memory ownership and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#edit-capture-reuses-local-wires-directly"
+    },
+    "edit_wire_reuse_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Full edit scenes reuse prior local wire buffers for matching occurrence, source identity and pinned display allocation.",
+      "remaining": "Ordinary candidate capture still constructs buffers; transforms, ownership and runtime behavior remain unverified.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#edit-scene-local-wire-reuse"
+    },
+    "source_wire_profile_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Source-wire scene replacements retain the stored certified display profile and mark unspecified profiles unknown.",
+      "remaining": "Runtime profile behavior, durable topology binding and remaining scene paths are unverified.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#source-wire-display-profile-binding"
+    },
+    "interior_wire_receipt_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Immutable scene buffers record completed source interior-wire preparation even when it produces no segments, while preserving display-prefix validation.",
+      "remaining": "Other publication paths, native payloads, durable topology binding and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#explicit-interior-wire-preparation-receipt"
+    },
+    "edit_candidate_wires_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "Incremental and full edit candidates prepare missing OCCT source wires before commit; full scene capture uses the coordinator representation store.",
+      "remaining": "Other publication paths, native payloads, durable topology binding and runtime validation remain open; edit wire preparation currently runs synchronously.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#edit-candidate-representation-and-wires"
+    },
+    "open_candidate_wires_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "The Open worker prepares source-derived interior wires for private OCCT scene occurrences before publication.",
+      "remaining": "Other scene paths, legacy compatibility, native payloads, durable topology binding and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#open-candidate-source-wires"
+    },
+    "history_retained_wires_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "History worker prepares source-derived interior wires for retained as well as rebuilt OCCT representations, including nested occurrences; direct Undo and Redo wait for the same worker.",
+      "remaining": "Other scene paths, native payloads, durable topology binding and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#retained-representation-history-wires"
+    },
+    "occurrence_wire_extraction_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "ExtractWireframe checks published OCCT buffers using the full instance path; unverified native face/trim extraction explicitly refuses before the output transaction.",
+      "remaining": "Native face support, complete I1 integration and runtime validation remain open.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#exact-occurrence-wire-binding-and-opaque-refusal"
+    },
+    "history_rebuild_wires_2026_11_14": {
+      "status": "IN_PROGRESS_COMPILE_ONLY",
+      "scope": "The OCCT history cache-miss worker prepares source-derived interior wire buffers for roots and nested occurrences sharing an exact previously attested source allocation.",
+      "evidence": "docs/validation/2026-11-14-canonical-representation-transfer.md#shared-source-definition-history-rebuild",
+      "remaining": "Runtime and geometry verification, independent block and legacy attestation, shared occurrence buffers, native payloads and other scene paths remain open."
+    },
+    "date": "2026-11-13",
+    "status": "SCOPED_AUTOMATED_VALIDATION",
+    "scope": "Untrimmed standalone NURBS surfaces publish default-density knot or midpoint wires in the scene; ExtractWireframe uses the same parameters.",
+    "evidence": "docs/validation/2026-11-13-union-surface-wire-default.md",
+    "remaining": "Desktop appearance, non-default density and trimmed-surface isocurves are not established.",
+    "brep_worker_checkpoint": {
+      "status": "SCOPED_CONTROLLER_CHECKS_PASSED",
+      "scope": "Explicit attested root remesh with a display reservation publishes source-derived interior wires as render-only segments; Box source samples, two deflections, edge-pick exclusion, history and budget refusal checked.",
+      "evidence": "docs/validation/2026-11-13-brep-wire-remesh-worker.md",
+      "remaining": "Ordinary scene, broad trims and density, GPU/desktop, and source/display ownership separation remain open; later checkpoints cover scoped ExtractWireframe and NativeBrep fixtures."
+    },
+    "dupedge_source_view_checkpoint": {
+      "status": "SCOPED_HEADLESS_CHECKS_PASSED",
+      "scope": "DupEdge temporary OCCT and NativeBrep box views prepare source-derived face wires; checks cover topology edge picking, cancel and buffer refusal.",
+      "evidence": "docs/validation/2026-11-13-dupedge-source-view-face-wires.md",
+      "remaining": "Other native shapes, arbitrary trim, density and desktop rendering remain unverified; failure to generate source wires refuses the temporary view."
+    }
+  },
+  "execution_evidence": {
+    "crate": "crates/lamynus-render",
+    "state": "automated slice done; manual test pending",
+    "api": "implementation/design/M01/OM9-L3-01-06-004/api.md",
+    "evidence": "implementation/evidence/M01/OM9-L3-01-06-004/",
+    "manual_pending": "edges must look crisp and not z-fight on the real window"
+  }
+}

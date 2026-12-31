@@ -10,23 +10,23 @@ pub enum UiRequest {
 pub fn handle(request: UiRequest) {
     match request {
         UiRequest::CreateGem => {
-            println!("[OpenMatrix9 UI] CreateGem");
+            println!("[Lamynus UI] CreateGem");
         }
 
         UiRequest::RingRail => {
-            println!("[OpenMatrix9 UI] RingRail");
+            println!("[Lamynus UI] RingRail");
         }
 
         UiRequest::Prong => {
-            println!("[OpenMatrix9 UI] Prong");
+            println!("[Lamynus UI] Prong");
         }
 
         UiRequest::Pave => {
-            println!("[OpenMatrix9 UI] Pave");
+            println!("[Lamynus UI] Pave");
         }
 
         UiRequest::Settings => {
-            println!("[OpenMatrix9 UI] Settings");
+            println!("[Lamynus UI] Settings");
         }
     }
 }

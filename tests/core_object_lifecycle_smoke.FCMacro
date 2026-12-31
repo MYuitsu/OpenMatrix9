@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtWidgets, QtTest
 sys.path.insert(0, str(Path(__file__).parent))
 from command_console_support import command_input
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': []}
 owned_docs = []
@@ -48,7 +48,7 @@ def rejected(label, callback):
         check(label, False)
 
 def api_checks():
-    import OpenMatrix9Gui as OM
+    import LamynusGui as OM
     doc = newdoc('ObjectGuardIdentity')
     a = feature(doc, 'A', Part.makeLine(App.Vector(), App.Vector(5, 0, 0)))
     b = feature(doc, 'B', Part.makeLine(App.Vector(5, 0, 0), App.Vector(10, 0, 0)))
@@ -143,7 +143,7 @@ def api_checks():
     check('Ownership-depth rejection creates no extra object or Undo', before == (len(deep.Objects), deep.UndoCount))
 
 def cold_restore(report_path):
-    import OpenMatrix9Gui as OM
+    import LamynusGui as OM
     saved = json.loads(Path(report_path).read_text(encoding='utf-8'))
     doc = App.openDocument(saved['saved_document'])
     owned_docs.append(doc.Name)
@@ -168,7 +168,7 @@ def command_checks():
     Gui.Selection.addSelection(b)
     enter('Join')
     enter()
-    d = shown('OM9EditOptions')
+    d = shown('LamynusEditOptions')
     check('Join native options opened', d is not None)
     saved = a.Shape.copy()
     doc.removeObject('A')
@@ -179,35 +179,35 @@ def command_checks():
     events()
     check('Join rejects identical replacement without consuming either input or adding Undo',
           doc.getObject('A') is not None and doc.getObject('B') is not None and
-          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'OM9FeatureId', '') == 'OM9-TOP11-008' for o in doc.Objects))
+          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-TOP11-008' for o in doc.Objects))
     enter('Cancel')
     # Delete/Undo can restore the exact wrapper and shape checked by old Rebuild.
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(a)
     enter('Rebuild')
-    d = shown('OM9RebuildDialog')
+    d = shown('LamynusRebuildDialog')
     check('Rebuild native options opened', d is not None)
     doc.openTransaction('Remove rebuild source')
     doc.removeObject('A')
     doc.commitTransaction()
     doc.undo()
     before = (len(doc.Objects), doc.UndoCount)
-    d.findChild(QtWidgets.QPushButton, 'OM9RebuildOK').click()
+    d.findChild(QtWidgets.QPushButton, 'LamynusRebuildOK').click()
     events()
     check('Rebuild rejects deleted/Undo-restored source before transaction',
-          d.isVisible() and (len(doc.Objects), doc.UndoCount) == before and 'changed' in d.findChild(QtWidgets.QLabel, 'OM9RebuildError').text().lower())
-    d.findChild(QtWidgets.QPushButton, 'OM9RebuildCancel').click()
+          d.isVisible() and (len(doc.Objects), doc.UndoCount) == before and 'changed' in d.findChild(QtWidgets.QLabel, 'LamynusRebuildError').text().lower())
+    d.findChild(QtWidgets.QPushButton, 'LamynusRebuildCancel').click()
     events()
     # Freshly selecting the current source must still succeed.
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(doc.getObject('A'))
     enter('Rebuild')
-    d = shown('OM9RebuildDialog')
-    d.findChild(QtWidgets.QCheckBox, 'OM9RebuildDeleteInput').setChecked(False)
+    d = shown('LamynusRebuildDialog')
+    d.findChild(QtWidgets.QCheckBox, 'LamynusRebuildDeleteInput').setChecked(False)
     before = len(doc.Objects)
-    d.findChild(QtWidgets.QPushButton, 'OM9RebuildOK').click()
+    d.findChild(QtWidgets.QPushButton, 'LamynusRebuildOK').click()
     events()
-    check('Fresh unchanged Rebuild commits successfully after reselect', len(doc.Objects) == before + 1 and shown('OM9RebuildDialog') is None)
+    check('Fresh unchanged Rebuild commits successfully after reselect', len(doc.Objects) == before + 1 and shown('LamynusRebuildDialog') is None)
     # A non-root rail in Chain Edges must keep its own frozen identity.
     doc = newdoc('ObjectGuardChain')
     a = feature(doc, 'RailA', Part.makeLine(App.Vector(), App.Vector(0, 0, 4)))
@@ -218,7 +218,7 @@ def command_checks():
     enter('Sweep1')
     for text in ('ChainEdges', a.Name, b.Name, '', section.Name, ''):
         enter(text)
-    d = shown('OM9SurfaceOptions')
+    d = shown('LamynusSurfaceOptions')
     check('Chained Sweep opens real native options', d is not None)
     saved = b.Shape.copy()
     doc.removeObject('RailB')
@@ -228,15 +228,15 @@ def command_checks():
     d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).click()
     events()
     check('Replacement of second chained rail rejects before output/Undo',
-          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'OM9FeatureId', '') == 'OM9-SURFACE-001' for o in doc.Objects))
+          (len(doc.Objects), doc.UndoCount) == before and not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-SURFACE-001' for o in doc.Objects))
     enter('Cancel')
 
 def run():
     global field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         field = command_input(Gui.getMainWindow())
-        restore = os.environ.get('OM9_CORE_OBJECT_RESTORE_REPORT')
+        restore = os.environ.get('LAMYNUS_CORE_OBJECT_RESTORE_REPORT')
         if restore:
             cold_restore(restore)
             result['ok'] = True
@@ -252,7 +252,7 @@ def run():
         Gui.Selection.addSelection(b)
         enter('Loft')
         enter()
-        d = shown('OM9SurfaceOptions')
+        d = shown('LamynusSurfaceOptions')
         check('Loft opens real native options', d is not None)
         button = d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
         check('Unchanged Loft preview is valid', button.isEnabled())
@@ -264,7 +264,7 @@ def run():
         button.click()
         events()
         check('Loft rejects identical geometry under a replacement object identity',
-              not any(getattr(o, 'OM9FeatureId', '') == 'OM9-SURFACE-009' for o in doc.Objects)
+              not any(getattr(o, 'LamynusFeatureId', '') == 'OM9-SURFACE-009' for o in doc.Objects)
               and len(doc.Objects) == before[0] and doc.UndoCount == before[1])
         enter('Cancel')
         command_checks()

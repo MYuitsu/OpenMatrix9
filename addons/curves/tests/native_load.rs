@@ -1,10 +1,10 @@
 //! Package the built cdylib, install and enable it through the real host (native runtime),
-//! and drive Polyline / Circle steps through `om9_addon_session` as OM9 does.
-use om9_addons::catalog::Catalog;
-use om9_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
-use om9_addons::manifest::RuntimeKind;
-use om9_addons::native::NativeRuntime;
-use om9_addons::semver::Version;
+//! and drive Polyline / Circle steps through `lamynus_addon_session` as Lamynus does.
+use lamynus_addons::catalog::Catalog;
+use lamynus_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
+use lamynus_addons::manifest::RuntimeKind;
+use lamynus_addons::native::NativeRuntime;
+use lamynus_addons::semver::Version;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ fn built_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
     let deps = exe.parent().unwrap();
     let name = format!(
-        "{}om9_curves{}",
+        "{}lamynus_curves{}",
         std::env::consts::DLL_PREFIX,
         std::env::consts::DLL_SUFFIX
     );
@@ -25,22 +25,22 @@ fn built_library() -> PathBuf {
 
 #[test]
 fn install_and_run_interactive_steps() {
-    let platform = om9_addons::host::current_platform();
+    let platform = lamynus_addons::host::current_platform();
     if platform == "unknown" {
         return;
     }
-    let tmp = std::env::temp_dir().join(format!("om9-curves-native-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("lamynus-curves-native-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let stage = tmp.join("stage");
     fs::create_dir_all(&stage).unwrap();
     let lib = built_library();
     let entry = lib.file_name().unwrap().to_string_lossy().to_string();
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/om9_addon.toml");
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/lamynus_addon.toml");
     let manifest = fs::read_to_string(src)
         .unwrap()
         .replace("@PLATFORM@", platform)
         .replace("@ENTRY@", &entry);
-    fs::write(stage.join("om9_addon.toml"), manifest).unwrap();
+    fs::write(stage.join("lamynus_addon.toml"), manifest).unwrap();
     fs::copy(&lib, stage.join(&entry)).unwrap();
     let catalog = Catalog::builtin().unwrap();
     let (m, zip) = build_package(&stage, Some(&catalog)).unwrap_or_else(|e| panic!("{e:?}"));
@@ -115,7 +115,7 @@ fn install_and_run_interactive_steps() {
     assert_eq!(done["create"][0]["radius"], 8.675);
     // Malformed events are refused at the boundary, not inside the add-on.
     assert!(host.session("CurveCircleCenterRadius", b"{").is_err());
-    host.disable("om9_curves").unwrap();
+    host.disable("lamynus_curves").unwrap();
     assert!(host.session("CurveCircleCenterRadius", b"{}").is_err());
     fs::remove_dir_all(&tmp).unwrap();
 }

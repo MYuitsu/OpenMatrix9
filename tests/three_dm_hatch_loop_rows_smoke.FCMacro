@@ -3,7 +3,7 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
 from pathlib import Path
 import copy,json,os,tempfile,traceback,subprocess
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     (out/'progress.json').write_text(json.dumps(result,indent=2))
@@ -12,7 +12,7 @@ def drive(action):
     def run():
         dialog=QtWidgets.QApplication.activeModalWidget()
         try:
-            assert dialog and dialog.objectName()=='OM9HatchLoopEditor'
+            assert dialog and dialog.objectName()=='LamynusHatchLoopEditor'
             action(dialog)
         except Exception:
             result['driver_error']=traceback.format_exc()
@@ -40,9 +40,9 @@ def confirm(dialog,which=QtWidgets.QDialogButtonBox.Ok):
     dialog.findChild(QtWidgets.QDialogButtonBox).button(which).click()
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm,ThreeDmHatch as hatch
+        import LamynusGui as native,ThreeDm,ThreeDmHatch as hatch
         for unit in ('mm','cm'):
-            source=Path(tempfile.gettempdir())/('om9-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes()
+            source=Path(tempfile.gettempdir())/('lamynus-hatch-loops-'+unit+'.3dm');immutable=source.read_bytes()
             external=out/(unit+'-source.3dm');external.write_bytes(immutable)
             doc=App.newDocument('HatchRows'+unit);doc.UndoMode=1
             objects=ThreeDm.import_file(str(external),doc,mode='preserve')

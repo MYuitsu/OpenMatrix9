@@ -68,21 +68,21 @@ impl Gate {
 /// Non-null gate must be aligned, initialized and exclusively writable for the
 /// synchronous call. The pointer is never retained. Use Gate::default first.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_result_issue(gate: *mut Gate) -> u64 {
+pub unsafe extern "C" fn lamynus_result_issue(gate: *mut Gate) -> u64 {
     unsafe { gate.as_mut() }.map_or(0, Gate::issue)
 }
 /// # Safety
-/// Same exclusive, initialized caller-owned Gate contract as om9_result_issue.
+/// Same exclusive, initialized caller-owned Gate contract as lamynus_result_issue.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_result_invalidate(gate: *mut Gate) {
+pub unsafe extern "C" fn lamynus_result_invalidate(gate: *mut Gate) {
     if let Some(g) = unsafe { gate.as_mut() } {
         g.invalidate()
     }
 }
 /// # Safety
-/// Same exclusive, initialized caller-owned Gate contract as om9_result_issue.
+/// Same exclusive, initialized caller-owned Gate contract as lamynus_result_issue.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_result_claim(
+pub unsafe extern "C" fn lamynus_result_claim(
     gate: *mut Gate,
     ticket: u64,
     context_valid: bool,
@@ -90,8 +90,8 @@ pub unsafe extern "C" fn om9_result_claim(
     unsafe { gate.as_mut() }.is_some_and(|g| g.claim(ticket, context_valid))
 }
 /// # Safety
-/// Same exclusive, initialized caller-owned Gate contract as om9_result_issue.
+/// Same exclusive, initialized caller-owned Gate contract as lamynus_result_issue.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_result_retire(gate: *mut Gate, ticket: u64) -> bool {
+pub unsafe extern "C" fn lamynus_result_retire(gate: *mut Gate, ticket: u64) -> bool {
     unsafe { gate.as_mut() }.is_some_and(|g| g.retire(ticket))
 }

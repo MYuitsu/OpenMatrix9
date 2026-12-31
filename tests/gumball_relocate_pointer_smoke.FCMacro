@@ -5,21 +5,21 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 from pivy import coin
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-022']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-022']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballRelocatePicks');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(12,8,6)
         line=doc.addObject('Part::Feature','LineTarget');line.Shape=Part.makeLine(App.Vector(20,30,40),App.Vector(25,35,45))
         point=doc.addObject('Part::Feature','PointTarget');point.Shape=Part.Vertex(App.Vector(30,20,25));doc.recompute()
         ui=GumballUI(native);Gui.getMainWindow().resize(1600,1050);ui.settle();area=Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-        subs={int(s.widget().property('om9ViewSlot')):s for s in area.subWindowList() if s.widget().property('om9DocumentName')==doc.Name and s.widget().property('om9ViewSlot') is not None}
+        subs={int(s.widget().property('lamynusViewSlot')):s for s in area.subWindowList() if s.widget().property('lamynusDocumentName')==doc.Name and s.widget().property('lamynusViewSlot') is not None}
         ui.select(box);ui.command('Gumball On');ui.command('GumballAlignment World')
         for slot,sub in sorted(subs.items()):
             area.setActiveSubWindow(sub);ui.settle();view=Gui.activeDocument().activeView();view.fitAll();ui.settle()

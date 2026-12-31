@@ -4,8 +4,8 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/ui/chrome.rs",
-    "crates/om9-app/src/command.rs"
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/command.rs"
   ],
   "api": "disabled authored actions + visible-but-non-invoking card",
   "tests": [

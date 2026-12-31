@@ -12,7 +12,7 @@ than allowing PDFs or reference directories generally. Its official download
 source and original notices remain recorded in `ref/rhino5/SOURCES.json`.
 Public availability is not a statement that the document is open-source.
 
-Use the ignored local registry `docs/openmatrix9-reference-locations.json` to
+Use the ignored local registry `docs/lamynus-reference-locations.json` to
 resolve logical source names to their current private locations. This includes
 the former `code/` inputs and the manuals `matrix8_book_1.pdf`,
 `matrix_8_manual_book2.pdf` and `matrix9.0_addendum_manual.pdf`. Check that the
@@ -24,7 +24,7 @@ recorded. Resolve their logical source name or manual filename through the
 registry when reading the source again; an old repository-relative citation
 does not require restoring the private input inside the checkout.
 
-Keep OpenMatrix9-authored implementations, behavioral summaries and engineering
+Keep Lamynus-authored implementations, behavioral summaries and engineering
 specifications in the repository, with the applicable attribution and license
 notices. Do not copy raw recovered source, decompiler listings, commercial
 images, native resources or private manuals into those deliverables. Never

@@ -28,7 +28,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "implementation/evidence/M00/OM9-L2-02"
 BUILD = ROOT / "build/native-occt"
-EXE = BUILD / "out/Release/om9-occt-conformance.exe"
+EXE = BUILD / "out/Release/lamynus-occt-conformance.exe"
 
 
 def run_probe() -> dict:
@@ -42,7 +42,7 @@ def run_probe() -> dict:
 def build(sdk: pathlib.Path) -> None:
     subprocess.run(
         ["cmake", "-S", str(BUILD), "-B", str(BUILD / "out"), "-G", "Visual Studio 17 2022",
-         "-A", "x64", f"-DOM9_OCCT_ROOT={sdk}"],
+         "-A", "x64", f"-DLAMYNUS_OCCT_ROOT={sdk}"],
         check=True, capture_output=True, text=True)
     subprocess.run(
         ["cmake", "--build", str(BUILD / "out"), "--config", "Release", "--parallel", "2"],
@@ -98,7 +98,7 @@ def main() -> int:
     if stock["verdict"] == "PATCH_NOT_NEEDED":
         print("decision: DROP the local patch and ship the untouched OCCT release")
         return 0
-    print("decision: KEEP the local patch (or route offset derivatives through om9-core)")
+    print("decision: KEEP the local patch (or route offset derivatives through lamynus-core)")
     return 2
 
 

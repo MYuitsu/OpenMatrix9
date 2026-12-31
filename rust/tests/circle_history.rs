@@ -1,5 +1,5 @@
 //! OM9-CURVE-005 persistent recipes replay without touching the live command.
-use openmatrix9_rust::{
+use lamynus_rust::{
     circle::{Circle, Mode, Size},
     circle_history::{Recipe, replay},
 };
@@ -179,12 +179,12 @@ fn around_curve_live_center_and_normal_update_picked_radius() {
 }
 #[test]
 fn ffi_failure_preserves_output_and_success_uses_owned_buffer() {
-    use openmatrix9_rust::circle_history::om9_circle_history_replay;
+    use lamynus_rust::circle_history::lamynus_circle_history_replay;
     let config = Recipe::new(&Circle::default(), Some(4.)).encode();
     let p = [1., 2., 3.];
     let mut output = [-9.; 4096];
     assert!(!unsafe {
-        om9_circle_history_replay(
+        lamynus_circle_history_replay(
             config.as_ptr(),
             p.as_ptr(),
             1025,
@@ -194,7 +194,7 @@ fn ffi_failure_preserves_output_and_success_uses_owned_buffer() {
     });
     assert!(output.iter().all(|v| *v == -9.));
     assert!(unsafe {
-        om9_circle_history_replay(
+        lamynus_circle_history_replay(
             config.as_ptr(),
             p.as_ptr(),
             1,
@@ -238,15 +238,15 @@ fn tangent_vertical_and_first_contact_validate_native_plan() {
 }
 #[test]
 fn native_radius_measurement_is_bounded_and_finite() {
-    use openmatrix9_rust::circle_history::om9_circle_history_radius;
+    use lamynus_rust::circle_history::lamynus_circle_history_radius;
     let anchor = [3., 0., 0.];
     let endpoint = [3., 5., 0.];
     assert_eq!(
-        unsafe { om9_circle_history_radius(anchor.as_ptr(), endpoint.as_ptr()) },
+        unsafe { lamynus_circle_history_radius(anchor.as_ptr(), endpoint.as_ptr()) },
         5.
     );
-    assert!(unsafe { om9_circle_history_radius(anchor.as_ptr(), anchor.as_ptr()) }.is_nan());
-    assert!(unsafe { om9_circle_history_radius(std::ptr::null(), endpoint.as_ptr()) }.is_nan());
+    assert!(unsafe { lamynus_circle_history_radius(anchor.as_ptr(), anchor.as_ptr()) }.is_nan());
+    assert!(unsafe { lamynus_circle_history_radius(std::ptr::null(), endpoint.as_ptr()) }.is_nan());
 }
 #[test]
 fn asymmetric_fit_deformable_replay_checks_relative_approximation() {
@@ -275,7 +275,7 @@ fn asymmetric_fit_deformable_replay_checks_relative_approximation() {
     );
     assert!((result.plan.radius - 7.).abs() < 1e-10);
     assert!(result.approx_deviation / result.plan.radius < 0.002);
-    let mut session = openmatrix9_rust::curve::CurveSession::default();
+    let mut session = lamynus_rust::curve::CurveSession::default();
     session.start("Circle").unwrap();
     for input in ["FitPoints", "Deformable=Yes", "PointCount=12"] {
         session.input(input).unwrap();
@@ -287,7 +287,7 @@ fn asymmetric_fit_deformable_replay_checks_relative_approximation() {
     let restored = result.spline.as_ref().unwrap();
     for i in 0..1024 {
         assert!(
-            openmatrix9_rust::spline::distance(
+            lamynus_rust::spline::distance(
                 live.value(i as f64 / 1024.),
                 restored.value(i as f64 / 1024.)
             ) < 1e-12

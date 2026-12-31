@@ -1,4 +1,4 @@
-use openmatrix9_rust::coordinates::{
+use lamynus_rust::coordinates::{
     Frame, NumericSyntax, PointInput, PointKind, PointNotation, SurveyorQuadrant, classify_numeric,
 };
 
@@ -7,7 +7,7 @@ fn frame() -> Frame {
 }
 fn point(text: &str, previous: Option<[f64; 3]>) -> Result<[f64; 3], String> {
     PointInput::parse(text, |token| {
-        openmatrix9_rust::units::parse_length(token, 1.).map_err(|e| e.to_string())
+        lamynus_rust::units::parse_length(token, 1.).map_err(|e| e.to_string())
     })?
     .resolve(frame(), previous)
     .map(|p| p.world)
@@ -148,7 +148,7 @@ fn fractions_feet_and_documented_surveys_keep_lengths_separate_from_angles() {
     );
     let text = "@w11<N30d22'54.43\"W";
     let input = PointInput::parse(text, |token| {
-        openmatrix9_rust::units::parse_length(token, 1.).map_err(|e| e.to_string())
+        lamynus_rust::units::parse_length(token, 1.).map_err(|e| e.to_string())
     })
     .unwrap();
     assert_eq!(input.original, text);

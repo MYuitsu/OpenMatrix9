@@ -1,6 +1,6 @@
 # Stuller Findings Library
 
-Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số OM9.
+Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số Lamynus.
 
 - **Mã lệnh:** `BuilderStullerFindingsLibrary`
 - **Vị trí:** menu Tools, ô số 10
@@ -11,7 +11,7 @@ Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số
 ## Cách dùng
 
 1. Chọn thư mục và tệp 3DM, xem trước và nhấn Add.
-2. Với mẫu tham số OM9, chọn loại, kích thước và bấm vị trí.
+2. Với mẫu tham số Lamynus, chọn loại, kích thước và bấm vị trí.
 
 ## Tuỳ chọn (lệnh phụ)
 
@@ -20,4 +20,4 @@ Duyệt thư viện Stuller Findings 3DM cục bộ hoặc dùng mẫu tham số
 |---|---|---|---|
 | `Item=` | Loại | post | post, bail, jump_ring, clutch, clasp |
 | `Size=` | Cỡ | 10 | 0.5 … 50 |
-| `Parametric=` | Mẫu tham số OM9 | No |  |
+| `Parametric=` | Mẫu tham số Lamynus | No |  |

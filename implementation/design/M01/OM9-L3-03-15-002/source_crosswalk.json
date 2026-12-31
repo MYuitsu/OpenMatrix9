@@ -4,7 +4,7 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/three_dm_host.rs",
+    "crates/lamynus-app/src/three_dm_host.rs",
     "native/native_exchange.cpp"
   ],
   "tests": "existing 2026-10-19 host evidence; file_widgets 21 passed",

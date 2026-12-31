@@ -1,4 +1,4 @@
-use openmatrix9_rust::{
+use lamynus_rust::{
     menu::{MenuCatalog, MenuKind},
     state::UiState,
 };

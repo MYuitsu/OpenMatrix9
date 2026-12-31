@@ -1,5 +1,5 @@
 //! RCORE-03/04: accepted Circle input, relative base and session checkpoints.
-use openmatrix9_rust::curve::{CurveSession, Effect};
+use lamynus_rust::curve::{CurveSession, Effect};
 
 fn session() -> CurveSession {
     let mut s = CurveSession::default();

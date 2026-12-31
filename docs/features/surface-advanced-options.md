@@ -2,7 +2,7 @@
 
 These host algorithms extend OM9-SURFACE-001/003/009. Source behavior and
 defaults were read in Matrix 8 Book 1 PDF180–186 and193–195; the particular
-FreeCAD algorithms and bounds below are OpenMatrix9 decisions.
+FreeCAD algorithms and bounds below are Lamynus decisions.
 
 ## Section Refit
 
@@ -72,7 +72,7 @@ closed rails and G1/G2 combinations remain unsupported.
 
 ## Associative Surface History
 
-The options checkbox creates `OpenMatrix9Gui::SurfaceHistory`, a native
+The options checkbox creates `LamynusGui::SurfaceHistory`, a native
 `Part::Feature` subtype. CMD aliases `gvSweepHistory` and `gvSweep2History`
 force History and retain exact IDs OM9-SURFACE-002/004. Plain commands default
 to snapshots unless History is checked. There are no dedicated History menu

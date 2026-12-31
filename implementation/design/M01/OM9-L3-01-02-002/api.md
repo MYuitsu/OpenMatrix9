@@ -1,7 +1,7 @@
 # OM9-L3-01-02-002 — Typed Command Descriptor (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-core/src/capability.rs`. Reuse
+Implementation owner: `standalone/crates/lamynus-core/src/capability.rs`. Reuse
 decision: **ADAPT** the keyed parameter table of `qymcad-ui-state`; **ADD** the
 declared signature, the prompt/output and the refusal of an undeclared option
 (see `source_crosswalk.json`).

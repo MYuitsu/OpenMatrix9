@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-01-13.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-01-13.source_crosswalk.v1",
   "l3_id": "OM9-L3-01-13-002",
   "owner_l2_id": "OM9-L2-01-13",
   "date": "2026-10-22",
@@ -45,10 +45,10 @@
   ],
   "qa_finding": "M00 L2-04 already proved QymCAD contains no 3DM reader; this L3 audit confirms it at the three candidate paths.",
   "local_owner": {
-    "crate": "om9-app + om9-exchange + om9-kernel",
+    "crate": "lamynus-app + lamynus-exchange + lamynus-kernel",
     "files": [
-      "crates/om9-native-owner/src/lib.rs",
-      "crates/om9-exchange/src/staged.rs",
+      "crates/lamynus-native-owner/src/lib.rs",
+      "crates/lamynus-exchange/src/staged.rs",
       "native/native_exchange.cpp",
       "native/native_exchange.cpp"
     ],
@@ -65,7 +65,7 @@
   "rationale": "QymCAD has no 3DM reader/writer. The product bridge is new Rust ownership around the pinned openNURBS C++ static library and the language-local C ABI; no QymCAD code or naming is copied.",
   "not_reused": [
     "QymCAD format registry: it does not contain Rhino 3DM.",
-    "FreeCAD legacy 3DM adapters: historical inputs, not the standalone OM9 runtime."
+    "FreeCAD legacy 3DM adapters: historical inputs, not the standalone Lamynus runtime."
   ],
   "l3_scope": "reader abstraction, parser lifetime, compatibility limits"
 }

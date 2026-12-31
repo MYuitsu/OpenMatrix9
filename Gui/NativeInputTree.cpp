@@ -26,32 +26,32 @@
 #include <array>
 #include <algorithm>
 #include <type_traits>
-namespace OpenMatrix9Gui::ThreeDm::InputTree {
+namespace LamynusGui::ThreeDm::InputTree {
 namespace {
 // Exact Rust value layout. One private initialized state is exclusively borrowed
 // during each synchronous call. No native owner or allocation crosses the ABI.
 struct State {std::uint32_t magic,failure;std::size_t depth,nodes,bytes;std::uint64_t path[64];};
 static_assert(std::is_standard_layout_v<State> && sizeof(State)==544 && alignof(State)==8);
 static_assert(sizeof(std::size_t)==8 && offsetof(State,path)==32 && offsetof(State,bytes)==24);
-extern "C" State om9_input_tree_init();
-extern "C" std::uint32_t om9_input_tree_enter(State*,std::uint64_t);
-extern "C" std::uint32_t om9_input_tree_leave(State*,std::uint64_t);
-extern "C" std::uint32_t om9_input_tree_children(State*,std::size_t);
-extern "C" std::uint32_t om9_input_tree_account(State*,std::size_t);
-extern "C" std::uint32_t om9_input_tree_finish(State*);
+extern "C" State lamynus_input_tree_init();
+extern "C" std::uint32_t lamynus_input_tree_enter(State*,std::uint64_t);
+extern "C" std::uint32_t lamynus_input_tree_leave(State*,std::uint64_t);
+extern "C" std::uint32_t lamynus_input_tree_children(State*,std::size_t);
+extern "C" std::uint32_t lamynus_input_tree_account(State*,std::size_t);
+extern "C" std::uint32_t lamynus_input_tree_finish(State*);
 void accepted(std::uint32_t status){if(status)throw ExchangeError("Native input tree rejected by Rust contract (status "+std::to_string(status)+")");}
 void envelope(bool ok){if(!ok)throw ExchangeError("Invalid native input-tree storage envelope");}
 class Gate {
-    State state=om9_input_tree_init();
+    State state=lamynus_input_tree_init();
     template<class F> void node(const void* owner,F action){
         const auto id=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(owner));
-        accepted(om9_input_tree_enter(&state,id));action();accepted(om9_input_tree_leave(&state,id));
+        accepted(lamynus_input_tree_enter(&state,id));action();accepted(lamynus_input_tree_leave(&state,id));
         // Native exceptions discard this local failed gate. No cleanup callback,
         // owner or exception crosses Rust; rejected state grants no further work.
     }
     template<class A> int array(const A& values,bool owners=false){
         const int count=values.Count();envelope(count>=0&&values.Capacity()>=count);
-        if(owners)accepted(om9_input_tree_children(&state,static_cast<std::size_t>(count)));
+        if(owners)accepted(lamynus_input_tree_children(&state,static_cast<std::size_t>(count)));
         using Value=std::remove_cv_t<std::remove_pointer_t<decltype(values.Array())>>;
         const auto n=static_cast<std::size_t>(count);envelope(n<=static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max())/sizeof(Value));
         account(n*sizeof(Value));
@@ -75,8 +75,8 @@ class Gate {
     }
     template<class Basis> void basis(const Basis& value){account(BasisContract::logicalBytes(value));(void)BasisContract::checkedBasis(value);}
 public:
-    void account(std::size_t bytes){accepted(om9_input_tree_account(&state,bytes));}
-    Summary finish(){accepted(om9_input_tree_finish(&state));return {state.nodes,state.bytes};}
+    void account(std::size_t bytes){accepted(lamynus_input_tree_account(&state,bytes));}
+    Summary finish(){accepted(lamynus_input_tree_finish(&state));return {state.nodes,state.bytes};}
     void curve(const ON_Curve* c){node(c,[&]{
         const auto id=c->ClassId();
         if(id!=&ON_CLASS_RTTI(ON_NurbsCurve)&&id!=&ON_CLASS_RTTI(ON_CurveProxy)&&
@@ -93,7 +93,7 @@ public:
             envelope(count>0&&static_cast<std::size_t>(parameters)==static_cast<std::size_t>(count)+1);
             for(int i=0;i<count;++i)curve(children[i]);
         }else if(auto p=ON_CurveOnSurface::Cast(c)){
-            accepted(om9_input_tree_children(&state,p->m_c3?3:2));curve(p->m_c2);if(p->m_c3)curve(p->m_c3);surface(p->m_s);
+            accepted(lamynus_input_tree_children(&state,p->m_c3?3:2));curve(p->m_c2);if(p->m_c3)curve(p->m_c3);surface(p->m_s);
         }else if(auto p=ON_PolylineCurve::Cast(c))basis(*p);
         else if(!ON_LineCurve::Cast(c)&&!ON_ArcCurve::Cast(c))throw GeometryRepresentationUnavailable("Unverified native curve owner cannot enter NURBS conversion",0);
     });}
@@ -107,9 +107,9 @@ public:
         if(auto n=ON_NurbsSurface::Cast(s))basis(*n);
         else if(auto p=ON_SurfaceProxy::Cast(s))surface(p->ProxySurface());
         else if(auto p=ON_RevSurface::Cast(s))curve(p->m_curve);
-        else if(auto p=ON_SumSurface::Cast(s)){accepted(om9_input_tree_children(&state,2));curve(p->m_curve[0]);curve(p->m_curve[1]);}
+        else if(auto p=ON_SumSurface::Cast(s)){accepted(lamynus_input_tree_children(&state,2));curve(p->m_curve[0]);curve(p->m_curve[1]);}
         else if(auto p=ON_Extrusion::Cast(s)){
-            envelope(p->m_profile_count>0);accepted(om9_input_tree_children(&state,static_cast<std::size_t>(p->m_profile_count)));curve(p->m_profile);
+            envelope(p->m_profile_count>0);accepted(lamynus_input_tree_children(&state,static_cast<std::size_t>(p->m_profile_count)));curve(p->m_profile);
         }else if(!ON_PlaneSurface::Cast(s))throw GeometryRepresentationUnavailable("Unverified native surface owner cannot enter NURBS conversion",0);
     });}
     void brep(const ON_Brep& b){node(&b,[&]{
@@ -286,7 +286,7 @@ public:
                 else if(rep->IsPolygonOnSurface())surface(rep->Surface());
             });
         }
-        for(TopoDS_Iterator it(s);it.More();it.Next()){accepted(om9_input_tree_children(&state,1));shape(it.Value());}
+        for(TopoDS_Iterator it(s);it.More();it.Next()){accepted(lamynus_input_tree_children(&state,1));shape(it.Value());}
     });}
 };
 }

@@ -1,9 +1,9 @@
 """RCORE-01: fresh host reconstructs full Curve source evidence from FCStd."""
 import json,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);archives=Path(os.environ['OM9_CURVE_NATIVE_ARCHIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);archives=Path(os.environ['LAMYNUS_CURVE_NATIVE_ARCHIVE_DIR'])
 report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def matrix(value):return App.Matrix(*[v for row in value for v in row])
@@ -13,7 +13,7 @@ def run():
   assert original['ok'] and len(original['observations'])==3
   for observation in original['observations']:
    case=observation['case'];command=observation['command'];doc=App.openDocument(str(archives/(case+'.FCStd')))
-   obj=doc.getObject(command);raw=getattr(obj,'OM9CurveConstruction','') if obj else '';value=json.loads(raw) if raw else {}
+   obj=doc.getObject(command);raw=getattr(obj,'LamynusCurveConstruction','') if obj else '';value=json.loads(raw) if raw else {}
    check(case+' cold exact construction bytes retain accepted values',raw==observation['raw'] and bool(raw))
    center=App.Vector(10,20,30 if case=='FitBranch' else 35);curve=obj.Shape.Edges[0].Curve if obj else None
    geometry=obj is not None and obj.Shape.isValid() and (curve.Center-center).Length<1e-7

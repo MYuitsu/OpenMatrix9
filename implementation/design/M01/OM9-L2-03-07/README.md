@@ -1,6 +1,6 @@
 # M01 OM9-L2-03-07 — Matrix main menu, icon history and docking
 
-**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust OM9
+**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust Lamynus
 **Owner:** `OM9-L2-03-07` (M01)
 
 ## Design direction
@@ -67,8 +67,8 @@ a two-button page column (drawn triangles, not font glyphs) steps the rows witho
 - `dock_layout_default` — **7**, `dock_layout_persistence` — **6**: default/reset/reload.
 - `command_sessions` — **6**, `command_options_and_repeat` — **6**: recent command history.
 - `startup_contract` — **3**: failed start leaves layout untouched.
-- `om9-app --lib` — **106 passed**, including `menu_catalog` full-list and feature-mapping tests.
-- Automated UI audit `om9 --ui-audit` at 1280x900 — exit 0, 21 passes, screenshot
+- `lamynus-app --lib` — **106 passed**, including `menu_catalog` full-list and feature-mapping tests.
+- Automated UI audit `lamynus --ui-audit` at 1280x900 — exit 0, 21 passes, screenshot
   `build/ui-audit-l2-03-07/workspace.png` (SHA-256 `5c877978…`). The screenshot shows the modern
   near-black rail, reference-coloured category cards, rounded icon tiles and the unchanged four-viewport
   placement.

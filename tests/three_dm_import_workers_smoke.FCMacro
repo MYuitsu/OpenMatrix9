@@ -2,16 +2,16 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,traceback,hashlib,tempfile,subprocess,shutil,time
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
-previous_workers=os.environ.get('OM9_3DM_WORKERS')
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
+previous_workers=os.environ.get('LAMYNUS_3DM_WORKERS')
 def check(name,value):
     report['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm,ThreeDmArchiveState as state,OpenMatrix9Gui as native
-        fixture=Path(os.environ.get('OM9_IMPORT_WORKER_FIXTURE','H:/FreeCAD-src/build/import-worker-fixture.3dm'));source_hash=hashlib.sha256(fixture.read_bytes()).hexdigest()
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm,ThreeDmArchiveState as state,LamynusGui as native
+        fixture=Path(os.environ.get('LAMYNUS_IMPORT_WORKER_FIXTURE','H:/FreeCAD-src/build/import-worker-fixture.3dm'));source_hash=hashlib.sha256(fixture.read_bytes()).hexdigest()
         reports=[];logical_cpus=QtCore.QThread.idealThreadCount()
         default_workers=max(1,max(1,logical_cpus)*3//5)
         source_bytes=fixture.stat().st_size
@@ -19,8 +19,8 @@ def run():
             source_bytes=source_bytes,above_four_exercised=False,runs=[])
         check('worker fixture fits the existing parallel file-size threshold',source_bytes<=16*1024*1024)
         for label,workers in [('serial',1),('four',4),('above_four',64),('default',None)]:
-            if workers is None:os.environ.pop('OM9_3DM_WORKERS',None)
-            else:os.environ['OM9_3DM_WORKERS']=str(workers)
+            if workers is None:os.environ.pop('LAMYNUS_3DM_WORKERS',None)
+            else:os.environ['LAMYNUS_3DM_WORKERS']=str(workers)
             with tempfile.TemporaryDirectory() as stage:
                 value=json.loads(native.prepare3dmArchive(str(fixture),stage,0,1))
                 observation=dict(label=label,override=workers,groups=[])
@@ -59,24 +59,24 @@ def run():
         doc=App.newDocument('MixedWorkers');objects=ThreeDm.import_file(str(fixture),doc,mode='preserve')
         check('mixed import retains every source object',len(objects)==11)
         archive=out/'mixed.FCStd';doc.saveAs(str(archive));App.closeDocument(doc.Name);doc=App.openDocument(str(archive))
-        container=next(o for o in doc.Objects if hasattr(o,'OM9SourceArchive'))
-        check('FCStd embeds unchanged mixed source',hashlib.sha256(Path(container.OM9SourceArchive).read_bytes()).hexdigest()==source_hash)
+        container=next(o for o in doc.Objects if hasattr(o,'LamynusSourceArchive'))
+        check('FCStd embeds unchanged mixed source',hashlib.sha256(Path(container.LamynusSourceArchive).read_bytes()).hexdigest()==source_hash)
         App.closeDocument(doc.Name)
         # Missing helper is rejected before the FreeCAD transaction; restore it
         # before any subsequent test or interactive launch.
-        worker=Path(QtCore.QCoreApplication.applicationDirPath())/'OM9ThreeDmImportWorker.exe';hidden=worker.with_suffix('.test-disabled')
+        worker=Path(QtCore.QCoreApplication.applicationDirPath())/'LamynusThreeDmImportWorker.exe';hidden=worker.with_suffix('.test-disabled')
         doc=App.newDocument('WorkerFailure');doc.UndoMode=1;sentinel=doc.addObject('Part::Feature','Sentinel')
         doc.saveAs(str(out/'worker-failure-baseline.FCStd'))
         before=[o.Name for o in doc.Objects]
         before_undo=doc.UndoCount;before_modified=Gui.activeDocument().Modified
         for invalid in ['invalid','0','-1','2147483648','9223372036854775808']:
-            os.environ['OM9_3DM_WORKERS']=invalid;rejected=False
+            os.environ['LAMYNUS_3DM_WORKERS']=invalid;rejected=False
             try:ThreeDm.import_file(str(fixture),doc,mode='preserve')
-            except RuntimeError as error:rejected='OM9_3DM_WORKERS' in str(error)
+            except RuntimeError as error:rejected='LAMYNUS_3DM_WORKERS' in str(error)
             check('invalid worker override '+invalid+' rejects before document or Undo mutation',
                 rejected and before==[o.Name for o in doc.Objects]
                 and doc.UndoCount==before_undo and Gui.activeDocument().Modified==before_modified)
-        os.environ['OM9_3DM_WORKERS']='4'
+        os.environ['LAMYNUS_3DM_WORKERS']='4'
         check('worker failure cleanup fixture has a parallel host budget',default_workers>1)
         failed=False;worker.rename(hidden)
         try:
@@ -86,7 +86,7 @@ def run():
         check('missing helper leaves existing document unchanged',failed and before==[o.Name for o in doc.Objects])
         failed=False;worker.rename(hidden);start=time.perf_counter()
         try:
-            shutil.copyfile(os.environ.get('OM9_MODELING_FAILURE_WORKER','H:/FreeCAD-src/build/3dm-preserve-native/ThreeDmImportFailureWorker.exe'),worker)
+            shutil.copyfile(os.environ.get('LAMYNUS_MODELING_FAILURE_WORKER','H:/FreeCAD-src/build/3dm-preserve-native/ThreeDmImportFailureWorker.exe'),worker)
             try:ThreeDm.import_file(str(fixture),doc,mode='preserve')
             except RuntimeError as error:failed='conversion worker failed' in str(error)
         finally:worker.unlink();hidden.rename(worker)
@@ -95,13 +95,13 @@ def run():
         request=out/'invalid-request.json';request.write_text(json.dumps(dict(source=str(out/'missing.3dm'),staging=str(out),scale=0,members=False,ids=['00000000-0000-0000-0000-000000000001'])))
         target=out/'invalid-result.json';result=subprocess.run([str(worker),str(request),str(target)],capture_output=True,timeout=30)
         check('worker conversion error exits without successful result',result.returncode!=0 and not target.exists())
-        check('all workers have exited after successful/failed preparation',not subprocess.run(['tasklist','/FI','IMAGENAME eq OM9ThreeDmImportWorker.exe','/FO','CSV'],capture_output=True,text=True).stdout.count('"OM9ThreeDmImportWorker.exe"'))
+        check('all workers have exited after successful/failed preparation',not subprocess.run(['tasklist','/FI','IMAGENAME eq LamynusThreeDmImportWorker.exe','/FO','CSV'],capture_output=True,text=True).stdout.count('"LamynusThreeDmImportWorker.exe"'))
         check('source bytes unchanged',hashlib.sha256(fixture.read_bytes()).hexdigest()==source_hash)
         report['ok']=True
     except Exception:report.update(ok=False,error=traceback.format_exc())
     finally:
-        if previous_workers is None:os.environ.pop('OM9_3DM_WORKERS',None)
-        else:os.environ['OM9_3DM_WORKERS']=previous_workers
+        if previous_workers is None:os.environ.pop('LAMYNUS_3DM_WORKERS',None)
+        else:os.environ['LAMYNUS_3DM_WORKERS']=previous_workers
     (out/'results.json').write_text(json.dumps(report,indent=2))
     for name in list(App.listDocuments()):App.closeDocument(name)
     QtCore.QTimer.singleShot(100,Gui.getMainWindow().close)

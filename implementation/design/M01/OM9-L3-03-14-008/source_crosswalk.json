@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-03-14-008-01",
   "l3_id": "OM9-L3-03-14-008",
   "l3_title": "Layer State Persistence Visual Check",
@@ -11,7 +11,7 @@
   "positive_oracle": "Save/reopen 2 layers incl lock and visibility and compare palette icons and picked IDs",
   "negative_oracle": "Palette must not show cached unsaved state after reopen",
   "behaviour_reference": {
-    "source": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
+    "source": "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
     "quote": "We recommend you keep Profiles … on the Creation yellow layer …",
     "decision": "Layer state is document state: whatever the file holds is what the palette shows after a reopen, with the flags and colours preserved and nothing cached from before."
   },
@@ -29,8 +29,8 @@
         "gui.rs:118 comment: only the nodes that depend on a datum are marked dirty"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "Interface state follows the document instead of being cached: the rule OM9 keeps for the palette. QymCAD has no layer file state.",
-      "om9_owner": "crates/om9-archive + crates/om9-app/src/ui/layers.rs"
+      "what_is_missing": "Interface state follows the document instead of being cached: the rule Lamynus keeps for the palette. QymCAD has no layer file state.",
+      "lamynus_owner": "crates/lamynus-archive + crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -40,7 +40,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No persistence surface.",
-      "om9_owner": "crates/om9-archive"
+      "lamynus_owner": "crates/lamynus-archive"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -50,7 +50,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layer state.",
-      "om9_owner": "crates/om9-core/src/model.rs"
+      "lamynus_owner": "crates/lamynus-core/src/model.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -60,11 +60,11 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "crates/om9-core/Cargo.toml"
+      "lamynus_owner": "crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
-    "om9-archive: Archive::save / Archive::open round-trip the Document (layers included), used by the cold_* tests",
+    "lamynus-archive: Archive::save / Archive::open round-trip the Document (layers included), used by the cold_* tests",
     "the palette reads document.layers through Controller::layer_id; there is no second copy of the flags"
   ],
   "gap_found_by_this_task": [
@@ -77,6 +77,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-03-14-008/positive.json",
     "implementation/fixtures/M01/OM9-L3-03-14-008/negative.json",
-    "crates/om9-app/tests/layer_state_persistence.rs"
+    "crates/lamynus-app/tests/layer_state_persistence.rs"
   ]
 }

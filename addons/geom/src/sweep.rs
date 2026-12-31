@@ -15,7 +15,7 @@
 //!   one shape gives an exact rational surface of revolution.
 #![allow(clippy::needless_range_loop, clippy::collapsible_if, clippy::too_many_arguments)]
 use crate::exact::{self, H, Nc, euclid};
-use om9_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
+use lamynus_addon_abi::session::{Vec3, add, cross, dist, dot, norm, scale, sub, unit};
 use std::f64::consts::TAU;
 
 /// How the frames along the rail are made.
@@ -139,7 +139,7 @@ pub struct Swept {
 }
 
 impl Swept {
-    pub fn geo(&self) -> om9_addon_abi::session::Geo {
+    pub fn geo(&self) -> lamynus_addon_abi::session::Geo {
         exact::surface(&self.rows, self.degree, self.knots.clone())
     }
 }
@@ -1295,7 +1295,7 @@ pub fn multi_rail(rails: &[Nc], closed_profile: bool, tol: f64) -> Result<Swept,
 #[cfg(test)]
 mod tests {
     use super::*;
-    use om9_addon_abi::session::Geo;
+    use lamynus_addon_abi::session::Geo;
 
     fn circle(c: Vec3, x: Vec3, y: Vec3, r: f64) -> Nc {
         exact::arc(c, x, y, r, TAU)

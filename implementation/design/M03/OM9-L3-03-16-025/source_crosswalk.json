@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-03-16.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-03-16.source_crosswalk.v1",
   "l3_id": "OM9-L3-03-16-025",
   "owner_l2_id": "OM9-L2-03-16",
   "date": "2026-10-23",
@@ -28,11 +28,11 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-app",
+    "crate": "lamynus-app",
     "files": [
-      "crates/om9-app/src/curve_menu.rs",
-      "crates/om9-app/src/ui/chrome.rs",
-      "crates/om9-app/tests/curve_menu.rs"
+      "crates/lamynus-app/src/curve_menu.rs",
+      "crates/lamynus-app/src/ui/chrome.rs",
+      "crates/lamynus-app/tests/curve_menu.rs"
     ],
     "symbols": [
       "curve_menu::BINDINGS",

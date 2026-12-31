@@ -1,7 +1,7 @@
 # M02 `OM9-L2-03-04` — Febe Viewport Snaps Ortho Smarttrack
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-03-04` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-03-04` (M02)
 
 ## Audit result
 
@@ -31,11 +31,11 @@ three UI gaps in this L2 and implemented them without a second solver:
 | Suite | Result | Log |
 |---|---:|---|
 | Palette toggle unit test | **1 passed** | `implementation/evidence/M02/2026-10-22-snaps-palette.log` |
-| `om9-app snap_panel_modes` | **4 passed** | `implementation/evidence/M02/2026-10-22-snaps-modes.log` |
-| `om9-app osnap_ui` + `osnap_brep` | **3 + 1 passed** | `implementation/evidence/M02/2026-10-22-snaps-regressions.log` |
+| `lamynus-app snap_panel_modes` | **4 passed** | `implementation/evidence/M02/2026-10-22-snaps-modes.log` |
+| `lamynus-app osnap_ui` + `osnap_brep` | **3 + 1 passed** | `implementation/evidence/M02/2026-10-22-snaps-regressions.log` |
 | Snap/selection regression targets | **8 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-snaps-regressions.log` |
-| `om9-app --features gpu-sphere --lib` | **149 passed** | `implementation/evidence/M02/2026-10-22-snaps-app-lib.log` |
-| `om9-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-snaps-scene-full.log` |
+| `lamynus-app --features gpu-sphere --lib` | **149 passed** | `implementation/evidence/M02/2026-10-22-snaps-app-lib.log` |
+| `lamynus-scene` full | **103 passed**, 21 suites | `implementation/evidence/M02/2026-10-22-snaps-scene-full.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-snaps-public-source-audit.log` |
 
 ## Manual gate and limits

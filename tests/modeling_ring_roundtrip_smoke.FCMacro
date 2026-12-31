@@ -4,7 +4,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import os, json, hashlib, traceback, tempfile, math
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'geometry': []}
 
 def check(name, value):
@@ -13,7 +13,7 @@ def check(name, value):
         raise AssertionError(name)
 
 def metrics(shape):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     box = shape.optimalBoundingBox(False, False)
     with tempfile.TemporaryDirectory() as staging:
         path=Path(staging)/'measurement.brep'
@@ -25,8 +25,8 @@ def metrics(shape):
 
 def run():
     try:
-        import ThreeDm, Part, OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm, Part, LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         source = Path('C:/Users/nguye/Downloads/nhan oval 11.91x8.37x4.97.3dm')
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         copy = out / 'ring-working-copy.3dm'
@@ -34,9 +34,9 @@ def run():
         doc = App.newDocument('RingWorkingRoundtrip')
         doc.UndoMode = 1
         objects = ThreeDm.import_file(str(copy), doc, mode='modeling')
-        check('actual ring imports all 29 native CAD objects', len(objects) == 29 and all(o.OM9Representation == 'native-cad' for o in objects))
-        curve = next(o for o in objects if o.OM9GeometryKind == 2)
-        solid = next(o for o in objects if o.OM9GeometryKind == 3 and o.Shape.Faces)
+        check('actual ring imports all 29 native CAD objects', len(objects) == 29 and all(o.LamynusRepresentation == 'native-cad' for o in objects))
+        curve = next(o for o in objects if o.LamynusGeometryKind == 2)
+        solid = next(o for o in objects if o.LamynusGeometryKind == 3 and o.Shape.Faces)
         for obj, sub in [(curve, 'Edge1'), (solid, 'Face1')]:
             Gui.Selection.clearSelection()
             Gui.Selection.addSelection(doc.Name, obj.Name, sub)

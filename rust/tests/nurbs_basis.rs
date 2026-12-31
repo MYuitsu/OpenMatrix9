@@ -1,8 +1,8 @@
-use openmatrix9_rust::nurbs_basis::{
+use lamynus_rust::nurbs_basis::{
     Axis, BasisError, BasisPolicy, CurveBasis, SurfaceBasis, preflight_curve_counts,
     preflight_surface_counts,
 };
-use openmatrix9_rust::spline;
+use lamynus_rust::spline;
 
 fn policy() -> BasisPolicy {
     BasisPolicy {

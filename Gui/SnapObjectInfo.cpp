@@ -14,19 +14,19 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
-extern "C" bool om9_modeling_snap_allowed(unsigned,bool,bool,unsigned);
-namespace OpenMatrix9Gui {
+extern "C" bool lamynus_modeling_snap_allowed(unsigned,bool,bool,unsigned);
+namespace LamynusGui {
 SnapObjectInfo classifySnapObject(const App::DocumentObject* object) {
     SnapObjectInfo info;
     if(!object)return info;
     auto* source=object->getLinkedObject(true);
     if(!source)return info;
     info.resolved_member=source;
-    if(auto* cap=source->getPropertyByName<App::PropertyString>("OM9Capability")) {
+    if(auto* cap=source->getPropertyByName<App::PropertyString>("LamynusCapability")) {
         const std::string value=cap->getValue();
         info.preview=value=="retained"||value=="display-retained"||value=="incompatible";
     }
-    if(source->getPropertyByName("OM9CloudPoints")) {info.kind=5;info.representation="native-cloud";return info;}
+    if(source->getPropertyByName("LamynusCloudPoints")) {info.kind=5;info.representation="native-cloud";return info;}
     if(source->getTypeId().isDerivedFrom(Base::Type::fromName("Mesh::Feature"))) {info.kind=4;info.representation="native-mesh";return info;}
     auto* property=source->getPropertyByName<Part::PropertyPartShape>("Shape");
     if(!property||property->getValue().IsNull())return info;
@@ -61,8 +61,8 @@ PyObject* classify(PyObject*,PyObject* args) {
     const char *doc,*name;if(!PyArg_ParseTuple(args,"ss",&doc,&name))return nullptr;
     auto* object=findObject(doc,name);if(!object)return nullptr;
     try {
-        const auto info=OpenMatrix9Gui::classifySnapObject(object);unsigned modes=0;
-        for(unsigned mode:{2u,4u,8u})if(om9_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))modes|=mode;
+        const auto info=LamynusGui::classifySnapObject(object);unsigned modes=0;
+        for(unsigned mode:{2u,4u,8u})if(lamynus_modeling_snap_allowed(info.kind,info.native_cad,info.preview,mode))modes|=mode;
         return encode({{"kind",int(info.kind)},{"native_cad",info.native_cad},{"preview",info.preview},
             {"representation",QString::fromStdString(info.representation)},{"display_mesh_state",QString::fromStdString(info.display_mesh_state)},
             {"eligible_modes",int(modes)}});
@@ -74,7 +74,7 @@ PyObject* candidates(PyObject*,PyObject* args) {
     if(!budget||budget>2048){PyErr_SetString(PyExc_ValueError,"Candidate budget must be 1..2048");return nullptr;}
     auto* object=findObject(doc,name);if(!object)return nullptr;
     try {
-        const auto result=OpenMatrix9Gui::boundedSnapCandidates(object,mode,budget);
+        const auto result=LamynusGui::boundedSnapCandidates(object,mode,budget);
         QJsonArray points;for(const auto& p:result.points)points.append(QJsonArray{p.x,p.y,p.z});
         return encode({{"points",points},{"complete",result.complete},{"visited_topology",int(result.visited_topology)},
             {"read_mesh_vertices",0},{"read_cloud_points",0}});

@@ -12,11 +12,11 @@
 //! - `Deformable`: `Degree=3 PointCount=10` NURBS approximation
 use crate::pick::CurveRef;
 use crate::{load, number_of, on_plane, save, yes};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, Want, add, cross, dist, dot, norm, parse_number,
     scale, sub, unit,
 };
-use om9_addon_geom as g;
+use lamynus_addon_geom as g;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]

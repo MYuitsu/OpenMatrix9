@@ -19,18 +19,18 @@
 #include <stdexcept>
 
 extern "C" {
-std::uint64_t om9_object_document_open();
-void om9_object_document_close(std::uint64_t);
-bool om9_object_document_invalidate(std::uint64_t);
-bool om9_object_observe(std::uint64_t,std::uint64_t,OpenMatrix9Gui::ObjectStamp*);
-bool om9_object_changed(std::uint64_t,std::uint64_t);
-void om9_object_removed(std::uint64_t,std::uint64_t);
-bool om9_object_validate(const OpenMatrix9Gui::ObjectStamp*);
+std::uint64_t lamynus_object_document_open();
+void lamynus_object_document_close(std::uint64_t);
+bool lamynus_object_document_invalidate(std::uint64_t);
+bool lamynus_object_observe(std::uint64_t,std::uint64_t,LamynusGui::ObjectStamp*);
+bool lamynus_object_changed(std::uint64_t,std::uint64_t);
+void lamynus_object_removed(std::uint64_t,std::uint64_t);
+bool lamynus_object_validate(const LamynusGui::ObjectStamp*);
 }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-constexpr const char* capsuleName="OpenMatrix9.ObjectSnapshot.v1";
+constexpr const char* capsuleName="Lamynus.ObjectSnapshot.v1";
 void guiThread() {
     if(!qApp||QThread::currentThread()!=qApp->thread())
         throw std::runtime_error("Object snapshots require the GUI thread");
@@ -41,7 +41,7 @@ public:
         auto& app=App::GetApplication();
         deleted=app.signalDeleteDocument.connect([this](const App::Document& doc){
             if(auto found=documents.find(&doc);found!=documents.end()){
-                om9_object_document_close(found->second);documents.erase(found);
+                lamynus_object_document_close(found->second);documents.erase(found);
             }
         });
         removed=app.signalDeletedObject.connect([this](const App::DocumentObject& object){retire(object);});
@@ -54,34 +54,34 @@ public:
             if(&property==&object.Visibility||&property==&object.Label||
                (name&&(std::strcmp(name,"Label2")==0||std::strcmp(name,"_GroupTouched")==0)))return;
             if(auto found=documents.find(object.getDocument());found!=documents.end())
-                om9_object_changed(found->second,object.getID());
+                lamynus_object_changed(found->second,object.getID());
         });
         undone=app.signalUndoDocument.connect([this](const App::Document& doc){invalidate(doc);});
         redone=app.signalRedoDocument.connect([this](const App::Document& doc){invalidate(doc);});
     }
     std::uint64_t document(const App::Document& doc) {
         if(auto found=documents.find(&doc);found!=documents.end())return found->second;
-        const auto id=om9_object_document_open();
+        const auto id=lamynus_object_document_open();
         if(!id)throw std::runtime_error("Object identity registry is unavailable");
-        try {documents.emplace(&doc,id);}catch(...){om9_object_document_close(id);throw;}
+        try {documents.emplace(&doc,id);}catch(...){lamynus_object_document_close(id);throw;}
         return id;
     }
     ObjectStamp observe(const App::DocumentObject& object) {
         ObjectStamp result;
         if(!object.getDocument()||object.getID()<=0||
-           !om9_object_observe(document(*object.getDocument()),object.getID(),&result))
+           !lamynus_object_observe(document(*object.getDocument()),object.getID(),&result))
             throw std::runtime_error("Cannot capture native object identity");
         return result;
     }
 private:
     void retire(const App::DocumentObject& object) {
         if(auto found=documents.find(object.getDocument());found!=documents.end())
-            om9_object_removed(found->second,object.getID());
+            lamynus_object_removed(found->second,object.getID());
     }
     void invalidate(const App::Document& doc) {
         if(auto found=documents.find(&doc);found!=documents.end()){
-            if(!om9_object_document_invalidate(found->second)){
-                om9_object_document_close(found->second);documents.erase(found);
+            if(!lamynus_object_document_invalidate(found->second)){
+                lamynus_object_document_close(found->second);documents.erase(found);
             }
         }
     }
@@ -168,7 +168,7 @@ PyObject* validateAPI(PyObject*,PyObject* args) {
 std::uint64_t documentSession(App::Document& doc) {guiThread();return store().document(doc);}
 ObjectStamp objectIdentity(App::DocumentObject& object) {guiThread();return store().observe(object);}
 bool validateObjectIdentity(App::Document& doc,const std::string& name,const ObjectStamp& stamp) {
-    guiThread();if(doc.testStatus(App::Document::Restoring)||store().document(doc)!=stamp.document||!om9_object_validate(&stamp))return false;
+    guiThread();if(doc.testStatus(App::Document::Restoring)||store().document(doc)!=stamp.document||!lamynus_object_validate(&stamp))return false;
     auto* object=doc.getObject(name.c_str());return object&&object->getID()>0&&std::uint64_t(object->getID())==stamp.object;
 }
 ObjectSnapshot captureObject(App::Document& doc,const std::string& name,const std::string& sub) {
@@ -191,14 +191,14 @@ void verifyObject(App::Document& doc,const ObjectSnapshot& snapshot) {
     guiThread();
     if(!snapshot.captured()||doc.testStatus(App::Document::Restoring)||
        store().document(doc)!=snapshot.stamp.document||doc.Uid.getValueStr()!=snapshot.documentUid||
-       !om9_object_validate(&snapshot.stamp))stale(snapshot);
+       !lamynus_object_validate(&snapshot.stamp))stale(snapshot);
     auto* object=doc.getObject(snapshot.objectName.c_str());
     if(!object||object->getID()<=0||static_cast<std::uint64_t>(object->getID())!=snapshot.stamp.object||
        unitContextSnapshot(doc)!=snapshot.unitContext)stale(snapshot);
     const auto current=ancestors(*object);
     if(current.size()!=snapshot.ancestors.size())stale(snapshot);
     for(std::size_t i=0;i<current.size();++i)
-        if(!sameStamp(current[i],snapshot.ancestors[i])||!om9_object_validate(&snapshot.ancestors[i]))stale(snapshot);
+        if(!sameStamp(current[i],snapshot.ancestors[i])||!lamynus_object_validate(&snapshot.ancestors[i]))stale(snapshot);
     if(world(*object)!=snapshot.world)stale(snapshot);
 }
 void addObjectSnapshotMethods(PyObject* module) {

@@ -61,17 +61,17 @@ class AssetsTests(unittest.TestCase):
             display.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"/>')
             (out / 'menu/icons.ini').write_text(
                 '[ToolbarSculptBrush]\nimage=icons/toolbar-sculpt/ToolbarSculptBrush.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n'
+                'source=Lamynus-authored-svg\nstatus=resolved\n'
                 '[ToolbarEmbossTextOnCurve]\nimage=icons/toolbar-emboss/ToolbarEmbossTextOnCurve.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n'
+                'source=Lamynus-authored-svg\nstatus=resolved\n'
                 '[ToolbarSubDHelp]\nimage=icons/toolbar-subd/ToolbarSubDHelp.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n'
+                'source=Lamynus-authored-svg\nstatus=resolved\n'
                 '[ToolbarStandardCut]\nimage=icons/toolbar-standard/ToolbarStandardCut.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n'
+                'source=Lamynus-authored-svg\nstatus=resolved\n'
                 '[ToolbarVisibilityShow]\nimage=icons/toolbar-visibility/ToolbarVisibilityShow.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n'
+                'source=Lamynus-authored-svg\nstatus=resolved\n'
                 '[ToolbarDisplayXRay]\nimage=icons/toolbar-display/ToolbarDisplayXRay.svg\n'
-                'source=OpenMatrix9-authored-svg\nstatus=resolved\n')
+                'source=Lamynus-authored-svg\nstatus=resolved\n')
             report = export_assets(root, out)
             self.assertTrue(icon.is_file())
             ini = configparser.ConfigParser(); ini.read(out / 'menu/icons.ini')
@@ -188,7 +188,7 @@ class AssetsTests(unittest.TestCase):
             self.assertFalse((output/'icons/original').exists())
             self.assertEqual(report['original_buttons'],{})
             ini=configparser.ConfigParser();ini.read(output/'menu/icons.ini')
-            self.assertEqual(ini['FileNew']['source'],'OpenMatrix9-authored-svg')
+            self.assertEqual(ini['FileNew']['source'],'Lamynus-authored-svg')
             self.assertTrue((output/ini['Unknown']['image']).exists())
             self.assertEqual(ini['ToolsObjectSnapTangentTo']['status'],'fallback')
 

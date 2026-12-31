@@ -11,7 +11,7 @@ from PySide6 import QtCore, QtWidgets, QtGui
 QtWidgets.QApplication.setAttribute(QtCore.Qt.ApplicationAttribute.AA_DontUseNativeDialogs, True)
 App.ParamGet('User parameter:BaseApp/Preferences/Dialog').SetBool('DontUseNativeDialog', True)
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 out.mkdir(parents=True, exist_ok=True)
 result = {'checks': [], 'scale': os.environ.get('QT_SCALE_FACTOR', '1')}
 def check(name, passed):
@@ -52,14 +52,14 @@ def run_smoke():
     try:
         window = Gui.getMainWindow()
         window.resize(1440, 1000)
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         QtWidgets.QApplication.processEvents()
-        dock = window.findChild(QtWidgets.QDockWidget, 'OpenMatrix9Sidebar')
+        dock = window.findChild(QtWidgets.QDockWidget, 'LamynusSidebar')
         check('native sidebar loaded', dock is not None)
-        check('seven section titles', len(buttons(dock, 'OM9SectionTitle')) == 7)
-        check('18 menu selectors', len(buttons(dock, 'OM9Group')) == 18)
-        check('11 quick buttons', len(buttons(dock, 'OM9Quick')) == 11)
-        resource_root=Path(App.getHomePath())/'Mod/OpenMatrix9/Resources'
+        check('seven section titles', len(buttons(dock, 'LamynusSectionTitle')) == 7)
+        check('18 menu selectors', len(buttons(dock, 'LamynusGroup')) == 18)
+        check('11 quick buttons', len(buttons(dock, 'LamynusQuick')) == 11)
+        resource_root=Path(App.getHomePath())/'Mod/Lamynus/Resources'
         menu=configparser.ConfigParser(interpolation=None);menu.optionxform=str
         menu.read(resource_root/'menu/MainMenu.ini',encoding='utf-8')
         required={v.strip() for s in menu for k,v in menu[s].items() if k.startswith('Icon') and k[4:].isdigit()}
@@ -74,10 +74,10 @@ def run_smoke():
             hashlib.sha256((resource_root/assets[k]['image']).read_bytes()).hexdigest()==record['sha256'] and
             record['rgb_delta']==5 for k,record in manifest['shifted_icons'].items()))
         rendered=set()
-        for selector in buttons(dock,'OM9Group'):
+        for selector in buttons(dock,'LamynusGroup'):
             selector.click();QtWidgets.QApplication.processEvents()
-            for button in buttons(dock,'OM9Command')+buttons(dock,'OM9Quick'):
-                key=button.property('om9IconKey')
+            for button in buttons(dock,'LamynusCommand')+buttons(dock,'LamynusQuick'):
+                key=button.property('lamynusIconKey')
                 source=QtGui.QImage(str(resource_root/assets[key]['image']))
                 expected=source.scaled(24,24,QtCore.Qt.KeepAspectRatio,QtCore.Qt.SmoothTransformation)
                 actual=button.icon().pixmap(24,24).toImage()
@@ -89,49 +89,49 @@ def run_smoke():
             if selector.text() in ('Curve','Builder','Gems','Render'):
                 dock.grab().save(str(out/('menu-'+selector.text().lower()+'.png')))
         check('every menu and quick icon renders its packaged RGB+5 image in full color',required<=rendered)
-        dock.findChild(QtWidgets.QToolButton,'OM9Group0').click()
-        snap=dock.findChild(QtWidgets.QToolButton,'OM9SnapEnd')
+        dock.findChild(QtWidgets.QToolButton,'LamynusGroup0').click()
+        snap=dock.findChild(QtWidgets.QToolButton,'LamynusSnapEnd')
         check('snap icon loaded while unsupported command stays disabled',snap is not None and not snap.icon().isNull() and not snap.isEnabled())
         display_keys=['Dial_Wireframe','Dial_Shaded','Dial_Ghosted','Dial_Tech Shade','Dial_Working Render']
         display_ok=True
         for i,key in enumerate(display_keys):
-            button=dock.findChild(QtWidgets.QToolButton,'OM9Display'+str(i))
+            button=dock.findChild(QtWidgets.QToolButton,'LamynusDisplay'+str(i))
             source=QtGui.QImage(str(resource_root/assets[key]['image']))
             size=button.iconSize() if button is not None else QtCore.QSize(24,24)
             display_ok=display_ok and button is not None and not button.isEnabled() and not source.isNull() and (
                 button.icon().pixmap(size).toImage().convertToFormat(QtGui.QImage.Format_ARGB32)==
                 source.scaled(size,QtCore.Qt.KeepAspectRatio,QtCore.Qt.SmoothTransformation).convertToFormat(QtGui.QImage.Format_ARGB32))
         check('five display modes render selected resources and stay disabled',display_ok)
-        check('reference sidebar component counts',len(buttons(dock,'OM9DisplayToggle'))==6 and
-            len([w for w in dock.findChildren(QtWidgets.QComboBox) if w.objectName().startswith('OM9DisplayCombo')])==2 and
-            len(buttons(dock,'OM9InfoIcon'))==22 and
-            len([w for w in dock.findChildren(QtWidgets.QLabel) if w.objectName().startswith('OM9LayerName')])==32 and
-            len([w for w in dock.findChildren(QtWidgets.QFrame) if w.objectName()=='OM9ProjectCategory'])==5)
+        check('reference sidebar component counts',len(buttons(dock,'LamynusDisplayToggle'))==6 and
+            len([w for w in dock.findChildren(QtWidgets.QComboBox) if w.objectName().startswith('LamynusDisplayCombo')])==2 and
+            len(buttons(dock,'LamynusInfoIcon'))==22 and
+            len([w for w in dock.findChildren(QtWidgets.QLabel) if w.objectName().startswith('LamynusLayerName')])==32 and
+            len([w for w in dock.findChildren(QtWidgets.QFrame) if w.objectName()=='LamynusProjectCategory'])==5)
         check('compact toolbar rows do not wrap at startup width',
-            dock.findChild(QtWidgets.QToolButton,'OM9Display4').y()==dock.findChild(QtWidgets.QToolButton,'OM9DisplayToggle0').y() and
-            all(dock.findChild(QtWidgets.QToolButton,'OM9InfoIcon'+str(r*11+10)).y()==
-                dock.findChild(QtWidgets.QToolButton,'OM9InfoIcon'+str(r*11)).y() for r in range(2)) and
-            dock.findChild(QtWidgets.QToolButton,'OM9GridSnap').y()==dock.findChild(QtWidgets.QToolButton,'OM9SnapExtra0').y())
+            dock.findChild(QtWidgets.QToolButton,'LamynusDisplay4').y()==dock.findChild(QtWidgets.QToolButton,'LamynusDisplayToggle0').y() and
+            all(dock.findChild(QtWidgets.QToolButton,'LamynusInfoIcon'+str(r*11+10)).y()==
+                dock.findChild(QtWidgets.QToolButton,'LamynusInfoIcon'+str(r*11)).y() for r in range(2)) and
+            dock.findChild(QtWidgets.QToolButton,'LamynusGridSnap').y()==dock.findChild(QtWidgets.QToolButton,'LamynusSnapExtra0').y())
         check('starts without document', App.activeDocument() is None)
-        unsupported = dock.findChild(QtWidgets.QToolButton, 'OM9Command2')
+        unsupported = dock.findChild(QtWidgets.QToolButton, 'LamynusCommand2')
         check('unsupported disabled', unsupported is not None and not unsupported.isEnabled())
         for _ in range(3):
             Gui.activateWorkbench('PartWorkbench')
-            Gui.activateWorkbench('OpenMatrix9Workbench')
-        check('one sidebar after three switches', len([d for d in window.findChildren(QtWidgets.QDockWidget) if d.objectName() == 'OpenMatrix9Sidebar']) == 1)
-        dock.findChild(QtWidgets.QToolButton,'OM9SectionClose1').click()
-        dock.findChild(QtGui.QAction,'OM9RestorePanels').trigger()
-        check('closed main menu restored',not dock.findChild(QtWidgets.QAbstractButton,'OM9SectionTitle1').isHidden())
+            Gui.activateWorkbench('LamynusWorkbench')
+        check('one sidebar after three switches', len([d for d in window.findChildren(QtWidgets.QDockWidget) if d.objectName() == 'LamynusSidebar']) == 1)
+        dock.findChild(QtWidgets.QToolButton,'LamynusSectionClose1').click()
+        dock.findChild(QtGui.QAction,'LamynusRestorePanels').trigger()
+        check('closed main menu restored',not dock.findChild(QtWidgets.QAbstractButton,'LamynusSectionTitle1').isHidden())
         before = len(App.listDocuments())
-        new = dock.findChild(QtWidgets.QToolButton, 'OM9Command0')
+        new = dock.findChild(QtWidgets.QToolButton, 'LamynusCommand0')
         new.click()
         QtWidgets.QApplication.processEvents()
         check('New creates document', len(App.listDocuments()) == before + 1)
-        check('successful New appears in history', len(buttons(dock, 'OM9History')) == 1)
+        check('successful New appears in history', len(buttons(dock, 'LamynusHistory')) == 1)
         doc = App.activeDocument()
         doc.addObject('App::FeaturePython', 'SmokeObject')
         doc.recompute()
-        Gui.runCommand('OM9_FileNew')
+        Gui.runCommand('LAMYNUS_FileNew')
         QtCore.QTimer.singleShot(600, finish_smoke)
     except Exception:
         fail_smoke()
@@ -139,42 +139,42 @@ def run_smoke():
 def finish_smoke():
     try:
         window=Gui.getMainWindow()
-        dock=window.findChild(QtWidgets.QDockWidget, 'OpenMatrix9Sidebar')
-        check('menu alias updates visible history', len(buttons(dock, 'OM9History')) == 2)
+        dock=window.findChild(QtWidgets.QDockWidget, 'LamynusSidebar')
+        check('menu alias updates visible history', len(buttons(dock, 'LamynusHistory')) == 2)
         before=len(App.listDocuments())
-        file_dialog_command('OM9_FileOpen')
-        check('cancel Open keeps documents/history', len(App.listDocuments())==before and len(buttons(dock,'OM9History'))==2)
-        file_dialog_command('OM9_FileSaveAs')
-        check('cancel SaveAs keeps history', len(buttons(dock,'OM9History'))==2)
+        file_dialog_command('LAMYNUS_FileOpen')
+        check('cancel Open keeps documents/history', len(App.listDocuments())==before and len(buttons(dock,'LamynusHistory'))==2)
+        file_dialog_command('LAMYNUS_FileSaveAs')
+        check('cancel SaveAs keeps history', len(buttons(dock,'LamynusHistory'))==2)
         path=out/'smoke.FCStd'
-        file_dialog_command('OM9_FileSaveAs',path)
+        file_dialog_command('LAMYNUS_FileSaveAs',path)
         result['saved_path']=App.activeDocument().FileName
         check('SaveAs writes actual file', path.exists() and Path(App.activeDocument().FileName).resolve()==path.resolve())
         QtWidgets.QApplication.processEvents()
         App.closeDocument(App.activeDocument().Name)
-        file_dialog_command('OM9_FileOpen',path)
+        file_dialog_command('LAMYNUS_FileOpen',path)
         check('Open loads saved document', App.activeDocument() is not None and Path(App.activeDocument().FileName).resolve()==path.resolve())
-        check('SaveAs and Open acknowledged in history',len(buttons(dock,'OM9History'))==4)
+        check('SaveAs and Open acknowledged in history',len(buttons(dock,'LamynusHistory'))==4)
         App.activeDocument().addObject('App::FeaturePython','PendingRecompute')
-        Gui.runCommand('OM9_FileSave')
+        Gui.runCommand('LAMYNUS_FileSave')
         settle()
-        check('Save with pending recompute acknowledged',len(buttons(dock,'OM9History'))==5)
+        check('Save with pending recompute acknowledged',len(buttons(dock,'LamynusHistory'))==5)
         dock.grab().save(str(out/'menu-sidebar.png'))
         dock.widget().widget().grab().save(str(out/'menu-full-sidebar.png'))
         for index,name in ((1,'main'),(2,'display'),(3,'snaps'),(4,'info'),(5,'layers'),(6,'projects')):
-            dock.findChild(QtWidgets.QAbstractButton,'OM9SectionTitle'+str(index)).parentWidget().parentWidget().grab().save(str(out/('panel-'+name+'.png')))
+            dock.findChild(QtWidgets.QAbstractButton,'LamynusSectionTitle'+str(index)).parentWidget().parentWidget().grab().save(str(out/('panel-'+name+'.png')))
         window.resize(1024, 600)
         QtWidgets.QApplication.processEvents()
         scroll=dock.findChild(QtWidgets.QScrollArea)
         check('small window has scroll area',scroll is not None)
         scroll.verticalScrollBar().setValue(scroll.verticalScrollBar().maximum())
         QtWidgets.QApplication.processEvents()
-        slot=dock.findChild(QtWidgets.QFrame,'OM9ProjectSlot')
+        slot=dock.findChild(QtWidgets.QFrame,'LamynusProjectSlot')
         point=slot.mapTo(scroll.viewport(),QtCore.QPoint(0,0))
         check('Projects reachable in small window',scroll.viewport().rect().contains(point))
         result['ok']=True
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
-        if os.environ.get('OM9_SMOKE_KEEP_OPEN') != '1':
+        if os.environ.get('LAMYNUS_SMOKE_KEEP_OPEN') != '1':
             for name in list(App.listDocuments()): App.closeDocument(name)
             QtCore.QTimer.singleShot(100, QtWidgets.QApplication.quit)
         else:

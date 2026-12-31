@@ -10,7 +10,7 @@
 namespace Gui { class View3DInventor; }
 class QDockWidget;
 class QTabBar;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreWorkspace final : public QObject {
 public:
     static CoreWorkspace& instance();

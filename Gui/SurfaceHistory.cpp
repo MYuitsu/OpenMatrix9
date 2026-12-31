@@ -25,15 +25,15 @@ struct ChangeGuard {
 std::runtime_error savedFailure(const char* code,const std::string& identity,const char* message) {
     return std::runtime_error(std::string(code)+": Surface History "+identity+": "+message);
 }
-OpenMatrix9Gui::NativeSavedSurfaceRequest decode(const std::string& text,std::size_t count,const std::string& identity,
+LamynusGui::NativeSavedSurfaceRequest decode(const std::string& text,std::size_t count,const std::string& identity,
                                                const App::PropertyLinkSubList* links=nullptr) {
-    OpenMatrix9Gui::NativeSavedSurfaceRequest saved{};
-    const auto status=OpenMatrix9Gui::om9_surface_history_decode(
+    LamynusGui::NativeSavedSurfaceRequest saved{};
+    const auto status=LamynusGui::lamynus_surface_history_decode(
         reinterpret_cast<const unsigned char*>(text.data()),text.size(),count,&saved);
     if(status){
         std::string message="invalid, unsupported or oversized saved surface request";
         if(status>=201&&status<=203){
-            message=std::string(OpenMatrix9Gui::surfaceOperation(status-200))+" saved request rejected";
+            message=std::string(LamynusGui::surfaceOperation(status-200))+" saved request rejected";
             // Only diagnostic identity, after Rust parsed the complete bounded
             // metadata. No geometry/copy/solver is touched on a rejected request.
             if(links&&!links->getValues().empty()&&links->getValues().size()==links->getSubValues().size()){
@@ -49,7 +49,7 @@ OpenMatrix9Gui::NativeSavedSurfaceRequest decode(const std::string& text,std::si
     return saved;
 }
 void parse(App::Document& doc,const std::string& text,const App::PropertyLinkSubList& links,
-           const std::string& identity,std::vector<OpenMatrix9Gui::SurfaceInput>& inputs,OpenMatrix9Gui::SurfaceOptions& options) {
+           const std::string& identity,std::vector<LamynusGui::SurfaceInput>& inputs,LamynusGui::SurfaceOptions& options) {
     // Borrow existing property bytes and link count only. Rust validates and owns
     // the complete saved request before any native source resolution or copies.
     const auto saved=decode(text,links.getValues().size(),identity,&links);
@@ -65,7 +65,7 @@ void parse(App::Document& doc,const std::string& text,const App::PropertyLinkSub
     std::size_t index=0;
     for(unsigned row=0;row<saved.groupCount;++row){
         const auto& group=saved.inputs[row];const bool chain=(group.flags&1)!=0;
-        OpenMatrix9Gui::SurfaceInput input;
+        LamynusGui::SurfaceInput input;
         input.closed=(group.flags&2)!=0;input.reverse=(group.flags&4)!=0;input.seam=group.seam;
         for(unsigned i=0;i<group.count;++i,++index){
             auto* source=objects[index];
@@ -89,18 +89,18 @@ std::string pythonError() {
 }
 }
 
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::SurfaceHistory,Part::Feature)
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::SurfaceHistory,Part::Feature)
 
 SurfaceHistory::SurfaceHistory() {
-    ADD_PROPERTY_TYPE(SourceCurves,(nullptr),"OpenMatrix9",App::Prop_None,"Ordered native source curves and selected subelements");
-    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"OpenMatrix9",App::Prop_Hidden,"Native parent frame dependencies");
-    ADD_PROPERTY_TYPE(SurfaceOptions,(""),"OpenMatrix9",App::Prop_None,"Versioned surface options and input grouping (JSON)");
-    ADD_PROPERTY_TYPE(OM9FeatureId,(""),"OpenMatrix9",App::Prop_ReadOnly,"Exact OpenMatrix9 feature identifier");
-    ADD_PROPERTY_TYPE(OM9Command,(""),"OpenMatrix9",App::Prop_ReadOnly,"Surface construction command");
-    ADD_PROPERTY_TYPE(OM9GeometryResult,(""),"OpenMatrix9",App::Prop_ReadOnly,"Immutable native operation evidence; not current validity after direct geometry edits");
-    ADD_PROPERTY_TYPE(HistoryEnabled,(true),"OpenMatrix9",App::Prop_None,"Clear to detach this surface from its parents");
-    ADD_PROPERTY_TYPE(UpdateHistory,(true),"OpenMatrix9",App::Prop_None,"Suspend or resume updates while retaining parent links");
+    ADD_PROPERTY_TYPE(SourceCurves,(nullptr),"Lamynus",App::Prop_None,"Ordered native source curves and selected subelements");
+    ADD_PROPERTY_TYPE(PlacementSources,(nullptr),"Lamynus",App::Prop_Hidden,"Native parent frame dependencies");
+    ADD_PROPERTY_TYPE(SurfaceOptions,(""),"Lamynus",App::Prop_None,"Versioned surface options and input grouping (JSON)");
+    ADD_PROPERTY_TYPE(LamynusFeatureId,(""),"Lamynus",App::Prop_ReadOnly,"Exact Lamynus feature identifier");
+    ADD_PROPERTY_TYPE(LamynusCommand,(""),"Lamynus",App::Prop_ReadOnly,"Surface construction command");
+    ADD_PROPERTY_TYPE(LamynusGeometryResult,(""),"Lamynus",App::Prop_ReadOnly,"Immutable native operation evidence; not current validity after direct geometry edits");
+    ADD_PROPERTY_TYPE(HistoryEnabled,(true),"Lamynus",App::Prop_None,"Clear to detach this surface from its parents");
+    ADD_PROPERTY_TYPE(UpdateHistory,(true),"Lamynus",App::Prop_None,"Suspend or resume updates while retaining parent links");
 }
 SurfaceHistory::~SurfaceHistory(){disconnect();}
 void SurfaceHistory::disconnect(){changedConnection.disconnect();}
@@ -148,12 +148,12 @@ short SurfaceHistory::mustExecute() const {
     if(HistoryEnabled.getValue()&&UpdateHistory.getValue()&&isTouched())return 1;
     return Part::Feature::mustExecute();
 }
-void SurfaceHistory::clearShape(){ChangeGuard guard(changing);Shape.setValue(Part::TopoShape());OM9GeometryResult.setValue("");}
+void SurfaceHistory::clearShape(){ChangeGuard guard(changing);Shape.setValue(Part::TopoShape());LamynusGeometryResult.setValue("");}
 App::DocumentObjectExecReturn* SurfaceHistory::execute() {
     if(!HistoryEnabled.getValue()||!UpdateHistory.getValue()||!historyUpdatesEnabled(*getDocument()))return Part::Feature::execute();
     try {
         std::vector<SurfaceInput> inputs;
-        OpenMatrix9Gui::SurfaceOptions options;
+        LamynusGui::SurfaceOptions options;
         parse(*getDocument(),SurfaceOptions.getStrValue(),SourceCurves,getNameInDocument(),inputs,options);
         refreshPlacements();
         Base::PyGILStateLocker lock;
@@ -164,14 +164,14 @@ App::DocumentObjectExecReturn* SurfaceHistory::execute() {
             const auto parent=App::GeoFeature::getGlobalPlacement(this)*Placement.getValue().inverse();
             const auto prepared=prepareSurfaceOutput(*getDocument(),result,evidence,getNameInDocument(),parent,Placement.getValue());
             verifySurfaceOutput(*getDocument(),prepared);
-            ChangeGuard guard(changing);Shape.setValue(prepared.shape);OM9GeometryResult.setValue(prepared.result);
+            ChangeGuard guard(changing);Shape.setValue(prepared.shape);LamynusGeometryResult.setValue(prepared.result);
         }
         catch(...){Py_DECREF(result);throw;}
         Py_DECREF(result);
         const char* id=options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
                        options.kind==2?(options.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009";
-        OM9FeatureId.setValue(id);
-        OM9Command.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
+        LamynusFeatureId.setValue(id);
+        LamynusCommand.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
                             options.kind==2?(options.historyCommand?"gvSweep2History":"Sweep2"):"Loft");
         return Part::Feature::execute();
     }catch(const std::exception& error){clearShape();return new App::DocumentObjectExecReturn(error.what());}
@@ -229,7 +229,7 @@ void SurfaceHistory::onLostLinkToObject(App::DocumentObject* object) {
 }
 void SurfaceHistory::onDocumentRestored(){ChangeGuard guard(changing);Part::Feature::onDocumentRestored();refreshPlacements();}
 
-std::string serializeSurfaceHistoryOptions(const std::vector<SurfaceInput>& inputs,const OpenMatrix9Gui::SurfaceOptions& options) {
+std::string serializeSurfaceHistoryOptions(const std::vector<SurfaceInput>& inputs,const LamynusGui::SurfaceOptions& options) {
     if(!std::isfinite(options.tolerance)||options.tolerance<1e-7||options.tolerance>1e6)
         throw std::runtime_error("Surface History tolerance must be finite and between 1e-7 and 1e6 mm");
     for(const auto& input:inputs)if(!std::isfinite(input.seam)||input.seam<0||input.seam>=1)
@@ -248,7 +248,7 @@ std::string serializeSurfaceHistoryOptions(const std::vector<SurfaceInput>& inpu
     root.insert("inputs",records);root.insert("slashes",slashes);
     return QJsonDocument(root).toJson(QJsonDocument::Compact).toStdString();
 }
-void SurfaceHistory::initialize(const PreparedSurfaceOutput& prepared,const std::vector<SurfaceInput>& inputs,const OpenMatrix9Gui::SurfaceOptions& options) {
+void SurfaceHistory::initialize(const PreparedSurfaceOutput& prepared,const std::vector<SurfaceInput>& inputs,const LamynusGui::SurfaceOptions& options) {
     verifySurfaceOutput(*getDocument(),prepared);
     if(prepared.outputName!=getNameInDocument())throw std::runtime_error("StaleGeometry: Surface output name changed before publication");
     std::vector<App::DocumentObject*> objects;
@@ -268,18 +268,18 @@ void SurfaceHistory::initialize(const PreparedSurfaceOutput& prepared,const std:
     SourceCurves.setValues(objects,subs);
     SurfaceOptions.setValue(raw);
     std::vector<SurfaceInput> parsedInputs;
-    OpenMatrix9Gui::SurfaceOptions parsedOptions;
+    LamynusGui::SurfaceOptions parsedOptions;
     parse(*getDocument(),SurfaceOptions.getStrValue(),SourceCurves,getNameInDocument(),parsedInputs,parsedOptions);
-    {ChangeGuard guard(changing);Shape.setValue(prepared.shape);OM9GeometryResult.setValue(prepared.result);HistoryEnabled.setValue(true);UpdateHistory.setValue(true);}
+    {ChangeGuard guard(changing);Shape.setValue(prepared.shape);LamynusGeometryResult.setValue(prepared.result);HistoryEnabled.setValue(true);UpdateHistory.setValue(true);}
     refreshPlacements();
-    OM9FeatureId.setValue(options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
+    LamynusFeatureId.setValue(options.kind==1?(options.historyCommand?"OM9-SURFACE-002":"OM9-SURFACE-001"):
                          options.kind==2?(options.historyCommand?"OM9-SURFACE-004":"OM9-SURFACE-003"):"OM9-SURFACE-009");
-    OM9Command.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
+    LamynusCommand.setValue(options.kind==1?(options.historyCommand?"gvSweepHistory":"Sweep1"):
                         options.kind==2?(options.historyCommand?"gvSweep2History":"Sweep2"):"Loft");
     if(!historyRecordingEnabled(*getDocument()))HistoryEnabled.setValue(false);
 }
 SurfaceHistory* createSurfaceHistory(App::Document& doc,const PreparedSurfaceOutput& prepared,const std::vector<SurfaceInput>& inputs,const SurfaceOptions& options) {
-    auto* object=doc.addObject("OpenMatrix9Gui::SurfaceHistory",prepared.outputName.c_str());
+    auto* object=doc.addObject("LamynusGui::SurfaceHistory",prepared.outputName.c_str());
     if(!object)throw std::runtime_error("Cannot create native Surface History feature");
     auto* result=dynamic_cast<SurfaceHistory*>(object);
     const std::string name=object->getNameInDocument();

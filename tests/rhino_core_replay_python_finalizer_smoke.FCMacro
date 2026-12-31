@@ -2,10 +2,10 @@
 """Frozen Python values finalize outside the sidecar index mutex."""
 import json,os,sys,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
-sys.path.insert(0,os.environ['OM9_REPLAY_RETIREMENT_PROBE']);import OM9ReplayRetirement as probe
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+sys.path.insert(0,os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE']);import LamynusReplayRetirement as probe
 events=[]
 class Finalizer:
  def __init__(self,child):self.child=child
@@ -16,7 +16,7 @@ class Finalizer:
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench')
+  Gui.activateWorkbench('LamynusWorkbench')
   helper=App.newDocument('FinalizerTarget');helper.UndoMode=1
   helperChild=helper.getObject(probe.create(helper.Name));helper.recompute();helper.clearUndos()
   doc=App.newDocument('FrozenFinalizer');doc.UndoMode=1

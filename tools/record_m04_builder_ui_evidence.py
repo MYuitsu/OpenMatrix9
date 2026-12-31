@@ -67,7 +67,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-core",
+                "lamynus-core",
                 "--test",
                 "builder_session",
                 "--test",
@@ -83,7 +83,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-kernel",
+                "lamynus-kernel",
                 "--features",
                 "3dm-brep",
                 "--test",
@@ -99,7 +99,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-app",
+                "lamynus-app",
                 "--test",
                 "builder_panel",
                 "--test",
@@ -111,7 +111,7 @@ def main() -> int:
         ),
         (
             "plugin-host-history.log",
-            ["cargo", "test", "-p", "om9-plugin-host", "--lib", "-j", "2", "history"],
+            ["cargo", "test", "-p", "lamynus-plugin-host", "--lib", "-j", "2", "history"],
             False,
         ),
         (
@@ -120,7 +120,7 @@ def main() -> int:
                 "cargo",
                 "clippy",
                 "-p",
-                "om9-kernel",
+                "lamynus-kernel",
                 "--all-targets",
                 "--no-deps",
                 "-j",
@@ -167,11 +167,11 @@ def main() -> int:
     _, revision = run(["git", "rev-parse", "HEAD"])
     _, status = run(["git", "status", "--porcelain"])
     observed = {
-        "schema": "om9.m04.builder_ui.v1",
+        "schema": "lamynus.m04.builder_ui.v1",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
-        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
+        "target": f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "scope": [
             "BuilderSession: typed fields, live preview through ProducerRegistry, viewport handles",
             "command frame: RingRail / RailProfile / RailSweep / OutsideRail / RingResizer from the command line and Top 11",
@@ -186,21 +186,21 @@ def main() -> int:
             "F6 Builder prefill opens the mode the selection fits",
         ],
         "code": [
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/transaction.rs",
-            "crates/om9-core/src/history.rs",
-            "crates/om9-core/src/associative.rs",
-            "crates/om9-core/tests/builder_session.rs",
-            "crates/om9-core/tests/history_mutation.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/session/top11.rs",
-            "crates/om9-app/src/ui.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-app/src/f6.rs",
-            "crates/om9-app/tests/builder_panel.rs",
-            "crates/om9-app/tests/top11.rs",
-            "crates/om9-kernel/src/measurement.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/transaction.rs",
+            "crates/lamynus-core/src/history.rs",
+            "crates/lamynus-core/src/associative.rs",
+            "crates/lamynus-core/tests/builder_session.rs",
+            "crates/lamynus-core/tests/history_mutation.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/session/top11.rs",
+            "crates/lamynus-app/src/ui.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-app/src/f6.rs",
+            "crates/lamynus-app/tests/builder_panel.rs",
+            "crates/lamynus-app/tests/top11.rs",
+            "crates/lamynus-kernel/src/measurement.rs",
         ],
         "checks": results,
         "manual_gates": [
@@ -211,7 +211,7 @@ def main() -> int:
             "core tests prove the model, command frame and transaction behavior.",
         ],
         "notes": [
-            "clippy for om9-core/om9-app is currently blocked by unrelated untracked modules another "
+            "clippy for lamynus-core/lamynus-app is currently blocked by unrelated untracked modules another "
             "process is adding (annotation.rs, measure/extended.rs, transform advanced); the changed "
             "builder and transaction code is rustfmt-clean.",
         ],
@@ -274,7 +274,7 @@ def main() -> int:
         (directory / "observed.json").write_text(
             json.dumps(
                 {
-                    "schema": "om9.m04.l3_builder_evidence.v1",
+                    "schema": "lamynus.m04.l3_builder_evidence.v1",
                     "l3_id": l3,
                     "title": spec["title"],
                     "scope": spec["scope"],
@@ -302,7 +302,7 @@ application. The L3 records stay in the plan tree until their own manual gates a
 
 ## What is implemented
 
-- `om9_core::builder::BuilderSession` -- typed fields with domains, a live preview through
+- `lamynus_core::builder::BuilderSession` -- typed fields with domains, a live preview through
   `ProducerRegistry`, viewport handle positions and a one-transaction commit plan.
 - `Controller` builder API -- `begin_builder`, `builder_set_field`, `builder_adjust_field`,
   `builder_refresh`, `builder_reset`, `builder_cancel`, `builder_apply`, `builder_text`.
@@ -335,10 +335,10 @@ application. The L3 records stay in the plan tree until their own manual gates a
 
 See `observed.json` and the logs in this directory. The focused suites are:
 
-- `cargo test -p om9-core --test builder_session --test history_mutation`
-- `cargo test -p om9-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
-- `cargo test -p om9-app --test builder_panel --test top11`
-- `cargo test -p om9-plugin-host --lib history`
+- `cargo test -p lamynus-core --test builder_session --test history_mutation`
+- `cargo test -p lamynus-kernel --features 3dm-brep --test associative_history` (real OCCT sweep)
+- `cargo test -p lamynus-app --test builder_panel --test top11`
+- `cargo test -p lamynus-plugin-host --lib history`
 
 ## Not claimed
 
@@ -349,7 +349,7 @@ See `observed.json` and the logs in this directory. The focused suites are:
     for output in OUTPUTS:
         (output / "README.md").write_text(readme, encoding="utf-8")
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -389,12 +389,12 @@ See `observed.json` and the logs in this directory. The focused suites are:
             "app_top11": "19 passed (Ring Rail opens the builder; a running command disables the toolbar)",
             "plugin_host": "3 history tests passed",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
-            "clippy_kernel": "om9-kernel --all-targets --no-deps -D warnings exit 0 (measurement.rs fixed)",
+            "clippy_kernel": "lamynus-kernel --all-targets --no-deps -D warnings exit 0 (measurement.rs fixed)",
         },
         "uncertainties": [
             "Panel/handles chưa có ảnh chụp hay pointer-frame; chỉ test controller/core.",
             "Custom rail, four-rail profile, profile merge/endcap và ring-size table thuộc các L3 khác chưa làm.",
-            "Clippy om9-core/om9-app đang bị chặn bởi file untracked của tiến trình khác (annotation.rs, measure/extended.rs, transform advanced), không phải code batch này.",
+            "Clippy lamynus-core/lamynus-app đang bị chặn bởi file untracked của tiến trình khác (annotation.rs, measure/extended.rs, transform advanced), không phải code batch này.",
             "Mutation::HistoryUpdate chưa journal thay đổi cache; cache là bộ nhớ phiên, không phải document.",
         ],
         "manual_gate": "OPEN: các L3 UI cần nghiệm thu người; batch chỉ ghi bằng chứng tự động",

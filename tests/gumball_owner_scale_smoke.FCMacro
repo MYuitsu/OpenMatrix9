@@ -4,12 +4,12 @@ from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest
 sys.path.insert(0,str(Path(__file__).parent));from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def result_for(doc,source):
-    matches=[o for o in doc.Objects if getattr(o,'OM9GumballScaleSource',None)==source]
+    matches=[o for o in doc.Objects if getattr(o,'LamynusGumballScaleSource',None)==source]
     return matches[-1] if matches else None
 def same_geometry(actual,expected):
     if not actual.isValid() or len(actual.Vertexes)!=len(expected.Vertexes) or len(actual.Edges)!=len(expected.Edges):return False
@@ -20,9 +20,9 @@ def same_geometry(actual,expected):
 def run():
     doc=None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('GumballOwnerScale');doc.UndoMode=1
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('GumballOwnerScale');doc.UndoMode=1
         box=doc.addObject('Part::Box','ParametricBox');box.Length=12;box.Width=8;box.Height=6
         tool=doc.addObject('Part::Sphere','DependencyTool');tool.Radius=1;tool.Placement.Base=App.Vector(6,4,3)
         dependent=doc.addObject('Part::Cut','DependentCut');dependent.Base=box;dependent.Tool=tool;doc.recompute()
@@ -49,12 +49,12 @@ def run():
         ui.numeric('ScaleX','2');doc.recompute();ui.settle();sphere_result=result_for(doc,sphere)
         check('anisotropic Sphere creates durable native affine result and preserves Radius',sphere_result is not None and
               sphere.Radius.Value==before and sphere.TypeId=='Part::Sphere' and sphere_result.LinkedObject.TypeId=='Part::Scale' and doc.UndoCount==undo+1)
-        sphere_expected=sphere.Shape.transformGeometry(App.Matrix(*json.loads(sphere_result.OM9GumballReport)['matrix']))
+        sphere_expected=sphere.Shape.transformGeometry(App.Matrix(*json.loads(sphere_result.LamynusGumballReport)['matrix']))
         check('anisotropic Sphere result matches native affine geometry',same_geometry(Part.getShape(sphere_result),sphere_expected))
         created={o.Name for o in doc.Objects}-names;sphere_result_name=sphere_result.Name
         doc.undo();doc.recompute();ui.settle();check('anisotropic Sphere Undo removes only the result graph',all(doc.getObject(n) is None for n in created) and sphere.Radius.Value==before and sphere.Visibility)
         doc.redo();doc.recompute();ui.settle();sphere_result=doc.getObject(sphere_result_name)
-        check('anisotropic Sphere Redo restores associated geometry',sphere_result is not None and sphere_result.OM9GumballScaleSource==sphere and same_geometry(Part.getShape(sphere_result),sphere_expected))
+        check('anisotropic Sphere Redo restores associated geometry',sphere_result is not None and sphere_result.LamynusGumballScaleSource==sphere and same_geometry(Part.getShape(sphere_result),sphere_expected))
         source=doc.addObject('Part::Feature','Definition');source.Shape=Part.makeBox(2,3,4)
         link=doc.addObject('App::Link','Occurrence');link.setLink(source);link.Placement.Base=App.Vector(20,0,0);doc.recompute();ui.select(link)
         bounds=source.Shape.BoundBox;ui.numeric('ScaleX','2');doc.recompute();ui.settle()
@@ -70,7 +70,7 @@ def run():
         doc.redo();doc.recompute();ui.settle();check('Redo Scale after restoration preserves anisotropy',link.ScaleVector==App.Vector(2,1,1))
         doc.undo();ui.select(link)
         ui.numeric('ScaleX','2',QtCore.Qt.AltModifier);doc.recompute();ui.settle()
-        copied=next(o for o in doc.Objects if o.TypeId=='App::Link' and o!=link and o.LinkedObject==source and getattr(o,'OM9GumballIdentity',None));copied_name=copied.Name
+        copied=next(o for o in doc.Objects if o.TypeId=='App::Link' and o!=link and o.LinkedObject==source and getattr(o,'LamynusGumballIdentity',None));copied_name=copied.Name
         check('Alt Link Scale preserves source and creates scaled occurrence',link.ScaleVector==App.Vector(1,1,1) and copied.ScaleVector==App.Vector(2,1,1) and copied.LinkedObject==source)
         doc.undo();doc.recompute();ui.settle();check('Alt Link Scale Undo removes only new occurrence',doc.getObject(copied_name) is None and link.ScaleVector==App.Vector(1,1,1))
         doc.redo();doc.recompute();ui.settle();copied=doc.getObject(copied_name)
@@ -81,19 +81,19 @@ def run():
         ui.numeric('ScaleX','2');doc.recompute();ui.settle();shear_result=result_for(doc,link)
         check('Link shear creates associated native graph without changing source occurrence',shear_result is not None and
               (link.Placement,link.ScaleVector)==before and link.LinkedObject==source and doc.UndoCount==undo+1 and
-              shear_result.LinkedObject.Base.LinkedObject.TypeId=='OpenMatrix9Gui::GumballScaleCompound' and
+              shear_result.LinkedObject.Base.LinkedObject.TypeId=='LamynusGui::GumballScaleCompound' and
               shear_result.LinkedObject.Base.LinkedObject.ViewObject.TypeId=='PartGui::ViewProviderPartExt' and
               len(shear_result.LinkedObject.Base.LinkedObject.Links)==1 and
               shear_result.LinkedObject.Base.LinkedObject.Links[0].TypeId=='App::Link' and
               shear_result.LinkedObject.Base.LinkedObject.Links[0].LinkedObject==link and shear_result.LinkedObject.Base.LinkedObject.Links[0].LinkTransform and
               shear_result.LinkedObject.Base.LinkedObject.Links[0].LinkPlacement==App.Placement())
-        shear_expected=baseline.transformGeometry(App.Matrix(*json.loads(shear_result.OM9GumballReport)['matrix']))
+        shear_expected=baseline.transformGeometry(App.Matrix(*json.loads(shear_result.LamynusGumballReport)['matrix']))
         check('Link shear result matches complete affine geometry',same_geometry(Part.getShape(shear_result),shear_expected))
         created={o.Name for o in doc.Objects}-names;shear_name=shear_result.Name
         doc.undo();doc.recompute();ui.settle();check('Link shear Undo preserves definition and removes result graph',all(doc.getObject(n) is None for n in created) and
               (link.Placement,link.ScaleVector)==before and link.LinkedObject==source and link.Visibility)
         doc.redo();doc.recompute();ui.settle();shear_result=doc.getObject(shear_name)
-        check('Link shear Redo restores native associative result',shear_result is not None and shear_result.OM9GumballScaleSource==link and same_geometry(Part.getShape(shear_result),shear_expected))
+        check('Link shear Redo restores native associative result',shear_result is not None and shear_result.LamynusGumballScaleSource==link and same_geometry(Part.getShape(shear_result),shear_expected))
         probe=doc.addObject('Part::Sphere','PendingInputProbe');probe.Radius=3;probe.Placement.Base=App.Vector(50,0,0);doc.recompute();ui.select(probe)
         probe.touch();ui.settle();probe_shape=probe.Shape;probe_names={o.Name for o in doc.Objects};history=(doc.UndoCount,doc.RedoCount)
         report['admission_probe_before']={'state':list(probe.State),'history':list(history),'radius':probe.Radius.Value}

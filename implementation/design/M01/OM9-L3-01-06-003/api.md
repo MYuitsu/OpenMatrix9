@@ -5,5 +5,5 @@ buffers under `key`; `Renderer::uploads()` counts the uploads; `Renderer::invali
 and `clear_cache()` drops all. The key is the cache identity — the caller changes it when the geometry
 behind it changes.
 
-Test: `crates/om9-render/tests/render_loop.rs::the_mesh_cache_uploads_once_per_key` —
+Test: `crates/lamynus-render/tests/render_loop.rs::the_mesh_cache_uploads_once_per_key` —
 first draw uploads (1), second reuses (still 1), invalidate then draw uploads again (2).

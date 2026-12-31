@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import apply_matrix_ref_supplements as mod  # noqa: E402
 import merge_l4_overlay as mg  # noqa: E402
@@ -45,7 +45,7 @@ def main():
         covered_l3.add(l3["id"])
         children_seen += len(l3.get("children_l4") or [])
         for child in l3.get("children_l4") or []:
-            target = ROOT / "OM9_Milestones" / child["file"]
+            target = ROOT / "Lamynus_Milestones" / child["file"]
             if not target.is_file():
                 errors.append(f"{child['id']}: child file missing: {child['file']}")
                 continue

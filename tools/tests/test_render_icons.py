@@ -24,7 +24,7 @@ class RenderExportTests(unittest.TestCase):
                 with patch('export_menu_assets.read_shifted_icons',return_value=legacy):
                     report=export_assets(ref,output,allow_original=True)
                 ini=configparser.ConfigParser();ini.read(output/'menu/icons.ini')
-                self.assertEqual(ini[key]['source'],'OpenMatrix9-authored-svg')
+                self.assertEqual(ini[key]['source'],'Lamynus-authored-svg')
                 self.assertIn(key,report['authored_symbols'])
                 self.assertNotIn(key,report['shifted_icons'])
                 asset=(output/ini[key]['image']).read_text()

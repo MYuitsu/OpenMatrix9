@@ -10,7 +10,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "ref/matrix/decompiled-ui/Matrix"
 OUT = ROOT / "build" / "ref-matrix-fidelity.json"
 
@@ -44,7 +44,7 @@ def measure(base):
 
 def main():
     rows = [measure(MATRIX / area) for area in AREAS if (MATRIX / area).is_dir()]
-    payload = {"schema": "om9.ref_matrix_fidelity.v1", "areas": rows}
+    payload = {"schema": "lamynus.ref_matrix_fidelity.v1", "areas": rows}
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{'area':24s} {'cs':>5s} {'lines':>8s} {'real body':>10s} {'stub-dominant':>14s}")
     for r in rows:

@@ -21,16 +21,16 @@ these primitives); 3DM unit import (retained `NativeUnits` stays as is).
 
 | Concept | Owner (existing or new) | Decision |
 | --- | --- | --- |
-| Unit enum, factors | `om9-core/src/geometry.rs:37-63` `Unit` | REUSE_IN_PLACE, add `Unit::parse`, `Unit::symbol` |
-| Typed length / angle | `om9-core/src/units.rs` (new) | ADD |
-| Tolerance type | `om9-core/src/history.rs:14-31` `Tolerance` | EXTEND (no second tolerance type) |
-| Document tolerance | `om9-core/src/model.rs` `Document` + `transaction.rs` `Mutation::Tolerance` | EXTEND |
-| Typed parameter value | `om9-core/src/request.rs:24-30` `Value` | EXTEND (it already is the typed enum; no `ParamValue`) |
-| Parameter domain/range | `om9-core/src/request.rs:65-72` `OptionDomain` | EXTEND (`step`, `validate`, `check`) |
-| Coordinates | `om9-core/src/coords.rs` (new) + `om9-scene/src/camera.rs` `impl LocalFrame for CPlane` | ADD / ADAPT |
-| CMD coordinate text | `om9-app/src/session.rs:318-330` | delegates to `coords::parse_local` (behavior-preserving) |
+| Unit enum, factors | `lamynus-core/src/geometry.rs:37-63` `Unit` | REUSE_IN_PLACE, add `Unit::parse`, `Unit::symbol` |
+| Typed length / angle | `lamynus-core/src/units.rs` (new) | ADD |
+| Tolerance type | `lamynus-core/src/history.rs:14-31` `Tolerance` | EXTEND (no second tolerance type) |
+| Document tolerance | `lamynus-core/src/model.rs` `Document` + `transaction.rs` `Mutation::Tolerance` | EXTEND |
+| Typed parameter value | `lamynus-core/src/request.rs:24-30` `Value` | EXTEND (it already is the typed enum; no `ParamValue`) |
+| Parameter domain/range | `lamynus-core/src/request.rs:65-72` `OptionDomain` | EXTEND (`step`, `validate`, `check`) |
+| Coordinates | `lamynus-core/src/coords.rs` (new) + `lamynus-scene/src/camera.rs` `impl LocalFrame for CPlane` | ADD / ADAPT |
+| CMD coordinate text | `lamynus-app/src/session.rs:318-330` | delegates to `coords::parse_local` (behavior-preserving) |
 
-ADR-08-1: the planning record proposes `LengthMm::try_new`, `Tolerance::try_new(abs, rel)`. OM9 keeps
+ADR-08-1: the planning record proposes `LengthMm::try_new`, `Tolerance::try_new(abs, rel)`. Lamynus keeps
 `history::Tolerance` with its third field `angular_rad`, so the constructor is
 `Tolerance::try_new(absolute_mm, relative, angular_rad)`. No module is copied or duplicated.
 
@@ -42,8 +42,8 @@ dimensionless, `Count` is a non-negative integer. Kernel/geometry code converts 
 ## 3. Typed API
 
 ```rust
-// om9-core/src/units.rs  (new; #![forbid(unsafe_code)] crate)
-pub const MAX_ABS_DEGREES: f64 = 1.0e6;          // OM9 numeric admission bound, not Matrix data
+// lamynus-core/src/units.rs  (new; #![forbid(unsafe_code)] crate)
+pub const MAX_ABS_DEGREES: f64 = 1.0e6;          // Lamynus numeric admission bound, not Matrix data
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum UnitError {
@@ -84,7 +84,7 @@ pub struct AngleRad { rad: f64 }
 impl AngleRad { pub fn try_new(rad: f64) -> Result<Self, UnitError>; pub fn rad(self) -> f64;
                 pub fn to_degrees(self) -> Result<AngleDeg, UnitError>; }
 
-// om9-core/src/geometry.rs (Unit owner)
+// lamynus-core/src/geometry.rs (Unit owner)
 impl Unit {
     pub fn parse(token: &str) -> Result<Unit, UnitError>; // mm|cm|m|in|ft|um|µm, ASCII case-insensitive
     pub fn symbol(self) -> &'static str;                   // "mm", "cm", "m", "in", "ft", "um"
@@ -95,7 +95,7 @@ Wire forms are tagged by unit: `{"deg": ..}` cannot deserialize into `LengthMm` 
 value carrying radians cannot be read as degrees and a bare number cannot be read as millimetres.
 
 ```rust
-// om9-core/src/history.rs  (Tolerance owner)
+// lamynus-core/src/history.rs  (Tolerance owner)
 impl Tolerance {
     pub fn try_new(absolute_mm: f64, relative: f64, angular_rad: f64) -> crate::Result<Self>;
         // absolute_mm finite and > 0; relative, angular_rad finite and >= 0
@@ -104,7 +104,7 @@ impl Tolerance {
         // size.mm() <= absolute_mm -> Err(Invalid("feature at or below document absolute tolerance"))
 }
 
-// om9-core/src/model.rs
+// lamynus-core/src/model.rs
 pub struct Document { /* existing fields */ ,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolerance: Option<crate::history::Tolerance>,       // see M00 gate below
@@ -116,7 +116,7 @@ impl Document {
 // Document::new keeps tolerance = None: no default is invented (no local source states one).
 // validate_internal: if Some(t) then t.validate()?; Usage unchanged (inline Copy-sized data).
 
-// om9-core/src/transaction.rs
+// lamynus-core/src/transaction.rs
 pub enum Mutation { /* existing */ ,
     Tolerance { document: DocumentId, expected_revision: u64, tolerance: Tolerance },
 }
@@ -127,7 +127,7 @@ pub enum Mutation { /* existing */ ,
 ```
 
 ```rust
-// om9-core/src/request.rs  (Value / OptionDomain owner)
+// lamynus-core/src/request.rs  (Value / OptionDomain owner)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]   // Serialize/Deserialize/PartialEq added
 pub enum OptionDomain {
     Number { dimension: Dimension, min: Option<f64>, min_inclusive: bool, max: Option<f64>,
@@ -156,7 +156,7 @@ impl Value {
 ```
 
 ```rust
-// om9-core/src/coords.rs  (new)
+// lamynus-core/src/coords.rs  (new)
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)] #[serde(deny_unknown_fields)]
 pub struct WorldPoint { xyz: Point3 }   // try_new(finite), xyz()
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)] #[serde(deny_unknown_fields)]
@@ -174,8 +174,8 @@ pub fn parse_local(text: &str, unit: Unit) -> crate::Result<LocalPoint>;
     // each converted with unit.length_to_mm; SAME error labels as today:
     // Invalid("x,y[,z] coordinate"), Invalid("coordinate number"), Invalid("length conversion")
 
-// om9-scene/src/camera.rs
-impl om9_core::coords::LocalFrame for CPlane { /* to_world = CPlane::point; to_local = dot with x, y, normal */ }
+// lamynus-scene/src/camera.rs
+impl lamynus_core::coords::LocalFrame for CPlane { /* to_world = CPlane::point; to_local = dot with x, y, normal */ }
 ```
 
 `session.rs:318-330` is rewritten to `coords::parse_local(text, s.unit)` then
@@ -194,7 +194,7 @@ saved bytes are identical; only parsing becomes exact. This closes the known
 
 | Item | Why | Coder action |
 | --- | --- | --- |
-| Persisting `Document.tolerance` (and, in L2-01-03, `Document.groups`, `Entity.extensions`) | adds keys to the `.om9` metadata: archive format decision | Implement everything in memory first, then ask ONE consolidated question (options in `IMPLEMENTATION-CHECKLIST.md` §0). Record the answer in `.agents/tasks/m01-l2-01-02-03-backend/m00-decisions.md`; later loops reuse it. |
+| Persisting `Document.tolerance` (and, in L2-01-03, `Document.groups`, `Entity.extensions`) | adds keys to the `.lamynus` metadata: archive format decision | Implement everything in memory first, then ask ONE consolidated question (options in `IMPLEMENTATION-CHECKLIST.md` §0). Record the answer in `.agents/tasks/m01-l2-01-02-03-backend/m00-decisions.md`; later loops reuse it. |
 | Tolerance pass-through to a kernel | OCCT not approved; OM9-L2-01-05 absent | Only `Document::effective_tolerance()` is provided and tested; no OCCT binding. Mark the sub-oracle `NEEDS_USER_M00_DECISION`. |
 | Any changed golden bytes / fingerprints after `float_roundtrip` | would be a format/Reproducible change | Stop and ask. |
 
@@ -202,20 +202,20 @@ saved bytes are identical; only parsing becomes exact. This closes the known
 
 | Test file | Oracle covered |
 | --- | --- |
-| `om9-archive/tests/float_roundtrip.rs` (new) | Line 0,0,0 → 12,6,0 saves and reopens bit-exact (RED: encoding verification error) |
-| `om9-core/tests/units_parameters.rs` (new) | LengthMm/AngleDeg/AngleRad/Unit::parse positive and negative; Value typed accessors; OptionDomain step/validate/check; serde wire forms; exact JSON round-trip of `12f64.hypot(6.)` |
-| `om9-core/tests/document_tolerance.rs` (new) | `Mutation::Tolerance` one Undo entry; zero/negative/NaN rejected with snapshot unchanged; `admit_feature`; `effective_tolerance` Missing when unset |
-| `om9-core/tests/coordinates.rs` (new) | World vs Local with two frames; Local without frame refused; `parse_local` labels |
-| `om9-core/tests/source_binding.rs` (existing) | must still pass; the `Value::Number(0.)` negative stays negative |
-| `om9-app/tests/command_sessions.rs` (existing) | unchanged CMD numeric behavior after delegation |
+| `lamynus-archive/tests/float_roundtrip.rs` (new) | Line 0,0,0 → 12,6,0 saves and reopens bit-exact (RED: encoding verification error) |
+| `lamynus-core/tests/units_parameters.rs` (new) | LengthMm/AngleDeg/AngleRad/Unit::parse positive and negative; Value typed accessors; OptionDomain step/validate/check; serde wire forms; exact JSON round-trip of `12f64.hypot(6.)` |
+| `lamynus-core/tests/document_tolerance.rs` (new) | `Mutation::Tolerance` one Undo entry; zero/negative/NaN rejected with snapshot unchanged; `admit_feature`; `effective_tolerance` Missing when unset |
+| `lamynus-core/tests/coordinates.rs` (new) | World vs Local with two frames; Local without frame refused; `parse_local` labels |
+| `lamynus-core/tests/source_binding.rs` (existing) | must still pass; the `Value::Number(0.)` negative stays negative |
+| `lamynus-app/tests/command_sessions.rs` (existing) | unchanged CMD numeric behavior after delegation |
 
 ## 7. Absent tooling and unverified items
 
-- `OpenMatrix9_Codex_Spec_v2/` is absent; RCORE-00/CODE_GUIDE/BACKEND_POLICY could not be read.
-- `tools/validate_m01_spec.py`, `tools/m01_proof.py`, `om9.m01.oracle.v1.5`: not present locally; the
+- `Lamynus_Codex_Spec_v2/` is absent; RCORE-00/CODE_GUIDE/BACKEND_POLICY could not be read.
+- `tools/validate_m01_spec.py`, `tools/m01_proof.py`, `lamynus.m01.oracle.v1.5`: not present locally; the
   schema string is carried as a field only.
 - No local source states a default document tolerance; `Document::new` therefore leaves it unset.
-- `MAX_ABS_DEGREES = 1e6` is an OM9 admission bound chosen here, not recovered Matrix behavior.
+- `MAX_ABS_DEGREES = 1e6` is an Lamynus admission bound chosen here, not recovered Matrix behavior.
 
 ## 8. Implementation record (2026-10-17, W1 closed)
 
@@ -226,7 +226,7 @@ Status: **IMPLEMENTED** — all 7 L3 have code, runtime tests, fixtures and evid
 | --- | --- | --- |
 | 001 | `units::LengthMm`, `geometry::Unit::{parse,symbol}` | `units_parameters` (l3_001), `command_options_and_repeat::a_bare_option_number_follows_the_document_unit` |
 | 002 | `units::{AngleDeg,AngleRad,MAX_ABS_DEGREES}` | `units_parameters` (l3_002) |
-| 003 | `history::Tolerance::{try_new,admit_feature,om9_template}`, `Document::{tolerance,effective_tolerance,with_template_tolerance}`, `Mutation::Tolerance` | `document_tolerance`, `document_identity_round_trip::a_document_tolerance_is_persisted_admitted_and_refused_in_a_legacy_payload` |
+| 003 | `history::Tolerance::{try_new,admit_feature,lamynus_template}`, `Document::{tolerance,effective_tolerance,with_template_tolerance}`, `Mutation::Tolerance` | `document_tolerance`, `document_identity_round_trip::a_document_tolerance_is_persisted_admitted_and_refused_in_a_legacy_payload` |
 | 004 | `request::Value::{length,angle,count,ratio,as_*}` | `units_parameters` (l3_004) |
 | 005 | `request::OptionDomain::{validate,check,step}` | `units_parameters` (l3_005), `source_binding` |
 | 006 | unit-tagged serde wire forms | `units_parameters` (l3_006) |
@@ -238,10 +238,10 @@ Two points closed after the first pass (owner asked to finish W1):
   encodes the whole `Document`), and `json_admission` now refuses `(Document,"tolerance")` in a legacy
   schema-3 payload with `Invalid("legacy schema has no document tolerance field")`. A document without a
   policy writes no key and decodes byte-identically.
-- **Template policy.** `Tolerance::om9_template()` (0.001 mm absolute, 0.01 % relative, one degree
+- **Template policy.** `Tolerance::lamynus_template()` (0.001 mm absolute, 0.01 % relative, one degree
   angular) plus `Document::with_template_tolerance(name)`; the app uses it for a **new user document**
   only. `Document::new` still states no tolerance, so the policy is written into the document instead of
-  being hidden in the reader. The numbers are an OM9 template decision (no accessible Matrix page
+  being hidden in the reader. The numbers are an Lamynus template decision (no accessible Matrix page
   confirms them) and a document template may override them.
 - **Legacy split.** `rust/src/cplanes.rs` holds a named-plane `Registry`/`Snapshot`; that registry is
   `OM9-L2-03-01` work. This module delivers the frame half (`CPlane` as the typed `LocalFrame`).
@@ -250,7 +250,7 @@ Two points closed after the first pass (owner asked to finish W1):
 ## 9. Precision and performance contract (2026-10-17, accuracy pass)
 
 CAD accuracy needs a stated guarantee, so this section records the measured behaviour of the
-numeric layer. Everything below is measured by `crates/om9-core/tests/l2_01_08_precision.rs`
+numeric layer. Everything below is measured by `crates/lamynus-core/tests/l2_01_08_precision.rs`
 (deterministic xorshift sweep, 20 000 samples per unit).
 
 ### Unit conversion

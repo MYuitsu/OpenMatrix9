@@ -95,7 +95,7 @@ def run(root, backup, delta):
         f'# Ảnh menu Matrix90 — RGB {delta:+d}\n\nToàn bộ PNG/BMP được cộng {delta} vào mỗi kênh R/G/B, '
         'giới hạn255 và giữ alpha/kích thước. Đây là ảnh đã đổi màu, không còn là BMP nguyên byte. '
         'Mở `index.html` để xem menu; `index.csv` và `manifest.json` chứa hash hiện tại cùng hash bản gốc. '
-        f'Bản gốc để hoàn tác: `{backup}`. File bản cài đặt Matrix90 và bộ icon hiện đại OpenMatrix9 không thay đổi.\n', encoding='utf-8')
+        f'Bản gốc để hoàn tác: `{backup}`. File bản cài đặt Matrix90 và bộ icon hiện đại Lamynus không thay đổi.\n', encoding='utf-8')
     gallery = root / 'index.html'
     text = gallery.read_text(encoding='utf-8')
     text = text.replace('<h1>Matrix90 — ảnh menu đối chiếu</h1>', f'<h1>Matrix90 — ảnh menu RGB {delta:+d}</h1><p>R/G/B {delta:+d}, giới hạn255; giữ nguyên alpha và kích thước.</p>')

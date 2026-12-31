@@ -7,7 +7,7 @@ from command_console_support import command_input,command_prompt
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 from pivy import coin
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)
@@ -35,9 +35,9 @@ def contains(objects,sub):
 def run():
     global field,view
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('ZoomBounds');doc.UndoMode=1;settle()
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('ZoomBounds');doc.UndoMode=1;settle()
         window=Gui.getMainWindow();window.resize(1500,1000);window.show();settle()
-        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0)
+        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0)
         area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
         field=command_input(window)
         extents=window.findChild(QtGui.QAction,'Zoom_Extents');selected=window.findChild(QtGui.QAction,'Zoom_Selected')
@@ -61,17 +61,17 @@ def run():
         command('Zoom_Selected');check('selected fits multiple separated objects despite host selection limit',abs(focus()[0]-51)<0.01 and view.getCameraNode().height.getValue()>small_height*10);prefs.SetInt('MaxViewSelections',limit)
         check('zoom preserves model selection orientation and Undo',len(doc.Objects)==2 and abs(a.Shape.Volume-8)<1e-9 and abs(b.Shape.Volume-8)<1e-9 and Gui.Selection.getSelection()==[a,b] and view.getCameraOrientation()==rotation and doc.UndoCount==undo)
         for slot in (1,2,3):
-            sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==slot);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
+            sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==slot);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
             orientation=view.getCameraOrientation();command('Zoom_Extents')
             check('extents fits all corners in viewport '+str(slot),contains([a,b],sub) and view.getCameraOrientation()==orientation)
             Gui.Selection.clearSelection();Gui.Selection.addSelection(b);settle();command('Zoom_Selected')
             result.setdefault('framing',[]).append({'slot':slot,'focus':focus(),'contained':contains([b],sub),'camera':view.getCamera(),'selection':[o.Name for o in Gui.Selection.getSelection()]})
             check('selected fits far object in viewport '+str(slot),contains([b],sub) and abs(focus()[0]-101)<0.01)
         empty=doc.addObject('Part::Feature','Empty');doc.recompute();Gui.Selection.clearSelection();Gui.Selection.addSelection(empty)
-        sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==1);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView();before=view.getCamera();command('Zoom_Selected')
+        sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==1);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView();before=view.getCamera();command('Zoom_Selected')
         check('unrenderable selection preserves Perspective camera',view.getCamera()==before)
         Gui.Selection.clearSelection();doc.removeObject(empty.Name);doc.recompute();Gui.Selection.addSelection(b)
-        sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==3);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
+        sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==3);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
         class Restricted:
             def __init__(self):self.form=QtWidgets.QWidget()
             def isAllowedAlterView(self):return False
@@ -82,7 +82,7 @@ def run():
         command('Zoom_Extents');command('Zoom_Selected');check('task blocks CMD camera changes',view.getCamera()==before)
         Gui.Control.closeDialog();settle()
         height=view.getCameraNode().height.getValue();path=out/'zoom.FCStd';doc.saveAs(str(path));App.closeDocument(doc.Name);settle();doc=App.openDocument(str(path));settle();settle()
-        sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==3);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
+        sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==3);area.setActiveSubWindow(sub);settle();view=Gui.activeDocument().activeView()
         check('zoom camera survives save reload',abs(focus()[0]-101)<0.01 and abs(view.getCameraNode().height.getValue()-height)<0.001)
         check('zoom save reload preserves geometry',len(doc.Objects)==2 and abs(doc.getObject('Far').Shape.Volume-8)<1e-9)
         window.grab().save(str(out/'zoom-bounds.png'));result['ok']=True

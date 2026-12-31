@@ -7,7 +7,7 @@ index 032e19800f..f71dc76180 100644
      add_subdirectory(Web)
  endif(BUILD_WEB)
 +
-+option(BUILD_OPENMATRIX9 "Build the Rust/Qt OpenMatrix9 workbench" OFF)
-+if(BUILD_OPENMATRIX9)
-+    add_subdirectory("${CMAKE_SOURCE_DIR}/Mod/OpenMatrix9" "${CMAKE_BINARY_DIR}/Mod/OpenMatrix9")
++option(BUILD_LAMYNUS "Build the Rust/Qt Lamynus workbench" OFF)
++if(BUILD_LAMYNUS)
++    add_subdirectory("${CMAKE_SOURCE_DIR}/Mod/Lamynus" "${CMAKE_BINARY_DIR}/Mod/Lamynus")
 +endif()

@@ -2,7 +2,7 @@
 #include "ThreeDmGeometry.h"
 #include <QJsonObject>
 #include <filesystem>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 QJsonObject pointCloudFields(const ON_PointCloud&);
 void validatePointCloud(const ON_PointCloud&);
 void validateRhino5PointCloud(const ON_PointCloud&);

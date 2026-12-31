@@ -15,11 +15,11 @@
 #include <QJsonArray>
 #include <fstream>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool v,const char* msg){if(!v)throw std::runtime_error(msg);}
 static double volume(const TopoDS_Shape& shape){GProp_GProps p;BRepGProp::VolumeProperties(shape,p,1e-10);return p.Mass();}
 int main(int argc,char** argv){try{
-    ON::Begin();QJsonArray rows;ONX_Model model;require(model.Read(std::filesystem::path(OM9_RING_PRECISION_SOURCE).c_str()),"Original source read");
+    ON::Begin();QJsonArray rows;ONX_Model model;require(model.Read(std::filesystem::path(LAMYNUS_RING_PRECISION_SOURCE).c_str()),"Original source read");
     for(auto uuid:{"2cbc0748-a4cf-42b4-a298-abe8a2a15ead","4af47cae-cdfa-4235-9b1d-f54d7dc7254d","502f1501-11ed-4233-950b-2f9f97a5fdcf","53ae3f58-728e-4bff-9239-801419688715"}){
         auto ref=model.ComponentFromId(ON_ModelComponent::Type::ModelGeometry,ON_UuidFromString(uuid));auto component=ON_ModelGeometryComponent::Cast(ref.ModelComponent());require(component,"Source component");auto brep=ON_Brep::Cast(component->Geometry(nullptr));require(brep,"Source Brep");auto shape=importBrep(*brep,model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance);auto exported=exportBrep(shape,model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance);QJsonArray faces;
         for(int fi=0;fi<brep->m_F.Count();++fi){auto& a=brep->m_F[fi];auto& b=exported->m_F[fi];auto sa=brep->m_S[a.m_si],sb=exported->m_S[b.m_si];double maxSurface=0,maxTrim=0,maxImportSurface=0;QJsonArray trims;auto importedSurface=importSurface(*sa);ON_NurbsSurface nurbs;int form=sa->GetNurbForm(nurbs);
@@ -37,7 +37,7 @@ int main(int argc,char** argv){try{
         Bnd_Box before,after;BRepBndLib::AddOptimal(shape,before,false,false);BRepBndLib::AddOptimal(importBrep(*exported,model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance),after,false,false);double a[6],z[6],maxBounds=0;before.Get(a[0],a[1],a[2],a[3],a[4],a[5]);after.Get(z[0],z[1],z[2],z[3],z[4],z[5]);for(int i=0;i<6;++i)maxBounds=std::max(maxBounds,std::abs(a[i]-z[i]));
         rows.append(QJsonObject{{"uuid",uuid},{"source_orientation",brep->SolidOrientation()},{"host_signed_volume",volume(shape)},{"native_boundary_host_distance",nativeBoundaryDistance},{"roundtrip_bounds_deviation",maxBounds},{"faces",faces}});
     }
-    auto output=std::filesystem::path(OM9_RING_PRECISION_OUTPUT);std::ofstream stream(output,std::ios::binary);auto bytes=QJsonDocument(rows).toJson();stream.write(bytes.data(),bytes.size());stream.close();
+    auto output=std::filesystem::path(LAMYNUS_RING_PRECISION_OUTPUT);std::ofstream stream(output,std::ios::binary);auto bytes=QJsonDocument(rows).toJson();stream.write(bytes.data(),bytes.size());stream.close();
     if(argc>1&&std::string(argv[1])=="--diagnose"){std::cout<<"diagnostics "<<output<<'\n';return 0;}
     if(argc>1&&std::string(argv[1])=="--uv"){
         for(auto row:rows)require(row.toObject()["roundtrip_bounds_deviation"].toDouble()<1e-3,"Real revolution BRep roundtrip must retain physical bounds");

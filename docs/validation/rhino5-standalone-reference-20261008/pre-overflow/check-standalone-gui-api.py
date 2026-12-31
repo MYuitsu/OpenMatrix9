@@ -3,7 +3,7 @@ from pathlib import Path
 
 build=Path('H:/FreeCAD-src/build')
 target=build/'opennurbs-standalone-reference-acceptance-20261008'
-spec=importlib.util.spec_from_file_location('api',build/'om9-dev/tools/verify_rhino5_probe_api.py')
+spec=importlib.util.spec_from_file_location('api',build/'lamynus-dev/tools/verify_rhino5_probe_api.py')
 api=importlib.util.module_from_spec(spec);spec.loader.exec_module(api)
 metadata=json.loads((target/'rhino5-gui-api-metadata.json').read_text(encoding='utf-8-sig'))
 source=(target/'rhino5-standalone-reference-gui-probe.py').read_text(encoding='utf-8')
@@ -18,7 +18,7 @@ assert not api.verify(source.replace('obj.Id','obj.NonexistentId'),metadata['typ
 assert not api.verify(source.replace('GetSelectedObjects(False,False)','GetSelectedObjects(False)'),metadata['types'])['ok']
 result.update(scope='GUI RhinoObject alias and ObjectTable instance receiver; API names/arity only, not actual geometry or Rhino execution',assembly_sha256=metadata['assembly_sha256'],negative_controls=2)
 (target/'rhino5-api-preflight.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
-frozen=build/'om9-dev/docs/validation/rhino5-standalone-reference-20261008'
+frozen=build/'lamynus-dev/docs/validation/rhino5-standalone-reference-20261008'
 for name in ['rhino5-api-preflight.json','rhino5-gui-api-metadata.json']:
     shutil.copy2(target/name,frozen/name)
 shutil.copy2(Path(__file__),frozen/Path(__file__).name)

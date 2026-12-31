@@ -3,17 +3,17 @@ import json,os,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]};observer=None
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]};observer=None
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     global observer
     try:
-        import OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('NativeHook');doc.UndoMode=1
-        native.layerDocumentCommand(doc.Name,json.dumps({'operation':'set_current','layer_id':'om9-preset-7'}))
-        owner=next(o for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::LayerDocumentObject')
+        import LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('NativeHook');doc.UndoMode=1
+        native.layerDocumentCommand(doc.Name,json.dumps({'operation':'set_current','layer_id':'lamynus-preset-7'}))
+        owner=next(o for o in doc.Objects if o.TypeId=='LamynusGui::LayerDocumentObject')
         owner.addProperty('App::PropertyString','HookProof');owner.HookProof='baseline'
         other=App.newDocument('ForeignPending');other.UndoMode=1;foreign=other.addObject('Part::Feature','Foreign');foreign.Shape=Part.makeBox(1,1,1);other.recompute()
         other.openTransaction('Unrelated pending user work');foreign.Label='Keep foreign draft'

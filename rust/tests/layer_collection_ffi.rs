@@ -1,4 +1,4 @@
-use openmatrix9_rust::{layer_ffi::*, layer_state::*};
+use lamynus_rust::{layer_ffi::*, layer_state::*};
 fn bytes(s: &str) -> ByteView {
     ByteView {
         data: s.as_ptr(),
@@ -32,7 +32,7 @@ fn collection_abi_owns_scope_result_and_never_retains_native_views() {
     let mut collection = 0;
     assert_eq!(
         unsafe {
-            om9_layer_collection_prepare(
+            lamynus_layer_collection_prepare(
                 nodes.as_ptr(),
                 nodes.len(),
                 2,
@@ -46,25 +46,25 @@ fn collection_abi_owns_scope_result_and_never_retains_native_views() {
     name.clear();
     let mut needed = 0;
     assert_eq!(
-        unsafe { om9_layer_collection_json(collection, std::ptr::null_mut(), 0, &mut needed) },
+        unsafe { lamynus_layer_collection_json(collection, std::ptr::null_mut(), 0, &mut needed) },
         LayerError::BufferTooSmall as u32
     );
     let mut json = vec![0; needed];
     assert_eq!(
         unsafe {
-            om9_layer_collection_json(collection, json.as_mut_ptr(), json.len(), &mut needed)
+            lamynus_layer_collection_json(collection, json.as_mut_ptr(), json.len(), &mut needed)
         },
         0
     );
     let result: serde_json::Value = serde_json::from_slice(&json).unwrap();
     assert_eq!(result["objects"], serde_json::json!(["current"]));
     assert_eq!(
-        om9_layer_clipboard_free(collection),
+        lamynus_layer_clipboard_free(collection),
         LayerError::InvalidHandle as u32
     );
-    assert_eq!(om9_layer_collection_free(collection), 0);
+    assert_eq!(lamynus_layer_collection_free(collection), 0);
     assert_eq!(
-        om9_layer_collection_free(collection),
+        lamynus_layer_collection_free(collection),
         LayerError::InvalidHandle as u32
     );
 }
@@ -73,7 +73,7 @@ fn collection_abi_rejects_bounds_unknown_roles_scope_and_resets_outputs() {
     let mut out = 77;
     assert_eq!(
         unsafe {
-            om9_layer_collection_prepare(
+            lamynus_layer_collection_prepare(
                 std::ptr::null(),
                 MAX_OBJECTS + 1,
                 2,
@@ -96,20 +96,20 @@ fn collection_abi_rejects_bounds_unknown_roles_scope_and_resets_outputs() {
     };
     out = 77;
     assert_eq!(
-        unsafe { om9_layer_collection_prepare(&node, 1, 2, std::ptr::null(), 0, &mut out) },
+        unsafe { lamynus_layer_collection_prepare(&node, 1, 2, std::ptr::null(), 0, &mut out) },
         LayerError::InvalidSnapshot as u32
     );
     assert_eq!(out, 0);
     out = 77;
     assert_eq!(
         unsafe {
-            om9_layer_collection_prepare(std::ptr::null(), 0, 99, std::ptr::null(), 0, &mut out)
+            lamynus_layer_collection_prepare(std::ptr::null(), 0, 99, std::ptr::null(), 0, &mut out)
         },
         LayerError::UnsupportedVersion as u32
     );
     assert_eq!(out, 0);
     assert_eq!(
-        om9_layer_collection_check_size(MAX_METADATA_BYTES + 1),
+        lamynus_layer_collection_check_size(MAX_METADATA_BYTES + 1),
         LayerError::LimitExceeded as u32
     );
 }

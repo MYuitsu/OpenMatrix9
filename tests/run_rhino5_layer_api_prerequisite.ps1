@@ -8,9 +8,9 @@ if(-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrat
 }
 . (Join-Path $PSScriptRoot 'rhino5_probe_registry.ps1')
 $exe='C:/Program Files/Rhinoceros 5 (64-bit)/System/Rhino.exe'
-$source='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/OpenMatrix9'
+$source='C:/Users/nguye/.codex/worktrees/layer-session-handoff/FreeCAD-src/Mod/Lamynus'
 $script=Join-Path $source 'tests/rhino5_layer_api_prerequisite.py'
-$probe='H:/FreeCAD-src/build/om9-layer-edits/tests/bin/Rhino5LayerCommandProbe.rhp'
+$probe='H:/FreeCAD-src/build/lamynus-layer-edits/tests/bin/Rhino5LayerCommandProbe.rhp'
 $runId=[guid]::NewGuid().ToString('N')
 $output=Join-Path 'H:/FreeCAD-src/build/matrix-layer-api-probe' $runId
 foreach($p in @($exe,$script,$probe)){if(-not(Test-Path -LiteralPath $p -PathType Leaf)){throw "Missing probe input: $p"}}
@@ -23,19 +23,19 @@ $outputLiteral=ConvertTo-Json -InputObject $output -Compress
 $scriptLiteral=ConvertTo-Json -InputObject $script -Compress
 $bootstrapSource=@"
 import os
-os.environ['OM9_LAYER_API_RUN_ID'] = $idLiteral
-os.environ['OM9_LAYER_API_OUTPUT'] = $outputLiteral
+os.environ['LAMYNUS_LAYER_API_RUN_ID'] = $idLiteral
+os.environ['LAMYNUS_LAYER_API_OUTPUT'] = $outputLiteral
 execfile($scriptLiteral, {'__name__': '__main__'})
 "@
 Set-Content -LiteralPath $bootstrap -Value $bootstrapSource -Encoding utf8
 $previous=@{}
-foreach($key in @('OM9_LAYER_API_RUN_ID','OM9_LAYER_API_OUTPUT')){$previous[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
+foreach($key in @('LAMYNUS_LAYER_API_RUN_ID','LAMYNUS_LAYER_API_OUTPUT')){$previous[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
 $pluginId='d2f0f5d0-4e65-4b75-b4ef-8d6ca72be839'
 $registryRoot='Software\McNeel\Rhinoceros\5.0x64\Plug-ins'
 $registryPath=$registryRoot+'\'+$pluginId
 $registrationOwned=$false;$process=$null
 $registration=[ordered]@{run_id=$runId;path='HKEY_CURRENT_USER\'+$registryPath;filename=$probe;temporary=$true;created=$false;removed=$false}
-$mutex=[Threading.Mutex]::new($false,'Local\OM9LayerApiProbe_d2f0f5d0')
+$mutex=[Threading.Mutex]::new($false,'Local\LamynusLayerApiProbe_d2f0f5d0')
 $mutexOwned=$false
 try {
  try {$mutexOwned=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$mutexOwned=$true}
@@ -44,14 +44,14 @@ try {
  # ONLY this unused diagnostic GUID; no Matrix/default scheme settings change.
  $existing=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($registryPath)
  if($null -ne $existing){$existing.Dispose();throw 'Diagnostic GUID already registered in HKCU; refusing to replace an existing plugin'}
- $machine=Get-OM9ProbeRegistryFacts ([Microsoft.Win32.Registry]::LocalMachine) $registryPath
+ $machine=Get-LamynusProbeRegistryFacts ([Microsoft.Win32.Registry]::LocalMachine) $registryPath
  if($null -ne $machine) {
   # Rhino5 elevated LoadPlugIn writes its own HKLM registration, even when
   # our bootstrap registered only HKCU. Recover only the exact known first
   # completed run, not an arbitrary preexisting installation.
-  if(-not(Test-OM9ProbeRegistryFacts $machine $probe)){throw 'Existing HKLM diagnostic GUID is not our exact plugin; refusing cleanup'}
+  if(-not(Test-LamynusProbeRegistryFacts $machine $probe)){throw 'Existing HKLM diagnostic GUID is not our exact plugin; refusing cleanup'}
   $priorDirectory='H:/FreeCAD-src/build/matrix-layer-api-probe/efebe48877d84de3925dbaf8408ea6ca'
-  $priorRun=Assert-OM9PriorProbeOwnership $priorDirectory $probe $pluginId
+  $priorRun=Assert-LamynusPriorProbeOwnership $priorDirectory $probe $pluginId
   $machine | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $output 'machine-registration-before.json') -Encoding utf8
   [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree($registryPath)
   $registration.machine_previous_owned_run=$priorRun
@@ -63,17 +63,17 @@ try {
  try {
   $owned=$baseKey.CreateSubKey($pluginId)
   try {
-   $owned.SetValue('Name','OM9 Layer API Command Probe')
+   $owned.SetValue('Name','Lamynus Layer API Command Probe')
    $owned.SetValue('FileName',[IO.Path]::GetFullPath($probe))
-   $owned.SetValue('OM9OwnedDiagnosticRun',$runId)
+   $owned.SetValue('LamynusOwnedDiagnosticRun',$runId)
    $registrationOwned=$true;$registration.created=$true
   } finally {$owned.Dispose()}
  } finally {$baseKey.Dispose()}
  $registration | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'registration.json') -Encoding utf8
- $env:OM9_LAYER_API_RUN_ID=$runId;$env:OM9_LAYER_API_OUTPUT=$output
+ $env:LAMYNUS_LAYER_API_RUN_ID=$runId;$env:LAMYNUS_LAYER_API_OUTPUT=$output
  # The bootstrap queues its gate until the ScriptRunner finishes. It exits its
  # own isolated host only after the deferred terminal report is written.
- $arguments='/nosplash /notemplate /scheme=OM9LayerApi_'+$runId+' /runscript="_-RunPythonScript '+$bootstrap.Replace('\','/')+'"'
+ $arguments='/nosplash /notemplate /scheme=LamynusLayerApi_'+$runId+' /runscript="_-RunPythonScript '+$bootstrap.Replace('\','/')+'"'
  # Interactive diagnostics may need the native plugin-load error dialog visible.
  # The user entrypoint opts in; background verifiers keep their hidden default.
  $windowStyle=if($ShowProbeUI){'Normal'}else{'Hidden'}
@@ -102,16 +102,16 @@ try {
  foreach($key in $previous.Keys){[Environment]::SetEnvironmentVariable($key,$previous[$key],'Process')}
  try {
  if($registrationOwned -and ($null -eq $process -or $process.HasExited)) {
-  $machine=Get-OM9ProbeRegistryFacts ([Microsoft.Win32.Registry]::LocalMachine) $registryPath
+  $machine=Get-LamynusProbeRegistryFacts ([Microsoft.Win32.Registry]::LocalMachine) $registryPath
   if($null -ne $machine) {
-   if(-not $registration.machine_absent_before_launch -or -not(Test-OM9ProbeRegistryFacts $machine $probe)){throw 'Generated HKLM diagnostic registration changed; refusing cleanup'}
+   if(-not $registration.machine_absent_before_launch -or -not(Test-LamynusProbeRegistryFacts $machine $probe)){throw 'Generated HKLM diagnostic registration changed; refusing cleanup'}
    $machine | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $output 'machine-registration-generated.json') -Encoding utf8
    [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree($registryPath)
    $registration.machine_generated_removed=$true
   }
   $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($registryPath)
   try {
-   if($null -eq $key -or $key.GetValue('OM9OwnedDiagnosticRun') -ne $runId -or $key.GetValue('FileName') -ne [IO.Path]::GetFullPath($probe)){throw 'Diagnostic registry ownership changed; refusing cleanup'}
+   if($null -eq $key -or $key.GetValue('LamynusOwnedDiagnosticRun') -ne $runId -or $key.GetValue('FileName') -ne [IO.Path]::GetFullPath($probe)){throw 'Diagnostic registry ownership changed; refusing cleanup'}
   } finally {if($null -ne $key){$key.Dispose()}}
   # The absolute registry target is the fixed diagnostic GUID checked above;
   # never recurse through a scheme, plugin root or Matrix registration.

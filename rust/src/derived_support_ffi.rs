@@ -22,14 +22,14 @@ impl NativeSupportTree {
 }
 fn error(status:u32)->JsonSummary {JsonSummary{status,..Default::default()}}
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_support_tree_depth(count:usize)->u32 {u32::from(!model::depth_allowed(count))}
+pub extern "C" fn lamynus_support_tree_depth(count:usize)->u32 {u32::from(!model::depth_allowed(count))}
 /// # Safety
 /// Requires live initialized immutable nodes when their envelope is accepted;
 /// after chain acceptance, selected basis buffers must satisfy the shared basis
 /// ABI contract. Output must be writable/nonoverlapping. Envelope checks cannot
 /// establish allocation membership or lifetime.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_support_tree_json(i:NativeSupportTree,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_support_tree_json(i:NativeSupportTree,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
     if !model::depth_allowed(i.node_count) || i.nodes.is_null() || !(i.nodes as usize).is_multiple_of(std::mem::align_of::<DerivedNode>()) || (i.nodes as usize).checked_add(i.node_count*std::mem::size_of::<DerivedNode>()).is_none(){return error(4000);}
     if !(1..=5).contains(&i.leaf_kind){return error(4001);}
@@ -40,13 +40,13 @@ pub unsafe extern "C" fn om9_support_tree_json(i:NativeSupportTree,output:*mut u
     let leaf=match i.leaf_kind {
         1=>LeafInput::Analytic(i.analytic),
         2|4=>{
-            let c=i.curve;let status=unsafe{native::om9_basis_curve_validate(c,limits())};if status!=0{return error(status);}
+            let c=i.curve;let status=unsafe{native::lamynus_basis_curve_validate(c,limits())};if status!=0{return error(status);}
             // SAFETY: shared validator accepted every buffer; caller owns lifetime.
             let b=CurveBasis{poles:unsafe{std::slice::from_raw_parts(c.poles,c.pole_count)},weights:unsafe{native::borrowed_weights(c.weights,c.weight_count)},axis:unsafe{native::borrowed_axis(c.axis)}};
             if i.leaf_kind==2{LeafInput::NurbsCurve(b)}else{LeafInput::BezierCurve(b)}
         },
         3|5=>{
-            let s=i.surface;let status=unsafe{native::om9_basis_surface_validate(s,limits())};if status!=0{return error(status);}
+            let s=i.surface;let status=unsafe{native::lamynus_basis_surface_validate(s,limits())};if status!=0{return error(status);}
             // SAFETY: accepted basis envelope and caller's initialized live buffers.
             let b=SurfaceBasis{poles:unsafe{std::slice::from_raw_parts(s.poles,s.pole_count)},weights:unsafe{native::borrowed_weights(s.weights,s.weight_count)},u_count:s.u_count,v_count:s.v_count,axes:unsafe{[native::borrowed_axis(s.axes[0]),native::borrowed_axis(s.axes[1])]}};
             if i.leaf_kind==3{LeafInput::NurbsSurface(b)}else{LeafInput::BezierSurface(b)}

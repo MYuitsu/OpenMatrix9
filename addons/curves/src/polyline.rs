@@ -9,11 +9,11 @@
 //!   start direction of the next arc, `Center` its center.
 //! - `Helpers`: tangent and CPlane x/y guide lines through the last point.
 use crate::{AUTO_CLOSE, load, number_of, save, yes};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, add, cross, dist, dot, norm, parse_number, scale,
     sub, unit,
 };
-use om9_addon_geom::{self as g, Piece};
+use lamynus_addon_geom::{self as g, Piece};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]

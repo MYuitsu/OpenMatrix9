@@ -1,12 +1,12 @@
-"""Native History contracts; run with OM9_SMOKE_OUTPUT pointing at a report directory."""
+"""Native History contracts; run with LAMYNUS_SMOKE_OUTPUT pointing at a report directory."""
 import json, os, traceback, sys
 from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from PySide6 import QtCore, QtGui, QtWidgets
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[]}
 def check(name,ok):
     report['checks'].append({'name':name,'passed':bool(ok)})
@@ -22,16 +22,16 @@ def feature(doc,name,start,end):
 def join(doc,objects):
     Gui.Selection.clearSelection()
     for o in objects:Gui.Selection.addSelection(o)
-    count=len([o for o in doc.Objects if getattr(o,'OM9FeatureId','')=='OM9-TOOLS-017'])
+    count=len([o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOOLS-017'])
     enter('gvJoinHistory');enter()
-    check('JoinHistory native options',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9JoinHistoryOptions')))
+    check('JoinHistory native options',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusJoinHistoryOptions')))
     enter('OK')
-    joined=[o for o in doc.Objects if getattr(o,'OM9FeatureId','')=='OM9-TOOLS-017']
+    joined=[o for o in doc.Objects if getattr(o,'LamynusFeatureId','')=='OM9-TOOLS-017']
     check('JoinHistory creates one child',len(joined)==count+1)
     return joined[-1]
 def policy(**options):
     enter('History')
-    check('History native policy UI',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9HistoryOptions')))
+    check('History native policy UI',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusHistoryOptions')))
     for k,v in options.items():enter(k+'='+('Yes' if v else 'No'))
     enter()
 def modify(doc,o,shape):
@@ -39,31 +39,31 @@ def modify(doc,o,shape):
 def sweep(doc,rail,profile):
     Gui.Selection.clearSelection();Gui.Selection.addSelection(rail);Gui.Selection.addSelection(profile)
     before={o.Name for o in doc.Objects};enter('gvSweepHistory');enter()
-    check('History Sweep native options',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'OM9SurfaceOptions')))
-    enter('OK');created=[o for o in doc.Objects if o.Name not in before and o.TypeId=='OpenMatrix9Gui::SurfaceHistory']
+    check('History Sweep native options',any(d.isVisible() for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog,'LamynusSurfaceOptions')))
+    enter('OK');created=[o for o in doc.Objects if o.Name not in before and o.TypeId=='LamynusGui::SurfaceHistory']
     check('History Sweep creates native surface',len(created)==1 and created[0].Shape.isValid())
     return created[0]
 def run():
     global console
     try:
-        if os.environ.get('OM9_JOIN_HISTORY_RESTORE_FILE'):
-            check('native module absent before cold restore','OpenMatrix9Gui' not in sys.modules)
-            cold=App.openDocument(os.environ['OM9_JOIN_HISTORY_RESTORE_FILE']);cold.UndoMode=1
-            check('cold FCStd loads namespace module','OpenMatrix9Gui' in sys.modules)
+        if os.environ.get('LAMYNUS_JOIN_HISTORY_RESTORE_FILE'):
+            check('native module absent before cold restore','LamynusGui' not in sys.modules)
+            cold=App.openDocument(os.environ['LAMYNUS_JOIN_HISTORY_RESTORE_FILE']);cold.UndoMode=1
+            check('cold FCStd loads namespace module','LamynusGui' in sys.modules)
             child=cold.getObject('JoinHistory');grandchild=cold.getObject('JoinHistory001')
             check('cold restore retains native links',child.Recorded and len(child.Parents)==2 and grandchild.Recorded)
             modify(cold,cold.getObject('A'),Part.makeLine(App.Vector(-21,0,0),App.Vector(5,0,0)))
             check('cold restored native descendants update',abs(child.Shape.Length-31)<1e-7 and abs(grandchild.Shape.Length-36)<1e-7)
             report['ok']=True;return
-        Gui.activateWorkbench('OpenMatrix9Workbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
-        import OpenMatrix9Gui
-        report['native_module_path']=str(getattr(OpenMatrix9Gui,'__file__',''))
-        if os.environ.get('OM9_TEST_NATIVE_DIR'):check('requested native module loaded',Path(report['native_module_path']).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
+        import LamynusGui
+        report['native_module_path']=str(getattr(LamynusGui,'__file__',''))
+        if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):check('requested native module loaded',Path(report['native_module_path']).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         doc=App.newDocument('HistoryChain');doc.UndoMode=1
         a=feature(doc,'A',(0,0,0),(5,0,0));b=feature(doc,'B',(5,0,0),(10,0,0));c=feature(doc,'C',(10,0,0),(15,0,0))
         child=join(doc,[a,b]);grandchild=join(doc,[child,c])
-        check('native Part feature and two separate parents',child.TypeId=='OpenMatrix9Gui::HistoryJoin' and child.Recorded and child.Parents==[a,b] and doc.getObject('A') is a and doc.getObject('B') is b)
-        settings=next(o for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::HistorySettings')
+        check('native Part feature and two separate parents',child.TypeId=='LamynusGui::HistoryJoin' and child.Recorded and child.Parents==[a,b] and doc.getObject('A') is a and doc.getObject('B') is b)
+        settings=next(o for o in doc.Objects if o.TypeId=='LamynusGui::HistorySettings')
         check('Record and Update default On',settings.Record and settings.Update)
         modify(doc,a,Part.makeLine(App.Vector(-5,0,0),App.Vector(5,0,0)))
         check('A to B to C native recompute',abs(child.Shape.Length-15)<1e-7 and abs(grandchild.Shape.Length-20)<1e-7)
@@ -93,11 +93,11 @@ def run():
         doc.undo();doc.recompute();check('Undo restores Clear',child.Recorded and child.Parents==[a,b])
         path=out/'history-native.FCStd';doc.saveAs(str(path));name=doc.Name;App.closeDocument(name);doc=App.openDocument(str(path));events()
         child=doc.getObject('JoinHistory');grandchild=doc.getObject('JoinHistory001');a=doc.getObject('A')
-        report['restored_history']=[{'name':o.Name,'recorded':bool(o.Recorded),'parents':[p.Name for p in o.Parents]} for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::HistoryJoin']
-        check('FCStd stores native records',child.TypeId=='OpenMatrix9Gui::HistoryJoin' and child.Recorded and len(child.Parents)==2 and grandchild.Recorded)
+        report['restored_history']=[{'name':o.Name,'recorded':bool(o.Recorded),'parents':[p.Name for p in o.Parents]} for o in doc.Objects if o.TypeId=='LamynusGui::HistoryJoin']
+        check('FCStd stores native records',child.TypeId=='LamynusGui::HistoryJoin' and child.Recorded and len(child.Parents)==2 and grandchild.Recorded)
         modify(doc,a,Part.makeLine(App.Vector(-20,0,0),App.Vector(5,0,0)));check('restored native child recomputes',abs(child.Shape.Length-30)<1e-7 and abs(grandchild.Shape.Length-35)<1e-7)
         other=App.newDocument('HistoryOther');policy(Record=False,Update=False)
-        App.setActiveDocument(doc.Name);check('policy isolated between documents',next(o for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::HistorySettings').Record)
+        App.setActiveDocument(doc.Name);check('policy isolated between documents',next(o for o in doc.Objects if o.TypeId=='LamynusGui::HistorySettings').Record)
         App.closeDocument(other.Name)
         # Normal Join consumes the child and must break surviving grandchild's record.
         child_name=child.Name;Gui.Selection.clearSelection();Gui.Selection.addSelection(child);Gui.Selection.addSelection(doc.getObject('C'));enter('Join');enter();enter('OK')
@@ -143,7 +143,7 @@ def run():
         surface_doc.undo();surface_doc.recompute();check('ordinary Join Undo restores surface record',surface.HistoryEnabled and len(surface.SourceCurves)==2)
         policy(BrokenHistoryWarning=True)
         surface_doc.openTransaction('Independent surface child edit');surface.Shape=surface.Shape.copy();surface_doc.recompute();surface_doc.commitTransaction();events()
-        warnings=[d for d in Gui.getMainWindow().findChildren(QtWidgets.QMessageBox,'OM9BrokenHistoryWarning') if d.isVisible()]
+        warnings=[d for d in Gui.getMainWindow().findChildren(QtWidgets.QMessageBox,'LamynusBrokenHistoryWarning') if d.isVisible()]
         check('configurable Broken History Warning shows native Undo guidance',bool(warnings) and any('Undo restores' in d.text() for d in warnings) and not surface.HistoryEnabled)
         for warning in warnings:warning.accept()
         surface_doc.undo();surface_doc.recompute();check('surface direct edit Undo restores History',surface.HistoryEnabled and len(surface.SourceCurves)==2)
@@ -172,7 +172,7 @@ def run():
     except Exception:report['ok']=False;report['error']=traceback.format_exc()
     finally:
         if 'console' in globals() and console is not None:
-            report['transcript']=console.toPlainText();report['prompt']=str(console.property('om9Prompt'))
+            report['transcript']=console.toPlainText();report['prompt']=str(console.property('lamynusPrompt'))
         for name in list(App.listDocuments()):App.closeDocument(name)
         (out/'results.json').write_text(json.dumps(report,indent=2),encoding='utf8');QtCore.QTimer.singleShot(100,Gui.getMainWindow().close)
 QtCore.QTimer.singleShot(500,run)

@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/selection.rs, crates/om9-app/src/session/contract.rs`. Reuse decision: **ADD the typed selection contract over the existing ObjectId set in the controller**.
+Implementation owner: `crates/lamynus-core/src/selection.rs, crates/lamynus-app/src/session/contract.rs`. Reuse decision: **ADD the typed selection contract over the existing ObjectId set in the controller**.
 
 Oracle — positive: *Selection là identity có kiểu, thứ tự tất định; prune khi đối tượng mất.*
 Negative: *Selection cũ/khác document là Stale; index cũ không được map sang đối tượng lân cận.*
@@ -29,8 +29,8 @@ impl Controller { pub fn selection_state(&self) -> SelectionState;
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test selection_state -> 7 passed`
-- `cargo test -p om9-app --test document_contract l3_010 -> 3 passed`
+- `cargo test -p lamynus-core --test selection_state -> 7 passed`
+- `cargo test -p lamynus-app --test document_contract l3_010 -> 3 passed`
 
 ## 4. Evidence
 

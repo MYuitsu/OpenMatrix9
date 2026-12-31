@@ -1,5 +1,5 @@
 //! Runs the gate proof and prints one JSON object, so the log is the evidence.
-use om9_occt_rust_proof::{box_volume, drilled_volume, reject_invalid_cylinder, version};
+use lamynus_occt_rust_proof::{box_volume, drilled_volume, reject_invalid_cylinder, version};
 use std::f64::consts::PI;
 
 fn main() {

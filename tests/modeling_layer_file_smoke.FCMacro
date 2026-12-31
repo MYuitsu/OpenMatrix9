@@ -3,13 +3,13 @@ import json,os,traceback,tempfile
 from pathlib import Path
 import FreeCADGui as Gui
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]}
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         fixtures=Path(native.__file__).parents[2]/'layer-abi'/'archive-fixtures'
         for source,count in [('layer-source.3dm',2),('layer-palette.3dm',0)]:
             with tempfile.TemporaryDirectory() as directory:

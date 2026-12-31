@@ -6,30 +6,30 @@ $ErrorActionPreference = 'Stop'
 $source = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $OutDir = [IO.Path]::GetFullPath($OutDir)
 . (Join-Path $PSScriptRoot 'msvc.ps1')
-Initialize-OM9Msvc
+Initialize-LamynusMsvc
 if (-not $env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR = Join-Path $source 'target' }
 $env:CARGO_TARGET_DIR = [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)
 $release = Join-Path $env:CARGO_TARGET_DIR 'release'
 # Native add-ons: cargo package, DLL name, add-on id, version (zip name) and the menu the
-# smoke test lists. Every Matrix-style command ships in ONE package (om9_matrix): one
+# smoke test lists. Every Matrix-style command ships in ONE package (lamynus_matrix): one
 # Windows x64 DLL beside its manifest, the help pages (commands/<Menu>/<Code>.md), the
 # README and the icons.
 $native = @(
-    @{ crate = 'om9-addon-matrix'; dll = 'om9_matrix.dll'; dir = 'matrix'; id = 'om9_matrix' }
+    @{ crate = 'lamynus-addon-matrix'; dll = 'lamynus_matrix.dll'; dir = 'matrix'; id = 'lamynus_matrix' }
 )
 Push-Location $source
 try {
     foreach ($a in $native) {
         & python tools/cargo_logged.py build --locked --release -p $a.crate --lib --features export -j 2
         if ($LASTEXITCODE -ne 0) { throw "$($a.dir) add-on build failed" }
-        & python tools/verify_addon_exports.py (Join-Path $release $a.dll) (Join-Path $source "addons/$($a.dir)/addon/om9_addon.toml")
+        & python tools/verify_addon_exports.py (Join-Path $release $a.dll) (Join-Path $source "addons/$($a.dir)/addon/lamynus_addon.toml")
         if ($LASTEXITCODE -ne 0) { throw "$($a.dir) native command table does not match the package" }
     }
-    & python tools/cargo_logged.py build --locked --release -p om9-addons --features native --bin om9-addon -j 2
-    if ($LASTEXITCODE -ne 0) { throw 'om9-addon packaging tool build failed' }
+    & python tools/cargo_logged.py build --locked --release -p lamynus-addons --features native --bin lamynus-addon -j 2
+    if ($LASTEXITCODE -ne 0) { throw 'lamynus-addon packaging tool build failed' }
 } finally { Pop-Location }
 
-$tool = Join-Path $release 'om9-addon.exe'
+$tool = Join-Path $release 'lamynus-addon.exe'
 $catalog = Join-Path $source 'Resources/menu/layout.json'
 $stage = Join-Path $OutDir 'stage'
 Remove-Item -Recurse -Force $OutDir -ErrorAction SilentlyContinue
@@ -40,8 +40,8 @@ foreach ($a in $native) {
     $src = Join-Path $source "addons/$($a.dir)/addon"
     $dst = Join-Path $stage $a.dir
     New-Item -ItemType Directory -Force $dst | Out-Null
-    $text = (Get-Content -Raw -LiteralPath (Join-Path $src 'om9_addon.toml')).Replace('@PLATFORM@', 'windows-x64').Replace('@ENTRY@', $a.dll)
-    [IO.File]::WriteAllText((Join-Path $dst 'om9_addon.toml'), $text, (New-Object Text.UTF8Encoding $false))
+    $text = (Get-Content -Raw -LiteralPath (Join-Path $src 'lamynus_addon.toml')).Replace('@PLATFORM@', 'windows-x64').Replace('@ENTRY@', $a.dll)
+    [IO.File]::WriteAllText((Join-Path $dst 'lamynus_addon.toml'), $text, (New-Object Text.UTF8Encoding $false))
     Copy-Item (Join-Path $release $a.dll) (Join-Path $dst $a.dll)
     foreach ($extra in @('icons', 'commands', 'lang')) {
         if (Test-Path (Join-Path $src $extra)) {

@@ -11,7 +11,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-M00 = ROOT / "OM9_Milestones/M00 - Feasibility, Legal"
+M00 = ROOT / "Lamynus_Milestones/M00 - Feasibility, Legal"
 EVIDENCE = ROOT / "implementation/evidence/M00"
 QYMCAD_SHA = "746a17f127897e921a57118b6caad08968602bf5"
 L4_ID = re.compile(r"^OM9-M00-L4-\d{2}-\d{2}-\d{2}$")
@@ -57,7 +57,7 @@ def sha256(path: pathlib.Path) -> str:
 
 
 def resolve(recorded: str) -> pathlib.Path:
-    """`children_*.file` is recorded relative to OM9_Milestones, not to the repository root."""
+    """`children_*.file` is recorded relative to Lamynus_Milestones, not to the repository root."""
     return (M00.parent / recorded).resolve()
 
 
@@ -178,7 +178,7 @@ def record_accepted(record: dict) -> bool:
 
 
 def schema_errors(record: dict) -> list[str]:
-    """The subset of `om9.m00.evidence.v013` the protocol actually enforces."""
+    """The subset of `lamynus.m00.evidence.v013` the protocol actually enforces."""
     errors: list[str] = []
     required = ["task_id", "source_sha", "status", "actual_execution", "commands", "artifacts", "expected", "actual", "review"]
     for key in required:

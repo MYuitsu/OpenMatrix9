@@ -3,8 +3,8 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[],'descriptors':{},'native_oracles':{}}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def leaves(row):
@@ -14,8 +14,8 @@ def leaves(row):
 def state(doc):return ([o.Name for o in doc.Objects],doc.UndoCount,doc.RedoCount,{o.Name:(o.Shape.exportBrepToString(),list(o.Placement.toMatrix().A),o.Label,o.Label2) for o in doc.Objects if o.isDerivedFrom('Part::Feature')})
 def run():
  try:
-  import OpenMatrix9Gui as native
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('SurfaceComplex');doc.UndoMode=1
+  import LamynusGui as native
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('SurfaceComplex');doc.UndoMode=1
   group=doc.addObject('App::Part','Group')
   box=Part.makeBox(2,3,4)
   other=Part.makeBox(2,3,4,App.Vector(-2,-3,-4))

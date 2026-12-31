@@ -1,19 +1,19 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-INFO-021](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-info-021-gumball-alignment.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-INFO-021](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-021-gumball-alignment.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-INFO-021 — Gumball Alignment
 
-Current 2026-10-12: `implemented` / `validated_supported_slice`; approved OM9 scope complete. [Tests run locally](../validation/2026-10-12-local-tests-ci-build-only.md); the exact commit's [GitHub Action](https://github.com/MYuitsu/OpenMatrix9/actions/workflows/release-windows.yml) records build/package status only.
+Current 2026-10-12: `implemented` / `validated_supported_slice`; approved Lamynus scope complete. [Tests run locally](../validation/2026-10-12-local-tests-ci-build-only.md); the exact commit's [GitHub Action](https://github.com/MYuitsu/Lamynus/actions/workflows/release-windows.yml) records build/package status only.
 [Final native evidence](../validation/2026-10-12-gumball-core-completion.md).
 The dated 2026-10-11 implementation/evidence below is the validated baseline.
 
 Ngày 2026-10-11; `partially_implemented` / `validated_supported_slice`.
-Command `GumballAlignment`, `OM9_GumballAlignment`; legacy
-`OM9_InfoSettingsGumballAlignment`. [Spec](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-021-gumball-alignment.md).
+Command `GumballAlignment`, `LAMYNUS_GumballAlignment`; legacy
+`LAMYNUS_InfoSettingsGumballAlignment`. [Spec](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-021-gumball-alignment.md).
 
 Nguồn: Matrix 8 Book 1 PDF 45–47, trang in 35–37; continuation hết trước
 History PDF 48. CPlane/Object/World đổi hệ trục widget, không xoay geometry.
-Menu native và typed CMD cùng Rust policy; default OM9 CPlane đã được duyệt.
+Menu native và typed CMD cùng Rust policy; default Lamynus CPlane đã được duyệt.
 
 CPlane theo native viewport frame; World theo XYZ. Object dùng native Placement
 của một whole owner hoặc curve tangent / surface tangent-normal native.

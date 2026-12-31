@@ -9,7 +9,7 @@ from pivy import coin
 sys.path.insert(0, str(Path(__file__).parent))
 from gumball_fixture import GumballUI
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'feature_ids': ['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 
 def check(name, value):
@@ -64,24 +64,24 @@ def serialized_sources(source):
 def run():
     doc = ui = None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module'] = native.__file__
         check('native frame types are registered before cold document open',
               hasattr(native,'createGumballFrameObject'))
-        warm = Path(os.environ['OM9_GUMBALL_FRAME_WARM'])
+        warm = Path(os.environ['LAMYNUS_GUMBALL_FRAME_WARM'])
         source = warm/'frame-objects.FCStd' if warm.is_dir() else warm
         check('warm native frame object file exists', source.is_file())
         saved = serialized_sources(source)
         report['serialized_sources'] = saved
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         check('cold process starts without an active gesture', native.gumballState()['phase'] in (0,1))
         doc = App.openDocument(str(source))
         ui = GumballUI(native)
         ui.settle()
         objects = [o for o in doc.Objects if o.TypeId in
-                   ['OpenMatrix9Gui::GumballCamera','OpenMatrix9Gui::GumballLight']]
+                   ['LamynusGui::GumballCamera','LamynusGui::GumballLight']]
         check('cold restore retains both native Camera and Light classes', len(objects)==2 and
-              {o.TypeId for o in objects}=={'OpenMatrix9Gui::GumballCamera','OpenMatrix9Gui::GumballLight'})
+              {o.TypeId for o in objects}=={'LamynusGui::GumballCamera','LamynusGui::GumballLight'})
         baseline = {o.Name:facts(o) for o in objects}
         count, undo = len(doc.Objects), doc.UndoCount
         report['restored'] = baseline
@@ -96,7 +96,7 @@ def run():
                   close(obj.Placement.Base,stored['base']) and
                   close(obj.Placement.Rotation.Q,stored['rotation']))
             check(kind+' restored native view provider and visible pickable symbol',
-                  observed['view_type']=='OpenMatrix9Gui::ViewProviderGumballFrameObject' and
+                  observed['view_type']=='LamynusGui::ViewProviderGumballFrameObject' and
                   observed['visible'] and observed['selectable'] and symbol_vertices(obj)>=10)
             expected_types = {'FocalDistance':'App::PropertyLength','HeightAngle':'App::PropertyAngle',
                               'Height':'App::PropertyLength','Perspective':'App::PropertyBool',

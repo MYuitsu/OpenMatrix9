@@ -1,4 +1,4 @@
-param([string]$Root=$env:OM9_CI_ROOT)
+param([string]$Root=$env:LAMYNUS_CI_ROOT)
 $ErrorActionPreference='Stop'
 $source=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $paths=Get-Content -LiteralPath (Join-Path $Root 'build-paths.json') -Raw|ConvertFrom-Json
@@ -27,11 +27,11 @@ $vc=Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
 $toolEnv=& cmd.exe /d /s /c "`"$vc`" >nul && set"
 if($LASTEXITCODE -ne 0){throw 'Cannot initialize MSVC'}
 foreach($line in $toolEnv){if($line -match '^([^=]+)=(.*)$'){[Environment]::SetEnvironmentVariable($matches[1],$matches[2],'Process')}}
-& cmake --build $paths.build --target ThreeDmModelingBrepTests OM9ThreeDmHeaderOrderTest --parallel $paths.workers
+& cmake --build $paths.build --target ThreeDmModelingBrepTests LamynusThreeDmHeaderOrderTest --parallel $paths.workers
 if($LASTEXITCODE -ne 0){throw 'Native oracle build failed'}
 $env:PATH="$($paths.host)/bin;$env:SystemRoot/System32;$env:SystemRoot"
 foreach($key in @('PYTHONHOME','PYTHONPATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH')){Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue}
-& (Join-Path $paths.build 'OM9ThreeDmHeaderOrderTest.exe')
+& (Join-Path $paths.build 'LamynusThreeDmHeaderOrderTest.exe')
 if($LASTEXITCODE -ne 0){throw 'Stock host/kernel header order or system zlib regression failed'}
 & (Join-Path $paths.build 'ThreeDmModelingBrepTests.exe') *> (Join-Path $evidence 'brep.log')
 if($LASTEXITCODE -ne 0){Get-Content -LiteralPath (Join-Path $evidence 'brep.log');throw 'Eight independent analytic BRep fixtures failed'}
@@ -48,7 +48,7 @@ $releaseMetadataPath=Join-Path $source 'release.json'
 $releaseMetadata=Get-Content -LiteralPath $releaseMetadataPath -Raw|ConvertFrom-Json
 $validation=@{ok=$true;version=$releaseMetadata.version;release_metadata_sha256=(Get-FileHash -LiteralPath $releaseMetadataPath).Hash.ToLowerInvariant();host='Official FreeCAD 1.1.4 Windows x64';source_commit=$env:GITHUB_SHA;build_url="https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID";rust_tests=$rustTests;brep_fixtures=8;native_reports=$reports;
  gumball=$gumball;
- plugin_sha256=(Get-FileHash -LiteralPath (Join-Path $paths.plugin 'bin/OpenMatrix9Gui.pyd')).Hash.ToLowerInvariant();worker_sha256=(Get-FileHash -LiteralPath (Join-Path $paths.plugin 'bin/OM9ThreeDmImportWorker.exe')).Hash.ToLowerInvariant()}
+ plugin_sha256=(Get-FileHash -LiteralPath (Join-Path $paths.plugin 'bin/LamynusGui.pyd')).Hash.ToLowerInvariant();worker_sha256=(Get-FileHash -LiteralPath (Join-Path $paths.plugin 'bin/LamynusThreeDmImportWorker.exe')).Hash.ToLowerInvariant()}
 $validation|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $paths.plugin 'release-validation.json') -Encoding utf8
 $validation|ConvertTo-Json -Depth 10|Set-Content -LiteralPath (Join-Path $evidence 'summary.json') -Encoding utf8
 Write-Output "Verified $rustTests Rust tests, eight analytic BRep fixtures, 30 native Gumball cases and official FreeCAD integration."

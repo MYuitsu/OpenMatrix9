@@ -69,7 +69,7 @@ def main() -> int:
     pin_only = sorted(set(pin) - set(local))
 
     report = {
-        "schema": "om9.m00.l2_01.pin_identity.v1",
+        "schema": "lamynus.m00.l2_01.pin_identity.v1",
         "pin_sha": args.pin_sha,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "method": "git ls-tree blob sha (pinned revision) vs git hash-object (local working tree)",

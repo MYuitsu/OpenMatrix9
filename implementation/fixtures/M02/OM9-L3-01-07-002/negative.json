@@ -6,9 +6,9 @@
   "oracle": "ID đã xóa hoặc layer khóa bị loại và không lưu stale ID",
   "expected": "An explicit miss/error or unchanged state; no stale selection and no nearby-geometry rematch.",
   "evidence": [
-    "om9-app acceptance_selection_set: 6 passed",
-    "om9-core selection_state: 7 passed",
-    "om9-app selection_overlay: 8 passed"
+    "lamynus-app acceptance_selection_set: 6 passed",
+    "lamynus-core selection_state: 7 passed",
+    "lamynus-app selection_overlay: 8 passed"
   ],
   "status": "PASS"
 }

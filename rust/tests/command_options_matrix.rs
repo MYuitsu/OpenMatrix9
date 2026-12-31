@@ -1,5 +1,5 @@
-use openmatrix9_rust::command_options::*;
-use openmatrix9_rust::solid::{Effect, Kind, Session};
+use lamynus_rust::command_options::*;
+use lamynus_rust::solid::{Effect, Kind, Session};
 use std::collections::BTreeMap;
 
 #[test]

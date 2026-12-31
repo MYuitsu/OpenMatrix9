@@ -49,11 +49,11 @@ pub fn next_single(current: Option<usize>, clicked: usize) -> Option<Option<usiz
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_viewport_mode_count() -> usize {
+pub extern "C" fn lamynus_viewport_mode_count() -> usize {
     MODES.len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_viewport_mode_name(index: usize) -> *const c_char {
+pub extern "C" fn lamynus_viewport_mode_name(index: usize) -> *const c_char {
     static STRINGS: OnceLock<Vec<CString>> = OnceLock::new();
     STRINGS
         .get_or_init(|| {
@@ -66,14 +66,14 @@ pub extern "C" fn om9_viewport_mode_name(index: usize) -> *const c_char {
         .map_or(std::ptr::null(), |s| s.as_ptr())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_viewport_native_mode(index: usize) -> i32 {
+pub extern "C" fn lamynus_viewport_native_mode(index: usize) -> i32 {
     MODES
         .get(index)
         .and_then(|s| native_mode(s))
         .map_or(-1, |n| n as i32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_viewport_next_single(current: i32, clicked: usize) -> i32 {
+pub extern "C" fn lamynus_viewport_next_single(current: i32, clicked: usize) -> i32 {
     let current = if current < 0 {
         None
     } else {

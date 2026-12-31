@@ -1,13 +1,13 @@
 # Đối chiếu Spec v1 với nền tảng Rhino 5
 
-Ngày: 2026-10-09. Checkout: `H:/FreeCAD-src/Mod/OpenMatrix9`.
+Ngày: 2026-10-09. Checkout: `H:/FreeCAD-src/Mod/Lamynus`.
 Kết luận: **cần bổ sung đặc tả nền tảng CAD dùng chung**. 607 feature, 130 mục
 core và 19 nhóm hợp đồng chung đã bao phủ nhiều chủ đề, nhưng không phải bảng
 đầy đủ của Rhino 5 và không chứng minh đã có mọi dịch vụ mà Matrix sử dụng.
 
 Đã bổ sung 12 nhóm yêu cầu RCORE với priority, owner/backend, failure và nghiệm
 thu. Theo yêu cầu tiếp theo, nội dung được viết lại chi tiết tại
-[specs/00-rhino-core](../../OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/README.md),
+[specs/00-rhino-core](../../Lamynus_Codex_Spec_v1/specs/00-rhino-core/README.md),
 bao gồm đối chiếu source FreeCAD. Đây là cập nhật tài liệu; không nâng trạng
 thái native hoặc tự kích hoạt lệnh.
 
@@ -22,7 +22,7 @@ thái native hoặc tự kích hoạt lệnh.
   trừ 8. Đã đọc mục lục, các trang liên quan của phần I và layout cuối sách;
   kiểm tra hình trực tiếp PDF 50, 95, 98. Không coi đây là kiểm toán toàn bộ
   tutorial hoặc toàn bộ command/options của Rhino.
-- Inventory dùng [FEATURE_LOOKUP](../../OpenMatrix9_Codex_Spec_v1/FEATURE_LOOKUP.json),
+- Inventory dùng [FEATURE_LOOKUP](../../Lamynus_Codex_Spec_v1/FEATURE_LOOKUP.json),
   INDEX, các spec liên quan, ENGINEERING_CONTRACTS và IMPLEMENTATION_STATUS.
   Đọc chọn lọc source/native records để tránh kết luận thiếu code chỉ từ
   `not_started`. Không tái chạy Rhino/FreeCAD trong lần audit tài liệu này.
@@ -38,9 +38,9 @@ manual Matrix đúng trang và fixture thực tế; không suy default từ tuto
 
 ## Phân biệt Rhino host và phần nghiệp vụ Matrix
 
-Với mục tiêu thay thế quy trình làm việc, OpenMatrix9 cần tương đương ở hai
+Với mục tiêu thay thế quy trình làm việc, Lamynus cần tương đương ở hai
 lớp: dịch vụ CAD tương ứng Rhino và nghiệp vụ trang sức tương ứng Matrix.
-Đó là phân chia trách nhiệm cho OM9, không yêu cầu chạy Rhino bên trong FreeCAD.
+Đó là phân chia trách nhiệm cho Lamynus, không yêu cầu chạy Rhino bên trong FreeCAD.
 
 McNeel nêu openNURBS có chức năng trao đổi 3DM và một số công cụ hình học cơ
 bản, nhưng thiếu nhiều phép nâng cao như intersection, meshing, interpolation,
@@ -75,12 +75,12 @@ và cần contract rõ; không khẳng định không có bất kỳ code hỗ t
 | Annotation, PDF 98–100 / in 90–92 | 17 MEASURE specs, Notes, OM9-ANNOTATE | Có dimension/text/leader; Dot thiếu riêng, liên kết History và model/page styles cần rõ hơn; RCORE-11. |
 | Make2D/layout, PDF 100, 281–284 / in 92, 273–276 | UTIL-008, RENDER-024 Layout Tools, FILE-009 Print | Layout **đã có**, cần detail scale/lock, page units và kiểm tỷ lệ in; RCORE-11, P2. |
 | Render, PDF 101–104 / in 93–96 | 29 RENDER specs, OM9-RENDER/DISPLAY | Không thiếu cả nhóm; cần backend capability, mesh/cache/resource lifecycle; RCORE-12. |
-| History, nguồn spec/native OM9 | HISTORY-001, INFO-015..018, Builder/Styles và records Join/Surface/Circle | Mở rộng cross-feature graph/identity/error policy; không kết luận full Matrix History từ một family; RCORE-09, P0. |
-| 3DM/clipboard, nguồn source/README OM9 | Import/Export generic, core_3dm, native adapter và README support table | Thiếu entry riêng FILE-012 và support matrix gắn vào Spec v1. Phải phân biệt checkout hiện tại với evidence từ workspace khác; RCORE-10, P0. |
+| History, nguồn spec/native Lamynus | HISTORY-001, INFO-015..018, Builder/Styles và records Join/Surface/Circle | Mở rộng cross-feature graph/identity/error policy; không kết luận full Matrix History từ một family; RCORE-09, P0. |
+| 3DM/clipboard, nguồn source/README Lamynus | Import/Export generic, core_3dm, native adapter và README support table | Thiếu entry riêng FILE-012 và support matrix gắn vào Spec v1. Phải phân biệt checkout hiện tại với evidence từ workspace khác; RCORE-10, P0. |
 
-Tên trong bảng viết ngắn theo prefix OM9, ví dụ `INFO-002` là `OM9-INFO-002`.
+Tên trong bảng viết ngắn theo prefix Lamynus, ví dụ `INFO-002` là `OM9-INFO-002`.
 PDF không phải nguồn duy nhất của hai hàng History và 3DM; không gán các
-quy tắc OM9 này cho User's Guide.
+quy tắc Lamynus này cho User's Guide.
 
 ## Các phát hiện cụ thể cần xử lý trước
 
@@ -105,11 +105,11 @@ frame và fixture native ở RCORE-03 trước khi sửa hành vi hoặc record.
 
 ### 2. Options hiện không thay được document tolerance contract
 
-[INFO-002](../../OpenMatrix9_Codex_Spec_v1/specs/01-core/om9-info-002-rhino-options.md)
+[INFO-002](../../Lamynus_Codex_Spec_v1/specs/01-core/lamynus-info-002-rhino-options.md)
 chỉ đưa setting tổng quát và policy units. [Rhino 5 Units](https://docs.mcneel.com/rhino/5/help/en-us/documentproperties/units.htm)
 phân biệt absolute, relative, angular tolerance và display precision; import
 khác đơn vị cũng có semantics riêng. RCORE-02 bổ sung context/ownership và
-kiểm scale. Các ngưỡng native đã chọn vẫn là quyết định OM9 cho từng slice,
+kiểm scale. Các ngưỡng native đã chọn vẫn là quyết định Lamynus cho từng slice,
 không tự chuyển thành default tương thích của toàn workbench.
 
 ### 3. Công cụ kiểm mặt còn thiếu entry riêng
@@ -152,9 +152,9 @@ sửa về world XY cho mọi option. [Make2D help](https://docs.mcneel.com/rhin
 ### 6. Nguồn định tuyến của skill không trùng cấu trúc hiện tại
 
 Helper workflow `route feature-port` trả các path
-`ref/matrix9/OpenMatrix9_Codex_Spec_v1/...` và registry
+`ref/matrix9/Lamynus_Codex_Spec_v1/...` và registry
 `docs/openmatrix9-reference-locations.json` không tồn tại. Audit dùng đúng
-package người dùng chỉ định tại `OpenMatrix9_Codex_Spec_v1`, không chuyển sang
+package người dùng chỉ định tại `Lamynus_Codex_Spec_v1`, không chuyển sang
 checkout khác. Cần cập nhật route/registry trong một thay đổi skill riêng nếu
 muốn helper tự tìm đúng cấu trúc mới; không coi path sai là manual bị thiếu.
 
@@ -178,7 +178,7 @@ native hiện có được giữ nguyên, kể cả các ghi chú pending.
 
 Danh sách dưới đây ghi lần thêm RHINO_CORE_REQUIREMENTS trước khi tách nhóm
 00. Kết quả kiểm tra của lần viết lại nằm tại
-[GUIDANCE_VALIDATION](../../OpenMatrix9_Codex_Spec_v1/GUIDANCE_VALIDATION.md).
+[GUIDANCE_VALIDATION](../../Lamynus_Codex_Spec_v1/GUIDANCE_VALIDATION.md).
 
 - Đếm lại 607 entry và 130 entry core; đủ 12 nhóm RCORE, không đổi feature ID
   hoặc implementation status. `OM9-FILE-012` được ghi nhận là khoảng trống,

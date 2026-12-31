@@ -3,7 +3,7 @@ import os,json,traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore,QtGui
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)

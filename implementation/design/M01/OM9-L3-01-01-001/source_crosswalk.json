@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-01-001-01",
   "l3_id": "OM9-L3-01-01-001",
   "l3_title": "Application Startup And Main Window",
@@ -10,7 +10,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD in the pinned checkout, then file reads with line numbers; decisions are OM9-owned and no upstream code is copied",
+  "method": "git rev-parse HEAD in the pinned checkout, then file reads with line numbers; decisions are Lamynus-owned and no upstream code is copied",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -26,7 +26,7 @@
         "gui.rs:1407 comment: the whole frame in one method a test can call"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/ui.rs (MatrixApp::show, impl eframe::App::ui)"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/ui.rs (MatrixApp::show, impl eframe::App::ui)"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -39,7 +39,7 @@
         "qymcad/Cargo.toml:25 egui = \"0.35\""
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml (eframe 0.36.2 wgpu, own features, no persistence)"
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml (eframe 0.36.2 wgpu, own features, no persistence)"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -52,7 +52,7 @@
         "qymcad-shell/src/lib.rs:111 impl Shell"
       ],
       "decision": "NOT_APPLICABLE_FOR_STARTUP",
-      "note": "the upstream Shell is a panel registry for its own workbenches; OM9 owns its dock/menu model in dock_layout.rs and adapts no shell code here"
+      "note": "the upstream Shell is a panel registry for its own workbenches; Lamynus owns its dock/menu model in dock_layout.rs and adapts no shell code here"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -66,7 +66,7 @@
         "qymcad-ui-state/src/lib.rs:615 pub fn hotkey_action"
       ],
       "decision": "NOT_APPLICABLE_FOR_STARTUP",
-      "note": "tool parameter/state helpers, not process bootstrap; no OM9 start path consumes them"
+      "note": "tool parameter/state helpers, not process bootstrap; no Lamynus start path consumes them"
     }
   ],
   "additional_anchors_found": [
@@ -91,8 +91,8 @@
         "gui/startup.rs:264 setup.native_adapter_selector = Some(...) - every adapter recorded, CPU adapter accepted"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/startup.rs (AppConfig, StartupFailure, adapter_note) + ui::launch_with",
-      "why": "same problem, OM9-owned solution: title/identity, size, adapter choice and a written failed start"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/startup.rs (AppConfig, StartupFailure, adapter_note) + ui::launch_with",
+      "why": "same problem, Lamynus-owned solution: title/identity, size, adapter choice and a written failed start"
     },
     {
       "path": "crates/qymcad/src/window_identity_guard.rs",
@@ -103,7 +103,7 @@
         "window_identity_guard.rs:52 fn every_window_has_an_identity_of_its_own()"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/ui.rs (F6 window .id(\"om9-command-search\"), float menus .id((\"om9-float-menu\", key))) and the ported guard test",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/ui.rs (F6 window .id(\"lamynus-command-search\"), float menus .id((\"lamynus-float-menu\", key))) and the ported guard test",
       "why": "a window named only by its title takes its identity from that title, so a renamed/translated title moves the window and loses its stored size"
     },
     {
@@ -114,7 +114,7 @@
         "app_identity.rs:32 let id = qymcad_paths::APP_ID"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/startup.rs (AppConfig.app_title) + the startup fixture expectation"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/startup.rs (AppConfig.app_title) + the startup fixture expectation"
     },
     {
       "path": "crates/qymcad/src/safe_graphics.rs",
@@ -125,8 +125,8 @@
         "safe_graphics.rs:149 pub fn take_choice(choice: Choice)",
         "safe_graphics.rs:160 pub fn said(step: Step) -> Option<&'static str>"
       ],
-      "decision": "ADD_IN_OM9",
-      "note": "OM9 has no automatic step-down between runs yet; the immediate fallback explanation lives in adapter_note + StatusSurface"
+      "decision": "ADD_IN_LAMYNUS",
+      "note": "Lamynus has no automatic step-down between runs yet; the immediate fallback explanation lives in adapter_note + StatusSurface"
     },
     {
       "path": "crates/qymcad/src/crash.rs",
@@ -137,7 +137,7 @@
         "crash.rs:248 pub fn note_failed_start(reason: &str) -> Option<PathBuf>"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/startup.rs (StartupFailure::write_receipt/report) + src/main.rs",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/startup.rs (StartupFailure::write_receipt/report) + src/main.rs",
       "why": "a failed windowed start must leave an owned, readable record"
     },
     {
@@ -149,42 +149,42 @@
         "diagnostics.rs:112 pub fn note_start_failure(reason: &str, report: Option<&Path>)"
       ],
       "decision": "ADAPT",
-      "om9_owner": "standalone/crates/om9-app/src/status_surface.rs + ui.rs (adapter recorded in the audit receipt, fallback explained on the status line)",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/status_surface.rs + ui.rs (adapter recorded in the audit receipt, fallback explained on the status line)",
       "lines": 196
     }
   ],
-  "missing_in_upstream_added_by_om9": [
+  "missing_in_upstream_added_by_lamynus": [
     {
       "item": "typed startup failure with a bounded receipt",
-      "om9_owner": "standalone/crates/om9-app/src/startup.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/startup.rs"
     },
     {
       "item": "Matrix dock/menu layout model (sections, dock right, float, roll-up, Set as Default/Reset/Reload)",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs"
     },
     {
       "item": "always-visible status/error surface that survives a later successful command",
-      "om9_owner": "standalone/crates/om9-app/src/status_surface.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/status_surface.rs"
     },
     {
       "item": "own-app UI audit receipts (window title, view rects, dock state, adapter, screenshot hash)",
-      "om9_owner": "standalone/crates/om9-app/src/ui.rs (UiAudit, audit_receipt)"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/ui.rs (UiAudit, audit_receipt)"
     },
     {
       "item": "app-scoped layout store with schema gate",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs (default_store_path, load/save)"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs (default_store_path, load/save)"
     }
   ],
   "license": {
     "upstream": "AGPL-3.0-or-later (QymCAD)",
     "copied_code": false,
-    "basis": "reads and pattern adaptation only; OM9 files are authored independently",
+    "basis": "reads and pattern adaptation only; Lamynus files are authored independently",
     "approval_state": "G00-06 human approval still pending - copying upstream code remains BLOCKED_APPROVAL"
   },
   "gate_state": {
     "m00_signed": false,
     "plan_coding_gate": "BLOCKED_M00",
-    "note": "implemented under the user's explicit instruction for the standalone app; no OM9_Milestones status promoted"
+    "note": "implemented under the user's explicit instruction for the standalone app; no Lamynus_Milestones status promoted"
   },
   "result": {
     "decision": "ADAPT",

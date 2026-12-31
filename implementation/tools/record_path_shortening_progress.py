@@ -1,5 +1,5 @@
-"""Ghi mot muc vao live ledger docs/openmatrix9-progress.json cho cong viec
-rut ngan duong dan OM9_Milestones.
+"""Ghi mot muc vao live ledger docs/lamynus-progress.json cho cong viec
+rut ngan duong dan Lamynus_Milestones.
 
 Chen o muc TEXT (khong dump lai ca file) de giu nguyen dinh dang CRLF/indent
 cua 596 KB ledger.
@@ -11,12 +11,12 @@ import json
 import os
 import sys
 
-ROOT = r"H:\OpenMatrix9"
-LEDGER = os.path.join(ROOT, "docs", "openmatrix9-progress.json")
-INDEX = os.path.join(ROOT, "OM9_Milestones", "PATH_RENAMES.json")
-REPORT = os.path.join(ROOT, "implementation", "design", "om9-milestone-path-shortening.md")
+ROOT = r"H:\Lamynus"
+LEDGER = os.path.join(ROOT, "docs", "lamynus-progress.json")
+INDEX = os.path.join(ROOT, "Lamynus_Milestones", "PATH_RENAMES.json")
+REPORT = os.path.join(ROOT, "implementation", "design", "lamynus-milestone-path-shortening.md")
 
-ITEM_ID = "om9-milestones-path-shortening-maxpath-2026-10-16"
+ITEM_ID = "lamynus-milestones-path-shortening-maxpath-2026-10-16"
 
 
 def find_array_end(text: str, start: int) -> int:
@@ -54,12 +54,12 @@ def build_item() -> dict:
         "date": "2026-10-16",
         "status": "applied_verified_two_modules_blocked_by_windows_handle",
         "scope": (
-            "OM9_Milestones path budget (Windows MAX_PATH) + dong bo tham chieu trong "
+            "Lamynus_Milestones path budget (Windows MAX_PATH) + dong bo tham chieu trong "
             "tools/ va ledger. Khong nang planning_state/gate nao."
         ),
         "why": (
             "Nguoi dung bao loi 'Filename too long' cho "
-            "OM9_Milestones/M00 .../L2-04 .../L3-03 .../L4-01 .../l4.json (242 ky tu) va yeu cau "
+            "Lamynus_Milestones/M00 .../L2-04 .../L3-03 .../L4-01 .../l4.json (242 ky tu) va yeu cau "
             "rut ngan cac duong dan qua dai nhung khong mat thong tin."
         ),
         "source_audit": {
@@ -69,7 +69,7 @@ def build_item() -> dict:
                 "files_ge_240": 214,
                 "files_ge_230": 889,
                 "files_ge_220": 1815,
-                "longest_workspace_path": "build/m03-incoming/OpenMatrix9/... = 256",
+                "longest_workspace_path": "build/m03-incoming/Lamynus/... = 256",
             },
             "measured_after": {
                 "files": 11883,
@@ -85,19 +85,19 @@ def build_item() -> dict:
             ),
             "no_information_lost": (
                 "Tieu de day du cua moi cap van nam trong L1.json / L2.json / l3.json / l4.json; "
-                "OM9_Milestones/PATH_RENAMES.{json,md} ghi lai anh xa ten cu -> ten moi."
+                "Lamynus_Milestones/PATH_RENAMES.{json,md} ghi lai anh xa ten cu -> ten moi."
             ),
         },
         "code_added": [
-            "implementation/tools/om9_shorten_milestone_paths.py",
-            "implementation/tools/test_om9_shorten_milestone_paths.py",
-            "OM9_Milestones/PATH_RENAMES.json",
-            "OM9_Milestones/PATH_RENAMES.md",
-            "implementation/design/om9-milestone-path-shortening.md",
+            "implementation/tools/lamynus_shorten_milestone_paths.py",
+            "implementation/tools/test_lamynus_shorten_milestone_paths.py",
+            "Lamynus_Milestones/PATH_RENAMES.json",
+            "Lamynus_Milestones/PATH_RENAMES.md",
+            "implementation/design/lamynus-milestone-path-shortening.md",
         ],
         "validation_commands": [
-            "python implementation/tools/test_om9_shorten_milestone_paths.py -> PASS (doi ten long nhau, idempotent, tu hoan tac khi loi)",
-            "python implementation/tools/om9_shorten_milestone_paths.py --apply -> VERIFY: PASS (max 210, 0 file qua ngan sach, 0 JSON loi, 0 tham chieu treo that, ledger JSON hop le)",
+            "python implementation/tools/test_lamynus_shorten_milestone_paths.py -> PASS (doi ten long nhau, idempotent, tu hoan tac khi loi)",
+            "python implementation/tools/lamynus_shorten_milestone_paths.py --apply -> VERIFY: PASS (max 210, 0 file qua ngan sach, 0 JSON loi, 0 tham chieu treo that, ledger JSON hop le)",
             "python tools/validate_implementation_samples.py -> exit 0, errors: []",
             "python tools/validate_m09_l4.py -> exit 0, PASS 30 L4 / 177 cases",
         ],
@@ -109,7 +109,7 @@ def build_item() -> dict:
         "not_yet_done": [
             "M00 - Feasibility, QymCAD Source, OCCT, Legal and Environment chua doi duoc ten module (Windows giu handle) -> da bu bang cach cat 18 thu muc con.",
             "M03 - Curve, Surface, Solid and 3DM Exchange chua doi duoc ten module (Windows giu handle) -> da bu bang cach cat cac thu muc con.",
-            "Sau khi giai phong handle: python implementation/tools/om9_shorten_milestone_paths.py --finish-module \"<ten cu>=<ten moi>\"",
+            "Sau khi giai phong handle: python implementation/tools/lamynus_shorten_milestone_paths.py --finish-module \"<ten cu>=<ten moi>\"",
             "Chua git add/commit: cay dang o trang thai rename chua stage.",
         ],
         "final_reconciliation": {
@@ -117,17 +117,17 @@ def build_item() -> dict:
             "modules_blocked": [row["old"] for row in blocked],
             "inner_dirs_renamed": len(index["dirs"]),
             "budget": index["budget"],
-            "report": "implementation/design/om9-milestone-path-shortening.md",
+            "report": "implementation/design/lamynus-milestone-path-shortening.md",
         },
         "next_action": (
             "Dong moi handle dang mo tren M00/M03 (khoi dong lai phien/editor), chay --finish-module cho hai "
-            "module nay, roi git add -A OM9_Milestones tools va review diff rename."
+            "module nay, roi git add -A Lamynus_Milestones tools va review diff rename."
         ),
         "artefacts": [
-            "OM9_Milestones/PATH_RENAMES.json",
-            "OM9_Milestones/PATH_RENAMES.md",
-            "implementation/design/om9-milestone-path-shortening.md",
-            "implementation/tools/om9_path_plan.json",
+            "Lamynus_Milestones/PATH_RENAMES.json",
+            "Lamynus_Milestones/PATH_RENAMES.md",
+            "implementation/design/lamynus-milestone-path-shortening.md",
+            "implementation/tools/lamynus_path_plan.json",
         ],
     }
 
@@ -136,7 +136,7 @@ def build_completion_item() -> dict:
     index = json.load(open(INDEX, encoding="utf-8"))
     applied = [row for row in index["modules"] if row.get("applied")]
     return {
-        "id": "om9-milestones-path-shortening-completion-2026-10-16",
+        "id": "lamynus-milestones-path-shortening-completion-2026-10-16",
         "date": "2026-10-16",
         "status": "complete_verified_all_modules_renamed_staged_not_committed",
         "scope": (
@@ -149,7 +149,7 @@ def build_completion_item() -> dict:
         ),
         "source_audit": {
             "action": (
-                "python implementation/tools/om9_shorten_milestone_paths.py --finalize : chuan hoa ten module, "
+                "python implementation/tools/lamynus_shorten_milestone_paths.py --finalize : chuan hoa ten module, "
                 "viet lai tham chieu, dong bo hang so tools/, cap nhat index anh xa."
             ),
             "files_rewritten": 1117,
@@ -169,34 +169,34 @@ def build_completion_item() -> dict:
             },
         },
         "code_added": [
-            "implementation/tools/om9_shorten_milestone_paths.py (them che do --finalize va --sync-tools)",
+            "implementation/tools/lamynus_shorten_milestone_paths.py (them che do --finalize va --sync-tools)",
         ],
         "validation_commands": [
-            "python implementation/tools/om9_shorten_milestone_paths.py --finalize -> FINALIZE: PASS",
+            "python implementation/tools/lamynus_shorten_milestone_paths.py --finalize -> FINALIZE: PASS",
             "python tools/validate_implementation_samples.py -> exit 0, errors: []",
             "python tools/validate_m09_l4.py -> exit 0, PASS 30 L4 / 177 cases",
-            "python implementation/tools/test_om9_shorten_milestone_paths.py -> PASS",
+            "python implementation/tools/test_lamynus_shorten_milestone_paths.py -> PASS",
         ],
         "behaviour_changes_pending_consent": [],
         "gate_state": {
             "promoted": "none",
-            "note": "Chi doi ten thu muc/duong dan; moi duong dan trong OM9_Milestones <= 210 ky tu.",
+            "note": "Chi doi ten thu muc/duong dan; moi duong dan trong Lamynus_Milestones <= 210 ky tu.",
         },
         "not_yet_done": [
-            "Chua commit: OM9_Milestones + tools dang duoc stage (rename) nhung chua tao commit.",
+            "Chua commit: Lamynus_Milestones + tools dang duoc stage (rename) nhung chua tao commit.",
             "Tai lieu lich su docs/validation/** va .agents/** co chu y giu ten module cu.",
         ],
         "final_reconciliation": {
             "modules_renamed": [row["old"] + " -> " + row["new"] for row in applied],
             "inner_dirs_renamed": len(index["dirs"]),
             "budget": index["budget"],
-            "index": "OM9_Milestones/PATH_RENAMES.json",
+            "index": "Lamynus_Milestones/PATH_RENAMES.json",
         },
         "next_action": "Review diff rename (git status/diff --cached) roi commit; sau do tiep tuc cong viec M01 dang do.",
         "artefacts": [
-            "OM9_Milestones/PATH_RENAMES.json",
-            "OM9_Milestones/PATH_RENAMES.md",
-            "implementation/design/om9-milestone-path-shortening.md",
+            "Lamynus_Milestones/PATH_RENAMES.json",
+            "Lamynus_Milestones/PATH_RENAMES.md",
+            "implementation/design/lamynus-milestone-path-shortening.md",
         ],
     }
 

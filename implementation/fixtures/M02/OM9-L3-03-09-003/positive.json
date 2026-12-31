@@ -6,7 +6,7 @@
   "oracle": "F6 với curve/surface có đúng edit command; action available gọi command engine",
   "expected": "The documented F6 group/action with the command registry as the only dispatch source.",
   "evidence": [
-    "om9-app f6 unit: 7 passed"
+    "lamynus-app f6 unit: 7 passed"
   ],
   "status": "PASS"
 }

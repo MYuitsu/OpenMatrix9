@@ -1,11 +1,11 @@
 {
-  "schema": "om9.positive_fixtures.v1",
+  "schema": "lamynus.positive_fixtures.v1",
   "task_id": "OM9-L3-04-15-005",
   "cases": [
     {
       "input": "3 stones, Offset=0.3",
       "expect": "one left and one right guide curve committed as Curve entities, longer than the stone chain",
-      "oracle": "om9-app tests/settings_commands.rs::the_channel_border_commits_two_guide_curves"
+      "oracle": "lamynus-app tests/settings_commands.rs::the_channel_border_commits_two_guide_curves"
     }
   ],
   "automated_tests": [

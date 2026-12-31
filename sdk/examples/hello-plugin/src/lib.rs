@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! A real native SDK consumer. No core, UI, kernel or Rhino dependency.
-use om9_sdk::{
+use lamynus_sdk::{
     AttributesPatch, CommandDescriptor, Dimension, Host, KnotMode, ObjectQuery, ParameterDomain,
     ParameterSpec, ParameterValue, Plugin, PluginDescriptor, Result, SdkError, Value,
 };
@@ -20,8 +20,8 @@ fn number(arguments: &Value, key: &str, default: f64) -> Result<f64> {
 impl Plugin for HelloPlugin {
     fn descriptor() -> PluginDescriptor {
         PluginDescriptor {
-            id: "org.openmatrix9.hello".into(),
-            name: "OM9 SDK example".into(),
+            id: "org.lamynus.hello".into(),
+            name: "Lamynus SDK example".into(),
             version: "0.1.0".into(),
             sdk_version: 1,
             commands: vec![
@@ -185,10 +185,10 @@ impl Plugin for HelloPlugin {
             let context = host.snap_context()?;
             let kinds = match arguments.get("kinds") {
                 Some(kinds) => serde_json::from_value(kinds.clone())
-                    .map_err(|error| om9_sdk::SdkError::new("invalid", error.to_string()))?,
+                    .map_err(|error| lamynus_sdk::SdkError::new("invalid", error.to_string()))?,
                 None => vec![arguments.get("kind").and_then(Value::as_str).unwrap_or("end").to_owned()],
             };
-            let query = om9_sdk::SnapQuery {
+            let query = lamynus_sdk::SnapQuery {
                 context_token: context.token.clone(),
                 viewport_origin: [0., 0.],
                 viewport_size: [number(&arguments, "width", 800.)?, number(&arguments, "height", 600.)?],
@@ -196,13 +196,13 @@ impl Plugin for HelloPlugin {
                 radius_px: number(&arguments, "radius_px", 8.)?,
                 kinds,
                 from_mm: serde_json::from_value(arguments.get("from_mm").cloned().unwrap_or(Value::Null))
-                    .map_err(|error| om9_sdk::SdkError::new("invalid", error.to_string()))?,
+                    .map_err(|error| lamynus_sdk::SdkError::new("invalid", error.to_string()))?,
                 tracking_anchors_mm: serde_json::from_value(arguments.get("tracking_anchors_mm").cloned().unwrap_or(serde_json::json!([])))
-                    .map_err(|error| om9_sdk::SdkError::new("invalid", error.to_string()))?,
+                    .map_err(|error| lamynus_sdk::SdkError::new("invalid", error.to_string()))?,
             };
             let hit = if let Some(anchors) = arguments.get("tracking_anchors") {
                 let anchors = serde_json::from_value(anchors.clone())
-                    .map_err(|error| om9_sdk::SdkError::new("invalid", error.to_string()))?;
+                    .map_err(|error| lamynus_sdk::SdkError::new("invalid", error.to_string()))?;
                 host.snap_query_tracked(query, anchors)?
             } else {
                 host.snap_query(query)?
@@ -456,7 +456,7 @@ impl Plugin for HelloPlugin {
                 .and_then(Value::as_str)
                 .ok_or_else(|| SdkError::new("argument", "id is required"))?
                 .to_string();
-            host.set_object_extension(&id, "org.openmatrix9.demo", 1, "{\"weight_g\":4.2}")?;
+            host.set_object_extension(&id, "org.lamynus.demo", 1, "{\"weight_g\":4.2}")?;
             let slots = host.object_extensions(&id)?;
             return Ok(serde_json::json!({"id": id, "slots": slots}));
         }
@@ -784,4 +784,4 @@ impl Plugin for HelloPlugin {
         Ok(serde_json::json!({"objects":[line,circle,polyline],"radius_mm":radius}))
     }
 }
-om9_sdk::export_plugin!(HelloPlugin);
+lamynus_sdk::export_plugin!(HelloPlugin);

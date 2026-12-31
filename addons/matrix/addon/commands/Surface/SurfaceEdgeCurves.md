@@ -10,5 +10,5 @@ Mặt từ 2, 3 hoặc 4 đường mép.
 
 ## Cách dùng
 
-1. Chọn các đường mép.
-2. Enter.
+1. Chọn 2, 3 hoặc 4 đường hay cạnh mở riêng biệt. Tách các đoạn đã ghép trước khi chọn. Với một đường kín đồng phẳng, dùng [Planar Curves](SurfacePlanarCurves.md).
+2. Kiểm tra mặt xem trước rồi nhấp phải trong vùng vẽ hoặc nhấn Enter.

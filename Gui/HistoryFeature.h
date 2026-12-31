@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 #include <functional>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class HistorySettings final : public App::DocumentObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::HistorySettings);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::HistorySettings);
 public:
     HistorySettings();
     App::PropertyBool Record, Update, Lock, BrokenHistoryWarning;
@@ -19,7 +19,7 @@ public:
     void onUndoRedoFinished() override;
 };
 class HistoryJoin final : public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::HistoryJoin);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::HistoryJoin);
 public:
     HistoryJoin();
     ~HistoryJoin() override;
@@ -27,7 +27,7 @@ public:
     App::PropertyLinkListHidden PlacementSources;
     App::PropertyFloat Tolerance;
     App::PropertyBool Recorded, HistoryDirty;
-    App::PropertyString OM9FeatureId;
+    App::PropertyString LamynusFeatureId;
     short mustExecute() const override;
     App::DocumentObjectExecReturn* execute() override;
     void onBeforeChange(const App::Property*) override;

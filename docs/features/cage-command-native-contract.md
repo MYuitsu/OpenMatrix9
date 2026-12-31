@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-020](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-020-cage-edit.md) · [OM9-TRANSFORM-022](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-022-releasefromcage.md) · [OM9-TRANSFORM-041](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-041-create-cage.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-020](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-020-cage-edit.md) · [OM9-TRANSFORM-022](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-022-releasefromcage.md) · [OM9-TRANSFORM-041](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-041-create-cage.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native Cage command contract — 2026-10-09
 
@@ -9,18 +9,18 @@ native command acceptance passed against the matching private SDK build.
 
 ## Sources and command routes
 
-Engineering sources are Spec v1 `specs/05-transform/om9-transform-041-create-cage.md`,
-`om9-transform-020-cage-edit.md` and `om9-transform-022-releasefromcage.md`.
+Engineering sources are Spec v1 `specs/05-transform/lamynus-transform-041-create-cage.md`,
+`lamynus-transform-020-cage-edit.md` and `lamynus-transform-022-releasefromcage.md`.
 These are requirements and request-planning examples, not solver acceptance.
 The authored menu uses TransformCageEditingCreateCage and TransformCageEditingCageEdit.
-Their existing FreeCAD identifiers remain `OM9_TransformCageEditingCreateCage`
-and `OM9_TransformCageEditingCageEdit`. The added release identifier is
-`OM9_ReleaseFromCage`. CMD aliases Cage, CageEdit and ReleaseFromCage, their
+Their existing FreeCAD identifiers remain `LAMYNUS_TransformCageEditingCreateCage`
+and `LAMYNUS_TransformCageEditingCageEdit`. The added release identifier is
+`LAMYNUS_ReleaseFromCage`. CMD aliases Cage, CageEdit and ReleaseFromCage, their
 feature IDs, and the native menu identifiers resolve through the same Rust
 identity mapping and native controller.
 
 The controller calls the public native service directly with owned Python
-objects: `OpenMatrix9Gui.createCage`, `captureCage`, `releaseFromCage` and
+objects: `LamynusGui.createCage`, `captureCage`, `releaseFromCage` and
 `restore3dmCage`. It never evaluates command text or Python expressions.
 
 ## Selection and options
@@ -30,12 +30,12 @@ typed object names. Enter freezes its ordered source snapshots and derives the
 union of their current world bounding boxes. The nonmodal panel explicitly
 shows World coordinates and BoundingBox. All three extents must be positive
 and finite. A flat source rejects instead of gaining an invented thickness.
-U/V/WCount start at 2 and U/V/WDegree at 1. These are explicit OM9 defaults,
+U/V/WCount start at 2 and U/V/WDegree at 1. These are explicit Lamynus defaults,
 not reconstructed Matrix defaults. Counts are integer 2..128, degrees 1..16,
 each count exceeds its degree, and their product cannot exceed 1,000,000.
 The panel validates all six final values together in Rust. Typed individual
 options use the same Rust validation. OK creates one independent native
-`OpenMatrix9Gui::CageControl` with editable ControlPoints and feature ID 041;
+`LamynusGui::CageControl` with editable ControlPoints and feature ID 041;
 source geometry is retained and no binding is created by Cage.
 
 CageEdit first selects whole captives. Enter advances to a distinct control
@@ -111,7 +111,7 @@ and workbench switch, stale topology/control data and shared Rust UI validation.
 The current matching native command report is
 `build/cage_commands_smoke-1/94c78083a5a54e09aad9de3ff1935e54/results.json`
 with 27/27 passing checks, loading
-`H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd`.
+`H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd`.
 The editable control check uses FreeCAD's returned editor-status list and
 requires neither ReadOnly nor Hidden. This verifies the exposed command slice;
 the broader native geometry/lifecycle service has separate acceptance evidence.

@@ -1,4 +1,4 @@
-//! Declarative schema of supported consumers. Defaults are existing OM9 choices;
+//! Declarative schema of supported consumers. Defaults are existing Lamynus choices;
 //! native adapters seed input-dependent values before exposing the session.
 use crate::command_options::*;
 use std::collections::BTreeMap;

@@ -26,7 +26,7 @@ namespace {
 class HistoryPane final:public QPlainTextEdit {
 public:
     explicit HistoryPane(QWidget* parent):QPlainTextEdit(parent){
-        setObjectName("OM9CommandHistoryPane");setReadOnly(true);setFrameShape(QFrame::NoFrame);
+        setObjectName("LamynusCommandHistoryPane");setReadOnly(true);setFrameShape(QFrame::NoFrame);
         setLineWrapMode(QPlainTextEdit::NoWrap);setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         connect(verticalScrollBar(),&QScrollBar::rangeChanged,this,[this]{limitScroll();});
         connect(this,&QPlainTextEdit::textChanged,this,[this]{limitScroll();});
@@ -56,15 +56,15 @@ QString inputPrefix(const QString& value,int room){
     return prefix;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CommandConsole::CommandConsole(QWidget* parent):QPlainTextEdit(parent){
-    setObjectName("OM9CommandTranscript");setMaximumBlockCount(10000);setUndoRedoEnabled(false);
+    setObjectName("LamynusCommandTranscript");setMaximumBlockCount(10000);setUndoRedoEnabled(false);
     setFrameShape(QFrame::NoFrame);setAcceptDrops(false);
     setLineWrapMode(QPlainTextEdit::NoWrap);setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);setCenterOnScroll(true);
     history=new HistoryPane(this);history->setDocument(document());history->installEventFilter(this);
-    separator=new QWidget(this);separator->setObjectName("OM9CommandSeparator");separator->setStyleSheet("background:#526e59;");
-    suggestions=new QListWidget(this);suggestions->setObjectName("OM9CommandSuggestions");
+    separator=new QWidget(this);separator->setObjectName("LamynusCommandSeparator");separator->setStyleSheet("background:#526e59;");
+    suggestions=new QListWidget(this);suggestions->setObjectName("LamynusCommandSuggestions");
     suggestions->setWindowFlags(Qt::ToolTip|Qt::FramelessWindowHint|Qt::WindowDoesNotAcceptFocus);suggestions->setAttribute(Qt::WA_ShowWithoutActivating);suggestions->setFocusPolicy(Qt::NoFocus);
     suggestions->setStyleSheet("QListWidget { background:white; color:black; border:1px solid #777; } QListWidget::item:selected { background:#0078d7; color:white; } QListWidget::item:disabled { color:#777; }");
     connect(suggestions,&QListWidget::itemClicked,this,[this](QListWidgetItem*){chooseCompletion(true);});
@@ -84,7 +84,7 @@ void CommandConsole::updatePanes(){
     setMinimumHeight(liveHeight+1);const int historyHeight=std::max(0,height()-liveHeight-1);
     setViewportMargins(0,historyHeight+1,0,0);history->setGeometry(0,0,width(),historyHeight);history->setVisible(historyHeight>0);
     separator->setGeometry(0,historyHeight,width(),1);separator->show();
-    setProperty("om9HistoryRows",std::max(0,(historyHeight-2*margin)/std::max(1,line)));setProperty("om9LiveRowHeight",liveHeight);
+    setProperty("lamynusHistoryRows",std::max(0,(historyHeight-2*margin)/std::max(1,line)));setProperty("lamynusLiveRowHeight",liveHeight);
     keepInputVisible();if(suggestions&&suggestions->isVisible())queueCompletions();
 }
 void CommandConsole::resizeEvent(QResizeEvent* event){QPlainTextEdit::resizeEvent(event);updatePanes();}
@@ -112,9 +112,9 @@ void CommandConsole::updateCompletions(){
     const auto input=inputText();if(!input.isEmpty()&&input==dismissedCompletion){suggestions->hide();return;}dismissedCompletion.clear();const auto bytes=input.toUtf8();
     const auto selected=suggestions->currentItem()?suggestions->currentItem()->data(Qt::UserRole).toString():QString();
     struct Match{QString name;unsigned int rank;bool available;};std::vector<Match> matches;
-    for(std::size_t i=0;i<om9_console_completion_count();++i){
-        const auto rank=om9_console_completion_rank(i,bytes.constData());if(!rank)continue;
-        const auto name=QString::fromUtf8(om9_console_completion_name(i));matches.push_back({name,rank,completionAvailable&&completionAvailable(name)});
+    for(std::size_t i=0;i<lamynus_console_completion_count();++i){
+        const auto rank=lamynus_console_completion_rank(i,bytes.constData());if(!rank)continue;
+        const auto name=QString::fromUtf8(lamynus_console_completion_name(i));matches.push_back({name,rank,completionAvailable&&completionAvailable(name)});
     }
     std::sort(matches.begin(),matches.end(),[](const Match& a,const Match& b){return a.rank!=b.rank?a.rank<b.rank:a.name.compare(b.name,Qt::CaseInsensitive)<0;});
     suggestions->clear();int row=-1,exactRow=-1,width=240;
@@ -142,7 +142,7 @@ void CommandConsole::chooseCompletion(bool submit){
     const auto value=item->data(Qt::UserRole).toString();dismissedCompletion=value;suggestions->hide();setInputText(value);if(submit&&accepted)accepted();
 }
 void CommandConsole::updateBoundary(){
-    setProperty("om9InputStart",inputStart);setProperty("om9Prompt",currentPrompt);
+    setProperty("lamynusInputStart",inputStart);setProperty("lamynusPrompt",currentPrompt);
     stylePrompt();
 }
 void CommandConsole::stylePrompt(){
@@ -203,7 +203,7 @@ void CommandConsole::insertInput(const QString& value){
     editPosition();const auto room=1024-inputText().size()+textCursor().selectedText().size();if(room>0)insertPlainText(inputPrefix(singleLine(value),room));ensureCursorVisible();
 }
 void CommandConsole::setPrompt(const QString& value){
-    currentOptions={};setProperty("om9OptionPending",false);setProperty("om9OptionFeatureId",QString());
+    currentOptions={};setProperty("lamynusOptionPending",false);setProperty("lamynusOptionFeatureId",QString());
     const bool follow=followHistory();
     const auto draft=inputText();const auto previous=textCursor();const bool atInput=previous.position()>=inputStart;
     QTextCursor c(document());c.setPosition(promptStart);c.setPosition(inputStart,QTextCursor::KeepAnchor);c.insertText(value);
@@ -212,7 +212,7 @@ void CommandConsole::setPrompt(const QString& value){
     if(atInput){c.movePosition(QTextCursor::End);setTextCursor(c);ensureCursorVisible();}
 }
 void CommandConsole::setOptionSnapshot(const CommandOptionSnapshot& value){
-    setPrompt(value.text);currentOptions=value;setProperty("om9OptionFeatureId",value.featureId);setProperty("om9OptionPending",value.pending);setProperty("om9OptionRevision",qulonglong(value.revision));stylePrompt();
+    setPrompt(value.text);currentOptions=value;setProperty("lamynusOptionFeatureId",value.featureId);setProperty("lamynusOptionPending",value.pending);setProperty("lamynusOptionRevision",qulonglong(value.revision));stylePrompt();
 }
 void CommandConsole::logMessage(const QString& message){
     if(message.isEmpty()||message==lastMessage)return;lastMessage=message;

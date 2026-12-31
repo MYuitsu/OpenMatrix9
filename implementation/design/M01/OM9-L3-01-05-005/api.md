@@ -10,7 +10,7 @@ box 8/12/6/6; sphere one face and one wire; cylinder three faces and three wires
 
 ## Test
 
-`crates/om9-kernel/tests/l2_01_05.rs::face_wire_edge_topology_is_exact` (cùng 18 test khác của crate).
+`crates/lamynus-kernel/tests/l2_01_05.rs::face_wire_edge_topology_is_exact` (cùng 18 test khác của crate).
 
 ## Ca âm
 
@@ -18,5 +18,5 @@ an unknown primitive kind returns InvalidInput
 
 ## Nguồn
 
-Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
+Crate sản phẩm `crates/lamynus-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
 `G00-02` đóng. OCCT pin `8.0.1` (`native/occt/pin.json`).

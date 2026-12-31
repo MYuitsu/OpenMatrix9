@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-022](../../OpenMatrix9_Codex_Spec_v2/specs/05-transform/om9-transform-022-releasefromcage.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-TRANSFORM-022](../../Lamynus_Codex_Spec_v2/specs/05-transform/lamynus-transform-022-releasefromcage.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-TRANSFORM-022 — ReleaseFromCage
 
@@ -21,7 +21,7 @@ binding allocation, results/maps, các consumer khác và yêu cầu gốc còn 
 **RCORE-01 đang triển khai**. [Bằng chứng và giới hạn](../validation/2026-10-11-rhino-core-native-cage-policy.md).
 <!-- rhino-core-native-cage-policy:end -->
 
-Source: Spec v1 `specs/05-transform/om9-transform-022-releasefromcage.md`.
+Source: Spec v1 `specs/05-transform/lamynus-transform-022-releasefromcage.md`.
 
 Implemented slice: Enter/OK releases only the selected whole captives through
 the native service's Undo transaction. Current geometry, controls and unrelated

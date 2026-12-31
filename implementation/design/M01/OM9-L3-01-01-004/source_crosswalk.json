@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-01-004-01",
   "l3_id": "OM9-L3-01-01-004",
   "l3_title": "Docking Layout Default Restore",
@@ -13,8 +13,8 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "checkout_note": "The workspace also contains QymCAD/ (the path AGENTS.md names). It is not a git checkout: `git -C QymCAD rev-parse --show-toplevel` answers H:/OpenMatrix9, and its crates/qymcad/src/gui.rs differs from the pinned blob (sha256 25087F50… vs 1AB1DD62…). The pinned revision is therefore verified in vendor-research/QymCAD, as the L3-001/L3-002/L3-003 crosswalks already record.",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied (AGPL-3.0-or-later, user-approved QymCAD reuse 2026-10-16).",
+  "checkout_note": "The workspace also contains QymCAD/ (the path AGENTS.md names). It is not a git checkout: `git -C QymCAD rev-parse --show-toplevel` answers H:/Lamynus, and its crates/qymcad/src/gui.rs differs from the pinned blob (sha256 25087F50… vs 1AB1DD62…). The pinned revision is therefore verified in vendor-research/QymCAD, as the L3-001/L3-002/L3-003 crosswalks already record.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied (AGPL-3.0-or-later, user-approved QymCAD reuse 2026-10-16).",
   "planned_anchors": [
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -31,7 +31,7 @@
       ],
       "decision": "ADAPT",
       "what_is_missing": "A KIND of place with a documented frame order, and a per-place container size. QymCAD has no named menu sections, no documented column order, no default baseline and no reset command.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs (SectionId order, PanelId sizes, matrix_default, reset_to_default)"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs (SectionId order, PanelId sizes, matrix_default, reset_to_default)"
     },
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -44,7 +44,7 @@
       ],
       "decision": "ADAPT",
       "what_is_missing": "eframe storage persists document/IO state. There is no schema version for the panel arrangement, no reset-to-baseline and no layout file of its own.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs (SCHEMA_VERSION, matrix_default, reset_to_default, from_json/load)"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs (SCHEMA_VERSION, matrix_default, reset_to_default, from_json/load)"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -55,8 +55,8 @@
         "qymcad/Cargo.toml:24 eframe = { version = \"0.35\", features = [\"persistence\", \"wgpu\"] }"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "The dependency shape only. OM9 pins eframe/egui 0.36.2 and keeps eframe persistence off for the layout, which OM9 stores itself.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "what_is_missing": "The dependency shape only. Lamynus pins eframe/egui 0.36.2 and keeps eframe persistence off for the layout, which Lamynus stores itself.",
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -67,8 +67,8 @@
         "ui-state/src/lib.rs:206 pub fn set_measure", "ui-state/src/lib.rs:301 pub fn doing(&self)"
       ],
       "decision": "ADD",
-      "what_is_missing": "This anchor carries geometry, clipping and feature-tool state; it holds no interface placement at all. The default layout and its restore are OM9 additions.",
-      "om9_owner": "standalone/crates/om9-app/src/dock_layout.rs"
+      "what_is_missing": "This anchor carries geometry, clipping and feature-tool state; it holds no interface placement at all. The default layout and its restore are Lamynus additions.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/dock_layout.rs"
     }
   ],
   "implemented_api_before_this_task": [
@@ -85,6 +85,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-01-004/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-01-004/negative.json",
-    "standalone/crates/om9-app/tests/dock_layout_default.rs"
+    "standalone/crates/lamynus-app/tests/dock_layout_default.rs"
   ]
 }

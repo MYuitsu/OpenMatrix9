@@ -1,4 +1,4 @@
-name: Build Linux OM9 all-in-one
+name: Build Linux Lamynus all-in-one
 
 on: workflow_call
 
@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit public source
-        run: python3 tools/public_source_audit.py
+        run: python3 tools/public_source_audit.py --publication
       - name: Install Linux build and smoke-test dependencies
         run: |
           sudo apt-get update
@@ -27,8 +27,8 @@ jobs:
           rustup override set 1.98.1
       - name: Check Linux process and file ownership
         run: |
-          cargo test --locked -j 2 -p om9-native-owner --test verified_file --test process_owner
-          cargo test --locked -j 2 -p om9-archive --test atomic_save
+          cargo test --locked -j 2 -p lamynus-native-owner --test verified_file --test process_owner
+          cargo test --locked -j 2 -p lamynus-archive --test atomic_save
       - name: Identify the C++ toolchain
         id: toolchain
         run: echo "compiler=$(g++ --version | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
@@ -37,7 +37,7 @@ jobs:
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: build/ci/linux/dependencies
-          key: om9-ubuntu-24.04-x64-${{ steps.toolchain.outputs.compiler }}-${{ hashFiles('native/**', 'tools/ci/build-native-unix.sh', 'tools/patches/occt-8.0.1-offset-d3.patch') }}
+          key: lamynus-ubuntu-24.04-x64-${{ steps.toolchain.outputs.compiler }}-${{ hashFiles('native/**', 'tools/ci/build-native-unix.sh', 'tools/patches/occt-8.0.1-offset-d3.patch') }}
       - name: Build pinned OCCT and openNURBS
         if: steps.native-cache.outputs.cache-hit != 'true'
         run: bash tools/ci/build-native-unix.sh
@@ -52,18 +52,18 @@ jobs:
       - name: Keep Linux all-in-one
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: om9-linux-x64-all-in-one
+          name: lamynus-linux-x64-all-in-one
           path: build/ci/linux/packages/*
           if-no-files-found: error
           retention-days: 30
       - name: Check Linux desktop initialization on the software-only runner
         run: |
-          app="$GITHUB_WORKSPACE/build/ci/linux/extracted/OpenMatrix9/om9"
+          app="$GITHUB_WORKSPACE/build/ci/linux/extracted/Lamynus/lamynus"
           config=$(mktemp -d)
           driver=(/usr/share/vulkan/icd.d/lvp_icd*.json)
           test -f "${driver[0]}"
           status=0
-          env -u LD_LIBRARY_PATH -u LD_PRELOAD OM9_CONFIG_DIR="$config" \
+          env -u LD_LIBRARY_PATH -u LD_PRELOAD LAMYNUS_CONFIG_DIR="$config" \
             WGPU_BACKEND=vulkan VK_DRIVER_FILES="${driver[0]}" \
             timeout 30s xvfb-run -a "$app" > "$config/startup.log" 2>&1 || status=$?
           cat "$config/startup.log"

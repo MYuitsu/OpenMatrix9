@@ -1,17 +1,17 @@
 param([int]$TimeoutSeconds=600,[string]$FixtureFilter='')
 $ErrorActionPreference='Stop'
-$manifest='H:/FreeCAD-src/build/om9-phase3-sdk/phase3-build.json';$binder='H:/FreeCAD-src/build/om9-phase3-dev/tools/phase3_evidence.py'
+$manifest='H:/FreeCAD-src/build/lamynus-phase3-sdk/phase3-build.json';$binder='H:/FreeCAD-src/build/lamynus-phase3-dev/tools/phase3_evidence.py'
 & rtk proxy H:/FreeCAD-src/.pixi/envs/default/python.exe $binder verify $manifest
 if($LASTEXITCODE -ne 0){throw 'Rhino phase2 runtime binding failed'}
 $task=Join-Path 'H:/FreeCAD-src/build/rhino5-phase3-user-clipboard' ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $task -Force | Out-Null
-$previousRuntime=$env:OM9_RHINO_CLIPBOARD_RUNTIME;$previousOutput=$env:OM9_RHINO_CLIPBOARD_OUTPUT;$previousCompat=$env:__COMPAT_LAYER;$previousFilter=$env:OM9_RHINO_CLIPBOARD_CASE_FILTER
+$previousRuntime=$env:LAMYNUS_RHINO_CLIPBOARD_RUNTIME;$previousOutput=$env:LAMYNUS_RHINO_CLIPBOARD_OUTPUT;$previousCompat=$env:__COMPAT_LAYER;$previousFilter=$env:LAMYNUS_RHINO_CLIPBOARD_CASE_FILTER
 try {
- $env:OM9_RHINO_CLIPBOARD_RUNTIME='H:/FreeCAD-src/build/om9-phase3-sdk';$env:OM9_RHINO_CLIPBOARD_OUTPUT=$task;$env:__COMPAT_LAYER='RunAsInvoker DPIUNAWARE'
- $env:OM9_RHINO_CLIPBOARD_CASE_FILTER=$FixtureFilter
+ $env:LAMYNUS_RHINO_CLIPBOARD_RUNTIME='H:/FreeCAD-src/build/lamynus-phase3-sdk';$env:LAMYNUS_RHINO_CLIPBOARD_OUTPUT=$task;$env:__COMPAT_LAYER='RunAsInvoker DPIUNAWARE'
+ $env:LAMYNUS_RHINO_CLIPBOARD_CASE_FILTER=$FixtureFilter
  $exe='C:/Program Files (x86)/Rhinoceros 5/System/Rhino4.exe'
- $scheme='OM9UserClipboardOwned_'+[IO.Path]::GetFileName($task)
- $arguments='/nosplash /notemplate /scheme='+$scheme+' /runscript="_-RunPythonScript H:/FreeCAD-src/build/om9-phase3-dev/tests/rhino5_phase3_clipboard_bootstrap.py"'
+ $scheme='LamynusUserClipboardOwned_'+[IO.Path]::GetFileName($task)
+ $arguments='/nosplash /notemplate /scheme='+$scheme+' /runscript="_-RunPythonScript H:/FreeCAD-src/build/lamynus-phase3-dev/tests/rhino5_phase3_clipboard_bootstrap.py"'
  $process=Start-Process -FilePath $exe -ArgumentList $arguments -WindowStyle Hidden -PassThru
  [IO.File]::WriteAllText((Join-Path $task 'owned-pid.txt'),[string]$process.Id)
  Write-Output "Owned Rhino5 Phase2 PID $($process.Id); artifacts: $task"
@@ -26,9 +26,9 @@ try {
   $hostReport=Get-Content -Raw -LiteralPath $case.freecad_report|ConvertFrom-Json
   $owned=$hostReport.owned_application
   if($owned.pid -le 0 -or $owned.exit_code -ne 0){throw 'Clipboard host PID/exit missing'}
-  & rtk proxy H:/FreeCAD-src/.pixi/envs/default/python.exe $binder bind $manifest --report $case.freecad_report --macro 'H:/FreeCAD-src/build/om9-phase3-dev/tests/modeling_phase3_clipboard_roundtrip.FCMacro' --exe 'H:/FreeCAD-src/build/om9-phase3-sdk/bin/FreeCAD.exe' --pid $owned.pid --exit-code $owned.exit_code
+  & rtk proxy H:/FreeCAD-src/.pixi/envs/default/python.exe $binder bind $manifest --report $case.freecad_report --macro 'H:/FreeCAD-src/build/lamynus-phase3-dev/tests/modeling_phase3_clipboard_roundtrip.FCMacro' --exe 'H:/FreeCAD-src/build/lamynus-phase3-sdk/bin/FreeCAD.exe' --pid $owned.pid --exit-code $owned.exit_code
   if($LASTEXITCODE -ne 0){throw 'Rhino host report binding failed'}
  }
- $result | Add-Member -NotePropertyName phase3_binding -NotePropertyValue @{manifest=$manifest;manifest_sha256=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant();rhino_exe=$exe;rhino_exe_sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant();rhino_pid=$process.Id;exit_code=$process.ExitCode;script_sha256=(Get-FileHash -LiteralPath 'H:/FreeCAD-src/build/om9-phase3-dev/tests/rhino5_phase3_clipboard_user.py' -Algorithm SHA256).Hash.ToLowerInvariant()}
+ $result | Add-Member -NotePropertyName phase3_binding -NotePropertyValue @{manifest=$manifest;manifest_sha256=(Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant();rhino_exe=$exe;rhino_exe_sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant();rhino_pid=$process.Id;exit_code=$process.ExitCode;script_sha256=(Get-FileHash -LiteralPath 'H:/FreeCAD-src/build/lamynus-phase3-dev/tests/rhino5_phase3_clipboard_user.py' -Algorithm SHA256).Hash.ToLowerInvariant()}
  $result | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $task 'rhino5-results.json')
-}finally{$env:OM9_RHINO_CLIPBOARD_RUNTIME=$previousRuntime;$env:OM9_RHINO_CLIPBOARD_OUTPUT=$previousOutput;$env:__COMPAT_LAYER=$previousCompat;$env:OM9_RHINO_CLIPBOARD_CASE_FILTER=$previousFilter}
+}finally{$env:LAMYNUS_RHINO_CLIPBOARD_RUNTIME=$previousRuntime;$env:LAMYNUS_RHINO_CLIPBOARD_OUTPUT=$previousOutput;$env:__COMPAT_LAYER=$previousCompat;$env:LAMYNUS_RHINO_CLIPBOARD_CASE_FILTER=$previousFilter}

@@ -29,18 +29,18 @@ impl From<Request> for Envelope{
         reserved:0,input_count:r.input_count,counts:r.counts,degrees:r.degrees,lo:r.lo,hi:r.hi,falloff:r.falloff}}
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_cage_capability(representation:u32,envelope:Envelope)->u32{
+pub extern "C" fn lamynus_native_cage_capability(representation:u32,envelope:Envelope)->u32{
     std::panic::catch_unwind(||match decode(envelope){Ok(r)=>query(representation,r),Err(status)=>status}).unwrap_or(103)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_cage_declared(kind:u32)->bool{
+pub extern "C" fn lamynus_native_cage_declared(kind:u32)->bool{
     std::panic::catch_unwind(||match decode_kind(kind){Ok(k)=>query(7,Request::new(k,Stage::Declare))==7,Err(_)=>false}).unwrap_or(false)
 }
 /// # Safety
 /// `session` must be a live aligned Rust Cage Session handle, borrowed only for
 /// this call. Caller serializes access/mutation/free on the GUI thread.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_capability(session:*const crate::cage_commands::Session,
+pub unsafe extern "C" fn lamynus_cage_session_capability(session:*const crate::cage_commands::Session,
     representation:u32,stage:u32,role:u32)->u32{
     std::panic::catch_unwind(||{
         if session.is_null()||!(session as usize).is_multiple_of(std::mem::align_of::<crate::cage_commands::Session>()){return 103;}

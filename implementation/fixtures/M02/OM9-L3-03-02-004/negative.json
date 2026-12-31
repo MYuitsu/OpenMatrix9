@@ -6,8 +6,8 @@
   "oracle": "Không pan trong khi UI popup chiếm pointer focus",
   "expected": "A typed refusal or an explicitly unchanged camera/document; no infinite scale or cross-view ownership.",
   "evidence": [
-    "om9-app navigation_drag: 3 passed",
-    "om9-app navigation_lifecycle: 8 passed"
+    "lamynus-app navigation_drag: 3 passed",
+    "lamynus-app navigation_lifecycle: 8 passed"
   ],
   "status": "PASS"
 }

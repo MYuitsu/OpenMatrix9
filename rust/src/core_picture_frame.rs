@@ -1,5 +1,5 @@
 //! OM9-VIEW-001: image aspect and corner-based placement in a native C-plane.
-//! OM9 limits: positive dimensions >=1e-7 mm, coordinates/dimensions <=1e9 mm.
+//! Lamynus limits: positive dimensions >=1e-7 mm, coordinates/dimensions <=1e9 mm.
 #[derive(Clone, Copy, Debug)]
 pub struct Frame {
     axes: [[f64; 3]; 3],
@@ -140,7 +140,7 @@ impl Placement {
 /// doubles; output must point to 17 writable aligned doubles. Reference may be
 /// null when flag4 is set. All allocations must remain valid for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_picture_frame_plan(
+pub unsafe extern "C" fn lamynus_picture_frame_plan(
     axes: *const f64,
     corner: *const f64,
     reference: *const f64,

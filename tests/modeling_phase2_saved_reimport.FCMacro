@@ -2,15 +2,15 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,traceback,hashlib
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     try:
-        import Part,ThreeDm,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');result_path=Path(os.environ['OM9_RHINO_PHASE2_RESULT']);rhino=json.loads(result_path.read_text())
+        import Part,ThreeDm,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');result_path=Path(os.environ['LAMYNUS_RHINO_PHASE2_RESULT']);rhino=json.loads(result_path.read_text())
         check('actual Rhino5 three fixtures completed',rhino['ok'] and len(rhino['cases'])==3 and rhino['rhino_version'].startswith('5.'))
         for case in rhino['cases']:
             host_path=Path(case['host_report']);host=json.loads(host_path.read_text());check('host binary same as saved reread '+case['name'],host['module_sha256']==sha(native.__file__))

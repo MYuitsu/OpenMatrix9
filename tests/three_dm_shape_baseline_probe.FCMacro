@@ -2,7 +2,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
 from pathlib import Path
 import json, os, traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 def fingerprint(shape):
     import re
     shape=shape.copy()

@@ -3,7 +3,7 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
 from pathlib import Path
 import os,json,hashlib,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 source=Path('C:/Users/nguye/Downloads/nhan oval 11.91x8.37x4.97.3dm')
 result={'checks':[],'source':str(source),'phase':'startup'}
 source_hash=hashlib.sha256(source.read_bytes()).hexdigest()
@@ -65,8 +65,8 @@ def completed(checked=False):
 def start():
     global native,doc,api_count,export_action
     try:
-        import OpenMatrix9Gui as native,ThreeDm
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native,ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench')
         result['phase']='inspect';save();data=json.loads(native.inspect3dm(str(source)))
         result['inventory']={'source_version':data['source_version'],'issues':data['issues'],'record_count':len(data['records'])};save()
         api=App.newDocument('APIImport');result['phase']='api-import';save()
@@ -75,7 +75,7 @@ def start():
         result['api_geometry_count']=api_count;save()
         check('same user source imports through Python API',len(imported)>0 and api_count>0)
         App.closeDocument(api.Name);doc=App.newDocument('NativeMenuImport')
-        menu=next(a.menu() for a in Gui.getMainWindow().menuBar().actions() if a.text().replace('&','')=='OpenMatrix9')
+        menu=next(a.menu() for a in Gui.getMainWindow().menuBar().actions() if a.text().replace('&','')=='Lamynus')
         import_action,export_action=[a for a in menu.actions() if not a.isSeparator()][:2]
         import_action.triggered.connect(completed);export_action.triggered.connect(completed)
         result['phase']='native-import';save();queue(import_action)

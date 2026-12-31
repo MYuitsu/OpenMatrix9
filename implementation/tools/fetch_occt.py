@@ -151,7 +151,7 @@ def main() -> int:
     print(f"     python tools/build_occt_offset_d3.py --archive {targets['source_archive']} "
           f"--sdk {sdk} --output {DEPS / ('occt-' + pin['version'] + '-offset-d3')}")
     print(f"  2. gate probe: cmake -S build/native-occt -B build/native-occt/out "
-          f"-DOM9_OCCT_ROOT={sdk}")
+          f"-DLAMYNUS_OCCT_ROOT={sdk}")
     return 0
 
 

@@ -7,7 +7,7 @@ import subprocess
 import yaml
 
 root = Path(__file__).resolve().parents[1]
-pack = root / 'ref/matrix9/OpenMatrix9_Codex_Spec_v1'
+pack = root / 'ref/matrix9/Lamynus_Codex_Spec_v1'
 features = json.loads((pack/'FEATURES.json').read_text(encoding='utf-8'))
 assert features == yaml.safe_load((pack/'FEATURES.yaml').read_text(encoding='utf-8'))
 foundation = json.loads((root/'docs/rhino-foundation-requirements.json').read_text(encoding='utf-8'))
@@ -28,11 +28,11 @@ for f in features:
         assert key in body
         assert contracts[key]['source_behavior'] in body, f['id']
         assert contracts[key]['acceptance'] in body, f['id']
-        assert f"OpenMatrix9 acceptance for {f['id']}" in body
+        assert f"Lamynus acceptance for {f['id']}" in body
     for target in re.findall(r'\]\(([^)]+)\)', body.split('## Rhino 5 foundation compatibility')[1]):
         assert ((pack/f['spec_path']).parent/target.split('#')[0]).resolve().exists()
     assert maps[f['id']]['acceptance_status'] == 'unverified'
-    old = subprocess.run(['git','show','HEAD:ref/matrix9/OpenMatrix9_Codex_Spec_v1/'+f['spec_path']],cwd=root,capture_output=True)
+    old = subprocess.run(['git','show','HEAD:ref/matrix9/Lamynus_Codex_Spec_v1/'+f['spec_path']],cwd=root,capture_output=True)
     if old.returncode == 0:
         # Compare the original portion even after normalized specs are committed.
         previous = old.stdout.decode('utf-8').split('\n## Rhino 5 foundation compatibility')[0].strip()

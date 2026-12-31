@@ -1,20 +1,20 @@
 [package]
-name = "om9-addon-solid"
+name = "lamynus-addon-solid"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "OM9 Matrix-style Solid menu: primitives, booleans, extrude, holes, shell, fillet …"
+description = "Lamynus Matrix-style Solid menu: primitives, booleans, extrude, holes, shell, fillet …"
 publish = false
 
 [lib]
-name = "om9_solid"
+name = "lamynus_solid"
 
 [dependencies]
-om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
-om9-addon-geom = { path = "../geom" }
-om9-addon-top11 = { path = "../top11" }
-om9-addon-surfaces = { path = "../surfaces" }
+lamynus-addon-abi = { path = "../../crates/lamynus-addon-abi", features = ["session"] }
+lamynus-addon-geom = { path = "../geom" }
+lamynus-addon-top11 = { path = "../top11" }
+lamynus-addon-surfaces = { path = "../surfaces" }
 # Glyph outlines of installed TrueType/OpenType fonts (Text).
 ttf-parser = "=0.25.1"
 serde = { workspace = true }

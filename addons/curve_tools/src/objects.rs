@@ -15,15 +15,15 @@
 //! - SoftEditCrv: `Select curve to edit`, `Point on curve to edit ( Distance=1 Copy=No
 //!   FixEnds=No )`, `Point to move to`: control points move with a smooth falloff along the
 //!   curve.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Replacement, Reply, Selected, Vec3, Want, add, cross, dist,
     dot, fmt, parse_number, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, load, save};
-use om9_addon_geom::interp;
-use om9_addon_geom::nurbs::Srf;
-use om9_addon_geom::path::Target;
-use om9_addon_geom::pick::{CurveRef, SurfRef};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, load, save};
+use lamynus_addon_geom::interp;
+use lamynus_addon_geom::nurbs::Srf;
+use lamynus_addon_geom::path::Target;
+use lamynus_addon_geom::pick::{CurveRef, SurfRef};
 use serde::{Deserialize, Serialize};
 
 const TOL: f64 = 0.001;
@@ -88,7 +88,7 @@ fn pull_on(t: &[Onto], p: Vec3) -> Option<Vec3> {
                 let (u, v) = s.closest_st(p);
                 Some(s.at_st(u, v))
             }
-            (None, Some(m)) => om9_addon_geom::section::closest_on_mesh(m, p),
+            (None, Some(m)) => lamynus_addon_geom::section::closest_on_mesh(m, p),
             _ => None,
         })
         .min_by(|a, b| dist(*a, p).total_cmp(&dist(*b, p)))
@@ -137,7 +137,7 @@ fn mapped(c: &CurveRef, loose: bool, f: &dyn Fn(Vec3) -> Vec<Vec3>) -> Vec<Geo> 
         let g = match c.geo() {
             g @ Geo::Nurbs { .. } => g,
             other => {
-                om9_addon_geom::join::join(std::slice::from_ref(&other), 1e-9).unwrap_or(other)
+                lamynus_addon_geom::join::join(std::slice::from_ref(&other), 1e-9).unwrap_or(other)
             }
         };
         let (poles, rebuild): (Vec<Vec3>, Rebuild) = match g {
@@ -356,7 +356,7 @@ fn piece(run: &[(f64, Vec3)], breaks: &[f64], closed: bool) -> Option<Geo> {
     match geos.len() {
         0 => None,
         1 if !closed => geos.into_iter().next(),
-        _ => om9_addon_geom::join::join(&geos, 1e-6).or_else(|| geos.into_iter().next()),
+        _ => lamynus_addon_geom::join::join(&geos, 1e-6).or_else(|| geos.into_iter().next()),
     }
 }
 
@@ -1141,8 +1141,8 @@ pub(crate) fn soft_edit(e: &Event) -> Reply {
         .closest(q0)
         .0;
         let reach = match (
-            om9_addon_geom::eval_geo(&trial, probe),
-            om9_addon_geom::eval_geo(&base, probe),
+            lamynus_addon_geom::eval_geo(&trial, probe),
+            lamynus_addon_geom::eval_geo(&base, probe),
         ) {
             (Some(a), Some(b)) if dot(move_by, move_by) > 1e-24 => {
                 dot(sub(a, b), move_by) / dot(move_by, move_by)

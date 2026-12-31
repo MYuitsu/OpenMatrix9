@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m04.l3_fixture.v1",
+  "schema": "lamynus.m04.l3_fixture.v1",
   "l3_id": "OM9-L3-01-04-001",
   "case": "negative",
   "input": "feed CurveRef into ScalarMm input; a port role or output kind that does not match",

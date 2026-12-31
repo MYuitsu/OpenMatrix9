@@ -51,11 +51,11 @@ pub(crate) fn apply_command_options(feature_id:&str,generation:u64,revision:u64,
     accept()?;s.session=proposed;Ok(effect(&mut s,Ok(result)))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_generation()->u64{
+pub extern "C" fn lamynus_curve_generation()->u64{
     state().lock().ok().map_or(0,|s|s.publication_generation())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_input_revision()->u64{
+pub extern "C" fn lamynus_curve_input_revision()->u64{
     state().lock().ok().map_or(0,|s|s.session.native_input_revision())
 }
 /// # Safety
@@ -65,7 +65,7 @@ pub extern "C" fn om9_curve_input_revision()->u64{
 /// provenance. Generation/context are checked under the same session lock as
 /// admission. Effects match the existing Curve ABI (0 error,1 wait,2 commit).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_native_input_json(input:*const u8,length:usize)->u32{
+pub unsafe extern "C" fn lamynus_curve_native_input_json(input:*const u8,length:usize)->u32{
     if length==0||length>crate::prepared_result::MAX_RESULT_BYTES||length>isize::MAX as usize
         ||input.is_null()||(input as usize).checked_add(length).is_none(){return 0;}
     let raw=std::str::from_utf8(unsafe{std::slice::from_raw_parts(input,length)});
@@ -88,7 +88,7 @@ pub struct ConstructionSummary{pub status:u32,pub reserved:u32,pub needed:usize,
 /// current generation. Copy requires the queried nonzero generation. Bounds
 /// and generation checks precede every write under the session lock.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->ConstructionSummary{
+pub unsafe extern "C" fn lamynus_curve_construction_json(generation:u64,output:*mut u8,capacity:usize)->ConstructionSummary{
     let rejected=|status,needed,generation|ConstructionSummary{status,reserved:0,needed,generation};
     if capacity>crate::prepared_result::MAX_RESULT_BYTES||capacity>isize::MAX as usize{return rejected(2,0,0);}
     if (output.is_null()&&capacity!=0)||(!output.is_null()&&(output as usize).checked_add(capacity).is_none()){
@@ -111,7 +111,7 @@ pub(crate) fn current_construction_capability(input:crate::geometry_contract::Re
     state().lock().ok().map(|s|s.session.construction_capability(input,stage))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_input_units(mm_per_unit: f64) -> bool {
+pub extern "C" fn lamynus_curve_input_units(mm_per_unit: f64) -> bool {
     state()
         .lock()
         .ok()
@@ -137,7 +137,7 @@ fn effect(s: &mut State, result: Result<Effect, String>) -> u32 {
 /// output points to eleven writable doubles: center, major direction, normal,
 /// major radius, minor radius. Returns false without writing when unavailable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_ellipse_plan(output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_curve_ellipse_plan(output: *mut f64) -> bool {
     if output.is_null() {
         return false;
     }
@@ -166,35 +166,35 @@ pub unsafe extern "C" fn om9_curve_ellipse_plan(output: *mut f64) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ellipse_deformable() -> bool {
+pub extern "C" fn lamynus_ellipse_deformable() -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|s| s.session.ellipse_deformable())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ellipse_mark_foci() -> bool {
+pub extern "C" fn lamynus_ellipse_mark_foci() -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|s| s.session.ellipse_mark_foci())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ellipse_deviation() -> f64 {
+pub extern "C" fn lamynus_ellipse_deviation() -> f64 {
     state()
         .lock()
         .ok()
         .map_or(f64::NAN, |s| s.session.ellipse_deviation())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ellipse_reference_mode() -> u32 {
+pub extern "C" fn lamynus_ellipse_reference_mode() -> u32 {
     state()
         .lock()
         .ok()
         .map_or(0, |s| s.session.ellipse_reference_mode())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_ellipse_reference(
+pub extern "C" fn lamynus_ellipse_reference(
     x: f64,
     y: f64,
     z: f64,
@@ -212,14 +212,14 @@ pub extern "C" fn om9_ellipse_reference(
     effect(&mut s, r)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_reference_mode() -> u32 {
+pub extern "C" fn lamynus_circle_reference_mode() -> u32 {
     state()
         .lock()
         .ok()
         .map_or(0, |s| s.session.circle_reference_mode())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_input_context_key() -> u64 {
+pub extern "C" fn lamynus_circle_input_context_key() -> u64 {
     state()
         .lock()
         .ok()
@@ -229,7 +229,7 @@ pub extern "C" fn om9_circle_input_context_key() -> u64 {
 /// When nonnull, output is aligned writable storage for capacity u64 values.
 /// Size probes and short buffers leave output unchanged; no pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_input_context_keys(output: *mut u64, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_circle_input_context_keys(output: *mut u64, capacity: usize) -> usize {
     let Ok(s) = state().lock() else {
         return 0;
     };
@@ -243,7 +243,7 @@ pub unsafe extern "C" fn om9_circle_input_context_keys(output: *mut u64, capacit
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_reference(
+pub extern "C" fn lamynus_circle_reference(
     x: f64,
     y: f64,
     z: f64,
@@ -261,7 +261,7 @@ pub extern "C" fn om9_circle_reference(
     effect(&mut s, r)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_solution_accept(x: f64, y: f64, z: f64, radius: f64) -> u32 {
+pub extern "C" fn lamynus_circle_solution_accept(x: f64, y: f64, z: f64, radius: f64) -> u32 {
     let Ok(mut s) = state().lock() else {
         return 0;
     };
@@ -269,7 +269,7 @@ pub extern "C" fn om9_circle_solution_accept(x: f64, y: f64, z: f64, radius: f64
     effect(&mut s, r)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_solution_accept_normal(
+pub extern "C" fn lamynus_circle_solution_accept_normal(
     x: f64,
     y: f64,
     z: f64,
@@ -287,7 +287,7 @@ pub extern "C" fn om9_circle_solution_accept_normal(
     effect(&mut s, r)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_history() -> bool {
+pub extern "C" fn lamynus_circle_history() -> bool {
     state()
         .lock()
         .ok()
@@ -299,7 +299,7 @@ pub extern "C" fn om9_circle_history() -> bool {
 /// Returns usize::MAX on unavailable data/insufficient capacity. Snapshot includes
 /// the committed session until explicit cancel/start; no borrowed state escapes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_history_snapshot(
+pub unsafe extern "C" fn lamynus_circle_history_snapshot(
     config: *mut f64,
     points: *mut f64,
     capacity: usize,
@@ -333,7 +333,7 @@ pub unsafe extern "C" fn om9_circle_history_snapshot(
     picks.len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_tangent_vertical() -> bool {
+pub extern "C" fn lamynus_circle_tangent_vertical() -> bool {
     state()
         .lock()
         .ok()
@@ -343,7 +343,7 @@ pub extern "C" fn om9_circle_tangent_vertical() -> bool {
 /// `points` has count*3 readable doubles (1..30003), `frame` has 12 readable
 /// doubles (origin/axes); `output` has 12 writable doubles. Buffers do not alias.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_tangent_frame(
+pub unsafe extern "C" fn lamynus_circle_tangent_frame(
     points: *const f64,
     count: usize,
     frame: *const f64,
@@ -380,7 +380,7 @@ pub unsafe extern "C" fn om9_circle_tangent_frame(
 /// `input` has seven readable doubles center/normal/radius; `output` has seven
 /// writable doubles. No UI state changes; suitable for native History recompute.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_validate_plan(input: *const f64, output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_circle_validate_plan(input: *const f64, output: *mut f64) -> bool {
     if input.is_null() || output.is_null() {
         return false;
     }
@@ -398,7 +398,7 @@ pub unsafe extern "C" fn om9_circle_validate_plan(input: *const f64, output: *mu
 /// # Safety
 /// `points` addresses `count * 3` readable doubles, count <= 1024.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_fit_batch(points: *const f64, count: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_circle_fit_batch(points: *const f64, count: usize) -> u32 {
     if points.is_null() || count == 0 || !crate::fit_point_input::admit_count(0,count) {
         return 0;
     }
@@ -415,7 +415,7 @@ pub unsafe extern "C" fn om9_circle_fit_batch(points: *const f64, count: usize) 
 /// # Safety
 /// `output` is null or addresses twelve writable doubles (three XYZ/free records).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_constraints(output: *mut f64) -> usize {
+pub unsafe extern "C" fn lamynus_circle_constraints(output: *mut f64) -> usize {
     let Ok(s) = state().lock() else {
         return 0;
     };
@@ -433,7 +433,7 @@ pub unsafe extern "C" fn om9_circle_constraints(output: *mut f64) -> usize {
 /// # Safety
 /// `output` addresses thirteen writable doubles: origin, axes X/Y/Z, radius constraint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_frame(output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_circle_frame(output: *mut f64) -> bool {
     if output.is_null() {
         return false;
     }
@@ -451,14 +451,14 @@ pub unsafe extern "C" fn om9_circle_frame(output: *mut f64) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_from_first() -> bool {
+pub extern "C" fn lamynus_circle_from_first() -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|s| s.session.circle_options.from_first)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_solution_index() -> i32 {
+pub extern "C" fn lamynus_circle_solution_index() -> i32 {
     state()
         .lock()
         .ok()
@@ -466,21 +466,21 @@ pub extern "C" fn om9_circle_solution_index() -> i32 {
         .map_or(-1, |n| n as i32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_deformable() -> bool {
+pub extern "C" fn lamynus_circle_deformable() -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|s| s.session.circle_options.deformable)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_deviation(approx: bool) -> f64 {
+pub extern "C" fn lamynus_circle_deviation(approx: bool) -> f64 {
     state().lock().ok().map_or(f64::NAN, |s| {
         let (fit, ap) = s.session.circle_deviations();
         if approx { ap } else { fit }
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_circle_construction() -> u32 {
+pub extern "C" fn lamynus_circle_construction() -> u32 {
     state()
         .lock()
         .ok()
@@ -495,7 +495,7 @@ pub extern "C" fn om9_circle_construction() -> u32 {
 /// `hover` addresses three readable XYZ doubles; `output` addresses four
 /// writable doubles: radius/diameter/circumference in mm, area in mm squared.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_hover_measure(hover: *const f64, output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_circle_hover_measure(hover: *const f64, output: *mut f64) -> bool {
     if hover.is_null() || output.is_null() {
         return false;
     }
@@ -521,7 +521,7 @@ pub unsafe extern "C" fn om9_circle_hover_measure(hover: *const f64, output: *mu
 /// # Safety
 /// `text` must point to a valid NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_start(text: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_curve_start(text: *const c_char) -> bool {
     if text.is_null() {
         return false;
     }
@@ -548,7 +548,7 @@ pub unsafe extern "C" fn om9_curve_start(text: *const c_char) -> bool {
 /// # Safety
 /// `text` must point to a valid NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_input(text: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_curve_input(text: *const c_char) -> u32 {
     if text.is_null() {
         return 0;
     }
@@ -566,7 +566,7 @@ pub unsafe extern "C" fn om9_curve_input(text: *const c_char) -> u32 {
     effect(&mut s, result)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_point(x: f64, y: f64, z: f64) -> u32 {
+pub extern "C" fn lamynus_curve_point(x: f64, y: f64, z: f64) -> u32 {
     let Ok(mut s) = state().lock() else {
         return 0;
     };
@@ -574,20 +574,20 @@ pub extern "C" fn om9_curve_point(x: f64, y: f64, z: f64) -> u32 {
     effect(&mut s, result)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_mouse_point(x: f64, y: f64, z: f64, shift: bool) -> u32 {
+pub extern "C" fn lamynus_curve_mouse_point(x: f64, y: f64, z: f64, shift: bool) -> u32 {
     let Ok(mut s) = state().lock() else {
         return 0;
     };
     let active = if s.session.name() == "Rectangle" {
         shift
     } else {
-        crate::core_keyboard::om9_ortho_active(shift)
+        crate::core_keyboard::lamynus_ortho_active(shift)
     };
     let result = s.session.mouse_point([x, y, z], active);
     effect(&mut s, result)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_frame(
+pub extern "C" fn lamynus_curve_frame(
     ox: f64,
     oy: f64,
     oz: f64,
@@ -609,7 +609,7 @@ pub extern "C" fn om9_curve_frame(
         .is_ok()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_cancel() {
+pub extern "C" fn lamynus_curve_cancel() {
     if let Ok(mut s) = state().lock() {
         s.session.cancel();
         s.retire_generation();
@@ -617,17 +617,17 @@ pub extern "C" fn om9_curve_cancel() {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_active() -> bool {
+pub extern "C" fn lamynus_curve_active() -> bool {
     state().lock().ok().is_some_and(|s| s.session.active())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_count() -> usize {
+pub extern "C" fn lamynus_curve_count() -> usize {
     state().lock().ok().map_or(0, |s| s.session.output().len())
 }
 /// # Safety
 /// `output` points to seven writable doubles: center XYZ, normal XYZ, radius.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_circle_plan(output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_curve_circle_plan(output: *mut f64) -> bool {
     if output.is_null() {
         return false;
     }
@@ -645,7 +645,7 @@ pub unsafe extern "C" fn om9_curve_circle_plan(output: *mut f64) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_spline_publish() -> bool {
+pub extern "C" fn lamynus_curve_spline_publish() -> bool {
     let Ok(s) = state().lock() else {
         return false;
     };
@@ -659,13 +659,13 @@ pub extern "C" fn om9_curve_spline_publish() -> bool {
 /// # Safety
 /// `hover` is null or points to three readable world coordinates.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_preview_spline(hover: *const f64) -> bool {
-    unsafe { om9_curve_preview_spline_closed(hover, false) }
+pub unsafe extern "C" fn lamynus_curve_preview_spline(hover: *const f64) -> bool {
+    unsafe { lamynus_curve_preview_spline_closed(hover, false) }
 }
 /// # Safety
 /// `hover` is null or points to three readable world coordinates.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
+pub unsafe extern "C" fn lamynus_curve_preview_spline_closed(hover: *const f64, close: bool) -> bool {
     let Ok(s) = state().lock() else {
         return false;
     };
@@ -678,7 +678,7 @@ pub unsafe extern "C" fn om9_curve_preview_spline_closed(hover: *const f64, clos
     crate::spline_ffi::publish(s.session.preview_spline_closed(point, close))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_preview_count() -> usize {
+pub extern "C" fn lamynus_curve_preview_count() -> usize {
     state().lock().ok().map_or(0, |s| {
         if s.session.active() {
             s.session.points().len()
@@ -688,7 +688,7 @@ pub extern "C" fn om9_curve_preview_count() -> usize {
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_preview_coordinate(point: usize, axis: usize) -> f64 {
+pub extern "C" fn lamynus_curve_preview_coordinate(point: usize, axis: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -704,7 +704,7 @@ pub extern "C" fn om9_curve_preview_coordinate(point: usize, axis: usize) -> f64
 /// # Safety
 /// `hover` is null or points to three readable world coordinates.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_outline(hover: *const f64, square: bool) -> usize {
+pub unsafe extern "C" fn lamynus_curve_outline(hover: *const f64, square: bool) -> usize {
     let Ok(mut s) = state().lock() else {
         return 0;
     };
@@ -723,7 +723,7 @@ pub unsafe extern "C" fn om9_curve_outline(hover: *const f64, square: bool) -> u
     s.outline.len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_outline_coordinate(point: usize, axis: usize) -> f64 {
+pub extern "C" fn lamynus_curve_outline_coordinate(point: usize, axis: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -733,7 +733,7 @@ pub extern "C" fn om9_curve_outline_coordinate(point: usize, axis: usize) -> f64
 /// # Safety
 /// `output` points to six writable doubles: origin XYZ, normal XYZ.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_pick_plane(output: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_curve_pick_plane(output: *mut f64) -> bool {
     if output.is_null() {
         return false;
     }
@@ -752,7 +752,7 @@ pub unsafe extern "C" fn om9_curve_pick_plane(output: *mut f64) -> bool {
 /// # Safety
 /// `output` must point to three writable doubles.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_preview_point(
+pub unsafe extern "C" fn lamynus_curve_preview_point(
     x: f64,
     y: f64,
     z: f64,
@@ -767,7 +767,7 @@ pub unsafe extern "C" fn om9_curve_preview_point(
     };
     let Ok(p) = s
         .session
-        .preview_point([x, y, z], crate::core_keyboard::om9_ortho_active(shift))
+        .preview_point([x, y, z], crate::core_keyboard::lamynus_ortho_active(shift))
     else {
         return false;
     };
@@ -777,7 +777,7 @@ pub unsafe extern "C" fn om9_curve_preview_point(
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_curve_coordinate(point: usize, axis: usize) -> f64 {
+pub extern "C" fn lamynus_curve_coordinate(point: usize, axis: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -793,7 +793,7 @@ pub extern "C" fn om9_curve_coordinate(point: usize, axis: usize) -> f64 {
 /// # Safety
 /// `buffer` must be writable for `capacity` bytes, or NULL when capacity is zero.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_curve_message(buffer: *mut c_char, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_curve_message(buffer: *mut c_char, capacity: usize) -> usize {
     let Ok(s) = state().lock() else {
         return 0;
     };
@@ -828,17 +828,17 @@ mod context_key_tests {
                 .circle_native_reference([0.; 3], [0.; 3], 1)
                 .unwrap();
         }
-        let current = om9_circle_input_context_key();
-        let count = unsafe { om9_circle_input_context_keys(std::ptr::null_mut(), 0) };
+        let current = lamynus_circle_input_context_key();
+        let count = unsafe { lamynus_circle_input_context_keys(std::ptr::null_mut(), 0) };
         assert_eq!(count, 3);
         let mut keys = [u64::MAX; 4];
         assert_eq!(
-            unsafe { om9_circle_input_context_keys(keys.as_mut_ptr(), count - 1) },
+            unsafe { lamynus_circle_input_context_keys(keys.as_mut_ptr(), count - 1) },
             count
         );
         assert_eq!(keys, [u64::MAX; 4]);
         assert_eq!(
-            unsafe { om9_circle_input_context_keys(keys.as_mut_ptr(), keys.len()) },
+            unsafe { lamynus_circle_input_context_keys(keys.as_mut_ptr(), keys.len()) },
             count
         );
         assert_eq!(keys, [0, 1, current, u64::MAX]);
@@ -846,10 +846,10 @@ mod context_key_tests {
             let mut s = state().lock().unwrap();
             s.session.input("Undo").unwrap();
         }
-        assert_ne!(om9_circle_input_context_key(), current);
+        assert_ne!(lamynus_circle_input_context_key(), current);
         let mut restored = [u64::MAX; 4];
         assert_eq!(
-            unsafe { om9_circle_input_context_keys(restored.as_mut_ptr(), restored.len()) },
+            unsafe { lamynus_circle_input_context_keys(restored.as_mut_ptr(), restored.len()) },
             2
         );
         assert_eq!(restored, [0, 1, u64::MAX, u64::MAX]);

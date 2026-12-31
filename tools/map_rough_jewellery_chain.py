@@ -2,18 +2,18 @@
 
 Excludes rendering entirely (V-Ray, render editor, animation). For each stage of the
 bench-jeweller workflow it names the Matrix file(s) that carry the behaviour and the
-OM9 milestone L3 records that own the work, so the algorithm extraction has a target
+Lamynus milestone L3 records that own the work, so the algorithm extraction has a target
 list rather than a guess.
 """
 import json
 import re
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ref/matrix/decompiled-ui"
 OUT = ROOT / "build" / "rough-jewellery-chain.json"
 
-# Stage -> (Matrix file globs, OM9 L3 prefixes, what the stage produces)
+# Stage -> (Matrix file globs, Lamynus L3 prefixes, what the stage produces)
 STAGES = [
     ("1. Vành và profile (ring rail / shank)", [
         ("Matrix", "MatrixBuilder/FourRailProfile/*.cs"),
@@ -78,7 +78,7 @@ EXCLUDE = re.compile(r"(?i)vray|render|animation|tspline|clayoo|magick|leadtools
 
 
 def main():
-    payload = {"schema": "om9.rough_jewellery_chain.v1", "stages": []}
+    payload = {"schema": "lamynus.rough_jewellery_chain.v1", "stages": []}
     for name, globs, l3_prefixes, produces in STAGES:
         present, lines_total = [], 0
         for project, pattern in globs:
@@ -100,7 +100,7 @@ def main():
     for s in payload["stages"]:
         print(f"{s['stage']}   -> {s['files_found']} files, {s['lines']} lines")
         print(f"    {s['produces']}")
-        print(f"    OM9 L3: {', '.join(s['l3_prefixes'])}")
+        print(f"    Lamynus L3: {', '.join(s['l3_prefixes'])}")
         for f in s["files"]:
             print(f"      {f['lines']:5d}L  {f['project']}/{f['file']}")
         print()

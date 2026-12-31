@@ -6,7 +6,7 @@
   "oracle": "Shortcut đổi END/MID theo registry, trạng thái panel cập nhật cùng frame",
   "expected": "The documented snap/Ortho/Planar/Project/SmartTrack state and marker.",
   "evidence": [
-    "om9-app snap_panel_modes: 4 passed"
+    "lamynus-app snap_panel_modes: 4 passed"
   ],
   "status": "PASS"
 }

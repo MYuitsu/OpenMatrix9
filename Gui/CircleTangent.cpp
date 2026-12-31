@@ -6,7 +6,7 @@
 #include <cmath>
 #include <stdexcept>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 struct NativeCurve {PyObject* edge;double first,last;};
 struct Context {std::map<std::size_t,NativeCurve> curves;};
@@ -27,7 +27,7 @@ bool evaluate(void* opaque,std::size_t index,double fraction,double* out) noexce
     }catch(...){if(PyErr_Occurred())PyErr_Clear();return false;}
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 std::array<double,7> circleSolveNative(const std::map<std::size_t,SolidCurveReference>& refs,const double* b,std::size_t count,const double* frame,int solution,bool fromFirst,bool vertical,std::array<double,3>* contactFractions){
     Base::PyGILStateLocker lock;
     if(!b||!frame||count<2||count>3)throw std::runtime_error("Invalid native Circle tangent constraints");
@@ -41,7 +41,7 @@ std::array<double,7> circleSolveNative(const std::map<std::size_t,SolidCurveRefe
         seeds[i]=solidCurveFraction(ref,{b[i*4],b[i*4+1],b[i*4+2]});context.curves.emplace(i,NativeCurve{ref.edge->value,first,last});
     }
     double spatial[13];spatial[12]=frame[12];
-    if(om9_circle_plane_frame(evidence.data(),evidence.size()/3,frame,spatial)){
+    if(lamynus_circle_plane_frame(evidence.data(),evidence.size()/3,frame,spatial)){
         if(vertical&&std::abs(spatial[9]*frame[9]+spatial[10]*frame[10]+spatial[11]*frame[11])>1e-8)throw std::runtime_error("Tangent Vertical requires a plane perpendicular to CPlane");
         double contacts[9]={};const auto [center,radius]=nativeTangentCircle(refs,b,count,spatial,spatial[12],solution,fromFirst,contacts);
         const SolidPoint normal{spatial[9],spatial[10],spatial[11]};
@@ -56,8 +56,8 @@ std::array<double,7> circleSolveNative(const std::map<std::size_t,SolidCurveRefe
         if(verified){if(contactFractions)*contactFractions=fractions;return {center[0],center[1],center[2],spatial[9],spatial[10],spatial[11],radius};}
     }
     double output[10];char error[1024]={};
-    if(!om9_circle_spatial_solve(b,seeds,count,frame,fromFirst,vertical,solution,evaluate,&context,output,error,sizeof(error)))throw std::runtime_error(error[0]?error:"Spatial Tangent failed");
-    double validated[7];if(!om9_circle_validate_plan(output,validated))throw std::runtime_error("Invalid spatial Tangent plan");
+    if(!lamynus_circle_spatial_solve(b,seeds,count,frame,fromFirst,vertical,solution,evaluate,&context,output,error,sizeof(error)))throw std::runtime_error(error[0]?error:"Spatial Tangent failed");
+    double validated[7];if(!lamynus_circle_validate_plan(output,validated))throw std::runtime_error("Invalid spatial Tangent plan");
     const SolidPoint normal{validated[3],validated[4],validated[5]};
     for(std::size_t i=0;i<count;++i){
         double contact[6];if(!b[i*4+3]){

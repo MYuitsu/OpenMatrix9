@@ -8,7 +8,7 @@ use std::{
 };
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9ViewKey {
+pub struct LamynusViewKey {
     pub document: u64,
     pub view: u64,
     pub generation: u64,
@@ -18,26 +18,26 @@ pub struct Om9ViewKey {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9SnapRow {
+pub struct LamynusSnapRow {
     pub object: u64,
     pub bounds: [f64; 4],
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9SnapLimits {
+pub struct LamynusSnapLimits {
     pub objects: usize,
     pub per_object: usize,
     pub total: usize,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9SnapPoint {
+pub struct LamynusSnapPoint {
     pub world: [f64; 3],
     pub screen: [f64; 3],
 }
 #[repr(C)]
 #[derive(Default)]
-pub struct Om9SnapResult {
+pub struct LamynusSnapResult {
     pub complete: u32,
     pub picked: u32,
     pub point: [f64; 3],
@@ -70,7 +70,7 @@ fn query(s: &mut Store, h: u64) -> Result<&mut SnapQuery, String> {
         .and_then(|q| q.active.as_mut())
         .ok_or_else(|| "Unknown or finished Rust snap query".into())
 }
-unsafe fn key(p: *const Om9ViewKey) -> Result<ViewKey, String> {
+unsafe fn key(p: *const LamynusViewKey) -> Result<ViewKey, String> {
     let k = unsafe { record(p) }?;
     Ok(ViewKey {
         document: k.document,
@@ -82,7 +82,7 @@ unsafe fn key(p: *const Om9ViewKey) -> Result<ViewKey, String> {
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_snap_create() -> u64 {
+pub extern "C" fn lamynus_phase2_snap_create() -> u64 {
     report(
         0,
         (|| {
@@ -98,7 +98,7 @@ pub extern "C" fn om9_phase2_snap_create() -> u64 {
     .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_snap_drop(h: u64) {
+pub extern "C" fn lamynus_phase2_snap_drop(h: u64) {
     let mut s = store();
     s.indexes.remove(&h);
     s.queries.retain(|_, q| q.index != h);
@@ -107,7 +107,7 @@ pub extern "C" fn om9_phase2_snap_drop(h: u64) {
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_snap_begin(h: u64, p: *const Om9ViewKey) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_snap_begin(h: u64, p: *const LamynusViewKey) -> bool {
     report(
         h,
         (|| {
@@ -125,7 +125,7 @@ pub unsafe extern "C" fn om9_phase2_snap_begin(h: u64, p: *const Om9ViewKey) -> 
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_snap_add(h: u64, p: *const Om9SnapRow) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_snap_add(h: u64, p: *const LamynusSnapRow) -> bool {
     report(
         h,
         (|| {
@@ -143,7 +143,7 @@ pub unsafe extern "C" fn om9_phase2_snap_add(h: u64, p: *const Om9SnapRow) -> bo
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_snap_finish(h: u64) -> bool {
+pub extern "C" fn lamynus_phase2_snap_finish(h: u64) -> bool {
     report(
         h,
         store()
@@ -155,13 +155,13 @@ pub extern "C" fn om9_phase2_snap_finish(h: u64) -> bool {
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_snap_abort(h: u64) {
+pub extern "C" fn lamynus_phase2_snap_abort(h: u64) {
     if let Some(i) = store().indexes.get_mut(&h) {
         i.abort_build();
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_snap_invalidate(h: u64) {
+pub extern "C" fn lamynus_phase2_snap_invalidate(h: u64) {
     if let Some(i) = store().indexes.get_mut(&h) {
         i.invalidate();
     }
@@ -170,7 +170,7 @@ pub extern "C" fn om9_phase2_snap_invalidate(h: u64) {
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_snap_matches(h: u64, p: *const Om9ViewKey) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_snap_matches(h: u64, p: *const LamynusViewKey) -> bool {
     report(
         h,
         (|| {
@@ -188,12 +188,12 @@ pub unsafe extern "C" fn om9_phase2_snap_matches(h: u64, p: *const Om9ViewKey) -
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_query_create(
+pub unsafe extern "C" fn lamynus_phase2_query_create(
     h: u64,
     xy: *const f64,
     radius: f64,
     modes: u32,
-    p: *const Om9SnapLimits,
+    p: *const LamynusSnapLimits,
 ) -> u64 {
     report(
         0,
@@ -232,7 +232,7 @@ pub unsafe extern "C" fn om9_phase2_query_create(
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_query_objects(h: u64, p: *mut u64, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_phase2_query_objects(h: u64, p: *mut u64, capacity: usize) -> usize {
     report(
         h,
         (|| {
@@ -254,7 +254,7 @@ pub unsafe extern "C" fn om9_phase2_query_objects(h: u64, p: *mut u64, capacity:
     .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_query_budget(h: u64, object: u64, mode: u32) -> usize {
+pub extern "C" fn lamynus_phase2_query_budget(h: u64, object: u64, mode: u32) -> usize {
     report(
         h,
         (|| {
@@ -269,7 +269,7 @@ pub extern "C" fn om9_phase2_query_budget(h: u64, object: u64, mode: u32) -> usi
     .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_query_cached(h: u64, object: u64, mode: u32) -> bool {
+pub extern "C" fn lamynus_phase2_query_cached(h: u64, object: u64, mode: u32) -> bool {
     report(
         h,
         (|| {
@@ -283,11 +283,11 @@ pub extern "C" fn om9_phase2_query_cached(h: u64, object: u64, mode: u32) -> boo
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_query_consume(
+pub unsafe extern "C" fn lamynus_phase2_query_consume(
     h: u64,
     object: u64,
     mode: u32,
-    p: *const Om9SnapPoint,
+    p: *const LamynusSnapPoint,
     n: usize,
     complete: u32,
     visited: usize,
@@ -316,7 +316,7 @@ pub unsafe extern "C" fn om9_phase2_query_consume(
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_query_abort(h: u64) {
+pub extern "C" fn lamynus_phase2_query_abort(h: u64) {
     if let Ok(q) = query(&mut store(), h) {
         q.abort();
     }
@@ -325,7 +325,7 @@ pub extern "C" fn om9_phase2_query_abort(h: u64) {
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_query_finish(h: u64, p: *mut Om9SnapResult) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_query_finish(h: u64, p: *mut LamynusSnapResult) -> bool {
     report(
         h,
         (|| {
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn om9_phase2_query_finish(h: u64, p: *mut Om9SnapResult) 
                 .get_mut(&index)
                 .ok_or("Snap index dropped")?
                 .publish_query(active)?;
-            let output = Om9SnapResult {
+            let output = LamynusSnapResult {
                 complete: u32::from(result.complete),
                 picked: u32::from(result.picked),
                 point: result.point,
@@ -366,7 +366,7 @@ pub unsafe extern "C" fn om9_phase2_query_finish(h: u64, p: *mut Om9SnapResult) 
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_query_points(h: u64, p: *mut f64, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_phase2_query_points(h: u64, p: *mut f64, capacity: usize) -> usize {
     report(
         h,
         (|| {
@@ -395,6 +395,6 @@ pub unsafe extern "C" fn om9_phase2_query_points(h: u64, p: *mut f64, capacity: 
     .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_query_drop(h: u64) {
+pub extern "C" fn lamynus_phase2_query_drop(h: u64) {
     store().queries.remove(&h);
 }

@@ -24,22 +24,22 @@ EVIDENCE = ROOT / "implementation/evidence/M01"
 
 # One entry per L3: the test target that carries it, and its evidence folder.
 ITEMS = [
-    ("OM9-L3-01-02-001", "Command IDs And Alias Registry", ["-p", "om9-core", "--test", "command_registry"]),
-    ("OM9-L3-01-02-002", "Typed Command Descriptor", ["-p", "om9-core", "--test", "command_descriptor"]),
-    ("OM9-L3-01-02-003", "Command Context And Active Document", ["-p", "om9-app", "--test", "command_context"]),
-    ("OM9-L3-01-02-004", "Interactive Command State Machine", ["-p", "om9-app", "--test", "command_state_machine"]),
-    ("OM9-L3-01-02-005", "Command Option Parser", ["-p", "om9-app", "--test", "command_options_and_repeat"]),
-    ("OM9-L3-01-02-006", "Atomic Command Transactions", ["-p", "om9-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-007", "Undo Redo Journal", ["-p", "om9-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-008", "Command Cancel Rollback", ["-p", "om9-app", "--test", "command_transactions"]),
-    ("OM9-L3-01-02-009", "Command Repeat And Dispatch", ["-p", "om9-app", "--test", "command_options_and_repeat"]),
-    ("OM9-L3-01-02-010", "Command Event And Observer API", ["-p", "om9-app", "--test", "command_events_surface"]),
-    ("OM9-L3-01-02-011", "Command Availability Preconditions", ["-p", "om9-core", "--test", "command_availability"]),
+    ("OM9-L3-01-02-001", "Command IDs And Alias Registry", ["-p", "lamynus-core", "--test", "command_registry"]),
+    ("OM9-L3-01-02-002", "Typed Command Descriptor", ["-p", "lamynus-core", "--test", "command_descriptor"]),
+    ("OM9-L3-01-02-003", "Command Context And Active Document", ["-p", "lamynus-app", "--test", "command_context"]),
+    ("OM9-L3-01-02-004", "Interactive Command State Machine", ["-p", "lamynus-app", "--test", "command_state_machine"]),
+    ("OM9-L3-01-02-005", "Command Option Parser", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
+    ("OM9-L3-01-02-006", "Atomic Command Transactions", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("OM9-L3-01-02-007", "Undo Redo Journal", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("OM9-L3-01-02-008", "Command Cancel Rollback", ["-p", "lamynus-app", "--test", "command_transactions"]),
+    ("OM9-L3-01-02-009", "Command Repeat And Dispatch", ["-p", "lamynus-app", "--test", "command_options_and_repeat"]),
+    ("OM9-L3-01-02-010", "Command Event And Observer API", ["-p", "lamynus-app", "--test", "command_events_surface"]),
+    ("OM9-L3-01-02-011", "Command Availability Preconditions", ["-p", "lamynus-core", "--test", "command_availability"]),
 ]
 
 SUITES = [
-    ("lib", ["test", "-p", "om9-app", "--lib"], "the session and parser unit tests"),
-    ("core", ["test", "-p", "om9-core"], "the registry and coordinator contract"),
+    ("lib", ["test", "-p", "lamynus-app", "--lib"], "the session and parser unit tests"),
+    ("core", ["test", "-p", "lamynus-core"], "the registry and coordinator contract"),
     ("workspace", ["test", "--workspace", "-j", "2"], "every crate (‑j 2: the host paging file cannot hold the default parallelism)"),
     ("check", ["check", "--workspace", "--all-targets"], "everything still compiles"),
     ("fmt", ["fmt", "--check"], "formatting"),

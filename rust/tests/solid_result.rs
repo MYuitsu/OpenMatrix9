@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{prepared_result::{assemble,om9_prepared_result_json},solid::{Session,Kind}};
+use lamynus_rust::{prepared_result::{assemble,lamynus_prepared_result_json},solid::{Session,Kind}};
 fn attrs()->&'static str{r#"{"schema_version":1,"document_uid":"uid","object_name":"Source","native_type":"Part::Feature","label":"Owned source","label2":null,"view_provider_type":null,"visibility":true,"selectable":true,"shape_appearance":null,"coverage":{"other_app_properties":"uninspected","rhino_user_data":"uninspected"}}"#}
 fn snapshot(kind:u32,attributes:&str,solid:bool)->String{
  let representation=match kind{2=>"solid",6=>"curve",_=>"point"};let faces=if solid{r#"[{"native_topology_index":"1"}]"#}else{"[]"};
@@ -102,9 +102,9 @@ fn malformed_recipe_frames_or_non_solid_output_never_receive_acceptance(){
 #[test]
 fn shared_solid_result_copy_owns_bytes_and_rejects_without_touching_canaries(){
  let raw=box_request();unsafe{
-  let query=om9_prepared_result_json(raw.as_ptr(),raw.len(),std::ptr::null_mut(),0);assert_eq!(query.status,0);assert!(query.needed>100);
-  let mut output=vec![0xA5;query.needed+16];let short=om9_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),1);assert_eq!(short.status,2);assert!(output.iter().all(|&b|b==0xA5));
-  let copied=om9_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),query.needed);assert_eq!(copied.status,0);assert!(output[query.needed..].iter().all(|&b|b==0xA5));let owned=output[..query.needed].to_vec();
-  let invalid=raw.replacen("\"phase\":6","\"phase\":4",1);output.fill(0xA5);assert_ne!(om9_prepared_result_json(invalid.as_ptr(),invalid.len(),output.as_mut_ptr(),output.len()).status,0);assert!(output.iter().all(|&b|b==0xA5));assert!(std::str::from_utf8(&owned).unwrap().contains("ConstructSolid"));
+  let query=lamynus_prepared_result_json(raw.as_ptr(),raw.len(),std::ptr::null_mut(),0);assert_eq!(query.status,0);assert!(query.needed>100);
+  let mut output=vec![0xA5;query.needed+16];let short=lamynus_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),1);assert_eq!(short.status,2);assert!(output.iter().all(|&b|b==0xA5));
+  let copied=lamynus_prepared_result_json(raw.as_ptr(),raw.len(),output.as_mut_ptr(),query.needed);assert_eq!(copied.status,0);assert!(output[query.needed..].iter().all(|&b|b==0xA5));let owned=output[..query.needed].to_vec();
+  let invalid=raw.replacen("\"phase\":6","\"phase\":4",1);output.fill(0xA5);assert_ne!(lamynus_prepared_result_json(invalid.as_ptr(),invalid.len(),output.as_mut_ptr(),output.len()).status,0);assert!(output.iter().all(|&b|b==0xA5));assert!(std::str::from_utf8(&owned).unwrap().contains("ConstructSolid"));
  }
 }

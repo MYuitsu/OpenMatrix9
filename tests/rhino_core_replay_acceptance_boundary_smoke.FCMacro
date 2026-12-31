@@ -2,12 +2,12 @@
 """Approved identity boundary: reversible veto versus accepted disposal."""
 import json, os, sys, traceback, weakref
 from pathlib import Path
-import FreeCAD as App, FreeCADGui as Gui, OpenMatrix9Gui as OM
+import FreeCAD as App, FreeCADGui as Gui, LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report=dict(module=OM.__file__,checks=[],observations=[])
-sys.path.insert(0,os.environ['OM9_REPLAY_RETIREMENT_PROBE'])
-import OM9ReplayRetirement as probe
+sys.path.insert(0,os.environ['LAMYNUS_REPLAY_RETIREMENT_PROBE'])
+import LamynusReplayRetirement as probe
 def check(name,passed):report['checks'].append(dict(name=name,passed=bool(passed)))
 def state(doc):return(doc.getBookedTransactionID(),doc.HasPendingTransaction,list(doc.UndoNames),list(doc.RedoNames))
 def payload(child,doc,action,events):
@@ -32,7 +32,7 @@ def fixture(name,mode=1):
     return doc,child
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         for mode in (0,1):
             for action in ('value','clear','close','close_object','remove'):
                 doc,child=fixture('AcceptedPythonDisposal',mode);events=[]

@@ -1,24 +1,24 @@
 # M01 OM9-L2-03-15 — Febe Matrix File Project And Jobbags
 
-**Status:** `IN_PROGRESS_PARTIALLY_VALIDATED` · **Target:** standalone Rust OM9
+**Status:** `IN_PROGRESS_PARTIALLY_VALIDATED` · **Target:** standalone Rust Lamynus
 **Owner:** `OM9-L2-03-15` (M01)
 
 ## Delivered
 
 ### File lifecycle
 
-- File > New / Open / Save / Save As remains the existing native `.om9` lifecycle in
-  `crates/om9-app/src/file_lifecycle.rs` and `session/files.rs`; cancel/failure leaves the open
+- File > New / Open / Save / Save As remains the existing native `.lamynus` lifecycle in
+  `crates/lamynus-app/src/file_lifecycle.rs` and `session/files.rs`; cancel/failure leaves the open
   document and Undo/Redo intact.
 - File > Import/Export 3DM remains the shared native host adapter (`three_dm_host.rs`); the importer
   is transactional and the exporter is read-only.
 
 ### Project Manager and Job Bags
 
-- `crates/om9-app/src/project_manager.rs` owns typed project rows with stable `ProjectId`s,
+- `crates/lamynus-app/src/project_manager.rs` owns typed project rows with stable `ProjectId`s,
   duplicate labels allowed (ID is identity), rename/select, Unicode notes and customer metadata.
 - Numbered Job Bags start with ten slots and grow subject to resource limits. A new capture owns an
-  OM9 archive, snapshot identity, provenance and selected-root metadata. Thumbnails are
+  Lamynus archive, snapshot identity, provenance and selected-root metadata. Thumbnails are
   rendered asynchronously; capture does not modify the document geometry.
 - Empty selection is refused explicitly and does not create a ghost slot.
 - Captured content remains available after the original objects are deleted. Insertion preserves
@@ -27,7 +27,7 @@
 - Master, Creation, Parts, Render and Output store versioned whole-document snapshots. Opening a
   named snapshot uses the document lifecycle's dirty Save/Discard/Cancel guard before replacement.
 - The workspace project catalog persists independently of the open document. Existing embedded
-  `om9.project-manager.v1` state is preserved and can be explicitly imported to workspace rows.
+  `lamynus.project-manager.v1` state is preserved and can be explicitly imported to workspace rows.
   A plain document with untouched default state does not gain an empty resource.
 - `PROJECTS` remains above the reserved Builder slot and is a normal dock section, so existing
   collapse/reorder/float/resize behaviour applies without touching Job Bag state.
@@ -49,7 +49,7 @@ The manual M01-UI gate is still pending; no human sign-off is claimed.
 
 | Test target | Result |
 |---|---:|
-| `om9-app --lib project_manager` | **8 passed** |
+| `lamynus-app --lib project_manager` | **8 passed** |
 | `project_manager_ui` | **3 passed** |
 | `file_lifecycle` | **20 passed** |
 | `project_manager_persistence` | **2 passed** |
@@ -146,6 +146,6 @@ The existing release profile now has a paired application and workers with match
 
 The rebuilt native/SDK Job Bag integration suite passed its seven representative 3DM publication/reimport cases. This remains headless evidence, not broad native table or desktop acceptance.
 
-The actual paired release executable opened a native Box v7 fixture through its headless Controller path and rendered it in four offscreen viewports. Its separate synthetic om9_ui replay refused that document because it clones the source without the representation store; Job Bag UI and physical desktop behavior remain unverified.
+The actual paired release executable opened a native Box v7 fixture through its headless Controller path and rendered it in four offscreen viewports. Its separate synthetic lamynus_ui replay refused that document because it clones the source without the representation store; Job Bag UI and physical desktop behavior remain unverified.
 
 A separate default-feature integration test sent synthetic pointer events through the Job Bag sidebar for one native Box v7, saved the workspace catalog and verified insertion after source deletion, catalog reload and Undo/Redo. A separate test process also loaded the catalog and inserted the bag. Physical desktop and release UI acceptance remain open.

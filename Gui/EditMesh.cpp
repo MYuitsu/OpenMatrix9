@@ -4,13 +4,13 @@
 #include <cmath>
 #include <vector>
 namespace {
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 using Ref=CurvePyRef;
 double number(PyObject* o,const char* key){Ref v(PyObject_GetAttrString(o,key));double n=PyFloat_AsDouble(v.value);if(PyErr_Occurred()||!std::isfinite(n))throw std::runtime_error("Invalid mesh coordinate or volume");return n;}
 EditShape owned(PyObject* p){return std::make_shared<Ref>(p);}
 bool flag(PyObject* o,const char* key){Ref b(PyObject_CallMethod(o,key,nullptr));return PyObject_IsTrue(b.value)==1;}
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 bool isEditMesh(PyObject* object){return PyObject_HasAttrString(object,"Topology");}
 void validateEditMesh(PyObject* mesh,bool closed){
     if(number(mesh,"CountFacets")<1)throw std::runtime_error("Mesh has no facets");

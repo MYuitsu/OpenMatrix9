@@ -21,11 +21,11 @@ def finish():
         result['ok'] = False
         result['error'] = traceback.format_exc()
     finally:
-        Path(os.environ['OM9_SMOKE_OUTPUT'], 'results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+        Path(os.environ['LAMYNUS_SMOKE_OUTPUT'], 'results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
         QtCore.QTimer.singleShot(500, Gui.getMainWindow().close)
 
 def run():
-    Gui.activateWorkbench('OpenMatrix9Workbench')
+    Gui.activateWorkbench('LamynusWorkbench')
     App.newDocument('WorkspaceLifecycle')
     QtCore.QTimer.singleShot(1200, finish)
 

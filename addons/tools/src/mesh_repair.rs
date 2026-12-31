@@ -3,9 +3,9 @@
 //! cleanup, hole capping, outward orientation) or fuses multi-part heavy prong/shank assemblies
 //! into a single watertight mesh using multi-threaded Voxel/SDF solid union.
 use crate::{built, fmt, reduce, sel_mesh, solids, to_mesh};
-use om9_addon_abi::session::{Event, Input, Reply, SelectedMesh, Want, cross, dist, norm, sub};
-use om9_addon_geom::mesh::Mesh;
-use om9_addon_geom::{sdf, shapes};
+use lamynus_addon_abi::session::{Event, Input, Reply, SelectedMesh, Want, cross, dist, norm, sub};
+use lamynus_addon_geom::mesh::Mesh;
+use lamynus_addon_geom::{sdf, shapes};
 use serde_json::json;
 
 /// Weld, drop degenerate triangles, fill holes and turn the normals outward.

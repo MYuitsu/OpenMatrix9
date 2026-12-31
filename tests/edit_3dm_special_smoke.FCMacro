@@ -1,15 +1,15 @@
 """OM9-TOP11-005 retained 3DM block/text/dimension/cage runtime proof."""
 import os,sys
-native_dir=os.environ.get('OM9_TEST_NATIVE_DIR','')
+native_dir=os.environ.get('LAMYNUS_TEST_NATIVE_DIR','')
 if native_dir:sys.path.insert(0,native_dir)
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtGui, QtWidgets
 import hashlib, json, os, traceback
 from pathlib import Path
 
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
-fixtures = Path(os.environ.get('OM9_3DM_EXPLODE_FIXTURES',
-    'H:/FreeCAD-src/Mod/OpenMatrix9/build/edit-special-fixtures'))
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
+fixtures = Path(os.environ.get('LAMYNUS_3DM_EXPLODE_FIXTURES',
+    'H:/FreeCAD-src/Mod/Lamynus/build/edit-special-fixtures'))
 result = {'checks': [], 'fixtures': str(fixtures)}
 
 def check(name, value):
@@ -39,13 +39,13 @@ def select(obj):
     Gui.Selection.addSelection(obj)
 
 def outputs(doc):
-    return [o for o in doc.Objects if getattr(o, 'OM9FeatureId', '') == 'OM9-TOP11-005']
+    return [o for o in doc.Objects if getattr(o, 'LamynusFeatureId', '') == 'OM9-TOP11-005']
 
 def archive(doc):
-    return next(o for o in doc.Objects if hasattr(o, 'OM9SourceArchive'))
+    return next(o for o in doc.Objects if hasattr(o, 'LamynusSourceArchive'))
 
 def source(doc, key):
-    return next(o for o in doc.Objects if getattr(o, 'OM9SourceUUID', '') == ids[key])
+    return next(o for o in doc.Objects if getattr(o, 'LamynusSourceUUID', '') == ids[key])
 
 def imported(name):
     doc = App.newDocument(name)
@@ -103,20 +103,20 @@ def move_block(doc, obj):
     return lambda: str(obj.Placement)
 
 def retarget_block(doc, obj):
-    definitions = [o for o in doc.Objects if hasattr(o, 'OM9DefinitionUUID')]
-    original = obj.LinkedObject.OM9DefinitionUUID if obj.isDerivedFrom('App::Link') else obj.OM9DefinitionTargetUUID
-    alternate = next(o for o in definitions if o.OM9DefinitionUUID != original)
+    definitions = [o for o in doc.Objects if hasattr(o, 'LamynusDefinitionUUID')]
+    original = obj.LinkedObject.LamynusDefinitionUUID if obj.isDerivedFrom('App::Link') else obj.LamynusDefinitionTargetUUID
+    alternate = next(o for o in definitions if o.LamynusDefinitionUUID != original)
     if obj.isDerivedFrom('App::Link'):
         obj.setLink(alternate)
         return lambda: obj.LinkedObject.Name
-    obj.OM9DefinitionTargetUUID = alternate.OM9DefinitionUUID
-    return lambda: obj.OM9DefinitionTargetUUID
+    obj.LamynusDefinitionTargetUUID = alternate.LamynusDefinitionUUID
+    return lambda: obj.LamynusDefinitionTargetUUID
 
 def edit_block_member(doc, obj):
     member = next(o for o in doc.Objects if hasattr(o, 'Shape')
-                  and hasattr(o, 'OM9SourceRecord')
-                  and json.loads(o.OM9SourceRecord).get('role') == 'definition-member'
-                  and o.OM9SourceClass != 'ON_InstanceRef')
+                  and hasattr(o, 'LamynusSourceRecord')
+                  and json.loads(o.LamynusSourceRecord).get('role') == 'definition-member'
+                  and o.LamynusSourceClass != 'ON_InstanceRef')
     shape = member.Shape.copy()
     shape.translate(App.Vector(0, 10, 0))
     member.Shape = shape
@@ -148,12 +148,12 @@ def check_cage(found):
 def run():
     global console, ThreeDm, state, ids, input_hash
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui
-        result['native_module_path']=str(Path(OpenMatrix9Gui.__file__).resolve())
-        if native_dir:check('Selected native module is loaded',Path(OpenMatrix9Gui.__file__).resolve().parent==Path(native_dir).resolve())
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui
+        result['native_module_path']=str(Path(LamynusGui.__file__).resolve())
+        if native_dir:check('Selected native module is loaded',Path(LamynusGui.__file__).resolve().parent==Path(native_dir).resolve())
         events()
-        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+        console = Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
         check('Native command transcript is available', console is not None)
         import ThreeDm
         import ThreeDmArchiveState as state
@@ -164,9 +164,9 @@ def run():
         obj = source(doc, 'block')
         name = obj.Name
         check('Affine nested block is a verified display-retained source preview',
-              obj.OM9Capability == 'display-retained' and state._preview_matches(obj))
+              obj.LamynusCapability == 'display-retained' and state._preview_matches(obj))
         select(obj)
-        Gui.runCommand('OM9_TopIconExplode')
+        Gui.runCommand('LAMYNUS_TopIconExplode')
         events()
         enter()
         enter()
@@ -201,13 +201,13 @@ def run():
         obj = source(doc, 'dimension')
         name = obj.Name
         container = archive(doc)
-        original_hash = container.OM9ArchiveHash
+        original_hash = container.LamynusArchiveHash
         object_count = len(doc.Objects)
-        container.OM9ArchiveHash = '0'*64
+        container.LamynusArchiveHash = '0'*64
         explicit(obj)
         check('Corrupt source archive hash blocks Explode before document mutation',
               doc.getObject(name) is not None and len(doc.Objects) == object_count and not outputs(doc))
-        container.OM9ArchiveHash = original_hash
+        container.LamynusArchiveHash = original_hash
         enter('Cancel')
         explicit(doc.getObject(name))
         found = outputs(doc)

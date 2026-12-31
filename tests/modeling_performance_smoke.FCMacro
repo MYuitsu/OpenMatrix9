@@ -3,20 +3,20 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,time,hashlib,traceback,statistics,importlib.util,tempfile
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'ring':[],'mesh':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'ring':[],'mesh':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def decode(path):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     with tempfile.TemporaryDirectory() as staging:
         data=json.loads(native.read3dm(str(path),staging));return [{'vertices':r['vertices'],'faces':r['faces']} for r in data['items']]
 def run():
     try:
-        import ThreeDm,Part,Mesh,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        import ThreeDm,Part,Mesh,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
         baseline=Path('H:/FreeCAD-src/build/modeling-source-backup-20261008/ThreeDm.py')
-        spec=importlib.util.spec_from_file_location('om9_phase1_baseline',baseline);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+        spec=importlib.util.spec_from_file_location('lamynus_phase1_baseline',baseline);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
         doc=App.newDocument('MeshPerformance')
         mesh=doc.addObject('Mesh::Feature','Mesh');facets=[]
         for i in range(20000):

@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* what){if(!value)throw ExchangeError(what);}
 static ON_Surface* surface(int kind){
     if(kind==0||kind==5){int dimension=kind==5?2:3;auto n=new ON_NurbsSurface(dimension,true,4,4,4,4);for(int i=0;i<4;++i)for(int j=0;j<4;++j){double u=i/3.,v=j/3.,w=1+.125*u+.25*v;require(n->SetCV(i,j,ON_4dPoint(w*(10+u),w*(20+v),dimension==3?w*(30+.5*u*v):0,w)),"Rational surface grid");}for(int d=0;d<2;++d)for(int i=0;i<n->KnotCount(d);++i)n->SetKnot(d,i,i<3?0:1);return n;}
@@ -33,7 +33,7 @@ static ON_NurbsSurface* expandedUVSurface(int kind){
     }
     require(s->IsValid()&&s->Dimension()==2,"Valid expanded 2D UV surface");return s;
 }
-int main(){try{ON::Begin();QDir out(QStringLiteral(OM9_COS_MATRIX_DIR));require(QDir().mkpath(out.path()),"Surface-curve matrix output");QJsonArray cases;
+int main(){try{ON::Begin();QDir out(QStringLiteral(LAMYNUS_COS_MATRIX_DIR));require(QDir().mkpath(out.path()),"Surface-curve matrix output");QJsonArray cases;
     for(int sk=0;sk<6;++sk)for(int ck=0;ck<5;++ck){auto s=surface(sk);require(s&&s->IsValid(),"Valid independent surface");s->SetUserString(L"Surface",L"Native target profile");auto uv=parameter(ck);uv->SetUserString(L"UV",L"Native target profile");auto root=new ON_CurveOnSurface(uv,nullptr,s);root->SetUserString(L"Root",L"Native target profile");require(root->IsValid(),"Coherent no-approximation native surface curve");QJsonArray samples;
         for(int i=0;i<=16;++i){auto q=uv->PointAt(11+12*i/16.);auto expected=s->PointAt(q.x,q.y);auto actual=root->PointAt(11+12*i/16.);require(actual.IsValid()&&actual.DistanceTo(expected)<=1e-12,"Independent UV/surface physical composition");samples.append(QJsonArray{expected.x,expected.y,expected.z});}
         auto sourceFields=curveOnSurfaceNativeFields(*root);ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);auto attributes=new ON_3dmObjectAttributes;attributes->m_name=L"Native no-C3 profile";auto owned=model.AddManagedModelGeometryComponent(root,attributes);require(!owned.IsEmpty(),"Own root and heap attributes");auto name=QString("surface-%1-uv-%2.3dm").arg(sk).arg(ck);auto path=std::filesystem::path(out.filePath(name).toStdWString());require(model.Write(path.c_str(),5,nullptr),"V5 matrix source");auto inventory=inspectArchive(path);require(inventory.document["issues"].toArray().isEmpty()&&inventory.document["records"].toArray().size()==1,"Complete native matrix source inventory");auto record=inventory.document["records"].toArray()[0].toObject();require(record["curve_on_surface_native"].toObject()==sourceFields,"All decoded UV/surface fields exact after native V5 serialization");

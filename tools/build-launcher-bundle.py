@@ -1,4 +1,4 @@
-"""Package the Windows bootstrap around the already verified stock OM9 module."""
+"""Package the Windows bootstrap around the already verified stock Lamynus module."""
 import argparse,hashlib,json,re,shutil,zipfile
 from pathlib import Path
 from release_version import parse_version
@@ -16,21 +16,21 @@ def main():
     if out.exists():raise RuntimeError('Choose a new output folder; existing files are preserved')
     validation=json.loads((plugin/'release-validation.json').read_text(encoding='utf-8-sig'))
     assert validation['ok'] and validation['host']=='Official FreeCAD 1.1.4 Windows x64'
-    assert sha(plugin/'bin/OpenMatrix9Gui.pyd')==validation['plugin_sha256']
-    assert sha(plugin/'bin/OM9ThreeDmImportWorker.exe')==validation['worker_sha256']
-    out.mkdir(parents=True);dest=out/'OpenMatrix9';dest.mkdir()
+    assert sha(plugin/'bin/LamynusGui.pyd')==validation['plugin_sha256']
+    assert sha(plugin/'bin/LamynusThreeDmImportWorker.exe')==validation['worker_sha256']
+    out.mkdir(parents=True);dest=out/'Lamynus';dest.mkdir()
     for f in sorted(plugin.rglob('*')):
         if '__pycache__' in f.parts:continue
         if f.is_symlink():raise RuntimeError('Plugin payload contains a link')
         if f.is_file():
             target=dest/f.relative_to(plugin);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,target)
-    for name in ['Start-OM9.ps1','Start-OM9.cmd','Start-OM9.FCMacro','OpenMatrix9.ico','README.md']:
+    for name in ['Start-Lamynus.ps1','Start-Lamynus.cmd','Start-Lamynus.FCMacro','Lamynus.ico','README.md']:
         shutil.copy2(source/'launcher'/name,out/name)
     rows=[dict(path=f.relative_to(dest).as_posix(),sha256=sha(f)) for f in sorted(dest.rglob('*')) if f.is_file()]
-    bootstrap=[dict(path=name,sha256=sha(out/name)) for name in ['Start-OM9.ps1','Start-OM9.cmd','Start-OM9.FCMacro','OpenMatrix9.ico','README.md']]
+    bootstrap=[dict(path=name,sha256=sha(out/name)) for name in ['Start-Lamynus.ps1','Start-Lamynus.cmd','Start-Lamynus.FCMacro','Lamynus.ico','README.md']]
     (out/'launcher-manifest.json').write_text(json.dumps(dict(version=version,freecad=release['freecad'],launcher_revision=revision,files=rows,launcher_files=bootstrap),indent=2)+'\n')
     suffix=f'-r{revision}' if revision>1 else ''
-    archive=out.parent/f'OpenMatrix9-{version}-SetupLauncher{suffix}-Windows-x64.zip'
+    archive=out.parent/f'Lamynus-{version}-SetupLauncher{suffix}-Windows-x64.zip'
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for f in sorted(out.rglob('*')):
             if f.is_file():z.write(f,f.relative_to(out).as_posix())

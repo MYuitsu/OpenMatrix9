@@ -13,7 +13,7 @@
 use crate::exact::H;
 use crate::nurbs::Srf;
 use crate::sweep::{Swept, fit_stations};
-use om9_addon_abi::session::{Geo, Vec3, add, dist, scale, sub};
+use lamynus_addon_abi::session::{Geo, Vec3, add, dist, scale, sub};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Continuity {
@@ -76,7 +76,7 @@ fn crossing(s: &Srf, e: Edge, t: f64) -> (Vec3, Vec3, Vec3) {
 
 /// Position, unit outward derivative, unit edge tangent.
 pub fn grip_frame(s: &Srf, e: Edge, t: f64) -> (Vec3, Vec3, Vec3) {
-    use om9_addon_abi::session::unit;
+    use lamynus_addon_abi::session::unit;
     let (p, d, _) = crossing(s,e,t);
     let before = crossing(s,e,(t-1e-5).max(0.)).0;
     let after = crossing(s,e,(t+1e-5).min(1.)).0;
@@ -175,7 +175,7 @@ pub fn blend_angles(
         for (s, edge, t, d, k) in [(&s1,e1,t1,&mut dp,skew[0]), (&s2,e2,t2,&mut dq,skew[1])] {
             if k != 0. {
                 let (_, _, tangent) = grip_frame(s, edge, t);
-                d[0] = add(d[0], scale(tangent, k * om9_addon_abi::session::norm(d[0])));
+                d[0] = add(d[0], scale(tangent, k * lamynus_addon_abi::session::norm(d[0])));
             }
         }
         let gap = dist(p, q).max(1e-9);
@@ -200,7 +200,7 @@ pub fn blend_angles(
 mod tests {
     use super::*;
     use crate::exact::Nc;
-    use om9_addon_abi::session::{cross, norm, unit};
+    use lamynus_addon_abi::session::{cross, norm, unit};
 
     fn plane(o: Vec3, u: Vec3, v: Vec3) -> Geo {
         Geo::Surface {

@@ -1,4 +1,4 @@
-use openmatrix9_rust::topology_snapshot::*;
+use lamynus_rust::topology_snapshot::*;
 
 fn edge(id:u64, a:u64, b:u64)->Use {
     Use {edge_id:id,pcurve_id:id,start_vertex:a,end_vertex:b,orientation:1,seam:0,degenerate:0,reserved:0,
@@ -93,7 +93,7 @@ fn opposite_use_orientation_requires_opposite_directed_endpoints() {
 
 #[test]
 fn common_descriptor_retains_occurrences_without_certifying_solid_or_manifold() {
-    use openmatrix9_rust::geometry_contract::{Fact,LoopRole};
+    use lamynus_rust::geometry_contract::{Fact,LoopRole};
     let (f,l,u)=fixture();let d=Snapshot::capture(&f,&l,&u).unwrap().descriptor();
     assert_eq!(d.edge_use_count(),Fact::Known(4));
     assert_eq!(d.edge_identity_count(),Fact::Known(3));

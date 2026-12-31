@@ -1,8 +1,8 @@
 # OM9-L3-04-01-025 API
 
-- `om9_app::session::transform::ROW_026` — the row constant
-- `om9_app::session::transform::fields("OM9-TRANSFORM-026") -> &'static [Field]`
-- `om9_app::session::transform::handled_rows() -> Vec<&'static str>`
+- `lamynus_app::session::transform::ROW_026` — the row constant
+- `lamynus_app::session::transform::fields("OM9-TRANSFORM-026") -> &'static [Field]`
+- `lamynus_app::session::transform::handled_rows() -> Vec<&'static str>`
 - `Controller::begin_transform(feature: &str) -> Result<()>`
 - `Controller::submit_transform_text(text: &str) -> Option<Result<()>>`
 - `Controller::commit_transform_mutations(name, targets, steps, copies) -> Result<()>`

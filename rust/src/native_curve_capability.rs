@@ -25,7 +25,7 @@ pub struct Request{
 }
 /// Scalar synchronous query of the existing locked Rust session; no host pointer.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_curve_capability(representation:u32,stage:u32)->u32{
+pub extern "C" fn lamynus_native_curve_capability(representation:u32,stage:u32)->u32{
     std::panic::catch_unwind(||{
         let stage=match stage{1=>Stage::Declare,2=>Stage::Capture,3=>Stage::Construct,4=>Stage::Preview,_=>return 102};
         use RepresentationKind::*;

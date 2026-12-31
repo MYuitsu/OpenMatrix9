@@ -9,7 +9,7 @@
 
 ## What the audit found
 
-The arithmetic existed in `om9-core` (`measure::distance_mm`, `measure::angle_degrees`,
+The arithmetic existed in `lamynus-core` (`measure::distance_mm`, `measure::angle_degrees`,
 `curve_ops::arc_length`, `utilities::bounds`) and the plugin SDK already exported point/curve read-outs
 (`Host::measure_distance|measure_angle|measure_curve_length|measure_curve_radius|object_bounds|
 object_summary|report_measurement`), recorded in `sdk_implementation_progress`. The **application** had
@@ -52,7 +52,7 @@ the same feature id, so both doors run one implementation.
 - **Bounding box.** The eight local bounds corners pass through the entity placement, so a moved object
   reports its moved box; `Output=None` means no geometry is created.
 - **Object summary.** Counts come from `GeometryKind::tag()` plus the typed jewellery slots
-  (`om9.gem`, `om9.head`, `om9.rail`, `om9.cutter`). An unknown slot increments `unknown_slots` and is
+  (`lamynus.gem`, `lamynus.head`, `lamynus.rail`, `lamynus.cutter`). An unknown slot increments `unknown_slots` and is
   never guessed as a gem. Block definition members are not objects: `definitions` is reported separately
   and never added to `total`.
 
@@ -71,17 +71,17 @@ the same feature id, so both doors run one implementation.
 - `implementation/evidence/M03/OM9-L3-03-20-00X/OM9-L4-03-20-00X-0N.json` — one receipt per planned
   L4 role (Source Map, Contract Fixture, Implement, Regression, Acceptance), 25 files.
 - `implementation/evidence/M03/2026-10-26-l2-03-20-measure.json` — the batch receipt.
-- Code: `crates/om9-app/src/session/measure.rs`, the `session.rs` wiring, the `ui.rs` feedback branch.
-- Tests: `crates/om9-app/tests/measure.rs` (`m03_03_20_001`…`005`) and `crates/om9-app/tests/measure_ui.rs`.
+- Code: `crates/lamynus-app/src/session/measure.rs`, the `session.rs` wiring, the `ui.rs` feedback branch.
+- Tests: `crates/lamynus-app/tests/measure.rs` (`m03_03_20_001`…`005`) and `crates/lamynus-app/tests/measure_ui.rs`.
 
 ## Verification
 
 ```
-cargo test -p om9-app --test measure
-cargo test -p om9-app --test measure_ui
-cargo test -p om9-app -j 2
-cargo clippy -p om9-app --all-targets -j 2 -- -D warnings
-rustfmt --edition 2024 --check crates/om9-app/src/session/measure.rs crates/om9-app/src/session.rs crates/om9-app/src/ui.rs crates/om9-app/tests/measure.rs crates/om9-app/tests/measure_ui.rs
+cargo test -p lamynus-app --test measure
+cargo test -p lamynus-app --test measure_ui
+cargo test -p lamynus-app -j 2
+cargo clippy -p lamynus-app --all-targets -j 2 -- -D warnings
+rustfmt --edition 2024 --check crates/lamynus-app/src/session/measure.rs crates/lamynus-app/src/session.rs crates/lamynus-app/src/ui.rs crates/lamynus-app/tests/measure.rs crates/lamynus-app/tests/measure_ui.rs
 python tools/public_source_audit.py
 ```
 

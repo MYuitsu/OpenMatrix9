@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-archive/src/snapshot.rs, crates/om9-app/src/session/contract.rs`. Reuse decision: **ADD a snapshot envelope over the existing container codec; no second codec**.
+Implementation owner: `crates/lamynus-archive/src/snapshot.rs, crates/lamynus-app/src/session/contract.rs`. Reuse decision: **ADD a snapshot envelope over the existing container codec; no second codec**.
 
 Oracle — positive: *Restore tái tạo đúng ID và bit hình học; Undo reset về mốc snapshot; scene dựng lại.*
 Negative: *Snapshot tài liệu khác/bị sửa/version lạ bị từ chối; restore khi đang chạy lệnh là Busy.*
@@ -23,13 +23,13 @@ impl Controller { pub fn capture_snapshot(&self) -> Result<DocumentSnapshot>;
 
 - `Invalid("snapshot document")  — snapshot của tài liệu khác`
 - `Invalid("snapshot checksum")  — payload bị sửa/rút ngắn`
-- `Unsupported("OM9 schema version; no implicit migration") — version lạ`
+- `Unsupported("Lamynus schema version; no implicit migration") — version lạ`
 - `Busy                          — đang có lệnh chạy hoặc file operation`
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-archive --test document_snapshot -> 4 passed`
-- `cargo test -p om9-app --test document_contract l3_012 -> 3 passed`
+- `cargo test -p lamynus-archive --test document_snapshot -> 4 passed`
+- `cargo test -p lamynus-app --test document_contract l3_012 -> 3 passed`
 
 ## 4. Evidence
 

@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{CStr,c_char};
 pub const ICONS:[&str;5]=["RhinoHistoryON","InfoSettingsGVClearHistory","GVHistoryRecordON","GVHistoryUpdateON","gvJoinHistory"];
-pub fn command(icon:&str)->Option<&'static str>{match icon{"RhinoHistoryON"=>Some("History"),"InfoSettingsGVClearHistory"=>Some("MatrixClearObjectHistory"),"GVHistoryRecordON"=>Some("MatrixHistoryRecord"),"GVHistoryUpdateON"=>Some("MatrixHistoryUpdate"),"gvJoinHistory"=>Some("OM9_gvJoinHistory"),_=>None}}
+pub fn command(icon:&str)->Option<&'static str>{match icon{"RhinoHistoryON"=>Some("History"),"InfoSettingsGVClearHistory"=>Some("MatrixClearObjectHistory"),"GVHistoryRecordON"=>Some("MatrixHistoryRecord"),"GVHistoryUpdateON"=>Some("MatrixHistoryUpdate"),"gvJoinHistory"=>Some("LAMYNUS_gvJoinHistory"),_=>None}}
 pub fn caption(icon:&str)->Option<&'static str>{match icon{"RhinoHistoryON"=>Some("History"),"InfoSettingsGVClearHistory"=>Some("Clear Object History"),"GVHistoryRecordON"=>Some("History Record"),"GVHistoryUpdateON"=>Some("History Update"),"gvJoinHistory"=>Some("Join History"),_=>None}}
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -51,9 +51,9 @@ impl HistoryGraph {
 }
 unsafe fn input<'a>(p:*const c_char)->Option<&'a str>{if p.is_null(){None}else{unsafe{CStr::from_ptr(p)}.to_str().ok()}}
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_history_command_kind(p:*const c_char)->u32{
+pub unsafe extern "C" fn lamynus_history_command_kind(p:*const c_char)->u32{
     let name=unsafe{input(p)}.unwrap_or("").to_ascii_lowercase();
-    match name.strip_prefix("om9_").unwrap_or(&name){
+    match name.strip_prefix("lamynus_").unwrap_or(&name){
         "om9-info-015"|"history"|"rhinohistoryon"=>1,
         "om9-info-016"|"matrixclearobjecthistory"|"infosettingsgvclearhistory"=>2,
         "om9-info-017"|"matrixhistoryrecord"|"gvhistoryrecordon"=>3,
@@ -62,19 +62,19 @@ pub unsafe extern "C" fn om9_history_command_kind(p:*const c_char)->u32{
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_history_option(p:*const c_char)->u32{
+pub unsafe extern "C" fn lamynus_history_option(p:*const c_char)->u32{
     match unsafe{input(p)}.unwrap_or("").to_ascii_lowercase().as_str(){"record"=>1,"update"=>2,"lock"=>3,"brokenhistorywarning"=>4,_=>0}
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_history_parse_boolean(p:*const c_char)->i32{
+pub unsafe extern "C" fn lamynus_history_parse_boolean(p:*const c_char)->i32{
     match unsafe{input(p)}.unwrap_or("").to_ascii_lowercase().as_str(){"yes"|"on"|"1"|"true"=>1,"no"|"off"|"0"|"false"=>0,_=>-1}
 }
-#[unsafe(no_mangle)] pub extern "C" fn om9_history_can_update(record:bool,update:bool)->bool{Policy {record,update,..Policy::default()}.can_update()}
-#[unsafe(no_mangle)] pub extern "C" fn om9_history_can_edit(lock:bool,recorded_child:bool)->bool{Policy {lock,..Policy::default()}.can_edit(recorded_child)}
+#[unsafe(no_mangle)] pub extern "C" fn lamynus_history_can_update(record:bool,update:bool)->bool{Policy {record,update,..Policy::default()}.can_update()}
+#[unsafe(no_mangle)] pub extern "C" fn lamynus_history_can_edit(lock:bool,recorded_child:bool)->bool{Policy {lock,..Policy::default()}.can_edit(recorded_child)}
 /// Stateless document scheduler: native persistent links are supplied for each call.
 /// Returns required output length, or usize::MAX for invalid buffers/graphs.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_history_schedule(parents:*const u64,children:*const u64,edge_count:usize,changed:*const u64,changed_count:usize,record:bool,update:bool,out:*mut u64,capacity:usize)->usize{
+pub unsafe extern "C" fn lamynus_history_schedule(parents:*const u64,children:*const u64,edge_count:usize,changed:*const u64,changed_count:usize,record:bool,update:bool,out:*mut u64,capacity:usize)->usize{
     // Reject hostile lengths before creating borrowed native slices. IDs are local
     // document IDs supplied for this call; Rust retains no pointers or identities.
     const MAX_ITEMS:usize=1_000_000;

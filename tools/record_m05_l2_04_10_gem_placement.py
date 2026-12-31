@@ -45,37 +45,37 @@ MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-10"
 L3_ROOT = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M05 - Gems and Layout"
     / "L2-04-10 - 02-febe-gem-on-curves-and-surfaces"
 )
 TARGET = (
-    f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
+    f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
     "app tests need the OCCT bin and VC runtime on PATH"
 )
 
 # The app tests link OCCT, so the runtime DLL directories are prepended for the child runs.
 RUNTIME_PATH = [
     ROOT / "build" / "standalone-deps" / "occt-8.0.1-sdk" / "bin",
-    ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "clean-path-smoke" / "OpenMatrix9",
+    ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "clean-path-smoke" / "Lamynus",
 ]
 
 CHECKS = [
     (
         "core-gem-placement.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "gem_placement", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "gem_placement", "-j", "2"],
     ),
     (
         "app-gem-placement.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "gem_placement", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "gem_placement", "-j", "2"],
     ),
     (
         "core-gem-assets-regression.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "gem_assets", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "gem_assets", "-j", "2"],
     ),
     (
         "app-gem-panel-regression.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "gem_panel", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "gem_panel", "-j", "2"],
     ),
     (
         "core-transaction-regression.log",
@@ -83,7 +83,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--test",
             "atomic_transactions",
             "--test",
@@ -102,9 +102,9 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "-p",
-            "om9-app",
+            "lamynus-app",
             "--all-targets",
             "-j",
             "2",
@@ -115,15 +115,15 @@ CHECKS = [
 # Clippy is scoped to the files this task owns: the workspace is shared with other work in
 # flight, so a foreign warning is recorded (never hidden) instead of failing this batch.
 CLIPPY_SCOPE = {
-    "crates/om9-core/src/gem_placement.rs",
-    "crates/om9-core/src/gem.rs",
-    "crates/om9-core/src/model.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/tests/gem_placement.rs",
-    "crates/om9-app/src/session/gem_placement.rs",
-    "crates/om9-app/src/session/gem.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/tests/gem_placement.rs",
+    "crates/lamynus-core/src/gem_placement.rs",
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-core/src/model.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/tests/gem_placement.rs",
+    "crates/lamynus-app/src/session/gem_placement.rs",
+    "crates/lamynus-app/src/session/gem.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/tests/gem_placement.rs",
 }
 
 
@@ -149,15 +149,15 @@ def assess_clippy(captured: str) -> tuple[list[str], list[str], bool]:
     return sorted(set(scoped)), sorted(set(foreign)), hard
 
 CHANGED = [
-    "crates/om9-core/src/gem_placement.rs",
-    "crates/om9-core/src/gem.rs",
-    "crates/om9-core/src/model.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/tests/gem_placement.rs",
-    "crates/om9-app/src/session/gem_placement.rs",
-    "crates/om9-app/src/session/gem.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/tests/gem_placement.rs",
+    "crates/lamynus-core/src/gem_placement.rs",
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-core/src/model.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/tests/gem_placement.rs",
+    "crates/lamynus-app/src/session/gem_placement.rs",
+    "crates/lamynus-app/src/session/gem.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/tests/gem_placement.rs",
     "tools/record_m05_l2_04_10_gem_placement.py",
 ]
 
@@ -171,7 +171,7 @@ L3_PACKAGES = {
         "test": "the_row_previews_without_an_object_and_applies_in_one_transaction",
         "api": [
             (
-                "`om9_core::gem_placement::place_on_curve`",
+                "`lamynus_core::gem_placement::place_on_curve`",
                 "arc-length stations between `start_mm` and `end_mm`, `spacing_mm`, closed-seam "
                 "dedupe, overlap refusal unless requested",
             ),
@@ -198,7 +198,7 @@ L3_PACKAGES = {
                 "`Count=5` on the same line yields exactly 5 stations at 0/25/50/75/100 mm",
                 "every station frame is right-handed and the table axis is world +Z upright",
                 "Apply inserts one gem per station in ONE transaction; a single Undo removes the row",
-                "each gem keeps its spec in `om9.gem` and its `om9.gem.placement` curve link",
+                "each gem keeps its spec in `lamynus.gem` and its `lamynus.gem.placement` curve link",
             ]
         },
         "negative": {
@@ -553,12 +553,12 @@ L3_PACKAGES = {
         "api": [
             (
                 "`gem_placement::PlacementLink`",
-                "`schema` (`om9.gem_placement.v1`), `version`, gem id, source, arc, station, uv, "
+                "`schema` (`lamynus.gem_placement.v1`), `version`, gem id, source, arc, station, uv, "
                 "source revision, state and spacing",
             ),
             (
                 "`PlacementLink::{to_extension,from_extension,to_json,from_json}`",
-                "the `om9.gem.placement` entity extension, version 1, survives document save/reopen",
+                "the `lamynus.gem.placement` entity extension, version 1, survives document save/reopen",
             ),
             (
                 "`PlacementLink::{refresh,mark_broken,mark_conflict}`",
@@ -582,7 +582,7 @@ L3_PACKAGES = {
                 "a stale revision cannot refresh the link, and a broken record is refused",
             ]
         },
-        "positive_note": "persisted `om9.gem.placement` link with a lifecycle and a report",
+        "positive_note": "persisted `lamynus.gem.placement` link with a lifecycle and a report",
         "negative_note": "unreadable links are reported and stale writes/records are refused",
     },
 }
@@ -682,23 +682,23 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
         gate = MANUAL
         crosswalk = {
-            "schema": "om9.m05.source_crosswalk.v1",
+            "schema": "lamynus.m05.source_crosswalk.v1",
             "l3_id": l3_id,
             "title": package["title"],
-            "owner": "om9-core gem_placement owner + om9-app placement session",
+            "owner": "lamynus-core gem_placement owner + lamynus-app placement session",
             "source_revision": head,
             "checkout_dirty": dirty,
             "sources": [
-                {"path": "crates/om9-core/src/gem_placement.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
-                {"path": "crates/om9-core/src/model.rs", "state": "EXTENSION_SLOT_REGISTERED"},
-                {"path": "crates/om9-core/tests/gem_placement.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-core/src/gem_placement.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
+                {"path": "crates/lamynus-core/src/model.rs", "state": "EXTENSION_SLOT_REGISTERED"},
+                {"path": "crates/lamynus-core/tests/gem_placement.rs", "state": "REGISTERED_TESTS"},
                 {
-                    "path": "crates/om9-app/src/session/gem_placement.rs",
+                    "path": "crates/lamynus-app/src/session/gem_placement.rs",
                     "state": "IMPLEMENTED_AND_TESTED",
                 },
-                {"path": "crates/om9-app/src/session.rs", "state": "COMMAND_WIRING"},
-                {"path": "crates/om9-app/tests/gem_placement.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-app/src/session.rs", "state": "COMMAND_WIRING"},
+                {"path": "crates/lamynus-app/tests/gem_placement.rs", "state": "REGISTERED_TESTS"},
             ],
             "source_audit": {
                 "matrix_assets": "NOT_COPIED",
@@ -706,12 +706,12 @@ def main() -> int:
                 "detail": (
                     "No Matrix asset, catalogue bitmap or decompiled resource is read or shipped. "
                     "Stations are computed from the shared curve/surface evaluators and every gem "
-                    "mesh comes from the typed spec in crates/om9-core/src/gem.rs."
+                    "mesh comes from the typed spec in crates/lamynus-core/src/gem.rs."
                 ),
             },
             "planning_inputs": [
-                f"OM9_Milestones/M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/{package['folder']}/l3.json",
-                "OM9_Milestones/M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L2.json",
+                f"Lamynus_Milestones/M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/{package['folder']}/l3.json",
+                "Lamynus_Milestones/M05 - Gems and Layout/L2-04-10 - 02-febe-gem-on-curves-and-surfaces/L2.json",
             ],
             "planning_tree_touched": False,
             "notes": [
@@ -744,10 +744,10 @@ def main() -> int:
   object and never mutates the source curve/surface.
 - Apply is exactly one document transaction; Undo restores the previous state and Redo keeps the
   gem object identity and its `GemId`.
-- Refusals are typed `om9_core::Error` values (`Invalid`, `Missing`, `Stale`, `Busy`,
+- Refusals are typed `lamynus_core::Error` values (`Invalid`, `Missing`, `Stale`, `Busy`,
   `Budget`); a station is never silently dropped or moved to a guessed place.
-- Each placed gem carries `om9.gem` (`GemRecord`) and `om9.gem.placement` (`PlacementLink`,
-  schema `om9.gem_placement.v1`, version 1).
+- Each placed gem carries `lamynus.gem` (`GemRecord`) and `lamynus.gem.placement` (`PlacementLink`,
+  schema `lamynus.gem_placement.v1`, version 1).
 
 ## Verification
 
@@ -765,7 +765,7 @@ def main() -> int:
         write_json(
             directory / "positive.json",
             {
-                "schema": "om9.m05.l3_positive.v1",
+                "schema": "lamynus.m05.l3_positive.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["positive"]["cases"],
@@ -775,7 +775,7 @@ def main() -> int:
         write_json(
             directory / "negative.json",
             {
-                "schema": "om9.m05.l3_negative.v1",
+                "schema": "lamynus.m05.l3_negative.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["negative"]["cases"],
@@ -792,7 +792,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-app",
+                "lamynus-app",
                 "--test",
                 "gem_placement",
                 "-j",
@@ -811,7 +811,7 @@ def main() -> int:
                         if line.startswith(("test result:", "error", "FAILED"))
                     ][-3:],
                     "test": package["test"],
-                    "package": "om9-app",
+                    "package": "lamynus-app",
                     "binary": "gem_placement",
                 }
             ]
@@ -835,7 +835,7 @@ def main() -> int:
                             if line.startswith(("test result:", "error", "FAILED"))
                         ][-3:],
                         "test": extra,
-                        "package": "om9-app",
+                        "package": "lamynus-app",
                         "binary": "gem_placement",
                     }
                 )
@@ -845,7 +845,7 @@ def main() -> int:
             write_json(
                 directory / f"{l4_id}.json",
                 {
-                    "schema": "om9.m05.l4.receipt.v1",
+                    "schema": "lamynus.m05.l4.receipt.v1",
                     "l3_id": l3_id,
                     "l4_id": l4_id,
                     "title": package["title"],
@@ -885,7 +885,7 @@ def main() -> int:
         write_json(
             directory / "observed.json",
             {
-                "schema": "om9.m05.l3_gem_placement_evidence.v1",
+                "schema": "lamynus.m05.l3_gem_placement_evidence.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "command": package["command"],
@@ -904,8 +904,8 @@ def main() -> int:
                     "fixture_manifest_sha256": manifest,
                 },
                 "tests": [
-                    "crates/om9-core/tests/gem_placement.rs",
-                    "crates/om9-app/tests/gem_placement.rs",
+                    "crates/lamynus-core/tests/gem_placement.rs",
+                    "crates/lamynus-app/tests/gem_placement.rs",
                 ],
                 "test": package["test"],
             },
@@ -922,7 +922,7 @@ def main() -> int:
     write_json(
         BATCH / "observed.json",
         {
-            "schema": "om9.m05.l2_gem_placement_evidence.v1",
+            "schema": "lamynus.m05.l2_gem_placement_evidence.v1",
             "l2_id": "OM9-L2-04-10",
             "title": "Gems On Curves And Surfaces",
             "date": "2026-10-27",
@@ -938,7 +938,7 @@ def main() -> int:
                 "app_gem_placement": "16 passed (preview, apply, Undo/Redo, cancel, conflicts, "
                 "flow to curve/surface, splop, profile/guides, report, typed command, "
                 "exact Count=, refused unused options)",
-                "clippy": "cargo clippy -p om9-core -p om9-app --all-targets exit 0; diagnostics "
+                "clippy": "cargo clippy -p lamynus-core -p lamynus-app --all-targets exit 0; diagnostics "
                 "are scoped to this task's files and foreign warnings are listed below",
                 "clippy_foreign_warnings": foreign_warnings,
             },
@@ -953,7 +953,7 @@ def main() -> int:
                 "contains concurrent in-flight work (for example the settings module and the "
                 "head_commands tests), so its warnings are listed in clippy_foreign_warnings and "
                 "left to that owner instead of failing this batch.",
-                "The crate-wide `cargo test -p om9-app --lib` reports 188 passed and 4 "
+                "The crate-wide `cargo test -p lamynus-app --lib` reports 188 passed and 4 "
                 "`ui::layer_dialog_audit` failures in this non-interactive session: those tests "
                 "create fixtures under build/standalone-validation with a restricted token and "
                 "fail with `os error 5` before reaching any placement code. The failures are "
@@ -1002,7 +1002,7 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
         encoding="utf-8",
     )
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -1013,14 +1013,14 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
         "feature_ids": ["OM9-L2-04-10"],
         "scope": (
             "M05 OM9-L2-04-10 gems on curves and surfaces: typed placement owner in "
-            "om9-core::gem_placement (arc-length rows, taper, count, heterogeneous list, atomic "
+            "lamynus-core::gem_placement (arc-length rows, taper, count, heterogeneous list, atomic "
             "multi, profile/guides, surface frames, follow/flow/splop) plus the persisted "
-            "om9.gem.placement link; om9-app session wires the eleven Matrix commands and applies "
+            "lamynus.gem.placement link; lamynus-app session wires the eleven Matrix commands and applies "
             "each run as one transaction; 22 core + 13 app tests."
         ),
         "notes": (
             "ghi chú: (1) placement là dữ liệu thuần, không hàm nào sửa document — caller commit "
-            "một transaction; (2) link om9.gem.placement schema om9.gem_placement.v1 version 1 lưu "
+            "một transaction; (2) link lamynus.gem.placement schema lamynus.gem_placement.v1 version 1 lưu "
             "source/arc/station/uv/revision và có vòng đời ACTIVE/CONFLICT, refresh chặn revision "
             "cũ; (3) cả 11 L3 đều là lệnh có gate M05-UI nên dashboard chỉ 🟡, không có chữ ký "
             f"reviewer; (4) Cargo target {TARGET_DIR}; app test cần OCCT bin + VC runtime trên PATH."
@@ -1045,7 +1045,7 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             "app_gem_panel_regression": "regression suite passed",
             "core_transaction_regression": "atomic_transactions + transaction_scopes passed",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
-            "clippy": "cargo clippy -p om9-core -p om9-app --all-targets exit 0 (diagnostics "
+            "clippy": "cargo clippy -p lamynus-core -p lamynus-app --all-targets exit 0 (diagnostics "
             "scoped to this task's files; foreign warnings are listed in "
             "clippy_foreign_warnings)",
             "clippy_foreign_warnings": foreign_warnings,
@@ -1076,13 +1076,13 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
         "scope": (
             "Typed gem placement owner: arc-length rows with start/end/spacing, taper, count fit, "
             "heterogeneous lists, atomic multi-curve runs, profile/girdle/guides, surface UV "
-            "frames, follow/flow/splop and the persisted om9.gem.placement link"
+            "frames, follow/flow/splop and the persisted lamynus.gem.placement link"
         ),
         "owner": {
-            "crates": ["om9-core", "om9-app"],
+            "crates": ["lamynus-core", "lamynus-app"],
             "tests": [
-                "crates/om9-core/tests/gem_placement.rs",
-                "crates/om9-app/tests/gem_placement.rs",
+                "crates/lamynus-core/tests/gem_placement.rs",
+                "crates/lamynus-app/tests/gem_placement.rs",
             ],
         },
         "evidence": [
@@ -1093,7 +1093,7 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             "implementation/evidence/M05/OM9-L2-04-10/workspace-check.log",
         ],
         "notes": (
-            "Placement trả dữ liệu thuần; apply là một transaction. Link om9.gem.placement lưu "
+            "Placement trả dữ liệu thuần; apply là một transaction. Link lamynus.gem.placement lưu "
             "source/arc/station/uv/revision và có trạng thái ACTIVE/CONFLICT. Không copy asset "
             "Matrix. 11 L3 đều còn gate M05-UI."
         ),
@@ -1124,7 +1124,7 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             "date": "2026-10-27",
             "status": "AUTOMATED_VERIFIED_MANUAL_UI_PENDING",
             "target": TARGET,
-            "owner": {"crates": ["om9-core", "om9-app"]},
+            "owner": {"crates": ["lamynus-core", "lamynus-app"]},
             "command": package["command"],
             "evidence": [
                 f"implementation/evidence/M05/{l3_id}/observed.json",
@@ -1133,8 +1133,8 @@ All eleven L3 are commands with a human-facing M05-UI gate, so none is marked DO
             ],
             "manual_gate": "M05-UI",
             "tests": [
-                "crates/om9-core/tests/gem_placement.rs",
-                "crates/om9-app/tests/gem_placement.rs",
+                "crates/lamynus-core/tests/gem_placement.rs",
+                "crates/lamynus-app/tests/gem_placement.rs",
             ],
             "notes": package["positive_note"] + "; " + package["negative_note"],
         }

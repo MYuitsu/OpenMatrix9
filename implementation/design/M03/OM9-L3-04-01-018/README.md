@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-018`
 - Authored script: `! _Symmetry`
 - Menu: Transform ▸ Symmetry (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
 
 ## What the row does
 
@@ -37,6 +37,6 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_018_symmetry_mirrors_across_the_picked_plane`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_018_symmetry_mirrors_across_the_picked_plane`
 
 The golden case: box 0..2, plane through (0,0,0) with normal +X -> the box centre moves to (-1,1,1) with 0 (one object) and to (-1,1,1) plus (1,1,1) with 1 (two objects), one Undo entry.

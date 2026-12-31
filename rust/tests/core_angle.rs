@@ -1,16 +1,16 @@
-use openmatrix9_rust::core_angle::angle;
-use openmatrix9_rust::core_angle::om9_measure_angle;
+use lamynus_rust::core_angle::angle;
+use lamynus_rust::core_angle::lamynus_measure_angle;
 
 #[test]
-fn om9_measure_001_native_bridge_uses_four_xyz_points() {
+fn lamynus_measure_001_native_bridge_uses_four_xyz_points() {
     let values = [1., 2., 3., 4., 2., 3., 7., 8., 9., 7., 12., 9.];
-    assert!((unsafe { om9_measure_angle(values.as_ptr()) } - 90.).abs() < 1e-10);
-    assert!(unsafe { om9_measure_angle(std::ptr::null()) }.is_nan());
-    assert!(unsafe { om9_measure_angle([0.; 12].as_ptr()) }.is_nan());
+    assert!((unsafe { lamynus_measure_angle(values.as_ptr()) } - 90.).abs() < 1e-10);
+    assert!(unsafe { lamynus_measure_angle(std::ptr::null()) }.is_nan());
+    assert!(unsafe { lamynus_measure_angle([0.; 12].as_ptr()) }.is_nan());
 }
 
 #[test]
-fn om9_measure_001_four_points_allow_distinct_line_origins() {
+fn lamynus_measure_001_four_points_allow_distinct_line_origins() {
     let measured = angle([[1., 2., 3.], [4., 2., 3.], [7., 8., 9.], [7., 12., 9.]]).unwrap();
     assert!((measured - 90.).abs() < 1e-10);
     assert!(
@@ -18,7 +18,7 @@ fn om9_measure_001_four_points_allow_distinct_line_origins() {
     );
 }
 #[test]
-fn om9_measure_001_parallel_opposite_and_scale_invariance() {
+fn lamynus_measure_001_parallel_opposite_and_scale_invariance() {
     for (end, expected) in [
         ([100., 0., 0.], 0.),
         ([-100., 0., 0.], 180.),
@@ -30,7 +30,7 @@ fn om9_measure_001_parallel_opposite_and_scale_invariance() {
     assert!(small > 0. && small < 1e-7);
 }
 #[test]
-fn om9_measure_001_invalid_and_degenerate_lines_are_rejected() {
+fn lamynus_measure_001_invalid_and_degenerate_lines_are_rejected() {
     assert!(angle([[0.; 3], [0.; 3], [0.; 3], [1., 0., 0.]]).is_none());
     assert!(angle([[0.; 3], [1., 0., 0.], [2.; 3], [2.; 3]]).is_none());
     for bad in [f64::NAN, f64::INFINITY, -f64::INFINITY, 1e10] {

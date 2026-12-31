@@ -6,8 +6,8 @@
   "oracle": "World/CPlane/Object alignment chuyển đổi gizmo basis nhưng không sửa BRep",
   "expected": "The documented selection/gumball result with a stable object identity.",
   "evidence": [
-    "om9-app gumball_placement: 4 passed",
-    "om9-app gumball_interaction: 6 passed"
+    "lamynus-app gumball_placement: 4 passed",
+    "lamynus-app gumball_interaction: 6 passed"
   ],
   "status": "PASS"
 }

@@ -1,12 +1,12 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-HISTORY-001](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-history-001-history-workflow.md) · [OM9-INFO-015](../../OpenMatrix9_Codex_Spec_v2/specs/01-core/om9-info-015-rhino-history.md) · [OM9-TOOLS-017](../../OpenMatrix9_Codex_Spec_v2/specs/09-tools/om9-tools-017-join-history.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-HISTORY-001](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-history-001-history-workflow.md) · [OM9-INFO-015](../../Lamynus_Codex_Spec_v2/specs/01-core/lamynus-info-015-rhino-history.md) · [OM9-TOOLS-017](../../Lamynus_Codex_Spec_v2/specs/09-tools/lamynus-tools-017-join-history.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # Native History contract — 2026-10-09
 
 Applies to OM9-HISTORY-001, OM9-TOOLS-017 and OM9-INFO-015..018.
 This contract describes the new Join/Surface global-policy slice; its supported slice is validated in the SDK and cold restore.
 Spec v1 engineering contracts define requirements. Defaults, supported geometry
-and transaction boundaries below describe current OM9 decisions.
+and transaction boundaries below describe current Lamynus decisions.
 
 ## Commands and policy
 
@@ -16,14 +16,14 @@ JoinHistory (alias gvJoinHistory). Rust owns command identity, policy, graph
 validation and descendant scheduling. C++ hosts document links, Qt controls,
 native geometry recompute and transactions.
 
-One native OpenMatrix9Gui::HistorySettings object stores per-document policy.
+One native LamynusGui::HistorySettings object stores per-document policy.
 Record and Update initially Yes; Lock initially No; BrokenHistoryWarning
 initially Yes. The History panel exposes all four. Each policy change commits
 its own Undo transaction immediately. Closing the panel, Esc or Cancel closes
 the session; it does not revert already applied policy changes.
 
 The RCORE-09 policy revision (2026-10-09) separates Record and Update, superseding
-the earlier OM9 baseline that suspended updates when either flag was off.
+the earlier Lamynus baseline that suspended updates when either flag was off.
 Original source descriptions and historical validation counts describe their
 recorded baseline; they do not establish evidence for this newer policy.
 Update=No suspends existing
@@ -40,9 +40,9 @@ Join History accepts at least two distinct whole Edge/Wire objects in the active
 document that form one connected curve. Surface, Mesh, mixed and disconnected
 inputs reject. Native curve Join supplies endpoint midpoint behavior and its
 explicit tolerance checks. The panel displays Tolerance in mm, initially 1e-7.
-Parents are retained. The result is a native OpenMatrix9Gui::HistoryJoin Part
+Parents are retained. The result is a native LamynusGui::HistoryJoin Part
 feature at document root with world-space geometry, Parents links, Tolerance,
-Recorded, HistoryDirty and OM9FeatureId metadata. HistoryDirty persists suspended
+Recorded, HistoryDirty and LamynusFeatureId metadata. HistoryDirty persists suspended
 or failed output state rather than presenting its retained geometry as current.
 Hidden PlacementSources tracks native
 ancestor frames; group changes refresh links and touch the child.
@@ -103,4 +103,4 @@ Latest cold restore: build/history_smoke-1/2e27955c3b79451a8ee7c47bcb1a8bff/resu
 —4/4. Status: validated_supported_slice; broad features remain
 partially_implemented. See the
 [validation record](../validation/2026-10-09-edit-history-special-types.md)
-and [live ledger](../openmatrix9-progress.json).
+and [live ledger](../lamynus-progress.json).

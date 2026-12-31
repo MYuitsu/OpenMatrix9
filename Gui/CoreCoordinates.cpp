@@ -36,12 +36,12 @@ static_assert(sizeof(CoordinateValue)==40);
 constexpr std::size_t maxReportBytes=1024*1024;
 }
 extern "C" {
-std::size_t om9_coordinate_resolve(const CoordinateRequest*,CoordinateValue*,std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
-std::size_t om9_coordinate_report(const CoordinateRequest*,std::size_t,std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
-bool om9_coordinate_verify_context(const CoordinateRequest*,std::uint64_t,const std::uint8_t*,std::size_t,const std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
+std::size_t lamynus_coordinate_resolve(const CoordinateRequest*,CoordinateValue*,std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
+std::size_t lamynus_coordinate_report(const CoordinateRequest*,std::size_t,std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
+bool lamynus_coordinate_verify_context(const CoordinateRequest*,std::uint64_t,const std::uint8_t*,std::size_t,const std::uint8_t*,std::size_t,std::uint8_t*,std::size_t);
 }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 void guiThread() {
     if(!qApp||QThread::currentThread()!=qApp->thread())
@@ -78,10 +78,10 @@ CoordinateRequest inputRequest(const CoordinateInput& input) {
 CoordinateInput resolved(CoordinateInput input) {
     const auto request=inputRequest(input);
     std::array<std::uint8_t,512> error{};CoordinateValue result{};
-    const auto count=om9_coordinate_resolve(&request,nullptr,nullptr,0,error.data(),error.size());
+    const auto count=lamynus_coordinate_resolve(&request,nullptr,nullptr,0,error.data(),error.size());
     if(!count||count>maxReportBytes)failure(error);
     std::vector<std::uint8_t> buffer(count);
-    if(om9_coordinate_resolve(&request,&result,buffer.data(),buffer.size(),error.data(),error.size())!=count)
+    if(lamynus_coordinate_resolve(&request,&result,buffer.data(),buffer.size(),error.data(),error.size())!=count)
         failure(error);
     input.kind=static_cast<CoordinateValueKind>(result.kind);
     input.point=Base::Vector3d(result.point[0],result.point[1],result.point[2]);
@@ -107,7 +107,7 @@ void verifyCoordinateContext(const App::Document& doc,const CoordinateContext& c
     const std::string uid=doc.Uid.getValueStr();
     const auto units=unitContextSnapshot(doc);
     const auto request=contextRequest(context);std::array<std::uint8_t,512> error{};
-    if(!om9_coordinate_verify_context(&request,owner,bytes(uid),uid.size(),bytes(units),units.size(),error.data(),error.size()))
+    if(!lamynus_coordinate_verify_context(&request,owner,bytes(uid),uid.size(),bytes(units),units.size(),error.data(),error.size()))
         failure(error);
 }
 CoordinateInput parseCoordinateInput(const CoordinateContext& context,const QString& text,
@@ -129,10 +129,10 @@ std::string coordinateInputReport(const std::vector<CoordinateInput>& inputs) {
     std::vector<CoordinateRequest> requests;requests.reserve(inputs.size());
     for(const auto& input:inputs)requests.push_back(inputRequest(input));
     std::array<std::uint8_t,512> error{};
-    const auto count=om9_coordinate_report(requests.data(),requests.size(),nullptr,0,error.data(),error.size());
+    const auto count=lamynus_coordinate_report(requests.data(),requests.size(),nullptr,0,error.data(),error.size());
     if(!count||count>maxReportBytes)failure(error);
     std::vector<std::uint8_t> buffer(count);
-    if(om9_coordinate_report(requests.data(),requests.size(),buffer.data(),buffer.size(),error.data(),error.size())!=count)
+    if(lamynus_coordinate_report(requests.data(),requests.size(),buffer.data(),buffer.size(),error.data(),error.size())!=count)
         failure(error);
     return std::string(reinterpret_cast<const char*>(buffer.data()),count-1);
 }
@@ -142,11 +142,11 @@ void persistCoordinateProvenance(App::DocumentObject& object,const std::vector<C
     if(!doc||!doc->hasPendingTransaction())throw std::runtime_error("Coordinate provenance requires the caller's document transaction");
     for(const auto& input:inputs)verifyCoordinateContext(*doc,input.context);
     const auto report=coordinateInputReport(inputs); // Validate before property mutation.
-    auto* existing=object.getPropertyByName("OM9CoordinateReport");
+    auto* existing=object.getPropertyByName("LamynusCoordinateReport");
     auto* property=dynamic_cast<App::PropertyString*>(existing);
-    if(existing&&!property)throw std::runtime_error("OM9CoordinateReport has an incompatible property type");
+    if(existing&&!property)throw std::runtime_error("LamynusCoordinateReport has an incompatible property type");
     if(!property)property=dynamic_cast<App::PropertyString*>(object.addDynamicProperty(
-        "App::PropertyString","OM9CoordinateReport","OpenMatrix9",
+        "App::PropertyString","LamynusCoordinateReport","Lamynus",
         "Accepted coordinate inputs and command-start frame/unit provenance",App::Prop_ReadOnly));
     if(!property)throw std::runtime_error("Cannot store coordinate provenance");
     property->setValue(report);

@@ -6,7 +6,7 @@ use crate::core_objects::Stamp;
 use crate::geometry_contract::*;
 use crate::modeling_exchange::GeometryKind;
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_geometry_contract_schema() -> u32 {
+pub extern "C" fn lamynus_geometry_contract_schema() -> u32 {
     SCHEMA_VERSION
 }
 #[repr(C)]
@@ -16,7 +16,7 @@ pub struct CompanionLimits {
     pub max_knots: usize,
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_geometry_companion_limits() -> CompanionLimits {
+pub extern "C" fn lamynus_geometry_companion_limits() -> CompanionLimits {
     CompanionLimits {
         max_poles: 8192,
         max_knots: 16384,
@@ -25,14 +25,14 @@ pub extern "C" fn om9_geometry_companion_limits() -> CompanionLimits {
 /// Count-only companion budget, before native value extraction or JSON arrays.
 /// 0 allows extraction, 1 leaves basis explicitly uninspected, 2 malformed counts.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_geometry_companion_counts(
+pub extern "C" fn lamynus_geometry_companion_counts(
     u: usize,
     v: usize,
     uk: usize,
     vk: usize,
     surface: u32,
 ) -> u32 {
-    let limits = om9_geometry_companion_limits();
+    let limits = lamynus_geometry_companion_limits();
     let (poles, knots) = match surface {
         0 if u >= 2 && v == 0 && uk >= 2 && vk == 0 => (u, [uk, 0]),
         1 if u >= 2 && v >= 2 && uk >= 2 && vk >= 2 => {
@@ -47,7 +47,7 @@ pub extern "C" fn om9_geometry_companion_counts(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_geometry_operation(
+pub extern "C" fn lamynus_geometry_operation(
     operation: u32,
     legacy_kind: u32,
     archive_version: u32,
@@ -118,7 +118,7 @@ pub struct DescriptorSummary {
     pub domain_scope: u32,
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_geometry_descriptor(i: DescriptorInput) -> DescriptorSummary {
+pub extern "C" fn lamynus_geometry_descriptor(i: DescriptorInput) -> DescriptorSummary {
     let error = |status| DescriptorSummary {
         status,
         ..Default::default()

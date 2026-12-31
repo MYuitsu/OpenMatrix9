@@ -6,7 +6,7 @@ pub enum WorkerBudgetError {
     InvalidOverride,
 }
 
-/// OM9 default: max(1, floor(0.60 * logical CPUs)), without floating-point rounding
+/// Lamynus default: max(1, floor(0.60 * logical CPUs)), without floating-point rounding
 /// or an intermediate multiplication that can overflow at u32::MAX.
 pub fn default_worker_count(logical_cpus: u32) -> u32 {
     (logical_cpus / 5 * 3 + logical_cpus % 5 * 3 / 5).max(1)
@@ -43,7 +43,7 @@ pub fn import_worker_count(
 /// Every successful result fits a positive native signed 32-bit count.
 /// An unused requested_workers value is ignored when override_present is false.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_3dm_import_worker_count(
+pub extern "C" fn lamynus_3dm_import_worker_count(
     logical_cpus: i32,
     independent_tasks: u64,
     source_bytes: u64,

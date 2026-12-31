@@ -6,7 +6,7 @@ re-read in the working tree (no builds or tests run, per the step instructions).
 
 **Verdict: CHANGES_REQUESTED** (1 HIGH, 9 MEDIUM, 13 NIT).
 
-The audit itself is strong. All 31 L3s (7 + 11 + 13, matching the `OM9_Milestones` directories) are
+The audit itself is strong. All 31 L3s (7 + 11 + 13, matching the `Lamynus_Milestones` directories) are
 classified, and each one has file:line evidence. I spot-checked about 60 citations and they hold.
 The design keeps one engine (`session::Controller`), plans no loop edits to forbidden UI files, and
 decides who owns the Line-save bug. What blocks approval is mostly plan mechanics: the plan never
@@ -31,7 +31,7 @@ budget rules are not pinned down.
 
 **H1. The L4-05 artifacts that unblock the UI L3s are never produced, and 02 runs before an artifact it depends on.**
 Where: checklist §0 ("DONE_WITH_EVIDENCE L3s only get `<L4-05-id>.regression.log`"), 2.8 (only 006/007/008), 3.10 (only 001/006).
-`OM9_Milestones/.../L2-01-01/L3-00{1..8}/L4-03/l4.json` and `L2-03-07/L3-00{1..8}/L4-03/l4.json` declare
+`Lamynus_Milestones/.../L2-01-01/L3-00{1..8}/L4-03/l4.json` and `L2-03-07/L3-00{1..8}/L4-03/l4.json` declare
 `depends_on_task_ids: ["OM9-L4-01-02-001-05", "OM9-L4-01-03-001-05", ...]`.
 `OM9-L4-01-02-001-05` (outputs `implementation/evidence/M01/OM9-L3-01-02-001/OM9-L4-01-02-001-05.regression.log`
 plus `.evidence.json` per its runbook) is never written, because L3-01-02-001 is PARTIAL. So even with every
@@ -44,11 +44,11 @@ Fix (concrete):
   `implementation/evidence/M01/<L3-id>/<L4-05-id>.regression.log` and `<L4-05-id>.evidence.json`
   (command, exit code, counts, SHA-256 of the logs). An L3 that keeps a NEEDS_USER_M00_DECISION
   sub-item records it in evidence.json as `open_sub_items` and still gets its regression log."
-- New item **2.0** before 2.1: rerun `cargo test -p om9-core --test atomic_transactions --test model_admission`,
-  `cargo test -p om9-archive --test container_admission` and `cargo test -p om9-app --test cold_reopen` into
+- New item **2.0** before 2.1: rerun `cargo test -p lamynus-core --test atomic_transactions --test model_admission`,
+  `cargo test -p lamynus-archive --test container_admission` and `cargo test -p lamynus-app --test cold_reopen` into
   `OM9-L3-01-03-001/OM9-L4-01-03-001-05.regression.log` (L3-01-03-001 is DONE_WITH_EVIDENCE today).
 - Split 2.1 into 2.1a (L3-001 registry → GREEN → write `OM9-L4-01-02-001-05.regression.log` from
-  `cargo test -p om9-app --lib session::registry --test command_registry --test command_sessions --test file_widgets`)
+  `cargo test -p lamynus-app --lib session::registry --test command_registry --test command_sessions --test file_widgets`)
   and 2.1b (L3-002 descriptor).
 - 2.8 and 3.10: write L4-05 logs for **all** L3s of the module, not only the DONE ones.
 
@@ -65,7 +65,7 @@ Also add a mutation check: temporarily invert the guarded condition, confirm the
 `assert!(!registry.by_id(UNDO)?.repeatable && registry.by_id(LINE)?.repeatable)` together with
 `repeat` being set from `descriptor.repeatable`. Make that the named RED.
 
-**M2. `UnitError` → `om9_core::Error` labels are unspecified, but the oracles assert exact text.**
+**M2. `UnitError` → `lamynus_core::Error` labels are unspecified, but the oracles assert exact text.**
 Where: 08 api.md §3 (`every other variant -> Invalid(<static label>)`), `OptionDomain::check` doc, 02 api.md §5 rule 4.
 Oracles expect `Invalid("option unit/dimension")` (08-004 bare-number, 08-006 missing-unit), while
 `request.rs:384` today returns `Invalid("option dimension/type")` for a wrong-dimension Quantity, and 02-005
@@ -93,7 +93,7 @@ unit test `resolve_name("line")` on the real catalog == `OM9-CURVE-002` (not Amb
 
 **M4. The Line `BothSides` phase contradicts the approved workspace contract.**
 Where: 02 api.md §5 ("BothSides (B, Boolean, AnyStep) ... current behavior kept") vs
-`skills/openmatrix9-workspace-contract/references/command-and-curve.md:38`
+`skills/lamynus-workspace-contract/references/command-and-curve.md:38`
 (`| Line | B, B=Y, B=N | BothSides before the first point |`). The design cites that row for the initials but
 silently departs from its phase.
 Fix: choose one and write it down. (a) `OptionPhase::BeforeFirstPoint` per the approved row, plus a negative oracle
@@ -141,7 +141,7 @@ Where: 08 oracles.json L3-006 `"recipe_parameters": {"Length": {"mm": 1.234}, "A
 Fix: rewrite the fixture as parameter-name → `Value` JSON:
 `{"len": {"Quantity": {"value": 1.234, "dimension": "Length"}}, "ang": {"Quantity": {"value": 45.0, "dimension": "Angle"}}}`.
 Add to api.md §4: "`Value`'s wire form is unchanged; `{"mm":..}`/`{"deg":..}` are the standalone `LengthMm`/`AngleDeg`
-forms only and never appear in `.om9` metadata."
+forms only and never appear in `.lamynus` metadata."
 
 **M9. Stub note: the trigger is not observable and the RED ordering is inverted.**
 Where: stub-integration-note.md header ("Applies AFTER (1) the concurrent UI workflow ... has finished") and §3 (the
@@ -149,7 +149,7 @@ frame test is step 3 but "RED before step 1"). Checklist 3.10 says "hand the stu
 apply it)", but no observable condition or owner step makes the swap happen. The swap is what actually removes the
 L3-002/003 stub.
 Fix: (a) Define the trigger: "UI workflow done = `.agents/tasks/m01-l3-003-panels/` contains its final verification/closeout
-file and `git status --porcelain standalone/crates/om9-app/src/ui.rs src/workbench_regions.rs` shows no edits in
+file and `git status --porcelain standalone/crates/lamynus-app/src/ui.rs src/workbench_regions.rs` shows no edits in
 progress for 10 min, or the orchestrator receives that workflow's success message." (b) Reorder §3: add the frame
 test first, run it, and save `implementation/evidence/M01/OM9-L3-01-01-002/stub-swap.red.log`. Then apply steps 1-2
 and save `stub-swap.target-test.log`. (c) Name the step that applies it: a finalize item "F1 apply
@@ -183,7 +183,7 @@ stub-integration-note.md §3" in the checklist.
 - **N11.** With bare Numbers refused, `source_binding.rs:173-174` (`Number(NaN)`, `Number(0.)`) now fail for "missing
   unit", not for their original reasons. Add `Quantity{Length}` NaN and exclusive-min cases to that test.
 - **N12.** Pruning a group member on Delete/Move: say whether `Group.revision` is bumped (this drives `GroupModified`).
-- **N13.** The geometry-only exchange packet (`om9-exchange/src/lib.rs:168-178`, `export_document.rs:86-95`) drops
+- **N13.** The geometry-only exchange packet (`lamynus-exchange/src/lib.rs:168-178`, `export_document.rs:86-95`) drops
   groups/extensions silently. State that this is accepted M01 behavior (3DM not approved).
 
 ## Verified assumptions
@@ -230,4 +230,4 @@ stub-integration-note.md §3" in the checklist.
   calls `validate_manifest` first, and the path to `validate_entity` was not traced.
 - Unverified: no transitive dependency enables `serde_json/arbitrary_precision` (features unify).
 - Assumption accepted: the D4 stub swap needs no M00 decision (no external code reuse; no visible change in normal use).
-- `OpenMatrix9_Codex_Spec_v2/` is absent (`Test-Path` false), as the design states.
+- `Lamynus_Codex_Spec_v2/` is absent (`Test-Path` false), as the design states.

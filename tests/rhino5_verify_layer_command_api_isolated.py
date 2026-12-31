@@ -44,7 +44,7 @@ def main():
             print('Closing only the timed-out owned probe PID=54872; user Rhino is untouched.')
             old.Kill()
             if not old.WaitForExit(5000):raise RuntimeError('Old owned probe is still stopping; no replacement was started')
-    launcher=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\tests\run_rhino5_layer_api_prerequisite.ps1'
+    launcher=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\tests\run_rhino5_layer_api_prerequisite.ps1'
     shell=r'C:\Program Files\PowerShell\7\pwsh.exe'
     if not os.path.isfile(shell):shell=os.path.join(System.Environment.GetFolderPath(System.Environment.SpecialFolder.System),'WindowsPowerShell','v1.0','powershell.exe')
     if not os.path.isfile(launcher):raise RuntimeError('Missing isolated probe launcher: '+launcher)
@@ -60,7 +60,7 @@ def main():
     # complete diagnostic readable even with a colored PowerShell error view.
     plain=lambda value:re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',value)
     stdout=plain(process.StandardOutput.ReadToEnd());stderr=plain(process.StandardError.ReadToEnd())
-    logfile=r'H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5-layer-api-last-launch.log'
+    logfile=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5-layer-api-last-launch.log'
     write_utf8(logfile,'Exit code: '+str(process.ExitCode)+'\n'+stdout+'\n'+stderr)
     if process.ExitCode:
         print('Matrix API diagnostic FAIL; full message saved: '+logfile)
@@ -69,6 +69,6 @@ def main():
     print('Matrix command API diagnostic completed; product two-way layer handoff still requires its own tests.')
 try:main()
 except Exception:
-    logfile=r'H:\FreeCAD-src\build\om9-layer-edits\tests\rhino5-layer-api-last-launch.log'
+    logfile=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\rhino5-layer-api-last-launch.log'
     write_utf8(logfile,traceback.format_exc())
     print('Matrix API diagnostic FAIL; full message saved: '+logfile)

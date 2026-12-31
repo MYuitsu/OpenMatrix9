@@ -3,10 +3,10 @@ import json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh,Points
 from PySide6 import QtCore,QtGui,QtWidgets,QtTest
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)
@@ -41,9 +41,9 @@ def screen(p):
 def run():
     global doc,field,window
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__
-        check('Selected new native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui
+        result['native_module']=LamynusGui.__file__
+        check('Selected new native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
         window=Gui.getMainWindow();window.resize(1400,950);field=command_input(window);doc=App.newDocument('CircleAdvanced');doc.UndoMode=1
         view=Gui.activeDocument().activeView();view.setAnimationEnabled(False);view.viewTop();settle()
         obj=circle('3Point','-3,0','3,0','Radius=5','0,10');check('3Point Radius and positive center side',exact(obj,5,[0,4,0]))
@@ -102,7 +102,7 @@ def run():
         contactline=feature('MouseContact',Part.makeLine(App.Vector(30,-35,0),App.Vector(40,-35,0)));enter('Circle');enter('Tangent');target,pos=screen((35,-35,0));count=len(doc.Objects)
         QtWidgets.QApplication.sendEvent(target,QtGui.QMouseEvent(QtCore.QEvent.MouseMove,QtCore.QPointF(pos),QtCore.QPointF(target.mapToGlobal(pos)),QtCore.Qt.NoButton,QtCore.Qt.NoButton,QtCore.Qt.NoModifier));settle()
         from pivy import coin
-        search=coin.SoSearchAction();search.setSearchingAll(True);search.setName('OM9CurvePreviewPoints');search.apply(view.getSceneGraph());path=search.getPath()
+        search=coin.SoSearchAction();search.setSearchingAll(True);search.setName('LamynusCurvePreviewPoints');search.apply(view.getSceneGraph());path=search.getPath()
         check('Tangent hover displays transient white contact cue',path is not None and path.getTail().point.getNum()==1 and len(doc.Objects)==count)
         enter('Cancel');search.apply(view.getSceneGraph());check('Cancel clears tangent hover preview',search.getPath() is None)
         enter('Circle');enter('Area');enter('Osnap Off');target,center_pos=screen((0,0,0));QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,center_pos);settle();target,pos=screen((4,0,0));count=len(doc.Objects)
@@ -111,12 +111,12 @@ def run():
         pos=center_pos;QtWidgets.QApplication.sendEvent(target,QtGui.QMouseEvent(QtCore.QEvent.MouseMove,QtCore.QPointF(pos),QtCore.QPointF(target.mapToGlobal(pos)),QtCore.Qt.NoButton,QtCore.Qt.NoButton,QtCore.Qt.NoModifier));settle()
         check('Invalid zero-radius hover clears previous size readout','click to commit' not in command_prompt(window).text());enter('Cancel')
         # Sidebar right-click uses the original Circle 2Points shortcut.
-        dock=window.findChild(QtWidgets.QDockWidget,'OpenMatrix9Sidebar');dock.findChild(QtWidgets.QToolButton,'OM9Group5').click();settle();button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('om9IconKey')=='CurveCircleCenterRadius')
+        dock=window.findChild(QtWidgets.QDockWidget,'LamynusSidebar');dock.findChild(QtWidgets.QToolButton,'LamynusGroup5').click();settle();button=next(b for b in dock.findChildren(QtWidgets.QToolButton) if b.property('lamynusIconKey')=='CurveCircleCenterRadius')
         count=len(doc.Objects);QtTest.QTest.mouseClick(button,QtCore.Qt.RightButton);settle();enter('-3,0');enter('3,0');check('Original sidebar right-click starts 2Point Circle',len(doc.Objects)==count+1 and exact(doc.Objects[-1],3,[0,0,0]))
         name=doc.Objects[-1].Name;doc.undo();check('One native Undo removes advanced Circle',doc.getObject(name) is None);doc.redo();check('Redo restores advanced Circle',exact(doc.getObject(name),3,[0,0,0]))
-        circles=[o for o in doc.Objects if 'OM9FeatureId' in o.PropertiesList and o.OM9FeatureId=='OM9-CURVE-005'];saved=[(o.Name,o.Shape.Length,o.CircleDeformable,o.CircleFitDeviation.Value,o.CircleApproxDeviation.Value) for o in circles]
+        circles=[o for o in doc.Objects if 'LamynusFeatureId' in o.PropertiesList and o.LamynusFeatureId=='OM9-CURVE-005'];saved=[(o.Name,o.Shape.Length,o.CircleDeformable,o.CircleFitDeviation.Value,o.CircleApproxDeviation.Value) for o in circles]
         file=out/'advanced-circles.FCStd';doc.saveAs(str(file));App.closeDocument(doc.Name);doc=App.openDocument(str(file));settle()
-        check('Save reload preserves geometry, output kind and deviation metadata',all(doc.getObject(n).OM9FeatureId=='OM9-CURVE-005' and abs(doc.getObject(n).Shape.Length-length)<1e-6 and doc.getObject(n).CircleDeformable==deform and abs(doc.getObject(n).CircleFitDeviation.Value-fit)<1e-9 and abs(doc.getObject(n).CircleApproxDeviation.Value-ap)<1e-9 for n,length,deform,fit,ap in saved))
+        check('Save reload preserves geometry, output kind and deviation metadata',all(doc.getObject(n).LamynusFeatureId=='OM9-CURVE-005' and abs(doc.getObject(n).Shape.Length-length)<1e-6 and doc.getObject(n).CircleDeformable==deform and abs(doc.getObject(n).CircleFitDeviation.Value-fit)<1e-9 and abs(doc.getObject(n).CircleApproxDeviation.Value-ap)<1e-9 for n,length,deform,fit,ap in saved))
         result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc();result['prompt']=command_prompt(window).text()
@@ -125,5 +125,5 @@ def run():
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         for name in list(App.listDocuments()):
             if name.startswith('CircleAdvanced'):App.closeDocument(name)
-        if os.environ.get('OM9_SMOKE_KEEP_OPEN')!='1':QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
+        if os.environ.get('LAMYNUS_SMOKE_KEEP_OPEN')!='1':QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)
 QtCore.QTimer.singleShot(1800,run)

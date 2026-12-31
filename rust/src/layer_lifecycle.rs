@@ -142,7 +142,7 @@ fn append_legacy_objects(
                     let position = state.layers.len();
                     let mut ordinal = position + 1;
                     let source_id = loop {
-                        let candidate = format!("om9-legacy-layer-{ordinal}");
+                        let candidate = format!("lamynus-legacy-layer-{ordinal}");
                         if layer_ids.insert(candidate.clone()) {
                             break candidate;
                         }
@@ -197,7 +197,7 @@ fn append_legacy_objects(
     Ok(())
 }
 
-/// Reconcile native objects whose creation/provenance was not observed by OM9.
+/// Reconcile native objects whose creation/provenance was not observed by Lamynus.
 /// Known canonical object rows and the complete custom palette always win over
 /// flattened native projections. Unknown facts remain conservative ByObject.
 pub fn plan_reconcile_legacy(

@@ -32,7 +32,7 @@ pub(crate) fn publish(result: Result<Spline, String>) -> bool {
 /// # Safety
 /// `xyz` points to `count*3` readable doubles for the duration of this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_spline_rebuild(
+pub unsafe extern "C" fn lamynus_spline_rebuild(
     xyz: *const f64,
     count: usize,
     poles: usize,
@@ -50,11 +50,11 @@ pub unsafe extern "C" fn om9_spline_rebuild(
     publish(spline::rebuild(&points, poles, degree, closed))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_options(poles: usize, degree: usize) -> bool {
+pub extern "C" fn lamynus_spline_options(poles: usize, degree: usize) -> bool {
     spline::rebuild_options(poles, degree).is_ok()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_degree() -> usize {
+pub extern "C" fn lamynus_spline_degree() -> usize {
     state()
         .lock()
         .ok()
@@ -62,14 +62,14 @@ pub extern "C" fn om9_spline_degree() -> usize {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_periodic() -> bool {
+pub extern "C" fn lamynus_spline_periodic() -> bool {
     state()
         .lock()
         .ok()
         .is_some_and(|s| s.curve.as_ref().is_some_and(|c| c.periodic))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_pole_count() -> usize {
+pub extern "C" fn lamynus_spline_pole_count() -> usize {
     state()
         .lock()
         .ok()
@@ -77,7 +77,7 @@ pub extern "C" fn om9_spline_pole_count() -> usize {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_pole(i: usize, axis: usize) -> f64 {
+pub extern "C" fn lamynus_spline_pole(i: usize, axis: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -89,7 +89,7 @@ pub extern "C" fn om9_spline_pole(i: usize, axis: usize) -> f64 {
         .unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_knot_count() -> usize {
+pub extern "C" fn lamynus_spline_knot_count() -> usize {
     state()
         .lock()
         .ok()
@@ -97,7 +97,7 @@ pub extern "C" fn om9_spline_knot_count() -> usize {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_knot(i: usize) -> f64 {
+pub extern "C" fn lamynus_spline_knot(i: usize) -> f64 {
     state()
         .lock()
         .ok()
@@ -109,7 +109,7 @@ pub extern "C" fn om9_spline_knot(i: usize) -> f64 {
         .unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_multiplicity(i: usize) -> usize {
+pub extern "C" fn lamynus_spline_multiplicity(i: usize) -> usize {
     state()
         .lock()
         .ok()
@@ -121,7 +121,7 @@ pub extern "C" fn om9_spline_multiplicity(i: usize) -> usize {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_spline_value(u: f64, axis: usize) -> f64 {
+pub extern "C" fn lamynus_spline_value(u: f64, axis: usize) -> f64 {
     if !u.is_finite() {
         return f64::NAN;
     }
@@ -134,7 +134,7 @@ pub extern "C" fn om9_spline_value(u: f64, axis: usize) -> f64 {
 /// # Safety
 /// `buffer` is writable for `capacity` bytes, or null when capacity is zero.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_spline_message(buffer: *mut c_char, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_spline_message(buffer: *mut c_char, capacity: usize) -> usize {
     let Ok(s) = state().lock() else {
         return 0;
     };
@@ -170,15 +170,15 @@ mod tests {
         for (case, curve) in invalid.into_iter().enumerate() {
             assert!(publish(Ok(valid.clone())));
             assert!(!publish(Ok(curve)), "malformed basis {case}");
-            assert_eq!(om9_spline_pole_count(), 0);
-            assert!(om9_spline_value(0.5, 0).is_nan());
-            assert!(unsafe { om9_spline_message(std::ptr::null_mut(), 0) } > 0);
+            assert_eq!(lamynus_spline_pole_count(), 0);
+            assert!(lamynus_spline_value(0.5, 0).is_nan());
+            assert!(unsafe { lamynus_spline_message(std::ptr::null_mut(), 0) } > 0);
         }
         for periodic in [false, true] {
             let curve = spline::interpolate(&points, 3, spline::Knots::Chord, periodic).unwrap();
             assert!(publish(Ok(curve)));
-            assert_eq!(om9_spline_pole_count(), 4);
-            assert!(om9_spline_value(0.5, 0).is_finite());
+            assert_eq!(lamynus_spline_pole_count(), 4);
+            assert!(lamynus_spline_value(0.5, 0).is_finite());
         }
     }
 }

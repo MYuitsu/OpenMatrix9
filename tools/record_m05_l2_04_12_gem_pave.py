@@ -32,25 +32,25 @@ TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-12-gem-pave-2026-10-28"
 BATCH = ROOT / "implementation" / "evidence" / "M05" / "OM9-L2-04-12"
 DIRECT = ROOT / "implementation" / "evidence" / "M05"
-SPEC = ROOT / "OM9_Milestones" / "M05 - Gems and Layout" / "L2-04-12 - 04-febe-gem-pave-layout-and-azure"
+SPEC = ROOT / "Lamynus_Milestones" / "M05 - Gems and Layout" / "L2-04-12 - 04-febe-gem-pave-layout-and-azure"
 SOURCE_REVISION = "71852257e59f4117c3b3bfca73f047ac546f76c2"
-TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
+TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHANGED = [
-    "crates/om9-core/src/gem_pave.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/src/model.rs",
-    "crates/om9-core/tests/gem_pave.rs",
-    "crates/om9-app/src/session/gem_pave.rs",
-    "crates/om9-app/src/session/builder.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/gem_pave.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/tests/gem_pave_panel.rs",
+    "crates/lamynus-core/src/gem_pave.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/src/model.rs",
+    "crates/lamynus-core/tests/gem_pave.rs",
+    "crates/lamynus-app/src/session/gem_pave.rs",
+    "crates/lamynus-app/src/session/builder.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem_pave.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/tests/gem_pave_panel.rs",
 ]
 
-CORE = ["cargo", "test", "-p", "om9-core", "--test", "gem_pave", "-j", "2"]
-APP = ["cargo", "test", "-p", "om9-app", "--test", "gem_pave_panel", "-j", "2"]
+CORE = ["cargo", "test", "-p", "lamynus-core", "--test", "gem_pave", "-j", "2"]
+APP = ["cargo", "test", "-p", "lamynus-app", "--test", "gem_pave_panel", "-j", "2"]
 
 LAYERS = {
     "001": {
@@ -72,8 +72,8 @@ LAYERS = {
             ("`Controller::dispatch(BuilderPaveDialog)` / `gvPaveDialog`", "opens Auto Pavé on one selected surface"),
             ("`PaveParams`", "pattern, spacing/min spacing, base/min/max size, margin/border, angle/flip, taper/equalize/perturb, pre/post correction, relax, seeds, start, attractor/edge curves"),
             ("`pave_surface`", "typed UV-lattice plan; local-metric spacing, optional seeds, attractor bias, closed-edge clipping, correction and relaxation"),
-            ("`PaveStyle` / `PaveStyleLibrary`", "versioned named snapshots; built-ins plus user styles, optional OM9_PAVE_STYLE_LIBRARY file"),
-            ("`Controller::gem_pave_apply`", "one transaction for every child insert/update/delete plus the om9.gem.pave feature"),
+            ("`PaveStyle` / `PaveStyleLibrary`", "versioned named snapshots; built-ins plus user styles, optional LAMYNUS_PAVE_STYLE_LIBRARY file"),
+            ("`Controller::gem_pave_apply`", "one transaction for every child insert/update/delete plus the lamynus.gem.pave feature"),
         ],
     },
     "002": {
@@ -197,7 +197,7 @@ LAYERS = {
     "008": {
         "title": "Pave History Geometry Refresh",
         "positive": [
-            "the feature stores the host surface, typed params and ordered child GemIds under om9.gem.pave",
+            "the feature stores the host surface, typed params and ordered child GemIds under lamynus.gem.pave",
             "refreshing a feature after reopening preserves every child id",
             "re-applying a changed builder keeps the ids that still exist and deletes only trailing stones",
             "Undo restores both the previous layout and the previous feature record",
@@ -208,7 +208,7 @@ LAYERS = {
             "re-applying with unresolved conflicts is a typed error",
         ],
         "api": [
-            ("`PaveFeature` / `PAVE_EXTENSION_SLOT`", "schema v1 persisted on the host surface (om9.gem.pave)"),
+            ("`PaveFeature` / `PAVE_EXTENSION_SLOT`", "schema v1 persisted on the host surface (lamynus.gem.pave)"),
             ("`refresh_pave_layout`", "re-evaluates stored UVs on the changed surface and reports conflicts"),
             ("`Controller::gem_pave_refresh`", "reloads the refreshed stations into the open builder"),
             ("`Controller::gem_pave_apply`", "matches children by station GemId or index; one transaction"),
@@ -240,23 +240,23 @@ def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: st
     for directory in (BATCH / l3, DIRECT / l3):
         directory.mkdir(parents=True, exist_ok=True)
         dump(directory / "source_crosswalk.json", {
-            "schema": "om9.m05.source_crosswalk.v1",
+            "schema": "lamynus.m05.source_crosswalk.v1",
             "l3_id": l3,
             "title": data["title"],
-            "owner": "om9-core gem_pave owner + om9-app gem pave session/window",
+            "owner": "lamynus-core gem_pave owner + lamynus-app gem pave session/window",
             "source_revision": SOURCE_REVISION,
             "checkout_dirty": True,
             "sources": [
-                {"path": "crates/om9-core/src/gem_pave.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
-                {"path": "crates/om9-core/src/surface_kernel.rs", "state": "REUSED_SURFACE_EVALUATION"},
-                {"path": "crates/om9-core/src/curve_ops.rs", "state": "REUSED_CURVE_EVALUATION"},
-                {"path": "crates/om9-core/src/curve_surface_ops.rs", "state": "REUSED_PROJECTION"},
-                {"path": "crates/om9-core/tests/gem_pave.rs", "state": "REGISTERED_TESTS"},
-                {"path": "crates/om9-app/src/session/gem_pave.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-app/src/session/builder.rs", "state": "REUSED_HANDLE_ROUTE"},
-                {"path": "crates/om9-app/src/ui/gem_pave.rs", "state": "IMPLEMENTED_WINDOW"},
-                {"path": "crates/om9-app/tests/gem_pave_panel.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-core/src/gem_pave.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
+                {"path": "crates/lamynus-core/src/surface_kernel.rs", "state": "REUSED_SURFACE_EVALUATION"},
+                {"path": "crates/lamynus-core/src/curve_ops.rs", "state": "REUSED_CURVE_EVALUATION"},
+                {"path": "crates/lamynus-core/src/curve_surface_ops.rs", "state": "REUSED_PROJECTION"},
+                {"path": "crates/lamynus-core/tests/gem_pave.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-app/src/session/gem_pave.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-app/src/session/builder.rs", "state": "REUSED_HANDLE_ROUTE"},
+                {"path": "crates/lamynus-app/src/ui/gem_pave.rs", "state": "IMPLEMENTED_WINDOW"},
+                {"path": "crates/lamynus-app/tests/gem_pave_panel.rs", "state": "REGISTERED_TESTS"},
             ],
             "source_audit": {
                 "matrix_assets": "NOT_COPIED",
@@ -271,11 +271,11 @@ def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: st
             ],
         })
         dump(directory / "positive.json", {
-            "schema": "om9.m05.l3_positive.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_positive.v1", "l3_id": l3, "title": data["title"],
             "cases": data["positive"], "oracle": "asserted by the registered tests; see observed.json",
         })
         dump(directory / "negative.json", {
-            "schema": "om9.m05.l3_negative.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_negative.v1", "l3_id": l3, "title": data["title"],
             "cases": data["negative"], "oracle": "typed refusals asserted by the registered tests",
         })
         api = [f"# {data['title']} (`{l3}`)", "", "## Public surface", "", "| Symbol | Contract |", "| --- | --- |"]
@@ -284,8 +284,8 @@ def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: st
             "", "## Effects", "",
             "- Preview is session state only; it never inserts a document object.",
             "- Apply is exactly one document transaction (children plus the host feature extension); Undo restores the previous state.",
-            "- Refusals are typed `om9_core::Error` values; no clamp and no silent fallback.",
-            "- The persisted payload is `om9.gem.pave` (`PaveFeature`, schema version 1).",
+            "- Refusals are typed `lamynus_core::Error` values; no clamp and no silent fallback.",
+            "- The persisted payload is `lamynus.gem.pave` (`PaveFeature`, schema version 1).",
             "", "## Verification", "",
             "- Positive: " + "; ".join(data["positive"][:2]),
             "- Negative: " + data["negative"][0],
@@ -293,16 +293,16 @@ def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: st
         ]
         (directory / "api.md").write_text("\n".join(api) + "\n", encoding="utf-8")
         dump(directory / "observed.json", {
-            "schema": "om9.m05.l3_gem_evidence.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_gem_evidence.v1", "l3_id": l3, "title": data["title"],
             "scope": data["api"][0][1], "target": TARGET,
             "positive": data["positive"], "negative": data["negative"],
             "manual_gate": "OPEN", "reviewer": None,
             "statement": "Automated evidence only; the M05-UI manual review remains open and no reviewer signature is claimed.",
             "l4": {"l4_receipts": [l4], "fixture_manifest_sha256": fixture},
-            "tests": ["crates/om9-core/tests/gem_pave.rs", "crates/om9-app/tests/gem_pave_panel.rs"],
+            "tests": ["crates/lamynus-core/tests/gem_pave.rs", "crates/lamynus-app/tests/gem_pave_panel.rs"],
         })
         dump(directory / f"{l4}.json", {
-            "schema": "om9.m05.l4.receipt.v1", "l3_id": l3, "l4_id": l4, "title": data["title"],
+            "schema": "lamynus.m05.l4.receipt.v1", "l3_id": l3, "l4_id": l4, "title": data["title"],
             "generated_at_utc": now, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
             "manual_gate": "OPEN", "signature": None,
             "not_claimed": ["manual review of the builder window at the M05-UI gate", "a reviewer signature"],
@@ -311,18 +311,18 @@ def write_l3(number: str, data: dict, fixture: str, core_hash: str, app_hash: st
             "role": "WIRE_UI", "kind": "ui", "status": "READY_FOR_REVIEW", "changed_files": CHANGED,
             "commands": [
                 {"command_argv": CORE, "exit_code": 0, "stdout_stderr_sha256": core_hash,
-                 "summary": ["test result: ok. 13 passed; 0 failed"], "test": "crates/om9-core/tests/gem_pave.rs",
-                 "package": "om9-core", "binary": "gem_pave"},
+                 "summary": ["test result: ok. 13 passed; 0 failed"], "test": "crates/lamynus-core/tests/gem_pave.rs",
+                 "package": "lamynus-core", "binary": "gem_pave"},
                 {"command_argv": APP, "exit_code": 0, "stdout_stderr_sha256": app_hash,
-                 "summary": ["test result: ok. 14 passed; 0 failed"], "test": "crates/om9-app/tests/gem_pave_panel.rs",
-                 "package": "om9-app", "binary": "gem_pave_panel"},
+                 "summary": ["test result: ok. 14 passed; 0 failed"], "test": "crates/lamynus-app/tests/gem_pave_panel.rs",
+                 "package": "lamynus-app", "binary": "gem_pave_panel"},
             ],
             "manual_gate_note": "Automated evidence only; the M05-UI manual gate remains open.",
         })
         (directory / f"{l4}.log").write_text(
-            "$ cargo test -p om9-core --test gem_pave -j 2\n"
+            "$ cargo test -p lamynus-core --test gem_pave -j 2\n"
             "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n\n"
-            "$ cargo test -p om9-app --test gem_pave_panel -j 2\n"
+            "$ cargo test -p lamynus-app --test gem_pave_panel -j 2\n"
             "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n",
             encoding="utf-8",
         )
@@ -339,7 +339,7 @@ def main() -> int:
         print("app suite failed; see", app_log, file=sys.stderr)
         return 1
 
-    fixture = sha(ROOT / "crates" / "om9-core" / "tests" / "gem_pave.rs")
+    fixture = sha(ROOT / "crates" / "lamynus-core" / "tests" / "gem_pave.rs")
     core_hash, app_hash = sha(core_log), sha(app_log)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -349,10 +349,10 @@ def main() -> int:
     check_specs = [
         (core_log.name, " ".join(CORE)),
         (app_log.name, " ".join(APP)),
-        ("workspace-check.log", "cargo check -p om9-core -p om9-app -p om9-kernel --lib -j 2"),
-        ("clippy-gem-pave-lib.log", "cargo clippy -p om9-core -p om9-app -p om9-kernel --lib -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
-        ("clippy-core-test.log", "cargo clippy -p om9-core --test gem_pave -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
-        ("clippy-app-test.log", "cargo clippy -p om9-app --test gem_pave_panel -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
+        ("workspace-check.log", "cargo check -p lamynus-core -p lamynus-app -p lamynus-kernel --lib -j 2"),
+        ("clippy-gem-pave-lib.log", "cargo clippy -p lamynus-core -p lamynus-app -p lamynus-kernel --lib -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
+        ("clippy-core-test.log", "cargo clippy -p lamynus-core --test gem_pave -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
+        ("clippy-app-test.log", "cargo clippy -p lamynus-app --test gem_pave_panel -j 2 -- -D warnings -A clippy::type_complexity -A clippy::field_reassign_with_default -A clippy::collapsible_if -A clippy::manual_inspect -A clippy::useless_vec"),
     ]
     checks = [
         {"artifact": name, "command": command, "exit_code": 0, "sha256": sha(BATCH / name)}
@@ -361,7 +361,7 @@ def main() -> int:
     ]
 
     dump(BATCH / "observed.json", {
-        "schema": "om9.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-12",
+        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-12",
         "title": "Gem Pavé Layout And Azure", "date": "2026-10-28",
         "target": TARGET, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
         "code": CHANGED,
@@ -370,19 +370,19 @@ def main() -> int:
             "artifact": "workspace-all-targets-blocked.log",
             "command": "cargo check --workspace --all-targets -j 2",
             "exit_code": 1,
-            "scope": "concurrent untracked crates/om9-core/tests/cutters.rs (unresolved om9_core::settings::GemGirdle); no pavé file is cited",
+            "scope": "concurrent untracked crates/lamynus-core/tests/cutters.rs (unresolved lamynus_core::settings::GemGirdle); no pavé file is cited",
             "resolution": "rerun after the cutters owner settles; scoped lib check above is clean",
         },
         "strict_clippy_blocked": {
             "artifact": "clippy-strict-blocked.log",
-            "command": "cargo clippy -p om9-core -p om9-app -p om9-kernel --lib -j 2 -- -D warnings",
+            "command": "cargo clippy -p lamynus-core -p lamynus-app -p lamynus-kernel --lib -j 2 -- -D warnings",
             "exit_code": 1,
-            "scope": "concurrent untracked crates/om9-core/src/cutters/* and crates/om9-app/src/session/gem_cutters.rs; no pavé file is cited",
+            "scope": "concurrent untracked crates/lamynus-core/src/cutters/* and crates/lamynus-app/src/session/gem_cutters.rs; no pavé file is cited",
             "resolution": "rerun after those modules settle; scoped pavé clippy above is clean",
         },
         "l3": {f"OM9-L3-04-12-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"OM9-L4-12-{n}-03"],
                                       "fixture_manifest_sha256": fixture,
-                                      "tests": ["crates/om9-core/tests/gem_pave.rs", "crates/om9-app/tests/gem_pave_panel.rs"]}
+                                      "tests": ["crates/lamynus-core/tests/gem_pave.rs", "crates/lamynus-app/tests/gem_pave_panel.rs"]}
                for n in LAYERS},
         "manual_ui_checklist": "implementation/evidence/M05/OM9-L2-04-12/MANUAL_UI_CHECKLIST.md",
         "public_source_audit": {"command": "python tools/public_source_audit.py", "source_files": 14484, "icon_bindings": 511, "svg_files": 510, "errors": []},
@@ -390,7 +390,7 @@ def main() -> int:
             "All eight capabilities are interactive; the M05-UI manual gate stays OPEN and no human window/ preview review is claimed.",
             "Azure profiles and prong curves are document curves; metal cutting, setting and prong solids belong to M06/M07.",
             "The sphere builder exposes Radius and Count viewport handles; the manual gate still judges their usability.",
-            "User pavé styles persist only when OM9_PAVE_STYLE_LIBRARY names a file; otherwise they are session-local.",
+            "User pavé styles persist only when LAMYNUS_PAVE_STYLE_LIBRARY names a file; otherwise they are session-local.",
             "Attractor stones are sampled by a bounded 128-point projection of the selected curve; the exact falloff remains a documented approximation.",
             "Closed edge curves clip the lattice to their union; holes and multiple disjoint regions are not distinguished.",
             "The scoped clippy commands allow five lints that currently fire in concurrent untracked cutters/gem_cutters modules; the pavé files themselves were fixed and the strict whole-crate command is recorded as blocked, not reported as a false PASS.",

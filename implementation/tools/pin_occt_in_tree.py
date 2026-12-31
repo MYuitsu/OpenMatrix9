@@ -16,7 +16,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TREE = ROOT / "OM9_Milestones"
+TREE = ROOT / "Lamynus_Milestones"
 M00 = TREE / "M00 - Feasibility, Legal"
 M01 = TREE / "M01 - CAD Shell, Viewport"
 M03 = next(TREE.glob("M03*"))
@@ -43,7 +43,7 @@ STATE = {
             "implementation/evidence/M00/OM9-L4-02-01-03/occt-probe.json",
             "implementation/design/M00/OM9-L2-02/GATE-L3-01-PROOF.md",
         ],
-        "next": "L4-04: a minimal Rust application calls OCCT through crates/om9-kernel (bridge authored for the 8.0 API)",
+        "next": "L4-04: a minimal Rust application calls OCCT through crates/lamynus-kernel (bridge authored for the 8.0 API)",
     },
     "OM9-M00-L3-02-02": {
         "l4_done": [],

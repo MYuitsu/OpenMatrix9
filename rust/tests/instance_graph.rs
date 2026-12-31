@@ -1,7 +1,7 @@
-use openmatrix9_rust::core_objects::Stamp;
-use openmatrix9_rust::geometry_frame::IDENTITY;
-use openmatrix9_rust::instance_graph::{Graph,Node,ROOT};
-use openmatrix9_rust::instance_graph_ffi::{om9_instance_graph_json,om9_instance_graph_counts};
+use lamynus_rust::core_objects::Stamp;
+use lamynus_rust::geometry_frame::IDENTITY;
+use lamynus_rust::instance_graph::{Graph,Node,ROOT};
+use lamynus_rust::instance_graph_ffi::{lamynus_instance_graph_json,lamynus_instance_graph_counts};
 fn node(parent:usize,representation:u32)->Node {
     Node{stamp:Stamp{document:1,object:2,generation:3,revision:4,epoch:5},parent,representation,reserved:0,local_to_world:IDENTITY}
 }
@@ -27,9 +27,9 @@ fn invalid_structure_identity_depth_and_frames_are_rejected_before_owning() {
 #[test]
 fn bounded_graph_abi_serialization_and_invalid_envelopes_are_atomic() {
     assert_eq!(std::mem::size_of::<Node>(),184);assert_eq!(std::mem::align_of::<Node>(),8);
-    assert_eq!(om9_instance_graph_counts(4096,64),0);assert_ne!(om9_instance_graph_counts(4097,1),0);assert_ne!(om9_instance_graph_counts(1,65),0);
+    assert_eq!(lamynus_instance_graph_counts(4096,64),0);assert_ne!(lamynus_instance_graph_counts(4097,1),0);assert_ne!(lamynus_instance_graph_counts(1,65),0);
     let nodes=[node(ROOT,11),node(0,2)];
-    let call=|p,n,out,cap|unsafe{om9_instance_graph_json(p,n,out,cap)};
+    let call=|p,n,out,cap|unsafe{lamynus_instance_graph_json(p,n,out,cap)};
     let query=call(nodes.as_ptr(),nodes.len(),std::ptr::null_mut(),0);assert_eq!(query.status,0);
     let mut bytes=vec![0x5a;query.needed+1];assert_eq!(call(nodes.as_ptr(),nodes.len(),bytes.as_mut_ptr(),query.needed).status,0);
     let before=bytes.clone();assert_eq!(call(nodes.as_ptr(),nodes.len(),bytes.as_mut_ptr(),query.needed-1).status,1001);assert_eq!(bytes,before);

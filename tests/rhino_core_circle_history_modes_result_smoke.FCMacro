@@ -4,10 +4,10 @@ import json, math, os, sys, traceback
 from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore, QtWidgets, QtTest
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     (out/'progress.json').write_text(json.dumps(result,indent=2))
@@ -25,13 +25,13 @@ def circle(*args):
     n=len(doc.Objects);enter('Circle')
     for text in args: enter(text)
     check('One Circle output: '+str(args[:3]),len(doc.Objects)==n+1)
-    o=doc.Objects[-1];check('Recorded '+o.Name,o.TypeId=='OpenMatrix9Gui::CircleHistory' and o.Recorded and len(o.Recipe)==24);return o
+    o=doc.Objects[-1];check('Recorded '+o.Name,o.TypeId=='LamynusGui::CircleHistory' and o.Recorded and len(o.Recipe)==24);return o
 
 def paired(o):
     try:
-        raw=o.OM9GeometryResult;value=json.loads(raw);snapshot=value['output_snapshots'][0]
+        raw=o.LamynusGeometryResult;value=json.loads(raw);snapshot=value['output_snapshots'][0]
         master=Part.Shape();master.importBrepFromString(snapshot['geometry_data']['native_master']['payload'])
-        if snapshot['ownership']!='private_native_copy' or snapshot['unit_context_snapshot']!=o.OM9UnitContext or not value['input_snapshots']: return False
+        if snapshot['ownership']!='private_native_copy' or snapshot['unit_context_snapshot']!=o.LamynusUnitContext or not value['input_snapshots']: return False
         if value['operation'] not in ('ConstructCurve','ReplayCircleHistory'): return False
         if o.Shape.isNull() or master.isNull() or not master.isValid() or not master.isClosed() or len(o.Shape.Edges)!=len(master.Edges): return False
         for a,b in zip(o.Shape.Edges,master.Edges):
@@ -62,10 +62,10 @@ def deformable(o,r,p,count=12,degree=3):
 def run():
     global doc,field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui
-        result['native_module']=OpenMatrix9Gui.__file__;check('Selected native module loaded',Path(OpenMatrix9Gui.__file__).parent.resolve()==Path(os.environ['OM9_TEST_NATIVE_DIR']).resolve())
-        window=Gui.getMainWindow();window.resize(1400,950);field=command_input(window);doc=App.newDocument('CircleHistoryMore');doc.UndoMode=1;OpenMatrix9Gui.setUnitContext(doc.Name,1.,1.,.01,.001,.01);Gui.activeDocument().activeView().viewTop();settle()
-        settings=doc.addObject('OpenMatrix9Gui::HistorySettings','OM9HistorySettings');settings.BrokenHistoryWarning=False
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui
+        result['native_module']=LamynusGui.__file__;check('Selected native module loaded',Path(LamynusGui.__file__).parent.resolve()==Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']).resolve())
+        window=Gui.getMainWindow();window.resize(1400,950);field=command_input(window);doc=App.newDocument('CircleHistoryMore');doc.UndoMode=1;LamynusGui.setUnitContext(doc.Name,1.,1.,.01,.001,.01);Gui.activeDocument().activeView().viewTop();settle()
+        settings=doc.addObject('LamynusGui::HistorySettings','LamynusHistorySettings');settings.BrokenHistoryWarning=False
         center=vertex('CenterSource',(0,0,0));radial=vertex('RadiusSource',(4,0,0));direction=vertex('DirectionSource',(0,0,10))
         scalar=circle('History=Yes',point(center),'Diameter=10');check('Numeric Center links source and preserves converted radius',exact(scalar,5,(0,0,0)) and len(scalar.Sources)==1)
         picked=circle('History=Yes',point(center),point(radial));check('Picked Center starts with native source radius',exact(picked,4,(0,0,0)))
@@ -78,7 +78,7 @@ def run():
         radial.Shape=Part.Vertex(App.Vector(9,0,0));doc.recompute();check('TwoPoint changes diameter from live vertices',exact(two,4,(5,0,0)))
         a=vertex('ChordA',(-3,0,0));b=vertex('ChordB',(3,0,0));side=vertex('CircleSide',(0,10,0))
         three=circle('3Point','History=Yes',point(a),point(b),'Radius=5',point(side));check('ThreePoint Radius recorded constraint',exact(three,5,(0,4,0)))
-        a.Shape=Part.Vertex(App.Vector(-6,0,0));b.Shape=Part.Vertex(App.Vector(6,0,0));doc.recompute();check('Growing chord invalidates recorded radius and clears output',three.Shape.isNull() and not three.OM9GeometryResult and 'Invalid' in three.State)
+        a.Shape=Part.Vertex(App.Vector(-6,0,0));b.Shape=Part.Vertex(App.Vector(6,0,0));doc.recompute();check('Growing chord invalidates recorded radius and clears output',three.Shape.isNull() and not three.LamynusGeometryResult and 'Invalid' in three.State)
         a.Shape=Part.Vertex(App.Vector(-3,0,0));b.Shape=Part.Vertex(App.Vector(3,0,0));doc.recompute();check('Valid chord source restores radius branch',exact(three,5,(0,4,0)))
         endpoint=vertex('RadiusEndpoint',(3,5,0));linked_radius=circle('3Point','History=Yes',point(a),point(b),'Radius',point(endpoint),point(side));check('Picked Radius endpoint records associative source',exact(linked_radius,5,(0,4,0)) and len(linked_radius.Sources)==4);endpoint.Shape=Part.Vertex(App.Vector(3,6,0));doc.recompute();check('Radius endpoint updates constraint with Rust measurement',exact(linked_radius,6,(0,math.sqrt(27),0)))
         obsolete_radius=vertex('ObsoleteRadiusEndpoint',(3,5,0));replaced_radius=circle('3Point','History=Yes',point(a),point(b),'Radius',point(obsolete_radius),'Radius=5',point(side));check('Numeric Radius replacement prunes native endpoint source',len(replaced_radius.Sources)==3 and exact(replaced_radius,5,(0,4,0)));doc.removeObject(obsolete_radius.Name);doc.recompute();check('Deleting replaced Radius endpoint preserves constant constraint',exact(replaced_radius,5,(0,4,0)))
@@ -101,7 +101,7 @@ def run():
         tangent=circle('Tangent','History=Yes',curve(ta,(0,4,0)),'Radius=4',curve(tb,(4,0,0)));check('Tangent records native bounded curve dependencies',exact(tangent,4,(4,4,0)) and len(tangent.Sources)==2)
         ta.Placement.Base=App.Vector(1,0,0);doc.recompute();check('Tangent source placement replays common solver',exact(tangent,4,(5,4,0)))
         tangent_point=vertex('TangentPoint',(5,8,0));point_tangent=circle('Tangent','History=Yes','FromFirstPoint=Yes',curve(ta,(1,4,0)),'Radius=4',point(tangent_point));check('Tangent typed Point records live vertex dependency',exact(point_tangent,4,(5,4,0)) and len(point_tangent.Sources)==2)
-        tangent_point.Shape=Part.Vertex(App.Vector(5,10,0));doc.recompute();check('Unsatisfied fixed-contact Point source clears tangent output',point_tangent.Shape.isNull() and not point_tangent.OM9GeometryResult);tangent_point.Shape=Part.Vertex(App.Vector(5,8,0));doc.recompute();check('Restored Point source recovers tangent recipe',exact(point_tangent,4,(5,4,0)))
+        tangent_point.Shape=Part.Vertex(App.Vector(5,10,0));doc.recompute();check('Unsatisfied fixed-contact Point source clears tangent output',point_tangent.Shape.isNull() and not point_tangent.LamynusGeometryResult);tangent_point.Shape=Part.Vertex(App.Vector(5,8,0));doc.recompute();check('Restored Point source recovers tangent recipe',exact(point_tangent,4,(5,4,0)))
         tangent_spline=circle('Tangent','History=Yes','Deformable=Yes','PointCount=12',curve(ta,(1,4,0)),'Radius=4',curve(tb,(5,0,0)));check('Tangent Deformable builds owned source-dependent spline',deformable(tangent_spline,4,(5,4,0)))
         enter('Circle');enter('History=Yes');enter(point(center));enter('Undo');enter('2,3,4');enter('3');check('Command Undo prunes explicit point reference',doc.Objects[-1].Recorded and not doc.Objects[-1].Sources and exact(doc.Objects[-1],3,(2,3,4)))
         enter('Circle');enter(point(center));enter('Cancel');clean=circle('History=Yes','2,3,4','3');check('Cancel clears explicit point references before next Circle',not clean.Sources)
@@ -120,9 +120,9 @@ def run():
         doc.getObject('SourceGroup').Placement.Base=App.Vector(0,45,0);doc.recompute();check('Restored point parent notifications update analytic and spline outputs',exact(doc.getObject(names['scalar']),5,(1,45,0)) and deformable(doc.getObject(names['spline']),5,(1,45,0)));doc.saveAs(str(file));result['history_file']=str(file);result['history_objects']=names
         retained=[]
         for child in doc.Objects:
-            if child.TypeId=='OpenMatrix9Gui::CircleHistory' and child.Recorded:
+            if child.TypeId=='LamynusGui::CircleHistory' and child.Recorded:
                 check('All-mode final current owned result '+child.Name,paired(child))
-                retained.append(dict(name=child.Name,raw=child.OM9GeometryResult))
+                retained.append(dict(name=child.Name,raw=child.LamynusGeometryResult))
         (out/'recorded-results.json').write_text(json.dumps(retained,indent=2),encoding='utf-8');result['recorded_results']=len(retained);result['ok']=True
     except Exception: result['ok']=False;result['error']=traceback.format_exc()
     (out/'results.json').write_text(json.dumps(result,indent=2));App.Console.PrintMessage(json.dumps(result)+'\n')

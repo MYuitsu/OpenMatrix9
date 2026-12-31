@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! The rest of the Matrix-style **Transform** menu for OM9 (Move, Rotate, Scale, Mirror and
+//! The rest of the Matrix-style **Transform** menu for Lamynus (Move, Rotate, Scale, Mirror and
 //! the basic arrays are in `transform`):
 //!
 //! - matrices: Scale Non-Uniform, Scale by Plane, Orient 2 / 3 Points, Shear, Symmetry,
@@ -12,15 +12,15 @@
 //!
 //! Every command follows the Matrix / Rhino flow (select objects, pick points, type values,
 //! preview, Enter); results are one transaction.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, ObjectMatrix, OptionToken, Reply, Selected, TransformOp, Vec3,
     Want, add, apply, compose, cross, dist, dot, fmt, mirror, norm, rotation, scale, scale_about,
     sub, translation, unit,
 };
-use om9_addon_geom::cmd::{Collected, Flow, Show, deform_selection, deformed};
-use om9_addon_geom::gems::PlacedGem;
-use om9_addon_geom::mesh::{self, Frame};
-use om9_addon_geom::path::{Path, Target, frame_matrix};
+use lamynus_addon_geom::cmd::{Collected, Flow, Show, deform_selection, deformed};
+use lamynus_addon_geom::gems::PlacedGem;
+use lamynus_addon_geom::mesh::{self, Frame};
+use lamynus_addon_geom::path::{Path, Target, frame_matrix};
 use serde_json::json;
 use std::f64::consts::PI;
 
@@ -340,7 +340,7 @@ pub fn orient2_matrix(p0: Vec3, p1: Vec3, t0: Vec3, t1: Vec3, scaled: bool) -> O
     }
     let s = if scaled { norm(b) / norm(a) } else { 1.0 };
     let r = align(a, b);
-    let mut m = om9_addon_abi::session::IDENTITY;
+    let mut m = lamynus_addon_abi::session::IDENTITY;
     for i in 0..3 {
         for j in 0..3 {
             m[i * 4 + j] = r[i][j] * s;
@@ -351,7 +351,7 @@ pub fn orient2_matrix(p0: Vec3, p1: Vec3, t0: Vec3, t1: Vec3, scaled: bool) -> O
 }
 
 fn orient2(e: &Event) -> Reply {
-    let flow = copy_flow("Orient 2 Points")
+    let flow = Flow::new("Orient 2 Points").toggle("Copy", true)
         .toggle("Scale", false)
         .point("First reference point")
         .point("Second reference point")
@@ -377,7 +377,7 @@ fn three_point_frame(a: Vec3, b: Vec3, c: Vec3) -> Option<Frame> {
 }
 
 fn orient3(e: &Event) -> Reply {
-    let flow = copy_flow("Orient 3 Points")
+    let flow = Flow::new("Orient 3 Points").toggle("Copy", true)
         .toggle("Scale", false)
         .point("First reference point")
         .point("Second reference point")
@@ -412,7 +412,7 @@ pub fn shear_matrix(o: Vec3, reference: Vec3, angle: f64, normal: Vec3) -> Optio
     }
     let v = unit(cross(normal, u));
     let k = angle.to_radians().tan();
-    let mut m = om9_addon_abi::session::IDENTITY;
+    let mut m = lamynus_addon_abi::session::IDENTITY;
     for i in 0..3 {
         for j in 0..3 {
             m[i * 4 + j] += u[i] * k * v[j];
@@ -455,7 +455,7 @@ fn symmetry(e: &Event) -> Reply {
     };
     if matches!(e.input, Input::Enter) {
         // Enter without a point: mirror about the CPlane origin.
-        let c: Collected = om9_addon_geom::cmd::load(e);
+        let c: Collected = lamynus_addon_geom::cmd::load(e);
         if c.selected && c.p(0).is_none() {
             return Reply::finish_transform(TransformOp {
                 matrices: mats(&c, e.plane.origin),
@@ -496,7 +496,7 @@ fn remap(e: &Event) -> Reply {
     flow.needs.clear();
     // No points: the world top plane maps onto the active CPlane; Enter applies.
     if matches!(e.input, Input::Enter) && !e.selection.is_empty() {
-        let c: Collected = om9_addon_geom::cmd::load(e);
+        let c: Collected = lamynus_addon_geom::cmd::load(e);
         if c.selected {
             return Reply::finish_transform(TransformOp {
                 matrices: vec![m],
@@ -612,14 +612,19 @@ pub fn bend_point(p: Vec3, a: Vec3, b: Vec3, toward: Vec3, angle: f64) -> Vec3 {
 
 fn bend(e: &Event) -> Reply {
     let flow = Flow::new("Bend")
+        .toggle("Symmetric", false)
         .point("Start of spine")
         .point("End of spine")
         .number("Bend angle (toward the CPlane normal)", 90.0);
     let n = e.plane.normal();
     let f = |c: &Collected| {
         let (a, b, ang) = (c.p(0), c.p(1), c.n(0));
+        let symmetric = c.yes(&flow, "Symmetric");
         move |p: Vec3| match (a, b, ang) {
-            (Some(a), Some(b), Some(ang)) => bend_point(p, a, b, n, ang),
+            (Some(a), Some(b), Some(ang)) if symmetric || dot(sub(p,a), sub(b,a)) >= 0. => {
+                let toward = if dot(unit(sub(b,a)), n).abs() > 1. - 1e-10 { e.plane.y } else { n };
+                bend_point(p, a, b, toward, ang)
+            }
             _ => p,
         }
     };
@@ -632,11 +637,20 @@ fn bend(e: &Event) -> Reply {
                 Show::default()
             }
         },
-        &|c| finish_deform(e, "Bend", &f(c)),
+        &|c| {
+            if let (Some(a), Some(b)) = (c.p(0), c.p(1)) && dist(a,b) < 1e-9 {
+                return Err("Pick two different spine points".into());
+            }
+            finish_deform(e, "Bend", &f(c))
+        },
     )
 }
 
 pub fn taper_point(p: Vec3, a: Vec3, b: Vec3, start: f64, end: f64) -> Vec3 {
+    taper_section(p, a, b, start, end, None, true)
+}
+
+fn taper_section(p: Vec3, a: Vec3, b: Vec3, start: f64, end: f64, flat: Option<Vec3>, infinite: bool) -> Vec3 {
     let l = dist(a, b);
     if l < 1e-12 {
         return p;
@@ -645,20 +659,34 @@ pub fn taper_point(p: Vec3, a: Vec3, b: Vec3, start: f64, end: f64) -> Vec3 {
     let q = sub(p, a);
     let s = dot(q, t);
     let radial = sub(q, scale(t, s));
-    let k = start + (end - start) * (s / l);
-    add(a, add(scale(t, s), scale(radial, k)))
+    let fraction = if infinite { s / l } else { (s / l).clamp(0., 1.) };
+    let k = start + (end - start) * fraction;
+    let offset = flat.map_or(radial, |d| scale(d, dot(radial, d)));
+    add(p, scale(offset, k - 1.))
 }
 
 fn taper(e: &Event) -> Reply {
     let flow = Flow::new("Taper")
+        .toggle("Flat", false)
+        .toggle("Infinite", false)
         .point("Start of taper axis")
         .point("End of taper axis")
         .number("Scale at the start", 1.0)
         .number("Scale at the end", 0.5);
     let f = |c: &Collected| {
         let v = (c.p(0), c.p(1), c.n(0), c.n(1));
+        let infinite = c.yes(&flow, "Infinite");
+        let flat = match (v.0, v.1) {
+            (Some(a), Some(b)) if c.yes(&flow, "Flat") && dist(a,b) > 1e-9 => {
+                let axis = unit(sub(b,a));
+                let n = e.plane.normal();
+                let normal = if dot(axis, n).abs() > 1. - 1e-10 { e.plane.y } else { n };
+                Some(unit(cross(normal, axis)))
+            }
+            _ => None,
+        };
         move |p: Vec3| match v {
-            (Some(a), Some(b), Some(s0), Some(s1)) => taper_point(p, a, b, s0, s1),
+            (Some(a), Some(b), Some(s0), Some(s1)) => taper_section(p, a, b, s0, s1, flat, infinite),
             _ => p,
         }
     };
@@ -671,7 +699,12 @@ fn taper(e: &Event) -> Reply {
                 Show::default()
             }
         },
-        &|c| finish_deform(e, "Taper", &f(c)),
+        &|c| {
+            if let (Some(a), Some(b)) = (c.p(0), c.p(1)) && dist(a,b) < 1e-9 {
+                return Err("Pick two different taper points".into());
+            }
+            finish_deform(e, "Taper", &f(c))
+        },
     )
 }
 
@@ -961,7 +994,7 @@ fn smart_flow(e: &Event, rigid: bool) -> Reply {
     let flow = Flow::new(label).toggle("Stretch", true);
     let mut flow = flow;
     flow.select = true;
-    let c: Collected = om9_addon_geom::cmd::load(e);
+    let c: Collected = lamynus_addon_geom::cmd::load(e);
     let compute = |c: &Collected| -> Result<(Frame, f64, Path, String, Vec<&Selected>), String> {
         let (path, id, others) = split_curve_target(e).ok_or_else(|| {
             format!("{label}: select the objects and the target curve (ring rail)")
@@ -989,7 +1022,7 @@ fn smart_flow(e: &Event, rigid: bool) -> Reply {
             }
             Err(why) => Reply::ask(
                 format!("{label}: select the objects and the target curve"),
-                om9_addon_geom::cmd::save(&c),
+                lamynus_addon_geom::cmd::save(&c),
             )
             .want(Want::Objects)
             .refuse(why),
@@ -997,7 +1030,7 @@ fn smart_flow(e: &Event, rigid: bool) -> Reply {
         _ => {
             let mut r = flow.step(e, &|_, _| Show::default(), &|_| Err(String::new()));
             r.error = r.error.filter(|w| !w.is_empty());
-            let stretch = om9_addon_geom::cmd::load::<Collected>(&Event {
+            let stretch = lamynus_addon_geom::cmd::load::<Collected>(&Event {
                 state: r.state.clone(),
                 ..e.clone()
             })
@@ -1030,7 +1063,7 @@ fn smart_flow(e: &Event, rigid: bool) -> Reply {
 fn smart_flow_break(e: &Event) -> Reply {
     let mut r = Reply::finish(Vec::new());
     r.messages.push(format!(
-        "Smart Flow Break: {} objects. OM9 keeps no live Smart Flow history, so flowed objects are already independent; nothing to break.",
+        "Smart Flow Break: {} objects. Lamynus keeps no live Smart Flow history, so flowed objects are already independent; nothing to break.",
         e.selection.len()
     ));
     r
@@ -1040,7 +1073,7 @@ fn flow_along_curve(e: &Event) -> Reply {
     let flow = Flow::new("Flow Along Curve")
         .toggle("Stretch", false)
         .toggle("Rigid", false);
-    let c: Collected = om9_addon_geom::cmd::load(e);
+    let c: Collected = lamynus_addon_geom::cmd::load(e);
     // Base: the selected curve nearest the objects; target: the other curve.
     let compute = || -> Result<(Path, Path, String, String, Vec<&Selected>), String> {
         let curves: Vec<&Selected> = e
@@ -1143,14 +1176,14 @@ fn flow_along_curve(e: &Event) -> Reply {
                     map(p, &base, &target, stretch)
                 })
                 .unwrap_or_else(|why| {
-                    Reply::ask("Flow Along Curve", om9_addon_geom::cmd::save(&c))
+                    Reply::ask("Flow Along Curve", lamynus_addon_geom::cmd::save(&c))
                         .want(Want::Objects)
                         .refuse(why)
                 })
             }
             Err(why) => Reply::ask(
                 "Flow Along Curve: select the objects and two curves",
-                om9_addon_geom::cmd::save(&c),
+                lamynus_addon_geom::cmd::save(&c),
             )
             .want(Want::Objects)
             .refuse(why),
@@ -1778,7 +1811,7 @@ fn create_cage(e: &Event) -> Reply {
     let local = mesh::cuboid([0.0; 3], [1.0; 3]);
     // Same vertex order as `box_corners` (cuboid: bottom 0..3, top 4..7).
     let vertices: Vec<Vec3> = (0..8).map(|i| c[i]).collect();
-    let record = json!({"om9_cage": {"corners": vertices}});
+    let record = json!({"lamynus_cage": {"corners": vertices}});
     let geo = Geo::Mesh {
         name: "Cage".into(),
         vertices,
@@ -1815,9 +1848,9 @@ fn cage_edit(e: &Event) -> Reply {
         let cage = e
             .selection
             .iter()
-            .find(|s| s.gem.as_ref().is_some_and(|g| g.get("om9_cage").is_some()))
+            .find(|s| s.gem.as_ref().is_some_and(|g| g.get("lamynus_cage").is_some()))
             .ok_or("Cage Edit: select a cage (from Create Cage) and the objects")?;
-        let rec = &cage.gem.as_ref().unwrap()["om9_cage"]["corners"];
+        let rec = &cage.gem.as_ref().unwrap()["lamynus_cage"]["corners"];
         let original: Vec<Vec3> = serde_json::from_value(rec.clone())
             .map_err(|_| "Cage Edit: the cage record is damaged")?;
         let current = cage
@@ -1875,7 +1908,7 @@ fn cage_edit(e: &Event) -> Reply {
 }
 
 fn solid_points(e: &Event) -> Reply {
-    om9_top11::edit_points(e, true, "Solid Points On")
+    lamynus_top11::edit_points(e, true, "Solid Points On")
 }
 
 #[cfg(test)]

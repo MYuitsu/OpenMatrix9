@@ -40,7 +40,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <vector>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 constexpr double lengthBound=1e-7, areaBound=1e-7;
 QJsonObject report{{"candidate_status","unrun_until_executed"},

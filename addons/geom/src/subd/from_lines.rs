@@ -2,7 +2,7 @@
 //! From Lines operates on the wire graph before any face exists. Keep unused edges so
 //! MaxAutoFace=0 and the manual edge picker see exactly the same input.
 use super::{Edge, Poly, edge};
-use om9_addon_abi::session::{Vec3, cross, dot, norm, sub};
+use lamynus_addon_abi::session::{Vec3, cross, dot, norm, sub};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 

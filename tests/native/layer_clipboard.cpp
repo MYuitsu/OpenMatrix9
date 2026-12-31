@@ -16,7 +16,7 @@
 #include <ole2.h>
 #include <memory>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 int checks=0;
 void check(bool value,const char* text){++checks;if(!value)throw std::runtime_error(text);}
@@ -42,7 +42,7 @@ bool nativeTextEquals(const QString& expected){
 }
 }
 int main(int argc,char** argv){QApplication app(argc,argv);RestoreClipboard restore;try{
-    const auto directory=std::filesystem::path(OM9_LAYER_FIXTURES);
+    const auto directory=std::filesystem::path(LAMYNUS_LAYER_FIXTURES);
     auto source=readArchive(directory/"layer-source.3dm");std::vector<NativeObjectLayerRow> rows;for(const auto& item:source.items)rows.push_back(*item.ownState);
     const auto token=QUuid::createUuid().toString(QUuid::WithoutBraces);
     auto snapshot=createNativeLayerSnapshot(source.layerTable,rows,token.toStdString(),99);
@@ -52,7 +52,7 @@ int main(int argc,char** argv){QApplication app(argc,argv);RestoreClipboard rest
     auto captured=captureLayerClipboard();
     check(captured.geometry==geometry&&captured.metadataPresent,"Exact geometry and metadata paired capture");
     check(captured.info.evidence==2&&captured.snapshot.get()!=0,"Owned Rust received snapshot");
-    Om9LayerCounts counts{};check(om9_layer_snapshot_counts(captured.snapshot.get(),&counts)==0&&counts.layer_count==4&&counts.object_count==2,"Full empty palette survives clipboard");
+    LamynusLayerCounts counts{};check(lamynus_layer_snapshot_counts(captured.snapshot.get(),&counts)==0&&counts.layer_count==4&&counts.object_count==2,"Full empty palette survives clipboard");
     auto prepared=readArchive(directory/"layer-session.3dm");applyExtendedLayerOverlay(prepared,captured.snapshot.get());
     check(prepared.layerTable.activeId==source.layerTable.activeId&&!prepared.items[0].ownState->locked&&prepared.items[0].locked,"Exact native tag overlay after paired clipboard");
     const auto metadata=captured.metadata;

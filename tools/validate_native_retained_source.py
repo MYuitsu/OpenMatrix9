@@ -26,19 +26,19 @@ def build_retained_fixture():
     project = ROOT / "build/native-retained-source-fixture-project"
     project.mkdir(parents=True, exist_ok=True)
     (project / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.25)
-project(OM9RetainedSourceFixture LANGUAGES CXX)
+project(LamynusRetainedSourceFixture LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-add_executable(om9-retained-source-fixture "{ROOT.as_posix()}/native/retained_source_fixture.cpp")
-target_include_directories(om9-retained-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs" "{ROOT.as_posix()}/build/standalone-deps/nlohmann-json-3.11.3")
-target_compile_definitions(om9-retained-source-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
-target_compile_options(om9-retained-source-fixture PRIVATE /W4 /WX /utf-8 /EHsc)
-target_link_libraries(om9-retained-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-native/opennurbs/Release/opennurbsStatic.lib" Shlwapi Usp10 Bcrypt "{ROOT.as_posix()}/build/standalone-native/opennurbs/zlib/Release/zlib.lib")
-target_link_options(om9-retained-source-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
+add_executable(lamynus-retained-source-fixture "{ROOT.as_posix()}/native/retained_source_fixture.cpp")
+target_include_directories(lamynus-retained-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs" "{ROOT.as_posix()}/build/standalone-deps/nlohmann-json-3.11.3")
+target_compile_definitions(lamynus-retained-source-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
+target_compile_options(lamynus-retained-source-fixture PRIVATE /W4 /WX /utf-8 /EHsc)
+target_link_libraries(lamynus-retained-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-native/opennurbs/Release/opennurbsStatic.lib" Shlwapi Usp10 Bcrypt "{ROOT.as_posix()}/build/standalone-native/opennurbs/zlib/Release/zlib.lib")
+target_link_options(lamynus-retained-source-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
 ''', encoding="utf-8")
     out = ROOT / "build/native-retained-source-fixture"
     for args in [["-S", str(project), "-B", str(out), "-G", "Visual Studio 17 2022", "-A", "x64"],
-                 ["--build", str(out), "--config", "Release", "--target", "om9-retained-source-fixture"]]:
+                 ["--build", str(out), "--config", "Release", "--target", "lamynus-retained-source-fixture"]]:
         subprocess.run(["rtk", "proxy", str(CMAKE), *args], check=True)
 
 
@@ -67,7 +67,7 @@ def verify(data, archive, decoded):
     assert set(data) == {"schema_version", "status", "decoder_policy", "archive", "original_units",
                          "records", "top_level_spans", "admission_required", "host_ready"}
     assert data["schema_version"] == 4 and data["status"] == "retained_source_prepared"
-    assert data["decoder_policy"] == "om9-retained-source-v1"
+    assert data["decoder_policy"] == "lamynus-retained-source-v1"
     assert data["admission_required"] is True and data["host_ready"] is False
     assert set(data["archive"]) == {"version", "opennurbs_version", "file_bytes", "endmark_bytes", "source_sha256"}
     assert data["archive"]["source_sha256"] == digest(archive)
@@ -121,10 +121,10 @@ def verify(data, archive, decoded):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build-fixture", action="store_true")
-    parser.add_argument("--binary", type=Path, default=ROOT/"build/standalone-native/Release/om9-exchange-native.exe")
-    parser.add_argument("--fixture-binary", type=Path, default=ROOT/"build/native-source-fixture/Release/om9-source-fixture.exe")
-    parser.add_argument("--retained-fixture-binary", type=Path, default=ROOT/"build/native-retained-source-fixture/Release/om9-retained-source-fixture.exe")
-    parser.add_argument("--runner", type=Path, default=ROOT/"target/release/om9-native-runner.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT/"build/standalone-native/Release/lamynus-exchange-native.exe")
+    parser.add_argument("--fixture-binary", type=Path, default=ROOT/"build/native-source-fixture/Release/lamynus-source-fixture.exe")
+    parser.add_argument("--retained-fixture-binary", type=Path, default=ROOT/"build/native-retained-source-fixture/Release/lamynus-retained-source-fixture.exe")
+    parser.add_argument("--runner", type=Path, default=ROOT/"target/release/lamynus-native-runner.exe")
     parser.add_argument("--receipt", type=Path, default=ROOT/"build/standalone-native/native-retained-source-preparation-validation.json")
     args = parser.parse_args()
     actual_pin = subprocess.check_output(["rtk", "proxy", "git", "-C", str(ROOT/"build/standalone-deps/opennurbs"), "rev-parse", "HEAD"], text=True).strip()
@@ -213,7 +213,7 @@ def main():
                     assert u["copy_count"] == 0 and u["unknown"] and u["byte_length"] > 0
                 oracle = run(args.retained_fixture_binary, ["oracle-copycount-zero", path, directory/"unused"])
                 assert oracle["dimstyle_copy_count"] == oracle["attribute_copy_count"] == 0
-                assert oracle["dimstyle_payload"] == oracle["attribute_payload"] == "OM9 authored original copycount-zero attachment"
+                assert oracle["dimstyle_payload"] == oracle["attribute_payload"] == "Lamynus authored original copycount-zero attachment"
             cases[mode] = result
             (ROOT/f"build/native-retained-source-schema4-{mode}-example.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         for mode in ["unknown-class", "unknown-table", "record-budget", "polycurve-point-budget", "duplicate-id", "missing-dependency", "definition-cycle", "invalid-tolerance"]:

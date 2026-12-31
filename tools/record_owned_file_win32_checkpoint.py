@@ -22,7 +22,7 @@ def main():
         for image in [row['screenshot'],*row['dialog_screenshots']]:assert digest(ROOT/image['path'])==image['sha256']
     baseline=json.loads((PACKAGE/'SOURCE_READ_AUDIT.json').read_text(encoding='utf-8'))
     for row in baseline['files']:
-        path=ROOT/'OpenMatrix9_Codex_Spec_v1'/row['path'];assert path.stat().st_size==row['bytes'] and digest(path)==row['sha256']
+        path=ROOT/'Lamynus_Codex_Spec_v1'/row['path'];assert path.stat().st_size==row['bytes'] and digest(path)==row['sha256']
     lock=tomllib.loads((ROOT/'Cargo.lock').read_text());assert not any(row['name']=='rfd' for row in lock['package'])
     binding=next(row for row in lock['package'] if row['name']=='windows');assert binding['version']=='0.62.2'
     passed,focused=r['workspace_passed'],r['focused_tests']
@@ -30,7 +30,7 @@ def main():
           'workspace_tests':passed,'workspace_ignored_sdk':r['workspace_ignored'],'focused_subset':focused,
           'new_audit_unit_tests':4,'new_adapter_unit_tests':3,'new_file_ui_error_test':1,
           'file_widget_tests':16,'file_controller_tests':17,'native_file_checks':8,'real_windows_cancels':3,
-          'native_regression_checks':[10,13,6],'cold_om9_processes':r['cold_om9_processes'],
+          'native_regression_checks':[10,13,6],'cold_lamynus_processes':r['cold_lamynus_processes'],
           'typed_native_hresult_errors':True,'save_options_unit_verified':True,
           'full_native_overwrite_interaction_verified':False,'real_os_path_selection_verified':False,
           'historical_missed_click_cause':'unresolved; current diagnostics and guarded replay added',
@@ -47,7 +47,7 @@ all full File/Layers/M9IMG/M01–M12/607-feature/148-capability gates remain ope
 The authored safe caller now uses selected Win32 common-dialog APIs through
 the existing pinned windows0.62.2 binding. rfd is removed from Cargo dependency
 closure; its prior receipt/provenance/notice are retained as history. Windows
-COM unsafe code lives in om9-native-owner/file_dialog.rs. The adapter validates
+COM unsafe code lives in lamynus-native-owner/file_dialog.rs. The adapter validates
 same process/current UI-thread HWND before COM, accepts bounded borrowed paths,
 returns only an owned optional PathBuf or typed stage/HRESULT error, and never
 receives document/transaction/native-shape authority. Setters reject NUL or
@@ -67,7 +67,7 @@ See [Show](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-
 and [COM balancing](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-couninitialize).
 
 Save options remove FOS_OVERWRITEPROMPT and retain filesystem/path restrictions;
-OM9's existing fresh owned Replace confirmation remains the output authority.
+Lamynus's existing fresh owned Replace confirmation remains the output authority.
 This resolves the selected API's duplicate-prompt policy without treating a
 returned chooser path as overwrite approval. Unit options and real dialog
 cancellation are measured; successful OS selection of an existing destination
@@ -93,7 +93,7 @@ Measured: **{passed} workspace tests / {r['workspace_ignored']} ignored SDK
 tests**, **{focused} focused checks are a workspace subset**.8 new unit checks
 join the existing16 File widgets,17 File service tests and broader regressions.
 Format, all-target warning-strict Clippy, full workspace and release build pass
-sequentially with Cargo `-j2`. Seven bounded cold OM9 children exit with no active
+sequentially with Cargo `-j2`. Seven bounded cold Lamynus children exit with no active
 processes. Release native replay passes8 File checks/3 real Windows cancels,
 10 Layers modal,13 other Layers and6 viewport-menu checks, with source/binary/
 per-replay PNG hashes, observed root windows/modules and zero direct children.
@@ -125,7 +125,7 @@ measurement batches remain unknown.
         path=PACKAGE/name;d=json.loads(path.read_text(encoding='utf-8'))
         for fid in IDS:
             f=next(row for row in d if row['id']==fid) if isinstance(d,list) else d[fid]
-            assert f['implementation_status']=='not_implemented_on_standalone_om9';f['standalone_file_win32_evidence']=meta
+            assert f['implementation_status']=='not_implemented_on_standalone_lamynus';f['standalone_file_win32_evidence']=meta
             if name=='FEATURES.json':specs.append(f['spec_path'])
         write(path,d)
         if name=='FEATURES.json':(PACKAGE/'FEATURES.yaml').write_text(yaml.safe_dump(d,allow_unicode=True,sort_keys=False,width=120),encoding='utf-8')
@@ -133,9 +133,9 @@ measurement batches remain unknown.
     for path in [*(PACKAGE/name for name in specs),PACKAGE/'specs/00-rhino-core/00-qymcad-foundation-migration.md',PACKAGE/'specs/00-rhino-core/MATRIX9_SCREENSHOT_DETAILS_2026-10-14.md',PACKAGE/'specs/00-rhino-core/UI_DETAILS.md']:append(path,note)
     for path in [PACKAGE/'IMPLEMENTATION_STATUS.md',PACKAGE/'README.md']:append(path,note.replace('../../../'+REPORT,'../'+REPORT))
     append(ROOT/'README.en.md',note.replace('../../../'+REPORT,REPORT));append(ROOT/'docs/standalone-foundation.md',note.replace('../../../'+REPORT,'../'+REPORT))
-    append(ROOT/'README.md',MARKER+f'\n\nĐã thêm [adapter chọn tệp Win32]({REPORT}): {passed} test workspace; HRESULT lỗi được báo rõ, Cancel tách riêng và overwrite do token OM9 xác nhận. Replay Layers chờ focus thật và dừng khi dialog chưa mở;3 dialog Windows hủy/đóng sạch. Chọn/lưu/mở thành công bằng OS, startup từ tệp, budgets, close/async, persistence đầy đủ và `.3dm` vẫn tiếp tục; toàn goal chưa hoàn tất.')
-    path=ROOT/'docs/openmatrix9-progress.json';d=json.loads(path.read_text(encoding='utf-8'));d['updated_at']=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds');item=next(row for row in d['items'] if row.get('key')=='rcore00-standalone-foundation')
-    for output in [RECEIPT,REPORT,'crates/om9-native-owner/src/file_dialog.rs']:
+    append(ROOT/'README.md',MARKER+f'\n\nĐã thêm [adapter chọn tệp Win32]({REPORT}): {passed} test workspace; HRESULT lỗi được báo rõ, Cancel tách riêng và overwrite do token Lamynus xác nhận. Replay Layers chờ focus thật và dừng khi dialog chưa mở;3 dialog Windows hủy/đóng sạch. Chọn/lưu/mở thành công bằng OS, startup từ tệp, budgets, close/async, persistence đầy đủ và `.3dm` vẫn tiếp tục; toàn goal chưa hoàn tất.')
+    path=ROOT/'docs/lamynus-progress.json';d=json.loads(path.read_text(encoding='utf-8'));d['updated_at']=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds');item=next(row for row in d['items'] if row.get('key')=='rcore00-standalone-foundation')
+    for output in [RECEIPT,REPORT,'crates/lamynus-native-owner/src/file_dialog.rs']:
         if output not in item['outputs']:item['outputs'].append(output)
     prefix='Selected Win32 File adapter/replay;';item['evidence']=[row for row in item['evidence'] if not row.startswith(prefix)];item['evidence'].append(prefix+f' {passed} workspace/{focused} focused subset;8 new units;8 native File/3 real cancels;10+13+6 regressions/7 cold children. Typed HRESULT errors, owned overwrite policy and replay readiness/focus measured;0 fresh geometry SDK jobs;full gates open.')
     item['next_action']='Complete actual native successful File selection/save/open/owned overwrite and --ui path startup using owned fixture/dialog evidence; add dirty close and full UI/native/worker budget/cancellation ownership. Continue versioned view/material/annotation persistence and supported .3dm interoperability, full130core/RCORE/Matrix9 requirements. Preserve historical missed-click uncertainty; inspect new raw timing/focus/hit-test evidence if replay fails again.';write(path,d)

@@ -7,19 +7,19 @@ from PySide6 import QtGui, QtWidgets
 
 
 def command_input(window):
-    field = window.findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
+    field = window.findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
     if field is None:
         return None
 
     def text():
         cursor = QtGui.QTextCursor(field.document())
-        cursor.setPosition(int(field.property('om9InputStart')))
+        cursor.setPosition(int(field.property('lamynusInputStart')))
         cursor.movePosition(QtGui.QTextCursor.End, QtGui.QTextCursor.KeepAnchor)
         return cursor.selectedText()
 
     def set_text(value):
         cursor = QtGui.QTextCursor(field.document())
-        cursor.setPosition(int(field.property('om9InputStart')))
+        cursor.setPosition(int(field.property('lamynusInputStart')))
         cursor.movePosition(QtGui.QTextCursor.End, QtGui.QTextCursor.KeepAnchor)
         cursor.insertText(value)
         field.setTextCursor(cursor)
@@ -34,7 +34,7 @@ def command_input(window):
 def command_prompt(window):
     class Prompt:
         def text(self):
-            field = window.findChild(QtWidgets.QPlainTextEdit, 'OM9CommandTranscript')
-            return field.property('om9Prompt') if field else ''
+            field = window.findChild(QtWidgets.QPlainTextEdit, 'LamynusCommandTranscript')
+            return field.property('lamynusPrompt') if field else ''
 
     return Prompt()

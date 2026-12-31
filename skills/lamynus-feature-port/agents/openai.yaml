@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Triển khai chức năng"
+  short_description: "Đọc đúng đặc tả Lamynus và chuẩn hóa hành vi trước khi viết"
+  default_prompt: "Dùng $lamynus-feature-port để triển khai exact Lamynus ID theo milestone specs, Rust ownership và UI Matrix9; chọn backend/routine cần thiết."

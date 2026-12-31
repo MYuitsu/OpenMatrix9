@@ -28,7 +28,7 @@ root agent and is recorded separately. This review does not close RCORE-01.
    recorded in the accompanying validation report.** The old loop accepted an
    empty owner list after the selected layer removed the output. The bridge now
    requires exactly the expected number of owners, verifies the required plain
-   OM9 owner and assignment index, and checks explicit output permissions.
+   Lamynus owner and assignment index, and checks explicit output permissions.
 4. **P2: native observation errors lose operation context — FIXED IN SOURCE;
    native witness recorded in the accompanying validation report.** Layer lock
    and unit decoder errors bypassed typed diagnostics. These observations now

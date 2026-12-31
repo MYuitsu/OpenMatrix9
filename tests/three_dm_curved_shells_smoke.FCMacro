@@ -3,7 +3,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import hashlib, json, os, traceback
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[],'host_metrics':[]}
 
 def check(name,value):
@@ -14,7 +14,7 @@ def check(name,value):
 
 def run():
     try:
-        import ThreeDm, OpenMatrix9Gui as native
+        import ThreeDm, LamynusGui as native
         root=Path('H:/FreeCAD-src/build/3dm-preserve-native/curved-shell-evidence')
         proof=json.loads((root/'native-results.json').read_text())
         check('four independent analytical curved shell fixtures',proof['ok'] and len(proof['cases'])==4)
@@ -26,7 +26,7 @@ def run():
             external.write_bytes(data)
             doc=App.newDocument('CurvedShell'+str(index))
             objects=ThreeDm.import_file(str(external),doc,mode='preserve')
-            check(source.stem+' one valid editable complete BRep',len(objects)==1 and objects[0].OM9Capability=='editable' and objects[0].Shape.isValid() and objects[0].Shape.isClosed() and len(objects[0].Shape.Shells)==2 and len(objects[0].Shape.Faces)==row['objects'][0]['faces'])
+            check(source.stem+' one valid editable complete BRep',len(objects)==1 and objects[0].LamynusCapability=='editable' and objects[0].Shape.isValid() and objects[0].Shape.isClosed() and len(objects[0].Shape.Shells)==2 and len(objects[0].Shape.Faces)==row['objects'][0]['faces'])
             obj=objects[0]
             expected=row['objects'][0]['volume_mm3']
             # Shape.Volume uses fixed default integration. Independently read
@@ -44,7 +44,7 @@ def run():
                 except Exception:
                     rejected=True
                 check(source.stem+' invalid integration precision refuses read-only',rejected and measured_brep.read_bytes()==measured_bytes)
-            record=json.loads(obj.OM9SourceRecord)
+            record=json.loads(obj.LamynusSourceRecord)
             (out/(source.stem+'-before-host.brep')).write_text(obj.Shape.copy().exportBrepToString())
             name=obj.Name
             archive=out/(source.stem+'.FCStd')
@@ -54,7 +54,7 @@ def run():
             doc=App.openDocument(str(archive))
             obj=doc.getObject(name)
             (out/(source.stem+'-reopened-host.brep')).write_text(obj.Shape.copy().exportBrepToString())
-            check(source.stem+' source and exact record survive FCStd external deletion',Path(obj.OM9ArchiveOwner.OM9SourceArchive).read_bytes()==data and json.loads(obj.OM9SourceRecord)==record and obj.Shape.isValid())
+            check(source.stem+' source and exact record survive FCStd external deletion',Path(obj.LamynusArchiveOwner.LamynusSourceArchive).read_bytes()==data and json.loads(obj.LamynusSourceRecord)==record and obj.Shape.isValid())
             target=out/(source.stem+'-selected.3dm')
             ThreeDm.export_file(str(target),[obj])
             decoded=json.loads(native.inspect3dm(str(target)))
@@ -86,7 +86,7 @@ def run():
                 ThreeDm.export_file(str(edited_target),[obj])
                 edited_record=json.loads(native.inspect3dm(str(edited_target)))['records'][0]
                 check('real edit exports changed graph with original UUID',edited_record['source_uuid']==record['source_uuid'] and edited_record['geometry_crc']!=record['geometry_crc'])
-                obj.Shape=obj.OM9SourceShapeBaseline.copy();doc.recompute()
+                obj.Shape=obj.LamynusSourceShapeBaseline.copy();doc.recompute()
                 check('explicit restore recovers native unchanged route',ThreeDmArchiveState.preservation_request([obj],str(out))['selected'][0]['action']=='unchanged')
             App.closeDocument(doc.Name)
         result['ok']=True

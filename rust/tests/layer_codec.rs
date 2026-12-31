@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{layer_codec::*, layer_state::*};
+use lamynus_rust::{layer_codec::*, layer_state::*};
 
 #[test]
 fn metadata_roundtrip_is_owned_preserves_empty_palette_and_local_flags() {

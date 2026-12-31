@@ -1,6 +1,6 @@
 //! M00-L2-02 / L3-02 — lifetime, error safety and thread policy, asserted from Rust.
 
-use om9_occt_rust_proof::{
+use lamynus_occt_rust_proof::{
     KernelError, box_volume, create_destroy, drilled_volume, handle_refcount, working_set_bytes,
 };
 

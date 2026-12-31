@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{
+use lamynus_rust::{
     layer_clipboard::{GeometryObjectBinding, bind_geometry_objects},
     layer_state::*,
 };

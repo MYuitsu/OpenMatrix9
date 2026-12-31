@@ -5,7 +5,7 @@
 #include <string>
 #include <type_traits>
 
-namespace OpenMatrix9Gui::ThreeDm::BasisContract {
+namespace LamynusGui::ThreeDm::BasisContract {
 namespace {
 // Mirrors rust/src/nurbs_basis_ffi.rs #[repr(C)] by-value records. Rust borrows
 // only initialized, aligned, immutable vector storage for the duration of one
@@ -44,13 +44,13 @@ struct SurfaceCounts {
 };
 struct CountSummary {std::uint32_t status,reserved;std::size_t bytes;};
 static_assert(sizeof(CountSummary)==16 && alignof(CountSummary)==8 && offsetof(CountSummary,bytes)==8);
-extern "C" CountSummary om9_basis_curve_payload(std::size_t,std::size_t,std::size_t,std::size_t,Limits);
-extern "C" CountSummary om9_basis_surface_payload(SurfaceCounts,Limits);
-extern "C" std::uint32_t om9_basis_curve_counts(std::size_t, std::size_t, std::size_t, std::size_t, Limits);
-extern "C" std::uint32_t om9_basis_surface_counts(SurfaceCounts, Limits);
-extern "C" std::uint32_t om9_basis_curve_validate(NativeCurve, Limits);
-extern "C" std::uint32_t om9_basis_surface_validate(NativeSurface, Limits);
-extern "C" Limits om9_basis_native_limits();
+extern "C" CountSummary lamynus_basis_curve_payload(std::size_t,std::size_t,std::size_t,std::size_t,Limits);
+extern "C" CountSummary lamynus_basis_surface_payload(SurfaceCounts,Limits);
+extern "C" std::uint32_t lamynus_basis_curve_counts(std::size_t, std::size_t, std::size_t, std::size_t, Limits);
+extern "C" std::uint32_t lamynus_basis_surface_counts(SurfaceCounts, Limits);
+extern "C" std::uint32_t lamynus_basis_curve_validate(NativeCurve, Limits);
+extern "C" std::uint32_t lamynus_basis_surface_validate(NativeSurface, Limits);
+extern "C" Limits lamynus_basis_native_limits();
 
 // Current supported native host/ABI is 64-bit. A new target must review both
 // Rust and C++ layouts rather than silently relying on a different packing ABI.
@@ -79,7 +79,7 @@ static_assert(offsetof(SurfaceCounts, degrees) == 0 && offsetof(SurfaceCounts, u
               offsetof(SurfaceCounts, v_count) == 24 && offsetof(SurfaceCounts, pole_count) == 32 &&
               offsetof(SurfaceCounts, weight_count) == 40 && offsetof(SurfaceCounts, knot_counts) == 48);
 
-const Limits nativeLimits=om9_basis_native_limits();
+const Limits nativeLimits=lamynus_basis_native_limits();
 void requireStatus(std::uint32_t status)
 {
     if (status != 0) throw ExchangeError("Native NURBS basis rejected by Rust contract (status " +
@@ -138,7 +138,7 @@ OnCurveCounts counts(const ON_NurbsCurve& curve)
                     curve.m_is_rat ? nativeCount(curve.m_cv_count) : 0, 0, 0};
     // Minimal axes bound degree/poles before native validity reads or loops.
     // Exact distinct-knot counts and logical bytes are guarded before buffers.
-    requireStatus(om9_basis_curve_counts(c.degree, c.poles, c.weights, 2, nativeLimits));
+    requireStatus(lamynus_basis_curve_counts(c.degree, c.poles, c.weights, 2, nativeLimits));
     nativeStorage(curve.m_dim >= 1 && curve.m_dim <= 3 && (curve.m_is_rat == 0 || curve.m_is_rat == 1));
     const auto cvSize = static_cast<std::size_t>(curve.m_dim + curve.m_is_rat);
     nativeStorage(curve.m_cv_stride >= static_cast<int>(cvSize));
@@ -147,7 +147,7 @@ OnCurveCounts counts(const ON_NurbsCurve& curve)
     knotEnvelope(curve.m_knot, curve.KnotCapacity(), c.storedKnots);
     if (!curve.IsValid()) throw ExchangeError("Invalid native NURBS curve");
     c.knots = distinctKnots(curve.m_knot, c.storedKnots);
-    requireStatus(om9_basis_curve_counts(c.degree, c.poles, c.weights, c.knots, nativeLimits));
+    requireStatus(lamynus_basis_curve_counts(c.degree, c.poles, c.weights, c.knots, nativeLimits));
     return c;
 }
 struct OnSurfaceCounts { SurfaceCounts ffi; std::size_t storedKnots[2]; };
@@ -161,7 +161,7 @@ OnSurfaceCounts counts(const ON_NurbsSurface& surface)
     c.ffi.pole_count = c.ffi.u_count * c.ffi.v_count;
     c.ffi.weight_count = surface.m_is_rat ? c.ffi.pole_count : 0;
     c.ffi.knot_counts[0] = c.ffi.knot_counts[1] = 2;
-    requireStatus(om9_basis_surface_counts(c.ffi, nativeLimits));
+    requireStatus(lamynus_basis_surface_counts(c.ffi, nativeLimits));
     nativeStorage(surface.m_dim >= 1 && surface.m_dim <= 3 && (surface.m_is_rat == 0 || surface.m_is_rat == 1));
     const auto cvSize = static_cast<std::size_t>(surface.m_dim + surface.m_is_rat);
     nativeStorage(surface.m_cv_stride[0] >= static_cast<int>(cvSize) && surface.m_cv_stride[1] >= static_cast<int>(cvSize));
@@ -175,7 +175,7 @@ OnSurfaceCounts counts(const ON_NurbsSurface& surface)
     }
     if (!surface.IsValid()) throw ExchangeError("Invalid native NURBS surface");
     for (int d = 0; d < 2; ++d) c.ffi.knot_counts[d] = distinctKnots(surface.m_knot[d], c.storedKnots[d]);
-    requireStatus(om9_basis_surface_counts(c.ffi, nativeLimits));
+    requireStatus(lamynus_basis_surface_counts(c.ffi, nativeLimits));
     return c;
 }
 Axis onAxis(const double* knots, std::size_t count, std::size_t distinct, std::size_t degree, ON_Interval domain)
@@ -200,12 +200,12 @@ NativeAxis borrowed(const Axis& axis)
 }
 void validate(const CurveBasisData& basis)
 {
-    requireStatus(om9_basis_curve_validate({basis.poles.data(), basis.poles.size(),
+    requireStatus(lamynus_basis_curve_validate({basis.poles.data(), basis.poles.size(),
         basis.weights.empty() ? nullptr : basis.weights.data(), basis.weights.size(), borrowed(basis.axis)}, nativeLimits));
 }
 void validate(const SurfaceBasisData& basis)
 {
-    requireStatus(om9_basis_surface_validate({basis.poles.data(), basis.poles.size(),
+    requireStatus(lamynus_basis_surface_validate({basis.poles.data(), basis.poles.size(),
         basis.weights.empty() ? nullptr : basis.weights.data(), basis.weights.size(), basis.uCount, basis.vCount,
         {borrowed(basis.axes[0]), borrowed(basis.axes[1])}}, nativeLimits));
 }
@@ -215,7 +215,7 @@ template<class Curve> OnCurveCounts counts(const Curve& curve)
     OnCurveCounts c{nativeCount(curve->Degree()), nativeCount(curve->NbPoles()),
                    curve->IsRational() ? nativeCount(curve->NbPoles()) : 0, 0, 2};
     if constexpr(requires {curve->NbKnots();})c.knots=nativeCount(curve->NbKnots());
-    requireStatus(om9_basis_curve_counts(c.degree, c.poles, c.weights, c.knots, nativeLimits));
+    requireStatus(lamynus_basis_curve_counts(c.degree, c.poles, c.weights, c.knots, nativeLimits));
     return c;
 }
 template<class Surface> SurfaceCounts surfaceCounts(const Surface& surface)
@@ -227,14 +227,14 @@ template<class Surface> SurfaceCounts surfaceCounts(const Surface& surface)
     if constexpr(requires {surface->NbUKnots();}){c.knot_counts[0]=nativeCount(surface->NbUKnots());c.knot_counts[1]=nativeCount(surface->NbVKnots());}
     c.pole_count = c.u_count * c.v_count;
     c.weight_count = surface->IsURational() || surface->IsVRational() ? c.pole_count : 0;
-    requireStatus(om9_basis_surface_counts(c, nativeLimits));
+    requireStatus(lamynus_basis_surface_counts(c, nativeLimits));
     return c;
 }
 SurfaceCounts counts(const Handle(Geom_BSplineSurface)& s){return surfaceCounts(s);}
 SurfaceCounts counts(const Handle(Geom_BezierSurface)& s){return surfaceCounts(s);}
 OnCurveCounts counts(const ON_PolylineCurve& curve){
     OnCurveCounts c{1,nativeCount(curve.m_pline.Count()),0,0,nativeCount(curve.m_t.Count())};
-    requireStatus(om9_basis_curve_counts(c.degree,c.poles,0,c.knots,nativeLimits));
+    requireStatus(lamynus_basis_curve_counts(c.degree,c.poles,0,c.knots,nativeLimits));
     nativeStorage((curve.m_dim==2||curve.m_dim==3)&&c.poles==c.knots&&curve.m_pline.Capacity()>=curve.m_pline.Count()&&curve.m_t.Capacity()>=curve.m_t.Count());
     const auto address=reinterpret_cast<std::uintptr_t>(curve.m_pline.Array());
     nativeStorage(address&&address%alignof(ON_3dPoint)==0&&address<=std::numeric_limits<std::uintptr_t>::max()-c.poles*sizeof(ON_3dPoint));
@@ -345,11 +345,11 @@ CurveBasisData checkedBasis(const ON_PolylineCurve& curve){
     for(int i=0;i<curve.m_pline.Count();++i){const auto& p=curve.m_pline[i];basis.poles.push_back({p.x,p.y,p.z});basis.axis.knots.push_back(curve.m_t[i]);basis.axis.multiplicities.push_back(i==0||i==curve.m_pline.Count()-1?2:1);}
     validate(basis);return basis;
 }
-template<class Curve> std::size_t curveBytes(const Curve& curve){const auto c=counts(curve);return payload(om9_basis_curve_payload(c.degree,c.poles,c.weights,c.knots,nativeLimits));}
-template<class Surface> std::size_t surfaceBytes(const Surface& surface){const auto c=counts(surface);return payload(om9_basis_surface_payload(c,nativeLimits));}
+template<class Curve> std::size_t curveBytes(const Curve& curve){const auto c=counts(curve);return payload(lamynus_basis_curve_payload(c.degree,c.poles,c.weights,c.knots,nativeLimits));}
+template<class Surface> std::size_t surfaceBytes(const Surface& surface){const auto c=counts(surface);return payload(lamynus_basis_surface_payload(c,nativeLimits));}
 std::size_t logicalBytes(const ON_NurbsCurve& c){return curveBytes(c);}
 std::size_t logicalBytes(const ON_PolylineCurve& c){return curveBytes(c);}
-std::size_t logicalBytes(const ON_NurbsSurface& s){return payload(om9_basis_surface_payload(counts(s).ffi,nativeLimits));}
+std::size_t logicalBytes(const ON_NurbsSurface& s){return payload(lamynus_basis_surface_payload(counts(s).ffi,nativeLimits));}
 std::size_t logicalBytes(const Handle(Geom_BSplineCurve)& c){return curveBytes(c);}
 std::size_t logicalBytes(const Handle(Geom2d_BSplineCurve)& c){return curveBytes(c);}
 std::size_t logicalBytes(const Handle(Geom_BezierCurve)& c){return curveBytes(c);}

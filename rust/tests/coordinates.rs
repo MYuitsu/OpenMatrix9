@@ -1,4 +1,4 @@
-use openmatrix9_rust::coordinates::{Frame, PointInput};
+use lamynus_rust::coordinates::{Frame, PointInput};
 
 fn resolved(frame: Frame, text: &str) -> [f64; 3] {
     PointInput::parse(text, |value| value.parse().map_err(|_| "bad number".into()))

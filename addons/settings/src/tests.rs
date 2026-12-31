@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::{Input, Plane, Selected};
-use om9_addon_geom::gems::{Cut, Gem};
-use om9_addon_geom::mesh::Frame;
+use lamynus_addon_abi::session::{Input, Plane, Selected};
+use lamynus_addon_geom::gems::{Cut, Gem};
+use lamynus_addon_geom::mesh::Frame;
 use serde_json::{Value, json};
 
 fn event(command: &str, input: Input, settings: Value, selection: Vec<Selected>) -> Event {

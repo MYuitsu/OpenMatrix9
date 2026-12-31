@@ -1,9 +1,9 @@
 """Actual multi-range native source ownership and independent indexed FCStd restore."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
@@ -21,7 +21,7 @@ def verify(doc,raw,phase):
     check(phase+' all range indices bind the correct selected vertex',len(refs)==54 and all(r.get('input_snapshot_index')==1+i%2 and r.get('subelement')=='Vertex'+str(1+i%2) and r.get('point_begin')==2+i and r.get('point_end')==3+i and r.get('role_index')==i for i,r in enumerate(refs)))
     accepted=context.get('construction',{}).get('accepted_points',[])
     check(phase+' complete numeric input survives without point reduction',len(accepted)==56 and all(near(a,b) for a,b in zip(accepted,points)))
-    check(phase+' reference identities and unit revisions remain bound',len(refs)==54 and all(r.get('object_name')=='Source' and r.get('document_uid')==refs[0].get('document_uid') for r in refs) and len(inputs)==3 and all(s.get('unit_context_snapshot')==obj.OM9UnitContext and s.get('unit_context_revision')=='1' for s in inputs+value.get('output_snapshots',[])))
+    check(phase+' reference identities and unit revisions remain bound',len(refs)==54 and all(r.get('object_name')=='Source' and r.get('document_uid')==refs[0].get('document_uid') for r in refs) and len(inputs)==3 and all(s.get('unit_context_snapshot')==obj.LamynusUnitContext and s.get('unit_context_revision')=='1' for s in inputs+value.get('output_snapshots',[])))
     for i in range(2):
         snapshot=inputs[i+1] if len(inputs)==3 else {};master=Part.Shape()
         payload=snapshot.get('geometry_data',{}).get('native_master',{}).get('payload')
@@ -36,27 +36,27 @@ def verify(doc,raw,phase):
 def run():
     doc=None
     try:
-        root=os.environ.get('OM9_SOLID_INDEXED_ARCHIVE_DIR')
+        root=os.environ.get('LAMYNUS_SOLID_INDEXED_ARCHIVE_DIR')
         if root:
             check('cold new process starts without a model',not App.listDocuments())
             expected=json.loads((Path(root)/'results.json').read_text())['observations'][0]['raw']
-            doc=App.openDocument(str(Path(root)/'IndexedSolid.FCStd'));obj=doc.getObject('Sphere');raw=getattr(obj,'OM9GeometryResult','') if obj else ''
+            doc=App.openDocument(str(Path(root)/'IndexedSolid.FCStd'));obj=doc.getObject('Sphere');raw=getattr(obj,'LamynusGeometryResult','') if obj else ''
             check('cold exact indexed result bytes match warm archive',bool(raw) and raw==expected)
             verify(doc,raw,'cold')
         else:
-            Gui.activateWorkbench('OpenMatrix9Workbench');console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+            Gui.activateWorkbench('LamynusWorkbench');console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
             doc=App.newDocument('SolidResultIndexedArchive');doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01)
             source=doc.addObject('Part::Feature','Source');source.Shape=Part.makeCompound([Part.Vertex(App.Vector(math.cos(i*.01),math.sin(i*.01),0)) for i in range(1000)])
             doc.recompute();before=doc.UndoCount
             for text in ['Sphere','FitPoints','0,1,0','-1,0,0']:enter(console,text)
             for i in range(54):
                 Gui.Selection.clearSelection();Gui.Selection.addSelection(source,'Vertex'+str(1+i%2));enter(console,'Selection')
-            Gui.Selection.clearSelection();enter(console,'');obj=doc.getObject('Sphere');raw=getattr(obj,'OM9GeometryResult','') if obj else ''
+            Gui.Selection.clearSelection();enter(console,'');obj=doc.getObject('Sphere');raw=getattr(obj,'LamynusGeometryResult','') if obj else ''
             verify(doc,raw,'warm')
             check('warm result is one native Undo transaction',obj is not None and doc.UndoCount==before+1)
             if obj:
                 doc.undo();missing=doc.getObject('Sphere') is None;doc.redo();obj=doc.getObject('Sphere')
-                check('warm Undo Redo keeps all indexed result bytes',missing and obj is not None and obj.OM9GeometryResult==raw)
+                check('warm Undo Redo keeps all indexed result bytes',missing and obj is not None and obj.LamynusGeometryResult==raw)
                 doc.saveAs(str(out/'IndexedSolid.FCStd'))
             else:check('warm Undo Redo keeps all indexed result bytes',False)
         report['observations'].append(dict(raw=raw,phase='cold' if root else 'warm'));report['ok']=all(c['passed'] for c in report['checks'])

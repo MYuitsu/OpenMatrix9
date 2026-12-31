@@ -1,5 +1,5 @@
 //! Native Edit workflow: OM9-TOP11-005/008/010, OM9-SOLID-001..004.
-//! OpenMatrix9 decisions: curve Trim with true 3D intersections; solid Booleans.
+//! Lamynus decisions: curve Trim with true 3D intersections; solid Booleans.
 use std::{
     ffi::{CStr, c_char},
     sync::{Mutex, OnceLock},
@@ -23,17 +23,17 @@ impl Kind {
             .to_ascii_lowercase()
             .as_str()
         {
-            "join" | "topiconjoin" | "om9_topiconjoin" => Some(Self::Join),
-            "explode" | "topiconexplode" | "om9_topiconexplode" => Some(Self::Explode),
-            "trim" | "topicontrim" | "om9_topicontrim" => Some(Self::Trim),
-            "booleandifference" | "soliddifference" | "om9_soliddifference" => {
+            "join" | "topiconjoin" | "lamynus_topiconjoin" => Some(Self::Join),
+            "explode" | "topiconexplode" | "lamynus_topiconexplode" => Some(Self::Explode),
+            "trim" | "topicontrim" | "lamynus_topicontrim" => Some(Self::Trim),
+            "booleandifference" | "soliddifference" | "lamynus_soliddifference" => {
                 Some(Self::Difference)
             }
-            "booleanintersection" | "solidintersection" | "om9_solidintersection" => {
+            "booleanintersection" | "solidintersection" | "lamynus_solidintersection" => {
                 Some(Self::Intersection)
             }
-            "booleanunion" | "solidunion" | "om9_solidunion" => Some(Self::Union),
-            "boolean2objects" | "solidbooleantwoobjects" | "om9_solidbooleantwoobjects" => {
+            "booleanunion" | "solidunion" | "lamynus_solidunion" => Some(Self::Union),
+            "boolean2objects" | "solidbooleantwoobjects" | "lamynus_solidbooleantwoobjects" => {
                 Some(Self::TwoObjects)
             }
             _ => None,
@@ -184,13 +184,13 @@ unsafe fn name<'a>(p: *const c_char) -> Option<&'a str> {
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_edit_kind(p: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_edit_kind(p: *const c_char) -> u32 {
     unsafe { name(p) }
         .and_then(Kind::from_name)
         .map_or(0, |k| k as u32)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_edit_start(p: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_edit_start(p: *const c_char) -> bool {
     let Some(k) = unsafe { name(p) }.and_then(Kind::from_name) else {
         return false;
     };
@@ -198,22 +198,22 @@ pub unsafe extern "C" fn om9_edit_start(p: *const c_char) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_cancel() {
+pub extern "C" fn lamynus_edit_cancel() {
     *state().lock().unwrap() = None;
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_phase() -> u32 {
+pub extern "C" fn lamynus_edit_phase() -> u32 {
     state().lock().unwrap().as_ref().map_or(0, |s| s.phase)
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_edit_add(p: *const c_char) -> bool {
+pub unsafe extern "C" fn lamynus_edit_add(p: *const c_char) -> bool {
     let Some(n) = (unsafe { name(p) }) else {
         return false;
     };
     state().lock().unwrap().as_mut().is_some_and(|s| s.add(n))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_finish() -> bool {
+pub extern "C" fn lamynus_edit_finish() -> bool {
     state()
         .lock()
         .unwrap()
@@ -221,7 +221,7 @@ pub extern "C" fn om9_edit_finish() -> bool {
         .is_some_and(Session::finish)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_back() {
+pub extern "C" fn lamynus_edit_back() {
     if let Some(s) = state().lock().unwrap().as_mut() {
         s.phase = if s.kind == Kind::Difference || s.kind == Kind::Intersection {
             2
@@ -231,7 +231,7 @@ pub extern "C" fn om9_edit_back() {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_undo() -> bool {
+pub extern "C" fn lamynus_edit_undo() -> bool {
     state()
         .lock()
         .unwrap()
@@ -239,15 +239,15 @@ pub extern "C" fn om9_edit_undo() -> bool {
         .is_some_and(Session::undo_selection)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_cycle() -> bool {
+pub extern "C" fn lamynus_edit_cycle() -> bool {
     state().lock().unwrap().as_mut().is_some_and(Session::cycle)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_mode() -> u32 {
+pub extern "C" fn lamynus_edit_mode() -> u32 {
     state().lock().unwrap().as_ref().map_or(0, |s| s.cycle)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_count(group: u32) -> usize {
+pub extern "C" fn lamynus_edit_count(group: u32) -> usize {
     state().lock().unwrap().as_ref().map_or(0, |s| {
         if group == 1 {
             s.first.len()
@@ -257,7 +257,7 @@ pub extern "C" fn om9_edit_count(group: u32) -> usize {
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_delete_input(value: i32) -> bool {
+pub extern "C" fn lamynus_edit_delete_input(value: i32) -> bool {
     let mut state = state().lock().unwrap();
     let Some(s) = state.as_mut() else {
         return false;
@@ -269,7 +269,7 @@ pub extern "C" fn om9_edit_delete_input(value: i32) -> bool {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_set_option(option: u32, value: bool) -> bool {
+pub extern "C" fn lamynus_edit_set_option(option: u32, value: bool) -> bool {
     state()
         .lock()
         .unwrap()
@@ -277,7 +277,7 @@ pub extern "C" fn om9_edit_set_option(option: u32, value: bool) -> bool {
         .is_some_and(|s| s.set_option(option, value))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_option(option: u32) -> bool {
+pub extern "C" fn lamynus_edit_option(option: u32) -> bool {
     state()
         .lock()
         .unwrap()
@@ -289,7 +289,7 @@ pub extern "C" fn om9_edit_option(option: u32) -> bool {
         })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_set_tolerance(value: f64) -> bool {
+pub extern "C" fn lamynus_edit_set_tolerance(value: f64) -> bool {
     state()
         .lock()
         .unwrap()
@@ -297,7 +297,7 @@ pub extern "C" fn om9_edit_set_tolerance(value: f64) -> bool {
         .is_some_and(|s| s.set_tolerance(value))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_edit_tolerance() -> f64 {
+pub extern "C" fn lamynus_edit_tolerance() -> f64 {
     state()
         .lock()
         .unwrap()

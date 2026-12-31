@@ -1,16 +1,16 @@
 """Observe independent Surface History JSON admission without changing solver."""
 import json,os,traceback,math
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'diagnostics':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'diagnostics':[]}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def recipe():return dict(version=1,kind=3,style=0,frenet=False,closed=False,maintainHeight=False,preview=True,sectionMode=0,pointCount=16,tolerance=.01,continuityA=0,continuityB=0,matchStart=False,matchEnd=False,slashes=[],history=True,historyCommand=False,inputs=[dict(count=1,chain=False,closed=False,reverse=False,seam=0) for _ in range(2)])
 def one(kind):
  d=App.newDocument('SurfaceJson'+kind);d.UndoMode=1
  a=d.addObject('Part::Feature','ProfileA');a.Shape=Part.makeLine(App.Vector(0,0,0),App.Vector(10,0,0))
  b=d.addObject('Part::Feature','ProfileB');b.Shape=Part.makeLine(App.Vector(0,0,5),App.Vector(10,0,5))
- h=d.addObject('OpenMatrix9Gui::SurfaceHistory','SavedLoft');h.SourceCurves=[(a,['']),(b,[''])];raw=json.dumps(recipe());h.SurfaceOptions=raw
+ h=d.addObject('LamynusGui::SurfaceHistory','SavedLoft');h.SourceCurves=[(a,['']),(b,[''])];raw=json.dumps(recipe());h.SurfaceOptions=raw
  witness=d.addObject('App::FeaturePython','Witness');d.recompute()
  if h.Shape.isNull() or abs(h.Shape.Area-50)>1e-7:raise RuntimeError('Valid Loft baseline did not initialize')
  if kind=='Malformed':bad='{}'
@@ -42,7 +42,7 @@ def closed_hints(kind):
   rotated=shape.copy();rotated.rotate(App.Vector(),App.Vector(0,0,1),180);sources=[a,first,feature('Last',rotated)];target=4*math.pi**2*5
  else:
   sources=[a,feature('RailB',Part.makeCircle(9)),feature('First',Part.makeLine(App.Vector(5,0,0),App.Vector(9,0,0))),feature('Last',Part.makeLine(App.Vector(-5,0,0),App.Vector(-9,0,0)))];target=math.pi*(9**2-5**2)
- d.recompute();h=d.addObject('OpenMatrix9Gui::SurfaceHistory','SavedClosedSweep');h.SourceCurves=[(o,['']) for o in sources]
+ d.recompute();h=d.addObject('LamynusGui::SurfaceHistory','SavedClosedSweep');h.SourceCurves=[(o,['']) for o in sources]
  data=recipe();data['kind']=kind;data['closed']=True;data['inputs']=[dict(count=1,chain=False,closed=(i<kind),reverse=False,seam=0) for i in range(len(sources))]
  h.SurfaceOptions=json.dumps(data);d.recompute();check('Closed Sweep'+str(kind)+' native baseline',h.isValid() and not h.Shape.isNull() and abs(h.Shape.Area-target)<.05)
  for record in data['inputs']:record['closed']=False
@@ -54,7 +54,7 @@ def open_slash_hints():
  sources=[]
  for name,shape in [('RailA',Part.makeLine(App.Vector(0,0,0),App.Vector(0,10,0))),('RailB',Part.makeLine(App.Vector(5,0,0),App.Vector(8,10,0))),('Profile',Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0)))]:
   o=d.addObject('Part::Feature',name);o.Shape=shape;sources.append(o)
- d.recompute();h=d.addObject('OpenMatrix9Gui::SurfaceHistory','SavedSlashedSweep');h.SourceCurves=[(o,['']) for o in sources]
+ d.recompute();h=d.addObject('LamynusGui::SurfaceHistory','SavedSlashedSweep');h.SourceCurves=[(o,['']) for o in sources]
  data=recipe();data['kind']=2;data['slashes']=[[.25,.25],[.75,.75]];data['inputs']=[dict(count=1,chain=False,closed=False,reverse=False,seam=0) for o in sources]
  h.SurfaceOptions=json.dumps(data);d.recompute();check('Slashed Sweep2 native open-rail baseline',h.isValid() and not h.Shape.isNull());area=h.Shape.Area
  for record in data['inputs'][:2]:record['closed']=True
@@ -63,7 +63,7 @@ def open_slash_hints():
  check('Slashed Sweep2 retains recipe sources links Undo Redo',before==([o.Shape.exportBrepToString() for o in sources],d.UndoCount,d.RedoCount) and h.SurfaceOptions==raw and len(h.SourceCurves)==3);App.closeDocument(d.Name)
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench')
+  Gui.activateWorkbench('LamynusWorkbench')
   for kind in ['Malformed','Bytes','Depth','Duplicate','Trailing','Seam','Group','Options','Nodes','Compatible']:one(kind)
   for kind in [1,2]:closed_hints(kind)
   open_slash_hints()

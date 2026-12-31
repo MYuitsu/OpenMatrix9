@@ -18,7 +18,7 @@ int main() {
     std::cerr << "native probe started\n";
     TopoDS_Shape shape;
     BRep_Builder builder;
-    if (!BRepTools::Read(shape, "L:/om9-extractwire-domain-source.brep", builder) || shape.IsNull()) return 1;
+    if (!BRepTools::Read(shape, "L:/lamynus-extractwire-domain-source.brep", builder) || shape.IsNull()) return 1;
     TopTools_IndexedMapOfShape edges;
     TopExp::MapShapes(shape, TopAbs_EDGE, edges);
     int found = 0;

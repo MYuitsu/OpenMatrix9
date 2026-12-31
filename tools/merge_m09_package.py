@@ -26,10 +26,10 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-MILESTONES = ROOT / "OM9_Milestones"
+ROOT = Path(__file__).resolve().parents[1]
+MILESTONES = ROOT / "Lamynus_Milestones"
 MILESTONE_DIR = "M09 - Acceptance and Release Gates"
-INCOMING = ROOT / "build/m09-incoming/OpenMatrix9"
+INCOMING = ROOT / "build/m09-incoming/Lamynus"
 PACKAGE = INCOMING / "planning/M09"
 ARCHIVE_ROOT = INCOMING / "planning"
 REFERENCE_TAG = "reference/m09-l4"
@@ -93,8 +93,8 @@ def main():
     manifest = read(PACKAGE / MANIFEST_NAME)
     items = manifest["items"]
     report = {
-        "schema": "om9.m09.l4_package_merge.v1",
-        "source_archive": "C:/Users/nguye/Downloads/OpenMatrix9_M09_L4_Patch.zip",
+        "schema": "lamynus.m09.l4_package_merge.v1",
+        "source_archive": "C:/Users/nguye/Downloads/Lamynus_M09_L4_Patch.zip",
         "milestone_dir": MILESTONE_DIR,
         "reference_root": f"{MILESTONE_DIR}/{REFERENCE_TAG}",
         "manifest_declared": {k: v for k, v in manifest.items() if k != "items"},

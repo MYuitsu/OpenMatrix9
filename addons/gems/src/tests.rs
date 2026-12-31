@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::{Plane, Selected};
+use lamynus_addon_abi::session::{Plane, Selected};
 use serde_json::Value;
 
 pub fn event(command: &str, input: Input, settings: Value, selection: Vec<Selected>) -> Event {

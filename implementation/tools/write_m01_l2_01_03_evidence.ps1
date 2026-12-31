@@ -19,25 +19,25 @@ function Invoke-Cargo {
 
 # Per L3: focused targets (each with an optional test-name filter) and the crate suites.
 $focused = [ordered]@{
-  'OM9-L3-01-03-001' = @(@('test','-p','om9-core','--test','document_graph','l3_001'), @('test','-p','om9-archive','--test','document_identity_round_trip'))
-  'OM9-L3-01-03-002' = @(@('test','-p','om9-core','--test','document_graph','l3_002'))
-  'OM9-L3-01-03-003' = @(@('test','-p','om9-core','--test','document_graph','l3_003'))
-  'OM9-L3-01-03-004' = @(@('test','-p','om9-core','--test','document_graph','l3_004'))
-  'OM9-L3-01-03-005' = @(@('test','-p','om9-core','--test','document_graph','l3_005'))
-  'OM9-L3-01-03-006' = @(@('test','-p','om9-core','--test','document_graph','l3_006'))
-  'OM9-L3-01-03-007' = @(@('test','-p','om9-core','--test','document_graph','l3_007'))
-  'OM9-L3-01-03-008' = @(@('test','-p','om9-core','--test','document_graph','l3_008'), @('test','-p','om9-scene','--test','shared_instances'))
-  'OM9-L3-01-03-009' = @(@('test','-p','om9-core','--test','document_graph','l3_009'))
-  'OM9-L3-01-03-010' = @(@('test','-p','om9-core','--test','selection_state'), @('test','-p','om9-app','--test','document_contract','l3_010'))
-  'OM9-L3-01-03-011' = @(@('test','-p','om9-core','--test','document_changes'), @('test','-p','om9-app','--test','document_contract','l3_011'))
-  'OM9-L3-01-03-012' = @(@('test','-p','om9-archive','--test','document_snapshot'), @('test','-p','om9-app','--test','document_contract','l3_012'))
-  'OM9-L3-01-03-013' = @(@('test','-p','om9-core','--test','provenance'))
+  'OM9-L3-01-03-001' = @(@('test','-p','lamynus-core','--test','document_graph','l3_001'), @('test','-p','lamynus-archive','--test','document_identity_round_trip'))
+  'OM9-L3-01-03-002' = @(@('test','-p','lamynus-core','--test','document_graph','l3_002'))
+  'OM9-L3-01-03-003' = @(@('test','-p','lamynus-core','--test','document_graph','l3_003'))
+  'OM9-L3-01-03-004' = @(@('test','-p','lamynus-core','--test','document_graph','l3_004'))
+  'OM9-L3-01-03-005' = @(@('test','-p','lamynus-core','--test','document_graph','l3_005'))
+  'OM9-L3-01-03-006' = @(@('test','-p','lamynus-core','--test','document_graph','l3_006'))
+  'OM9-L3-01-03-007' = @(@('test','-p','lamynus-core','--test','document_graph','l3_007'))
+  'OM9-L3-01-03-008' = @(@('test','-p','lamynus-core','--test','document_graph','l3_008'), @('test','-p','lamynus-scene','--test','shared_instances'))
+  'OM9-L3-01-03-009' = @(@('test','-p','lamynus-core','--test','document_graph','l3_009'))
+  'OM9-L3-01-03-010' = @(@('test','-p','lamynus-core','--test','selection_state'), @('test','-p','lamynus-app','--test','document_contract','l3_010'))
+  'OM9-L3-01-03-011' = @(@('test','-p','lamynus-core','--test','document_changes'), @('test','-p','lamynus-app','--test','document_contract','l3_011'))
+  'OM9-L3-01-03-012' = @(@('test','-p','lamynus-archive','--test','document_snapshot'), @('test','-p','lamynus-app','--test','document_contract','l3_012'))
+  'OM9-L3-01-03-013' = @(@('test','-p','lamynus-core','--test','provenance'))
 }
 $suites = [ordered]@{
-  'core'    = @('test','-p','om9-core')
-  'archive' = @('test','-p','om9-archive')
-  'scene'   = @('test','-p','om9-scene')
-  'app'     = @('test','-p','om9-app')
+  'core'    = @('test','-p','lamynus-core')
+  'archive' = @('test','-p','lamynus-archive')
+  'scene'   = @('test','-p','lamynus-scene')
+  'app'     = @('test','-p','lamynus-app')
 }
 $usesSuite = @{
   'OM9-L3-01-03-001' = @('core','archive'); 'OM9-L3-01-03-002' = @('core'); 'OM9-L3-01-03-003' = @('core')

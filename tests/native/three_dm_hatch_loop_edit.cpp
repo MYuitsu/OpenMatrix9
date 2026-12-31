@@ -6,7 +6,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool v,const char* s){if(!v)throw ExchangeError(s);}
 static QString id(ON_UUID v){char s[37]{};ON_UuidToString(v,s);return QString::fromLatin1(s);}
 static QByteArray bytes(const std::filesystem::path& p){QFile f(QString::fromStdWString(p.wstring()));require(f.open(QIODevice::ReadOnly),"loop edit file read");return f.readAll();}
@@ -23,7 +23,7 @@ static QJsonObject deform(QJsonObject n){
 }
 static QJsonObject arcLoop(int type,double x,double radius){return {{"type",type},{"source_index",QJsonValue::Null},{"curve",QJsonObject{{"source_index",QJsonValue::Null},{"class_name","ON_ArcCurve"},{"dimension",2},{"domain",QJsonArray{0,2*ON_PI}},{"plane",QJsonArray{x,0,0,1,0,0,0,1,0,0,0,1,0,0,1,0}},{"radius",radius},{"angle_domain",QJsonArray{0,2*ON_PI}}}}};}
 int main(){try{ON::Begin();QTemporaryDir temp;require(temp.isValid(),"loop edit temp dir");auto dir=std::filesystem::path(temp.path().toStdWString());int cases=0;
-    for(auto unit:{"mm","cm"}){auto path=std::filesystem::temp_directory_path()/(std::string("om9-hatch-loops-")+unit+".3dm");auto immutable=bytes(path);auto inv=inspectArchive(path);QString ns="00000000-0000-4000-8000-000000000144";
+    for(auto unit:{"mm","cm"}){auto path=std::filesystem::temp_directory_path()/(std::string("lamynus-hatch-loops-")+unit+".3dm");auto immutable=bytes(path);auto inv=inspectArchive(path);QString ns="00000000-0000-4000-8000-000000000144";
         for(auto v:inv.document["records"].toArray()){auto row=v.toObject();auto uuid=ON_UuidFromString(row["source_uuid"].toString().toLatin1().constData());auto original=native(inv,uuid);require(original,"native source Hatch");auto current=*original;auto mm=inv.document["scale_mm"].toDouble();if(mm!=1)transformHatchNative(current,ON_Xform::DiagonalTransformation(mm),inv.nativeModel.get());auto fields=hatchCurrentFields(current,*inv.nativeModel);auto edit=payload(current);auto loops=edit["loops"].toArray();auto loop=loops[0].toObject();loop["curve"]=deform(loop["curve"].toObject());loops[0]=loop;edit["loops"]=loops;fields["loops"]=edit;
             QJsonObject selected{{"namespace",ns},{"source_uuid",id(uuid)},{"host_id","native-loop-edit"},{"action","transform"},{"geometry_matrix",QJsonArray{1,0,0,5,0,1,0,6,0,0,1,7,0,0,0,1}},{"hatch_fields",fields}};
             QJsonObject request{{"schema_version",1},{"sources",QJsonArray{QJsonObject{{"namespace",ns},{"snapshot",QString::fromStdWString(path.wstring())},{"archive_sha256",inv.document["archive_sha256"]},{"scale_mm",mm}}}},{"selected",QJsonArray{selected}}};
@@ -32,7 +32,7 @@ int main(){try{ON::Begin();QTemporaryDir temp;require(temp.isValid(),"loop edit 
             auto malformed=edit;malformed["schema_version"]=2;auto badFields=fields;badFields["loops"]=malformed;auto bad=selected;bad["hatch_fields"]=badFields;request["selected"]=QJsonArray{bad};auto sentinel=bytes(output);bool rejected=false;try{writePreservedArchive(request,output);}catch(const ExchangeError&){rejected=true;}require(rejected&&bytes(output)==sentinel,"unsupported loop schema rejects atomically");
         }require(bytes(path)==immutable,"typed loop source immutable");
     }
-    auto inv=inspectArchive(std::filesystem::temp_directory_path()/"om9-hatch-loops-mm.3dm");
+    auto inv=inspectArchive(std::filesystem::temp_directory_path()/"lamynus-hatch-loops-mm.3dm");
     for(auto v:inv.document["records"].toArray()){auto row=v.toObject();auto uuid=ON_UuidFromString(row["source_uuid"].toString().toLatin1().constData());auto original=native(inv,uuid);auto shape=payload(*original);auto loop=shape["loops"].toArray()[0].toObject();if(loop["curve"].toObject()["class_name"]!="ON_PolylineCurve")continue;
         auto bowtie=loop["curve"].toObject();bowtie["points"]=QJsonArray{QJsonArray{-5,-5,0},QJsonArray{5,5,0},QJsonArray{-5,5,0},QJsonArray{5,-5,0},QJsonArray{-5,-5,0}};bowtie["parameters"]=QJsonArray{0,1,2,3,4};bowtie["domain"]=QJsonArray{0,4};loop["curve"]=bowtie;shape["loops"]=QJsonArray{loop};auto staged=*original;auto before=hatchLoopInventory(staged);bool rejected=false;try{applyHatchLoopFields(staged,shape);}catch(const ExchangeError&){rejected=true;}require(rejected&&hatchLoopInventory(staged)==before,"self-intersecting closed loop must reject without native mutation");
         auto overlap=bowtie;overlap["points"]=QJsonArray{QJsonArray{-5,-5,0},QJsonArray{5,-5,0},QJsonArray{0,-5,0},QJsonArray{5,5,0},QJsonArray{-5,5,0},QJsonArray{-5,-5,0}};overlap["parameters"]=QJsonArray{0,1,2,3,4,5};overlap["domain"]=QJsonArray{0,5};loop["curve"]=overlap;shape["loops"]=QJsonArray{loop};rejected=false;try{applyHatchLoopFields(staged,shape);}catch(const ExchangeError&){rejected=true;}require(rejected&&hatchLoopInventory(staged)==before,"distinct backtracking branches still reject atomically");

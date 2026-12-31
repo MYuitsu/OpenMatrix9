@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 namespace App {class DocumentObject; class Expression;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct GumballParametricEdit {
     std::string key;
     double factor=1,before=0,value=0;
@@ -14,7 +14,7 @@ struct GumballParametricEdit {
     std::shared_ptr<App::Expression> expression;
 };
 struct GumballParametricScale {
-    Om9GumballOwnerScale owner{};
+    LamynusGumballOwnerScale owner{};
     std::vector<GumballParametricEdit> edits;
 };
 // Native metadata/ExpressionEngine bridge only. Rust admits the exact affine.

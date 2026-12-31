@@ -2,13 +2,13 @@
 """Retain all existing nonplanar checks and independently inspect initial contacts."""
 from pathlib import Path
 import os
-fixture=Path(os.environ['OM9_FIXTURE_HELPER_DIR'])/'rhino_core_circle_history_contacts_spatial_smoke.FCMacro'
-source=(Path(os.environ['OM9_FIXTURE_HELPER_DIR'])/'circle_nonplanar_smoke.FCMacro').read_text(encoding='utf-8')
+fixture=Path(os.environ['LAMYNUS_FIXTURE_HELPER_DIR'])/'rhino_core_circle_history_contacts_spatial_smoke.FCMacro'
+source=(Path(os.environ['LAMYNUS_FIXTURE_HELPER_DIR'])/'circle_nonplanar_smoke.FCMacro').read_text(encoding='utf-8')
 needle='    c=o.Shape.Edges[0].Curve\n    return isinstance(c,Part.Circle)'
 assert source.count(needle)==1
 source=source.replace(needle,'''    c=o.Shape.Edges[0].Curve
-    if getattr(o,'OM9CurveConstruction','') and getattr(o,'OM9GeometryResult','') and json.loads(o.OM9GeometryResult)['operation']=='ConstructCurve':
-        construction=json.loads(o.OM9CurveConstruction)
+    if getattr(o,'LamynusCurveConstruction','') and getattr(o,'LamynusGeometryResult','') and json.loads(o.LamynusGeometryResult)['operation']=='ConstructCurve':
+        construction=json.loads(o.LamynusCurveConstruction)
         events=[e for e in construction['accepted_input_events'] if e.get('kind')=='native_solution']
         if events:
             event=events[-1];fractions=event['resolved_contact_fractions'];constraints=construction['options']['constraints']

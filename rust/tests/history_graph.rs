@@ -38,7 +38,7 @@ fn disabled_updates_do_not_hide_corrupt_graphs_or_null_object_ids() {
     unsafe {
         let mut output = [77; 2];
         for (parents, children) in [([1, 2], [2, 1]), ([0, 2], [2, 3]), ([1, 1], [2, 2])] {
-            assert_eq!(om9_history_schedule(parents.as_ptr(), children.as_ptr(), 2,
+            assert_eq!(lamynus_history_schedule(parents.as_ptr(), children.as_ptr(), 2,
                 [1].as_ptr(), 1, false, false, output.as_mut_ptr(), 2), usize::MAX);
             assert_eq!(output, [77; 2]);
         }
@@ -49,7 +49,7 @@ fn disabled_updates_do_not_hide_corrupt_graphs_or_null_object_ids() {
 fn oversized_ffi_lengths_are_rejected_before_dereferencing_input() {
     unsafe {
         let input = [1];
-        assert_eq!(om9_history_schedule(input.as_ptr(), input.as_ptr(), usize::MAX,
+        assert_eq!(lamynus_history_schedule(input.as_ptr(), input.as_ptr(), usize::MAX,
             std::ptr::null(), 0, true, true, std::ptr::null_mut(), 0), usize::MAX);
     }
 }
@@ -74,23 +74,23 @@ fn clear_is_selected_only_and_lock_policy_has_no_effect_on_parent_edit() {
 fn ffi_commands_options_and_boolean_values_are_strict() {
     use std::ffi::CString;
     unsafe {
-        assert_eq!(om9_history_command_kind(CString::new("gvJoinHistory").unwrap().as_ptr()),5);
-        assert_eq!(om9_history_command_kind(CString::new("OM9_gvJoinHistory").unwrap().as_ptr()),5);
-        assert_eq!(om9_history_command_kind(CString::new("OM9_RhinoHistoryON").unwrap().as_ptr()),1);
-        assert_eq!(om9_history_command_kind(CString::new("Join").unwrap().as_ptr()),0);
-        assert_eq!(om9_history_option(CString::new("BrokenHistoryWarning").unwrap().as_ptr()),4);
-        assert_eq!(om9_history_parse_boolean(CString::new("maybe").unwrap().as_ptr()),-1);
-        assert_eq!(om9_history_parse_boolean(CString::new("No").unwrap().as_ptr()),0);
+        assert_eq!(lamynus_history_command_kind(CString::new("gvJoinHistory").unwrap().as_ptr()),5);
+        assert_eq!(lamynus_history_command_kind(CString::new("LAMYNUS_gvJoinHistory").unwrap().as_ptr()),5);
+        assert_eq!(lamynus_history_command_kind(CString::new("LAMYNUS_RhinoHistoryON").unwrap().as_ptr()),1);
+        assert_eq!(lamynus_history_command_kind(CString::new("Join").unwrap().as_ptr()),0);
+        assert_eq!(lamynus_history_option(CString::new("BrokenHistoryWarning").unwrap().as_ptr()),4);
+        assert_eq!(lamynus_history_parse_boolean(CString::new("maybe").unwrap().as_ptr()),-1);
+        assert_eq!(lamynus_history_parse_boolean(CString::new("No").unwrap().as_ptr()),0);
     }
 }
 #[test]
 fn ffi_native_document_scheduler_is_topological_and_validates_buffers(){
     unsafe{
         let p=[1,1,2,3];let c=[2,3,4,4];let mut out=[0;4];
-        assert_eq!(om9_history_schedule(p.as_ptr(),c.as_ptr(),4,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),3);
+        assert_eq!(lamynus_history_schedule(p.as_ptr(),c.as_ptr(),4,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),3);
         assert_eq!(&out[..3],&[2,3,4]);
-        assert_eq!(om9_history_schedule(p.as_ptr(),c.as_ptr(),4,[1].as_ptr(),1,true,false,out.as_mut_ptr(),4),0);
-        assert_eq!(om9_history_schedule(std::ptr::null(),c.as_ptr(),4,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),usize::MAX);
-        assert_eq!(om9_history_schedule([1,2].as_ptr(),[2,1].as_ptr(),2,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),usize::MAX);
+        assert_eq!(lamynus_history_schedule(p.as_ptr(),c.as_ptr(),4,[1].as_ptr(),1,true,false,out.as_mut_ptr(),4),0);
+        assert_eq!(lamynus_history_schedule(std::ptr::null(),c.as_ptr(),4,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),usize::MAX);
+        assert_eq!(lamynus_history_schedule([1,2].as_ptr(),[2,1].as_ptr(),2,[1].as_ptr(),1,true,true,out.as_mut_ptr(),4),usize::MAX);
     }
 }

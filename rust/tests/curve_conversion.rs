@@ -1,5 +1,5 @@
-use openmatrix9_rust::curve_conversion::*;
-use openmatrix9_rust::geometry_contract::Fact;
+use lamynus_rust::curve_conversion::*;
+use lamynus_rust::geometry_contract::Fact;
 fn input(form: u32) -> ConversionInput {
     ConversionInput {
         form,

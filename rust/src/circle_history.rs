@@ -374,7 +374,7 @@ impl Replay {
 /// caller guarantees live readable storage for admitted headers. No pointers,
 /// native owners or current command state are retained or accessed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_history_capability(config:*const f64,config_count:usize,
+pub unsafe extern "C" fn lamynus_circle_history_capability(config:*const f64,config_count:usize,
     representation:u32,point_count:usize)->u32{
     use crate::geometry_contract::*;
     if config_count!=CONFIG_LEN||config.is_null()||(config as usize)%std::mem::align_of::<f64>()!=0
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn om9_circle_history_capability(config:*const f64,config_
 /// writable doubles. Buffers are aligned, valid for this call and do not alias.
 /// Failure leaves output unchanged and never touches live command/global spline.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_history_replay(
+pub unsafe extern "C" fn lamynus_circle_history_replay(
     config: *const f64,
     points: *const f64,
     count: usize,
@@ -432,7 +432,7 @@ pub unsafe extern "C" fn om9_circle_history_replay(
 /// anchor and endpoint each address three readable doubles. Data are copied
 /// immediately; no live command state is used. Invalid bounds return NaN.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_circle_history_radius(
+pub unsafe extern "C" fn lamynus_circle_history_radius(
     anchor: *const f64,
     endpoint: *const f64,
 ) -> f64 {

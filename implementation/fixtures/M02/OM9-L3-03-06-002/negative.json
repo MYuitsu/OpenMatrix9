@@ -6,7 +6,7 @@
   "oracle": "Scale âm/zero nếu không hỗ trợ bị từ chối, không phá aspect ratio bất ngờ",
   "expected": "A typed refusal or explicit warning; no empty quad, no aspect corruption, no divide-by-zero and no unchecked hash.",
   "evidence": [
-    "om9-app pictureframe unit: 6 passed"
+    "lamynus-app pictureframe unit: 6 passed"
   ],
   "status": "PASS"
 }

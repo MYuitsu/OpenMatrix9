@@ -2,9 +2,9 @@
 """Remove only fingerprinted fixtures of failed303c; current Matrix only."""
 import os,ntpath,json,traceback
 import Rhino,System
-BASE=r'H:\FreeCAD-src\build\om9-layer-edits\tests'
-FAILED=r'H:\FreeCAD-src\build\matrix-om9-handoff\303c98e676534ffb91c894c130fba7b7'
-with open(ntpath.join(BASE,'rhino5_verify_matrix_om9_handoff.py'),'r') as stream:source=stream.read()
+BASE=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests'
+FAILED=r'H:\FreeCAD-src\build\matrix-lamynus-handoff\303c98e676534ffb91c894c130fba7b7'
+with open(ntpath.join(BASE,'rhino5_verify_matrix_lamynus_handoff.py'),'r') as stream:source=stream.read()
 namespace={};exec(source[:source.rindex('\ntry:start()')],namespace)
 support=namespace['support']
 observed=support.read_json(ntpath.join(FAILED,'read-only-a8ad89a847b44092a223ac6bbce4ae70','matrix-observation.json'))
@@ -26,13 +26,13 @@ def validate():
     if len(original_ids)!=34:raise RuntimeError('Original palette index evidence differs')
     fixture_paths=set([('Matrix Transfer 303c98e6',),('Matrix Transfer 303c98e6','Detail'),
         ('Matrix Empty 303c98e6',),('Matrix Restricted 303c98e6',),('Matrix Restricted 303c98e6','Own state')])
-    om9=support.read_json(ntpath.join(FAILED,'response-004.json'))['result']['semantic']
-    allowed_paths=fixture_paths|set(tuple(row['path']) for row in om9['layers'])
+    lamynus=support.read_json(ntpath.join(FAILED,'response-004.json'))['result']['semantic']
+    allowed_paths=fixture_paths|set(tuple(row['path']) for row in lamynus['layers'])
     own_layers=[row for row in raw['layers'] if row['id'] not in original_ids]
     if len(own_layers)!=30 or any(tuple(row['path']) not in allowed_paths for row in own_layers):
         raise RuntimeError('Layer ownership does not match failed fixtures; no recovery edits')
     matrix=support.read_json(ntpath.join(FAILED,'response-001.json'))['result']['semantic']
-    expected=matrix['objects']+om9['objects'];actual=raw['objects']
+    expected=matrix['objects']+lamynus['objects'];actual=raw['objects']
     if len(actual)!=5 or len(expected)!=5:raise RuntimeError('Expected exactly five failed-run test objects; no recovery edits')
     for row in expected:
         matches=[item for item in actual if item['name']==row['name']]
@@ -40,12 +40,12 @@ def validate():
         item=matches[0]
         if item['layer']!=row['layer'] or any(abs(a-b)>0.001 for a,b in zip(item['bounds'],row['bounds'])):
             raise RuntimeError('Fixture geometry/layer changed: '+row['name']+'; no recovery edits')
-        if row in om9['objects']:
+        if row in lamynus['objects']:
             native=doc.Objects.Find(System.Guid(item['id']))
-            tag=native.Attributes.GetUserString('OpenMatrix9.LayerObjectId')
+            tag=native.Attributes.GetUserString('Lamynus.LayerObjectId')
             result.setdefault('source_tags',{})[item['id']]=str(tag or '')
             if str(tag or '')!=row['name'].replace(' ',''):
-                raise RuntimeError('OM9 source-object tag differs: '+row['name']+'; no recovery edits')
+                raise RuntimeError('Lamynus source-object tag differs: '+row['name']+'; no recovery edits')
     return doc,current,original_ids,own_layers
 
 def finish(sender,args):

@@ -12,12 +12,12 @@ foreach(lib Gui App Base)
     add_library(FreeCAD${lib} SHARED IMPORTED GLOBAL)
     set_target_properties(FreeCAD${lib} PROPERTIES
         IMPORTED_IMPLIB "${FREECAD_SDK_BUILD}/src/${lib}/FreeCAD${lib}.lib"
-        IMPORTED_LOCATION "${OPENMATRIX9_STOCK_HOST}/bin/FreeCAD${lib}.dll")
+        IMPORTED_LOCATION "${LAMYNUS_STOCK_HOST}/bin/FreeCAD${lib}.dll")
 endforeach()
 add_library(Part SHARED IMPORTED GLOBAL)
 set_target_properties(Part PROPERTIES
     IMPORTED_IMPLIB "${FREECAD_SDK_BUILD}/src/Mod/Part/App/Part.lib"
-    IMPORTED_LOCATION "${OPENMATRIX9_STOCK_HOST}/lib/Part.pyd")
+    IMPORTED_LOCATION "${LAMYNUS_STOCK_HOST}/lib/Part.pyd")
 # FreeCAD 1.1 uses Boost signals, so no FastSignals binary may be linked.
 add_library(libfastsignals INTERFACE)
 target_compile_definitions(FreeCADGui INTERFACE PY_SSIZE_T_CLEAN)
@@ -33,7 +33,7 @@ target_link_directories(FreeCADGui INTERFACE "${FREECAD_DEPENDENCY_PREFIX}/lib")
 target_link_libraries(FreeCADGui INTERFACE "${FREECAD_DEPENDENCY_PREFIX}/lib/Coin4.lib")
 target_link_libraries(FreeCADGui INTERFACE "${FREECAD_DEPENDENCY_PREFIX}/lib/fmt.lib")
 function(SET_BIN_DIR target)
-    set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OPENMATRIX9_RUNTIME_ROOT}/bin")
+    set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${LAMYNUS_RUNTIME_ROOT}/bin")
 endfunction()
 function(SET_PYTHON_PREFIX_SUFFIX target)
     set_target_properties(${target} PROPERTIES PREFIX "" SUFFIX ".pyd")
@@ -42,7 +42,7 @@ function(fc_target_copy_resource target source destination)
     foreach(file IN LISTS ARGN)
         get_filename_component(folder "${file}" DIRECTORY)
         add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${OPENMATRIX9_RUNTIME_ROOT}/Mod/OpenMatrix9/${folder}"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${source}/${file}" "${OPENMATRIX9_RUNTIME_ROOT}/Mod/OpenMatrix9/${file}" VERBATIM)
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${LAMYNUS_RUNTIME_ROOT}/Mod/Lamynus/${folder}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${source}/${file}" "${LAMYNUS_RUNTIME_ROOT}/Mod/Lamynus/${file}" VERBATIM)
     endforeach()
 endfunction()

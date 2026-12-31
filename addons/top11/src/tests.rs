@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
-use om9_addon_geom::mesh::cuboid;
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_geom::mesh::cuboid;
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -34,7 +34,7 @@ fn pt(p: Vec3) -> Input {
 }
 
 fn polyline(id: &str, points: Vec<Vec3>, closed: bool) -> Selected {
-    let dense = om9_surfaces::resample(
+    let dense = lamynus_surfaces::resample(
         &{
             let mut p = points.clone();
             if closed {
@@ -91,7 +91,7 @@ fn control_points_move_one_point() {
     let rows: Vec<Vec<Vec3>> = (0..3)
         .map(|i| (0..3).map(|j| [i as f64, j as f64, 0.0]).collect())
         .collect();
-    let g = om9_addon_geom::fit::surface_on_grid(&rows, [2, 2]).unwrap();
+    let g = lamynus_addon_geom::fit::surface_on_grid(&rows, [2, 2]).unwrap();
     let s = Selected {
         id: "s".into(),
         kind: "surface".into(),

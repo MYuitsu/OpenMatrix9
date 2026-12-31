@@ -3,7 +3,7 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
 from pathlib import Path
 import os,json,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 QtWidgets.QApplication.setAttribute(QtCore.Qt.ApplicationAttribute.AA_DontUseNativeDialogs,True)
 App.ParamGet('User parameter:BaseApp/Preferences/Dialog').SetBool('DontUseNativeDialog',True)
 def check(name,value):
@@ -26,7 +26,7 @@ def dialog(command,path=None):
                 files[0].setDirectory(str(path.parent));files[0].selectFile(path.name)
                 edit=files[0].findChild(QtWidgets.QLineEdit,'fileNameEdit')
                 if edit:edit.setText(path.name)
-                choice=files[0].findChild(QtWidgets.QCheckBox,'OM9GeometryOnlyExport')
+                choice=files[0].findChild(QtWidgets.QCheckBox,'LamynusGeometryOnlyExport')
                 if choice:check('export defaults to preserving source data',not choice.isChecked())
                 files[0].accept()
         elif modes:
@@ -38,12 +38,12 @@ def dialog(command,path=None):
     settle();check(command+' actual user file dialog shown',bool(phases));return phases
 def run():
     try:
-        import Part,OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench');settle();window=Gui.getMainWindow()
-        top=next(a for a in window.menuBar().actions() if a.text().replace('&','')=='OpenMatrix9');menu=top.menu()
+        import Part,LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench');settle();window=Gui.getMainWindow()
+        top=next(a for a in window.menuBar().actions() if a.text().replace('&','')=='Lamynus');menu=top.menu()
         actions=[a for a in menu.actions() if not a.isSeparator()]
         result['top_menu_actions']=[a.text() for a in actions]
-        check('import and export visible directly at top of OpenMatrix9 menu',[a.text().replace('&','') for a in actions[:2]]==['Import 3DM...','Export Selected 3DM...'])
+        check('import and export visible directly at top of Lamynus menu',[a.text().replace('&','') for a in actions[:2]]==['Import 3DM...','Export Selected 3DM...'])
         bars=[w for w in window.findChildren(QtWidgets.QToolBar) if w.windowTitle()=='3DM']
         check('one visible 3DM toolbar with named import/export actions',len(bars)==1 and bars[0].isVisible() and [a.text().replace('&','') for a in bars[0].actions()]==['Import 3DM...','Export Selected 3DM...'])
         check('both toolbar icons present',all(not a.icon().isNull() for a in bars[0].actions()))
@@ -57,12 +57,12 @@ def run():
         data=json.loads(native.inspect3dm(str(target)))
         check('menu export writes a valid Rhino5 BRep file',data['source_version']==50 and not data['issues'] and len(data['records'])==1 and data['records'][0]['class_name']=='ON_Brep')
         second=App.newDocument('MenuImport');settle();phases=dialog('Import3dm',target)
-        check('menu import exposes preserve mode and creates editable geometry','mode' in phases and any(hasattr(o,'Shape') and o.Shape.isValid() and abs(o.Shape.Volume-24)<1e-6 and o.OM9Capability=='editable' for o in second.Objects))
+        check('menu import exposes preserve mode and creates editable geometry','mode' in phases and any(hasattr(o,'Shape') and o.Shape.isValid() and abs(o.Shape.Volume-24)<1e-6 and o.LamynusCapability=='editable' for o in second.Objects))
         Gui.activeDocument().activeView().viewAxonometric();Gui.activeDocument().activeView().fitAll()
-        for _ in range(3):Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('OpenMatrix9Workbench');settle()
+        for _ in range(3):Gui.activateWorkbench('PartWorkbench');settle();Gui.activateWorkbench('LamynusWorkbench');settle()
         check('workbench switches keep one 3DM toolbar',len([w for w in window.findChildren(QtWidgets.QToolBar) if w.windowTitle()=='3DM'])==1)
         window.resize(1440,1000);window.show();settle()
-        top=next(a for a in window.menuBar().actions() if a.text().replace('&','')=='OpenMatrix9')
+        top=next(a for a in window.menuBar().actions() if a.text().replace('&','')=='Lamynus')
         top.menu().popup(window.menuBar().mapToGlobal(window.menuBar().actionGeometry(top).bottomLeft()));settle()
         check('actual exchange menu screenshot saved',window.grab().save(str(out/'3dm-menu.png')))
         check('readable native menu screenshot saved',top.menu().grab().save(str(out/'3dm-menu-popup.png')))

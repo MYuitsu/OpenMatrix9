@@ -6,9 +6,9 @@
   "oracle": "Tắt all snap thì marker biến mất; panel không tạo solver riêng",
   "expected": "No solver duplication, no CPlane mutation, no stale marker or ghost guide, and no shortcut while the text editor owns focus.",
   "evidence": [
-    "om9-app sidebar_palettes toggle: 1 passed",
-    "om9-app osnap_ui: 3 passed",
-    "om9-app snap_panel_modes: 4 passed"
+    "lamynus-app sidebar_palettes toggle: 1 passed",
+    "lamynus-app osnap_ui: 3 passed",
+    "lamynus-app snap_panel_modes: 4 passed"
   ],
   "status": "PASS"
 }

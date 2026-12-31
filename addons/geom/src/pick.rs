@@ -2,7 +2,7 @@
 //! Curves and surfaces the commands pick from the selection (Line Perpendicular / Tangent /
 //! Extension / Normal, Circle AroundCurve / Tangent, Ellipse AroundCurve), kept in the
 //! command state between steps.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Selected, SelectedMesh, Vec3, add, cross, dist, dot, norm, scale, sub, unit,
 };
 use crate as g;
@@ -18,7 +18,7 @@ pub struct CurveRef {
     /// Samples (closed curves without the repeated end point), at most [`KEEP`] + 1.
     pub pts: Vec<Vec3>,
     pub closed: bool,
-    /// The exact curve when OM9 sends it; evaluation then uses it.
+    /// The exact curve when Lamynus sends it; evaluation then uses it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exact: Option<Geo>,
 }

@@ -5,21 +5,21 @@
 - **Delivery date:** 2026-10-22
 - **Status:** `AUTOMATED_TARGET_VALIDATED` (`manual_test_gate: AUTO_ONLY`)
 - **Kernel:** OCCT 8.0.1, pinned at `native/occt/pin.json` (`V8_0_1`, `b8f597c…`)
-- **Crate:** `crates/om9-kernel` — `src/creation.rs` (safe Rust) over `src/creation_bridge.cpp`
+- **Crate:** `crates/lamynus-kernel` — `src/creation.rs` (safe Rust) over `src/creation_bridge.cpp`
   and the shared `src/brep_snapshot.hxx`
 
 ## What was delivered
 
 | L3 | Capability | Rust / native entry point |
 |---|---|---|
-| `OM9-L3-01-09-001` | Analytic solid primitive factories | `creation::primitive`, `om9_occt_primitive` |
-| `OM9-L3-01-09-002` | Curve to solid extrusion | `creation::extrude`, `creation::extrude_wire`, `om9_occt_extrude` |
-| `OM9-L3-01-09-003` | Revolve profile and rail revolve | `creation::revolve`, `om9_occt_revolve` |
-| `OM9-L3-01-09-004` | Pipe from curve | `creation::pipe`, `om9_occt_tube` |
-| `OM9-L3-01-09-005` | Planar boundary surface generator | `creation::planar` (via `om9_occt_planar`) |
-| `OM9-L3-01-09-006` | Loft through cross-sections | `creation::loft`, `om9_occt_loft` |
-| `OM9-L3-01-09-007` | Sweep single and double rail | `creation::sweep1`, `creation::sweep2` (sections → `om9_occt_loft`) |
-| `OM9-L3-01-09-008` | Surface from edge curves | `creation::surface_from_edges`, `om9_occt_surface` |
+| `OM9-L3-01-09-001` | Analytic solid primitive factories | `creation::primitive`, `lamynus_occt_primitive` |
+| `OM9-L3-01-09-002` | Curve to solid extrusion | `creation::extrude`, `creation::extrude_wire`, `lamynus_occt_extrude` |
+| `OM9-L3-01-09-003` | Revolve profile and rail revolve | `creation::revolve`, `lamynus_occt_revolve` |
+| `OM9-L3-01-09-004` | Pipe from curve | `creation::pipe`, `lamynus_occt_tube` |
+| `OM9-L3-01-09-005` | Planar boundary surface generator | `creation::planar` (via `lamynus_occt_planar`) |
+| `OM9-L3-01-09-006` | Loft through cross-sections | `creation::loft`, `lamynus_occt_loft` |
+| `OM9-L3-01-09-007` | Sweep single and double rail | `creation::sweep1`, `creation::sweep2` (sections → `lamynus_occt_loft`) |
+| `OM9-L3-01-09-008` | Surface from edge curves | `creation::surface_from_edges`, `lamynus_occt_surface` |
 | `OM9-L3-01-09-009` | General profile to B-Rep adapter | `creation::profile_to_brep`, `creation::CreationSession` |
 
 ## Ownership and rules
@@ -35,7 +35,7 @@
 
 ## Measured acceptance (this checkout)
 
-`cargo test -p om9-kernel --features 3dm-brep --test l2_01_09 m03_01_09_receipt -- --exact --nocapture`
+`cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_09 m03_01_09_receipt -- --exact --nocapture`
 
 | Fixture | Measured |
 |---|---:|
@@ -64,13 +64,13 @@ released handles) all return a typed `CreationError` and publish nothing.
 ## Verification commands
 
 ```
-cargo test -p om9-kernel --features 3dm-brep --test l2_01_09
-cargo test -p om9-kernel --features 3dm-brep
+cargo test -p lamynus-kernel --features 3dm-brep --test l2_01_09
+cargo test -p lamynus-kernel --features 3dm-brep
 cargo check --workspace --all-targets -j 2
-cargo clippy -p om9-kernel --features 3dm-brep --all-targets -- -D warnings
+cargo clippy -p lamynus-kernel --features 3dm-brep --all-targets -- -D warnings
 cargo fmt --all -- --check
 python tools/public_source_audit.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 
 ### Runtime DLLs

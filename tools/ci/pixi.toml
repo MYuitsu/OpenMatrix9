@@ -1,5 +1,5 @@
 [workspace]
-name = "om9-stock-freecad-sdk"
+name = "lamynus-stock-freecad-sdk"
 version = "0.0.1"
 channels = ["conda-forge"]
 platforms = ["win-64"]

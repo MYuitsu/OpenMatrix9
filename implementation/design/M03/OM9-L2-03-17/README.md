@@ -4,7 +4,7 @@
 - **Date:** 2026-10-26
 - **Status:** All 38 Surface Tools rows are functional with one stable command id each and one authored
   icon each; the Matrix menu click and the typed command line resolve to the same row, and every row
-  runs its owner service through `surface_edit` / `om9_core::surface_ops` as one transaction/Undo.
+  runs its owner service through `surface_edit` / `lamynus_core::surface_ops` as one transaction/Undo.
   Acceptance records are READY_FOR_REVIEW (M03-UI).
 
 ## The authored menu is 40 icons, the milestone plan is 38 L3
@@ -43,7 +43,7 @@ typing `_Sweep1`, `gvSweepHistory`, `Sweep2`, `gvSweep2History`, `gvProfileSweep
 `SrfSeam` or `SetSurfaceTangent` reaches the same command as clicking the row.
 
 Rebuild, Unroll, Offset, Extrude Normal and Plane from Corners run through `surface_edit` and
-`om9_core::surface_ops`; the scene tessellates surfaces for display/picking without mutating document
+`lamynus_core::surface_ops`; the scene tessellates surfaces for display/picking without mutating document
 geometry. History rows share the base authored icon but keep distinct command ids. `Rebuild` and
 `Soft Edit` are also Curve menu labels: with a surface selected the Surface row wins, otherwise the
 curve registry keeps the label (documented in `Controller::resolve_typed_command`).
@@ -66,12 +66,12 @@ Documented option contracts verified against the authored Matrix sheets:
 ## Verification
 
 ```
-cargo test -p om9-app --test surface_menu --test smash --test refit_srf
-cargo test -p om9-core --test surface_ops
-cargo test -p om9-app -j 2
-cargo check -p om9-app -j 2
-cargo clippy -p om9-app --all-targets -j 2 -- -D warnings
-rustfmt --edition 2024 --check crates/om9-app/src/session.rs crates/om9-app/src/session/surface_edit.rs crates/om9-app/src/session/command_options.rs crates/om9-app/src/surface_menu.rs crates/om9-app/src/lib.rs crates/om9-app/src/ui/chrome.rs crates/om9-app/tests/surface_menu.rs
+cargo test -p lamynus-app --test surface_menu --test smash --test refit_srf
+cargo test -p lamynus-core --test surface_ops
+cargo test -p lamynus-app -j 2
+cargo check -p lamynus-app -j 2
+cargo clippy -p lamynus-app --all-targets -j 2 -- -D warnings
+rustfmt --edition 2024 --check crates/lamynus-app/src/session.rs crates/lamynus-app/src/session/surface_edit.rs crates/lamynus-app/src/session/command_options.rs crates/lamynus-app/src/surface_menu.rs crates/lamynus-app/src/lib.rs crates/lamynus-app/src/ui/chrome.rs crates/lamynus-app/tests/surface_menu.rs
 python tools/public_source_audit.py
 ```
 

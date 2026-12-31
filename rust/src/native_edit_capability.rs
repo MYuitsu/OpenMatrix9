@@ -34,7 +34,7 @@ fn input(code:u32)->RepresentationKind{use RepresentationKind::*;match code {
 /// Value-only synchronous ABI, no pointers or owners retained. Return values
 /// share the existing registry convention: backend4/5/6, errors100/101/102.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_edit_capability(kind:u32,representation:u32,flags:u32,mode:u32)->u32 {
+pub extern "C" fn lamynus_native_edit_capability(kind:u32,representation:u32,flags:u32,mode:u32)->u32 {
  std::panic::catch_unwind(||{
   let operation=if kind>=4{OperationId::Boolean}else{OperationId::NativeEdit};
   match operation_capability(operation,input(representation),OperationOptions::NativeEdit{kind,flags,mode}) {
@@ -48,6 +48,6 @@ pub extern "C" fn om9_native_edit_capability(kind:u32,representation:u32,flags:u
 /// Command declaration before actual input exists. Enumerate supported types;
 /// Unknown is never authorized as concrete geometry. Host context gates remain.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_edit_declared(kind:u32,flags:u32,mode:u32)->bool {
- (1..=13).any(|representation|om9_native_edit_capability(kind,representation,flags,mode)<100)
+pub extern "C" fn lamynus_native_edit_declared(kind:u32,flags:u32,mode:u32)->bool {
+ (1..=13).any(|representation|lamynus_native_edit_capability(kind,representation,flags,mode)<100)
 }

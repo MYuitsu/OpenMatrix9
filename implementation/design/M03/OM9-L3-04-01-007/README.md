@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-008`
 - Authored script: `! _Rotate3D`
 - Menu: Transform ▸ Rotate3D (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -34,7 +34,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_007`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the field table and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_007`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the field table and scalar rules)
 
 The golden case: box 10x0x0 at the world origin, center 0,0,0, angle 90 → the body point (10,0,0) moves onto (0,10,0).

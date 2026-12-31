@@ -17,7 +17,7 @@ def checksum(path):
 
 report = {'ok': False, 'read_only': True, 'cases': [],
           'rhino_version': str(Rhino.RhinoApp.Version)}
-print('OM9 Rhino5 coherent reference probe started (read-only)')
+print('Lamynus Rhino5 coherent reference probe started (read-only)')
 try:
     with open(os.path.join(ROOT, 'native-results.json'), 'rb') as stream:
         oracle_bytes = stream.read()
@@ -80,7 +80,7 @@ try:
                                     'objects': objects, 'missing_objects': missing,
                                     'comparisons': comparisons, 'input_unchanged': unchanged,
                                     'passed': passed})
-            print('OM9 coherent fixture ' + expected['fixture'] + ': ' + str(passed))
+            print('Lamynus coherent fixture ' + expected['fixture'] + ': ' + str(passed))
         finally:
             model.Dispose()
     report['ok'] = len(report['cases']) == 4 and all(row['passed'] for row in report['cases'])
@@ -88,5 +88,5 @@ except Exception:
     report['error'] = traceback.format_exc()
 with open(OUTPUT, 'wb') as stream:
     stream.write(json.dumps(report, ensure_ascii=True, indent=2).encode('ascii'))
-print('OM9 Rhino5 coherent reference probe output: ' + OUTPUT)
-print('OM9 Rhino5 coherent reference probe completed: ' + str(report['ok']))
+print('Lamynus Rhino5 coherent reference probe output: ' + OUTPUT)
+print('Lamynus Rhino5 coherent reference probe completed: ' + str(report['ok']))

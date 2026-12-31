@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! OM9-INFO-021 Mesh component frame policy, using immutable world observations.
 //!
-//! This is an explicit OM9 convention, not evidence of Rhino's exact axis roll.
+//! This is an explicit Lamynus convention, not evidence of Rhino's exact axis roll.
 //! Edges point from the lower to higher native point ID. Vertex X uses the
 //! lowest-ID usable incident edge projected onto the area-weighted normal's
 //! tangent plane. Z preserves that normal; Y completes a right-handed frame.

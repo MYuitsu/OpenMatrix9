@@ -28,7 +28,7 @@ Không dùng checkbox của tài liệu này như kết quả implementation. T�
 
 **File/test:** `session/polyline.rs`, `polyline_options.rs`, `tests/polyline_options_interface.rs`, `polyline_mode_regression.rs`, `command_options_interface.rs`, `pinned_command.rs`.
 
-**Làm:** chạy baseline đúng default-feature target, `CARGO_TARGET_DIR=L:/om9-target`, `-j 2`. Ghi stage/value của P/M/H/L/C/D/U; Line–Arc–Line fixture; Close/PersistentClose collision; Length invalid/retry; source owner vs repeat slot. Giữ test Line→Polyline cả menu và CMD.
+**Làm:** chạy baseline đúng default-feature target, `CARGO_TARGET_DIR=L:/lamynus-target`, `-j 2`. Ghi stage/value của P/M/H/L/C/D/U; Line–Arc–Line fixture; Close/PersistentClose collision; Length invalid/retry; source owner vs repeat slot. Giữ test Line→Polyline cả menu và CMD.
 
 **Thêm ca thiếu nếu cần:** same-command new-run stale option; chuyển Polyline Length entry sang Cancel/Idle/Line; Line→Circle/Rectangle; unavailable options nhận ID cũ; selection/document context stale. Không dùng label assertion đơn lẻ thay geometry/state assertion.
 
@@ -119,7 +119,7 @@ Mốc nhỏ: Circle Center size conversions → Circle numeric/choice collisions
 
 Owners: interp, control_curve, continue_curve, continue_interp, through_points, polygon, helix, spiral. Dùng OWNER-CARDS §§5–6.
 
-Tách mỗi owner thành checkpoint; integer bounds, odd Degree chỉ của InterpCrv, Closed/Open và Circumscribed/Inscribed set semantics, signed/zero Height khác nhau, Axis vector input. Tests theo tên file thật trong `crates/om9-app/tests`; thêm menu/CMD invoke path khi chưa có evidence.
+Tách mỗi owner thành checkpoint; integer bounds, odd Degree chỉ của InterpCrv, Closed/Open và Circumscribed/Inscribed set semantics, signed/zero Height khác nhau, Axis vector input. Tests theo tên file thật trong `crates/lamynus-app/tests`; thêm menu/CMD invoke path khi chưa có evidence.
 
 ## P08 — Curve modifiers và query owners
 
@@ -154,7 +154,7 @@ Chạy đối chiếu lại toàn bộ menu/toolbar/F6/CMD/File/View/Layers/Gumb
 
 1. Tất cả discovered entries có trạng thái kết thúc hoặc blocker cụ thể; báo số unknown nếu còn, không nói tất cả đã xong khi có AUDIT_REQUIRED.
 2. Chạy appropriate tests cho final code, Clippy, scoped fmt, public-source audit, diff check; build default features với target dir ngoài checkout và `-j 2`.
-3. Trước native input, xác định đúng PID/path/SHA256/profile. Không dựa vào title `OpenMatrix9 — Untitled`; binary cũ vẫn có title đó. Không đóng phiên chưa lưu hay build đè executable đang được người dùng dùng.
+3. Trước native input, xác định đúng PID/path/SHA256/profile. Không dựa vào title `Lamynus — Untitled`; binary cũ vẫn có title đó. Không đóng phiên chưa lưu hay build đè executable đang được người dùng dùng.
 4. Replay menu và CMD, thông số bằng key/click/text, integer/numeric/point/text retry, actual geometry, cancel và Undo/Redo. Chụp own-app evidence và provenance; test runtime không phải human sign-off.
 5. Ghi debug/release/package/install trạng thái riêng. Có debug mới không đồng nghĩa user release đã được cập nhật; không publish nếu chưa được giao.
 6. Cập nhật scoped milestone runtime_implementation, root/nhóm README và live progress ledger. Record implementation uncertainty, known baseline failures, ignores, remaining packages và exact next action.

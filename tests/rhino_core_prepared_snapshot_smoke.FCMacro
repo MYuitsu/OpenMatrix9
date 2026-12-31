@@ -3,8 +3,8 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'snapshots':{}}
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'snapshots':{}}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def item(name):return dict(name=name,brep='prepared',tolerance=1e-6,layer='Fixtures::Đá',locked=False,visible=True,color=[20,40,60],source_uuid='identity-'+name,class_name='native-fixture',wire_density=2)
 def signature(shape):
@@ -13,8 +13,8 @@ def signature(shape):
   tuple((e.Orientation,round(e.Length,10),tuple(round(v,10) for v in e.Vertexes[0].Point)) for e in shape.Edges))
 def run():
  try:
-  import OpenMatrix9Gui as native
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('PreparedSnapshots');doc.UndoMode=1
+  import LamynusGui as native
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('PreparedSnapshots');doc.UndoMode=1
   context=native.setUnitContext(doc.Name,25.4,1.,1e-6,1e-6,.001)
   curve=Part.BSplineCurve();curve.buildFromPolesMultsKnots([App.Vector(0,0,0),App.Vector(1,2,0),App.Vector(2,0,0)],[3,3],[0.,1.],False,2,[1.,.5,1.])
   wire=Part.makePolygon([App.Vector(0,0,0),App.Vector(2,0,0),App.Vector(2,3,0)])
@@ -25,8 +25,8 @@ def run():
   cases=[('Điểm',Part.Vertex(App.Vector(2,3,4))),('Rational',curve.toShape()),('Reversed',reversed_curve),('MovedCircle',moved),('Wire',wire),('Hole',hole),('Seam',cylinder),('Shell',box.Shells[0]),('Solid',Part.makeSphere(3)),('Compound',Part.makeCompound([box,wire]))]
   baseline=doc.UndoCount;objects=native.commit3dm(doc.Name,[(item(name),shape) for name,shape in cases]);saved={};saved_bytes={}
   for (name,shape),obj in zip(cases,objects):
-   result=json.loads(obj.OM9GeometryResult);snap=result.get('output_snapshots',[{}])[0];report['snapshots'][name]=snap
-   saved[obj.Name]=result;saved_bytes[obj.Name]=obj.OM9GeometryResult
+   result=json.loads(obj.LamynusGeometryResult);snap=result.get('output_snapshots',[{}])[0];report['snapshots'][name]=snap
+   saved[obj.Name]=result;saved_bytes[obj.Name]=obj.LamynusGeometryResult
    check(name+' snapshot has original required fields',snap.get('schema_version')==1 and all(k in snap for k in ('unit_context_revision','geometry_data','topology_data','source_attributes')))
    check(name+' snapshot captures explicit unit revision',snap.get('unit_context_revision')==str(context['revision']) and snap.get('unit_context_snapshot')==context['snapshot'])
    attributes=snap.get('source_attributes',{})
@@ -49,7 +49,7 @@ def run():
   check('seam retains separate ordered pcurve occurrences',any(u.get('seam') and u.get('pcurve',{}).get('geometry_data') for f in seam_rows for l in f.get('loops',[]) for u in l['edge_uses']))
   check('all snapshots commit in one Undo entry',doc.UndoCount==baseline+1)
   names=[o.Name for o in objects];doc.undo();check('one Undo removes snapshot-bearing objects',all(doc.getObject(n) is None for n in names));doc.redo()
-  check('one Redo restores exact report bytes',all(doc.getObject(n).OM9GeometryResult==saved_bytes[n] for n in names))
+  check('one Redo restores exact report bytes',all(doc.getObject(n).LamynusGeometryResult==saved_bytes[n] for n in names))
   file=out/'prepared-results.FCStd';doc.recompute();doc.saveAs(str(file));report.update(saved_file=str(file),saved_reports=saved,saved_report_bytes=saved_bytes)
   App.closeDocument(doc.Name)
   restored=[]

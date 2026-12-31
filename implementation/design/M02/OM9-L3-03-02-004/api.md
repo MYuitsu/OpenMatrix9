@@ -2,8 +2,8 @@
 
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Owner:** `OM9-L2-03-02` (M02)
-- **Sources:** `crates/om9-app/src/ui.rs`, `crates/om9-app/src/navigation.rs`
+- **Sources:** `crates/lamynus-app/src/ui.rs`, `crates/lamynus-app/src/navigation.rs`
 - **Positive oracle:** Shift+right drag Perspective pan target mà không thay đổi rotation
 - **Negative oracle:** Không pan trong khi UI popup chiếm pointer focus
-- **Verification:** om9-app navigation_drag: 3 passed; om9-app navigation_lifecycle: 8 passed
+- **Verification:** lamynus-app navigation_drag: 3 passed; lamynus-app navigation_lifecycle: 8 passed
 - **Manual gate:** M02-UI review pending; no human sign-off is claimed.

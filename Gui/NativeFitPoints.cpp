@@ -21,11 +21,11 @@
 #include <QApplication>
 #include <QThread>
 #include <limits>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" unsigned om9_fit_point_count(std::size_t,std::size_t);
-extern "C" unsigned om9_fit_point_valid(unsigned,double,double,double);
-extern "C" unsigned om9_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" unsigned lamynus_fit_point_count(std::size_t,std::size_t);
+extern "C" unsigned lamynus_fit_point_valid(unsigned,double,double,double);
+extern "C" unsigned lamynus_prepared_cad_budget(std::size_t,std::size_t,std::size_t,std::size_t);
 using Ref=CurvePyRef;
 bool exact(const Base::BaseClass& value,const char* name){
     const auto type=Base::Type::fromName(name);return !type.isBad()&&value.getTypeId()==type;
@@ -41,7 +41,7 @@ struct Reader {
         throw std::runtime_error(std::string(code)+": "+context+message);
     }
     void count(std::size_t added)const{
-        if(const auto status=om9_fit_point_count(used,added))fail(status==5?"KernelFailure":"InvalidBasis","FitPoints supports at most 1024 points in the request");
+        if(const auto status=lamynus_fit_point_count(used,added))fail(status==5?"KernelFailure":"InvalidBasis","FitPoints supports at most 1024 points in the request");
     }
     void append(double x,double y,double z){
         count(result.size()+1);
@@ -50,7 +50,7 @@ struct Reader {
         double values[3];const char* axes[]={"x","y","z"};
         for(unsigned i=0;i<3;++i){Ref v(PyObject_GetAttrString(moved.value,axes[i]));values[i]=PyFloat_AsDouble(v.value);
             if(PyErr_Occurred()){PyErr_Clear();fail("KernelFailure","cannot read transformed native point");}}
-        const auto status=om9_fit_point_valid(kind,values[0],values[1],values[2]);
+        const auto status=lamynus_fit_point_valid(kind,values[0],values[1],values[2]);
         if(status)fail(status==5?"KernelFailure":status==4?"NonFiniteGeometry":"InvalidBasis","native point violates the existing coordinate bounds");
         result.push_back({values[0],values[1],values[2]});
     }
@@ -89,7 +89,7 @@ struct Reader {
     TopoDS_Shape single(const TopoDS_Shape& shape,TopAbs_ShapeEnum type){
         TopTools_IndexedMapOfShape seen;std::size_t visits=0;
         for(TopExp_Explorer it(shape,type);it.More();it.Next()){
-            if(om9_prepared_cad_budget(0,0,++visits,0))fail("InvalidBasis","native topology traversal budget exceeded");
+            if(lamynus_prepared_cad_budget(0,0,++visits,0))fail("InvalidBasis","native topology traversal budget exceeded");
             seen.Add(it.Current());if(seen.Extent()>1)return {};
         }
         return seen.Extent()==1?seen(1):TopoDS_Shape();
@@ -108,7 +108,7 @@ struct Reader {
         const auto edge=single(shape,TopAbs_EDGE);if(!edge.IsNull()&&curve(edge))return;
         TopTools_IndexedMapOfShape vertices;std::size_t visits=0;
         for(TopExp_Explorer it(shape,TopAbs_VERTEX);it.More();it.Next()){
-            if(om9_prepared_cad_budget(0,0,++visits,0))fail("InvalidBasis","native vertex traversal budget exceeded");
+            if(lamynus_prepared_cad_budget(0,0,++visits,0))fail("InvalidBasis","native vertex traversal budget exceeded");
             if(vertices.Contains(it.Current()))continue;
             count(result.size()+1);vertices.Add(it.Current());
             const auto p=BRep_Tool::Pnt(TopoDS::Vertex(it.Current()));append(p.X(),p.Y(),p.Z());

@@ -64,29 +64,29 @@ def build_fixture():
     if native_root is None:
         raise FileNotFoundError("pinned openNURBS and zlib libraries are not built")
     code = f'''cmake_minimum_required(VERSION 3.25)
-project(OM9AuthoredSourceFixture LANGUAGES CXX)
+project(LamynusAuthoredSourceFixture LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-add_executable(om9-source-fixture "{ROOT.as_posix()}/native/source_inventory_fixture.cpp")
-target_include_directories(om9-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs")
-target_compile_definitions(om9-source-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
-target_compile_options(om9-source-fixture PRIVATE /UWIN32 /W4 /WX /utf-8 /EHsc)
-target_link_libraries(om9-source-fixture PRIVATE "{(native_root / 'Release/opennurbsStatic.lib').as_posix()}" Shlwapi Usp10 "{(native_root / 'zlib/Release/zlib.lib').as_posix()}")
-target_link_options(om9-source-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
+add_executable(lamynus-source-fixture "{ROOT.as_posix()}/native/source_inventory_fixture.cpp")
+target_include_directories(lamynus-source-fixture PRIVATE "{ROOT.as_posix()}/build/standalone-deps/opennurbs")
+target_compile_definitions(lamynus-source-fixture PRIVATE ON_CMAKE_BUILD NOMINMAX)
+target_compile_options(lamynus-source-fixture PRIVATE /UWIN32 /W4 /WX /utf-8 /EHsc)
+target_link_libraries(lamynus-source-fixture PRIVATE "{(native_root / 'Release/opennurbsStatic.lib').as_posix()}" Shlwapi Usp10 "{(native_root / 'zlib/Release/zlib.lib').as_posix()}")
+target_link_options(lamynus-source-fixture PRIVATE /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup)
 '''
     (project / "CMakeLists.txt").write_text(code, encoding="utf-8")
     out = ROOT / "build/native-source-fixture"
     for args in [["--fresh", "-S", str(project), "-B", str(out), "-G", "Visual Studio 17 2022", "-A", "x64"],
-                 ["--build", str(out), "--config", "Release", "--target", "om9-source-fixture", "--parallel", "2"]]:
+                 ["--build", str(out), "--config", "Release", "--target", "lamynus-source-fixture", "--parallel", "2"]]:
         subprocess.run(["rtk", "proxy", str(CMAKE), *args], check=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build-fixture", action="store_true")
-    parser.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/om9-exchange-native.exe")
-    parser.add_argument("--fixture-binary", type=Path, default=ROOT / "build/native-source-fixture/Release/om9-source-fixture.exe")
-    parser.add_argument("--runner", type=Path, default=ROOT / "target/release/om9-native-runner.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe")
+    parser.add_argument("--fixture-binary", type=Path, default=ROOT / "build/native-source-fixture/Release/lamynus-source-fixture.exe")
+    parser.add_argument("--runner", type=Path, default=ROOT / "target/release/lamynus-native-runner.exe")
     parser.add_argument("--receipt", type=Path, default=ROOT / "build/standalone-native/native-source-inventory-validation.json")
     args = parser.parse_args()
     if args.build_fixture:
@@ -113,7 +113,7 @@ def main():
         return report
 
     inventories, circle_oracles = {}, {}
-    with tempfile.TemporaryDirectory(prefix="om9-native-source-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="lamynus-native-source-") as tmp:
         tmp = Path(tmp)
         # Authored expectations precede production mapping. Canonical output
         # remains field-compatible; shifted radians and custom native domains
@@ -227,7 +227,7 @@ def main():
             user_tables = {t["application_id"]: t for t in data["user_tables"]}
             assert uid(1003) in user_tables, (data["archive"],data["user_tables"])
             assert user_tables[uid(1003)]["byte_length"] == 8
-            assert user_tables[uid(1003)]["payload_sha1"] == hashlib.sha1(b"OM9 goo!").hexdigest()
+            assert user_tables[uid(1003)]["payload_sha1"] == hashlib.sha1(b"Lamynus goo!").hexdigest()
             assert all(t["crc_errors"] == t["recoverable_errors"] == t["critical_errors"] == 0 for t in data["table_receipts"])
             cold = run(binary, ["--inventory-source", path])
             assert cold == data, "cold inventory must preserve stable source identity and actual records"
@@ -261,7 +261,7 @@ def main():
                "status":"validated_source_inventory_and_circle_correspondence_slice","goal_complete":False,
                "opennurbs_commit":PIN,"runner_sha256":digest(runner),
                "owner_sources":[{"path":p.relative_to(ROOT).as_posix(),"sha256":digest(p)}
-                                for p in sorted((ROOT / "crates/om9-native-owner").rglob("*")) if p.is_file()],
+                                for p in sorted((ROOT / "crates/lamynus-native-owner").rglob("*")) if p.is_file()],
                "binary_sha256":digest(binary),"fixture_binary_sha256":digest(fixture_binary),
                "source_sha256":digest(ROOT / "native/native_exchange.cpp"),
                "header_sha256":digest(ROOT / "native/retained_merge.hpp"),

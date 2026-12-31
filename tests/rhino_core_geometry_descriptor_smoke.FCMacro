@@ -8,14 +8,14 @@ from pathlib import Path
 import FreeCAD as App, FreeCADGui as Gui, Part, Mesh
 from PySide6 import QtCore, QtWidgets
 
-if os.environ.get('OM9_TEST_NATIVE_DIR'):
-    sys.path.insert(0, os.environ['OM9_TEST_NATIVE_DIR'])
-output = Path(os.environ['OM9_SMOKE_OUTPUT'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):
+    sys.path.insert(0, os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+output = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 output.mkdir(parents=True, exist_ok=True)
 owned_docs = []
 report = {'schema_version': 1, 'checks': [], 'descriptors': {}, 'required_external_oracles': [],
           'source_tessellation_failure_reference': {
-              'run_directory': 'H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/fbd3f12a999a446aaf5af91c0a793492',
+              'run_directory': 'H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/fbd3f12a999a446aaf5af91c0a793492',
               'failure_check': 'Sphere CAD/radius/revision unchanged in Wireframe',
               'trigger': 'explicit source Shape.tessellate(0.8)',
               'serialized_change': 'face TShape Checked: false -> true; 0101000 -> 0111000',
@@ -23,7 +23,7 @@ report = {'schema_version': 1, 'checks': [], 'descriptors': {}, 'required_extern
               'after_file': 'sphere-wireframe-after-explicit-tessellation.brep',
               'display_events_changed_source_brep': False},
           'native_density_sampling_diagnosis': {
-              'failed_run_directory': 'H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/488686c9d8a54167b7a61b3cdb110862',
+              'failed_run_directory': 'H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/488686c9d8a54167b7a61b3cdb110862',
               'failed_results_file': 'results.json',
               'failed_samples': [{'linear_tolerance': 0.8, 'vertices': 4002, 'facets': 8000},
                                  {'linear_tolerance': 0.05, 'vertices': 4002, 'facets': 8000}],
@@ -32,7 +32,7 @@ report = {'schema_version': 1, 'checks': [], 'descriptors': {}, 'required_extern
               'diagnosis': 'Both prior linear tolerances request the same 0.1 radian angular limit',
               'adjustment': 'Fine linear tolerance 0.01 requests native default angular deflection 0.055 radians'},
           'native_volume_integration_diagnosis': {
-              'failed_run_directory': 'H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/4155baaea984422fb836fb86f1e9f3b1',
+              'failed_run_directory': 'H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/4155baaea984422fb836fb86f1e9f3b1',
               'failed_results_file': 'results.json',
               'default_volume': 113.04787279841815, 'expected_volume': 113.09733552923255,
               'absolute_error': 0.04946273081439756, 'required_absolute_tolerance': 1e-5,
@@ -131,14 +131,14 @@ def rejected(name, operation):
 
 def run():
     try:
-        import OpenMatrix9Gui as OM
+        import LamynusGui as OM
         import ThreeDm
         report['native_module'] = str(OM.__file__)
         report['module'] = str(OM.__file__)
         report['native_sha256'] = hashlib.sha256(Path(OM.__file__).read_bytes()).hexdigest()
         # The old-module RED must fail here before production companion code lands.
         check('Native module exposes read-only geometryDescriptor', callable(getattr(OM, 'geometryDescriptor', None)))
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc = App.newDocument('GeometryDescriptorContract')
         owned_docs.append(doc.Name)
         doc.UndoMode = 1
@@ -330,11 +330,11 @@ def run():
                      'archive_path': str(output / (label + '-working-cad.3dm')),
                      'source_kind': current['legacy_kind'], 'stage': 'exporting'}
             observation['modeling_round_trip'] = route
-            previous_workers = os.environ.get('OM9_3DM_WORKERS')
+            previous_workers = os.environ.get('LAMYNUS_3DM_WORKERS')
             previous_active = App.ActiveDocument.Name if App.ActiveDocument else None
             imported_doc_name = None
             try:
-                os.environ['OM9_3DM_WORKERS'] = '1'
+                os.environ['LAMYNUS_3DM_WORKERS'] = '1'
                 App.setActiveDocument(doc.Name)
                 archive = Path(route['archive_path'])
                 ThreeDm.export_file(str(archive), [sphere], modeling=True)
@@ -377,13 +377,13 @@ def run():
                 route['imported_descriptor'] = imported_descriptor
                 route['imported_shape_type'] = restored_shape.ShapeType
                 route['imported_solid_count'] = len(restored_shape.Solids)
-                route['imported_working_kind'] = restored.OM9GeometryKind
-                route['imported_working_representation'] = restored.OM9Representation
-                route['native_cad_capabilities'] = json.loads(OM.modelingCapabilities3dm(restored.OM9GeometryKind))
+                route['imported_working_kind'] = restored.LamynusGeometryKind
+                route['imported_working_representation'] = restored.LamynusRepresentation
+                route['native_cad_capabilities'] = json.loads(OM.modelingCapabilities3dm(restored.LamynusGeometryKind))
                 route['imported_brep'] = write_brep(restored, label + '-working-import')
                 check('Working sphere retains native CAD solid route in ' + mode,
                       restored_shape.ShapeType == 'Solid' and len(restored_shape.Solids) == 1 and
-                      restored.OM9GeometryKind == 3 and restored.OM9Representation == 'native-cad' and
+                      restored.LamynusGeometryKind == 3 and restored.LamynusRepresentation == 'native-cad' and
                       imported_descriptor['representation'] == 'solid' and imported_descriptor['legacy_kind'] == 3 and
                       imported_descriptor['topology']['solid'] is True)
                 volume_tolerance = 1e-5
@@ -439,15 +439,15 @@ def run():
                 route['stage'] = 'host_route_verified_adaptive_volume_pending'
             finally:
                 if previous_workers is None:
-                    os.environ.pop('OM9_3DM_WORKERS', None)
+                    os.environ.pop('LAMYNUS_3DM_WORKERS', None)
                 else:
-                    os.environ['OM9_3DM_WORKERS'] = previous_workers
+                    os.environ['LAMYNUS_3DM_WORKERS'] = previous_workers
                 if imported_doc_name and imported_doc_name in App.listDocuments():
                     App.closeDocument(imported_doc_name)
                 if previous_active and previous_active in App.listDocuments():
                     App.setActiveDocument(previous_active)
             check('Working-route worker setting is restored in ' + mode,
-                  os.environ.get('OM9_3DM_WORKERS') == previous_workers)
+                  os.environ.get('LAMYNUS_3DM_WORKERS') == previous_workers)
             check('Imported descriptor survives its native document close in ' + mode, plain_values(route['imported_descriptor']))
         check('Finer native sphere tessellation actually refines facets', display_observations[1]['facets'] > display_observations[0]['facets'])
         check('Unsupported source is explicitly uninspected', descriptors[unsupported.Name]['representation'] == 'unknown' and

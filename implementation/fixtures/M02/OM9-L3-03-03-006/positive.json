@@ -6,8 +6,8 @@
   "oracle": "Nhập 12.5 mm vào handle X tạo transform chính xác và một undo entry",
   "expected": "The documented selection/gumball result with a stable object identity.",
   "evidence": [
-    "om9-app gumball_numeric: 6 passed",
-    "om9-core gumball: 15 passed"
+    "lamynus-app gumball_numeric: 6 passed",
+    "lamynus-core gumball: 15 passed"
   ],
   "status": "PASS"
 }

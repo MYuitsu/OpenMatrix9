@@ -1,8 +1,8 @@
-# Menu Builder: đối chiếu OM9 với Matrix 9 (2026-12-07)
+# Menu Builder: đối chiếu Lamynus với Matrix 9 (2026-12-07)
 
 Nguồn đọc (chỉ đọc, không chép vào repo): Matrix 8 Book 1 ch. 5 "Builders vs. Commands",
 Matrix 8 Book 2 ch. 25 "Builders" (tr. 114–131), Matrix 9 Addendum (Clayoo Ring / Signet tr. 22–26,
-Rope / Text on Curve tr. 88–91), trích trong `reference/text/` của repo gốc. Mọi mô tả dưới đây là lời của OM9.
+Rope / Text on Curve tr. 88–91), trích trong `reference/text/` của repo gốc. Mọi mô tả dưới đây là lời của Lamynus.
 
 ## Bố cục một builder của Matrix
 
@@ -11,12 +11,12 @@ Rope / Text on Curve tr. 88–91), trích trong `reference/text/` của repo g�
 3. **Editing Dimensions**: danh sách kích thước (Matrix vẽ bằng biểu tượng), chọn một mục thì **một thanh trượt** bên dưới chỉnh mục đó; gõ số cũng được. Cùng giá trị có trên dòng lệnh và tay nắm trong khung nhìn.
 4. **Enter** tạo kết quả, **Esc / Reset** bỏ.
 
-Panel BUILDERS của OM9 nay theo đúng thứ tự này (Input → Options → Editing Dimensions + 1 thanh trượt; Enter / Esc / Reset ở trên cùng). Ô chữ (Text, Font khác) giờ gõ được trong panel.
+Panel BUILDERS của Lamynus nay theo đúng thứ tự này (Input → Options → Editing Dimensions + 1 thanh trượt; Enter / Esc / Reset ở trên cùng). Ô chữ (Text, Font khác) giờ gõ được trong panel.
 
 ## Menu
 
-Matrix 9 có đúng 16 lệnh Builder (thứ tự trong `crates/om9-app/src/menu_catalog.rs::BUILDER`).
-Năm lệnh OM9 tự thêm (Mesh Pattern, Bail Creator, Milgrain Cutter, Knurl Cutter, Florentine Area) **không có trong Matrix 9** và dựng khối bằng lưới voxel (khối "cục mesh" méo, lỗ rỗ trong ảnh người dùng gửi) → đã bỏ khỏi menu và khỏi code. Award "Union With Signet" không còn gộp bằng lưới voxel: phần đầu giữ là khối chính xác, nối bằng Solid > Boolean Union.
+Matrix 9 có đúng 16 lệnh Builder (thứ tự trong `crates/lamynus-app/src/menu_catalog.rs::BUILDER`).
+Năm lệnh Lamynus tự thêm (Mesh Pattern, Bail Creator, Milgrain Cutter, Knurl Cutter, Florentine Area) **không có trong Matrix 9** và dựng khối bằng lưới voxel (khối "cục mesh" méo, lỗ rỗ trong ảnh người dùng gửi) → đã bỏ khỏi menu và khỏi code. Award "Union With Signet" không còn gộp bằng lưới voxel: phần đầu giữ là khối chính xác, nối bằng Solid > Boolean Union.
 
 ## Từng lệnh (A = sai/không ra, B = thiếu tính năng của Matrix, C = khác chữ/mặc định)
 
@@ -30,19 +30,19 @@ Năm lệnh OM9 tự thêm (Mesh Pattern, Bail Creator, Milgrain Cutter, Knurl C
 | 6 | Raised Band Builder | thân B-rep + chữ B-rep riêng | Thiếu các kích thước ray (Top Width/Depth, góc, Top/Middle/Bottom Thickness), Show Guide, Text Profile | B |
 | 7 | Award Ring Builder | đầu award B-rep | Thiếu thư viện Bezel Shape / Flute Shape / Base Profile, Show Guide | B |
 | 8 | Rope | các sợi B-rep | Có thêm Region/Ring Size/Pitch mà Matrix không có (Matrix chỉ nhận curve) | C |
-| 9 | Jump Ring Builder | 1 khối B-rep | Matrix dùng thư viện Rail Profile + Shape Profile; OM9 chỉ có tròn/oval và kiểu dây | B |
+| 9 | Jump Ring Builder | 1 khối B-rep | Matrix dùng thư viện Rail Profile + Shape Profile; Lamynus chỉ có tròn/oval và kiểu dây | B |
 | 10 | Freeform Knot Builder | khối B-rep (cần curve tự cắt) | Thiếu Center Height at Input Curves, Keep Curve, Cap Height | B |
 | 11 | Knot Builder | 1 khối B-rep | Đủ kích thước; thiếu Nurbs Profile, Open/Save | C |
-| 12 | Pattern Builder | bản sao lặp | Matrix nhận **hai** ô (hai tam giác) và chọn mẫu 1–40; OM9 một ô + Mirror Tile | B |
+| 12 | Pattern Builder | bản sao lặp | Matrix nhận **hai** ô (hai tam giác) và chọn mẫu 1–40; Lamynus một ô + Mirror Tile | B |
 | 13 | Nautilus Builder | xoắn ốc từ curve kín | Đủ Amount / Length / Rotation / Flip; thêm Copies, Shrink, Start Radius | C |
 | 14–16 | Mill Work / Mill Area / Mill Work C | báo "Revo toolpath chưa hỗ trợ" | Lệnh của mô-đun Revo (phay), chưa làm | B |
 
 ## Đã kiểm
 
-- `cargo test -p om9-addon-builders`: 36 test qua.
-- `cargo test -p om9-addon-matrix --test package`: 5 qua (gói 0.9.12 sinh lại).
-- `cargo test -p om9-app --test addon_session`: qua, gồm test mới `builder_menu_is_matrix_9s_sixteen_commands`.
-- Ảnh chụp panel qua cửa sổ thật: `OM9_SHOT_DIR=<thư mục> cargo test -p om9-app --test addon_session builder_panel_pictures`.
+- `cargo test -p lamynus-addon-builders`: 36 test qua.
+- `cargo test -p lamynus-addon-matrix --test package`: 5 qua (gói 0.9.12 sinh lại).
+- `cargo test -p lamynus-app --test addon_session`: qua, gồm test mới `builder_menu_is_matrix_9s_sixteen_commands`.
+- Ảnh chụp panel qua cửa sổ thật: `LAMYNUS_SHOT_DIR=<thư mục> cargo test -p lamynus-app --test addon_session builder_panel_pictures`.
 
 ## Việc tiếp theo đề xuất (theo thứ tự)
 

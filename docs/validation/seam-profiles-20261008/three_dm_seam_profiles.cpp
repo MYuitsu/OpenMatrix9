@@ -5,7 +5,7 @@
 #include <QJsonDocument>
 #include <QUuid>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static int checks=0;
 static void require(bool v,const char* message){++checks;if(!v)throw ExchangeError(message);}
 static QByteArray bytes(QString path){QFile f(path);require(f.open(QIODevice::ReadOnly),"Read immutable seam source");return f.readAll();}
@@ -13,7 +13,7 @@ static ON_3dPoint analytical(int kind,double f){
     if(kind<2){double latitude=-ON_PI/2+ON_PI*f;return ON_3dPoint(3*std::cos(latitude),0,3*std::sin(latitude));}
     double angle=2*ON_PI*f;return ON_3dPoint(3*std::cos(angle),3*std::sin(angle),kind==3?3.5:0);
 }
-int main(){try{ON::Begin();QDir out(QStringLiteral(OM9_SEAM_DIR));require(QDir().mkpath(out.path()),"Owned seam proof folder");QJsonArray cases;
+int main(){try{ON::Begin();QDir out(QStringLiteral(LAMYNUS_SEAM_DIR));require(QDir().mkpath(out.path()),"Owned seam proof folder");QJsonArray cases;
     for(int kind=0;kind<4;++kind)for(bool reverse:{false,true}){
         ON_RevSurface* surface=nullptr;
         if(kind<3)surface=ON_Sphere(ON_3dPoint::Origin,3).RevSurfaceForm(false);

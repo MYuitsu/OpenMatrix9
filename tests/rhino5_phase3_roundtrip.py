@@ -1,7 +1,7 @@
 # Rhino5 IronPython host glue only; modeling logic runs in the Rust/native runtime.
 import Rhino,System,os,ntpath,json,codecs,hashlib,time,traceback
 import scriptcontext as sc
-out=os.environ['OM9_PHASE3_RHINO_OUTPUT'];report={'ok':False,'checks':[],'cases':[],'pid':System.Diagnostics.Process.GetCurrentProcess().Id,'rhino_version':str(Rhino.RhinoApp.Version)}
+out=os.environ['LAMYNUS_PHASE3_RHINO_OUTPUT'];report={'ok':False,'checks':[],'cases':[],'pid':System.Diagnostics.Process.GetCurrentProcess().Id,'rhino_version':str(Rhino.RhinoApp.Version)}
 def digest(path):
     with open(path,'rb') as f:return hashlib.sha256(f.read()).hexdigest()
 def check(name,value):
@@ -32,7 +32,7 @@ def command(action,path):
     return result,time.time()-start
 try:
     check('actual Rhino5 version',report['rhino_version'].startswith('5.'))
-    with codecs.open(os.environ['OM9_PHASE3_CASES'],'r','utf-8-sig') as f:cases=json.load(f)['cases']
+    with codecs.open(os.environ['LAMYNUS_PHASE3_CASES'],'r','utf-8-sig') as f:cases=json.load(f)['cases']
     for entry in cases:
         source=entry['input'];check('fixture hash '+entry['name'],digest(source)==entry['sha256'])
         sc.doc.Modified=False;opened,seconds=command('Open',source);check('Rhino Open '+entry['name'],opened)

@@ -6,7 +6,7 @@
 #include <string>
 #include <span>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 // Owned extraction from the openNURBS adapter. Rust owns editing, bind/inverse
 // solving and portable validation; no ON_* pointers cross this boundary.
 struct CageDescriptor {

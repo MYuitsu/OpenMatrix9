@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m03.l2-01-09.source_crosswalk.v1",
+  "schema": "lamynus.m03.l2-01-09.source_crosswalk.v1",
   "l3_id": "OM9-L3-01-09-006",
   "owner_l2_id": "OM9-L2-01-09",
   "date": "2026-10-22",
@@ -43,12 +43,12 @@
     }
   ],
   "local_owner": {
-    "crate": "om9-kernel",
+    "crate": "lamynus-kernel",
     "files": [
-      "crates/om9-kernel/src/creation.rs",
-      "crates/om9-kernel/src/creation_bridge.cpp",
-      "crates/om9-kernel/src/brep_snapshot.hxx",
-      "crates/om9-kernel/src/tests/l2_01_09.rs"
+      "crates/lamynus-kernel/src/creation.rs",
+      "crates/lamynus-kernel/src/creation_bridge.cpp",
+      "crates/lamynus-kernel/src/brep_snapshot.hxx",
+      "crates/lamynus-kernel/src/tests/l2_01_09.rs"
     ],
     "symbols": [
       "creation::primitive",
@@ -69,7 +69,7 @@
   "rationale": "The construction adapter is new code against the pinned OCCT 8.0.1 C++ API. QymCAD's shape/build.rs is a thin C ABI wrapper and its face naming (Roles/GeoName) belongs to a different history/naming design, so no code is copied or reused. Only the ABI shape (flat f64 arrays plus offset tables) is aligned conceptually.",
   "not_reused": [
     "QymCAD Roles/GeoName naming: our publication names are per-snapshot UUIDs, not role keys.",
-    "QymCAD native C ABI: the adapters are our own in crates/om9-kernel/src/creation_bridge.cpp."
+    "QymCAD native C ABI: the adapters are our own in crates/lamynus-kernel/src/creation_bridge.cpp."
   ],
   "l3_scope": "generate BRep surface through section curves"
 }

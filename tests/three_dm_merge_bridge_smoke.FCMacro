@@ -2,16 +2,16 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback, hashlib
 from pathlib import Path
 from PySide6 import QtCore
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result = {'checks': []}
 def check(name, passed):
     result['checks'].append({'name': name, 'passed': bool(passed)})
     if not passed: raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import OpenMatrix9Gui as native
-        source = Path(tempfile.gettempdir()) / 'om9-merge-source.3dm'
+        Gui.activateWorkbench('LamynusWorkbench')
+        import LamynusGui as native
+        source = Path(tempfile.gettempdir()) / 'lamynus-merge-source.3dm'
         manifest = json.loads(native.inspect3dm(str(source)))
         namespace = '12345678-1234-1234-1234-123456789abc'
         record = next(r for r in manifest['records'] if r['class_name'] == 'ON_InstanceRef' and r['role'] == 'top-level')

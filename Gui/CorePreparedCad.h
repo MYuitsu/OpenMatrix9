@@ -3,7 +3,7 @@
 #include <Python.h>
 #include <QJsonObject>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct PreparedCadFailure:std::runtime_error {
     QJsonObject result;
     PreparedCadFailure(unsigned,const char*,const QJsonObject&,const std::string&);

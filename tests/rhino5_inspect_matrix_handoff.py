@@ -2,13 +2,13 @@
 """Read-only evidence after failed handoff. Never repair state or launch apps."""
 import os,sys,ntpath,json,traceback
 import Rhino,System,clr
-BASE=r'H:\FreeCAD-src\build\om9-layer-edits\tests'
-source_file=ntpath.join(BASE,'rhino5_verify_matrix_om9_handoff.py')
+BASE=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests'
+source_file=ntpath.join(BASE,'rhino5_verify_matrix_lamynus_handoff.py')
 with open(source_file,'r') as stream:source=stream.read()
 # Load the same snapshot adapter without registering its Idle driver.
 namespace={}
 exec(source[:source.rindex('\ntry:start()')],namespace)
-output=ntpath.join(r'H:\FreeCAD-src\build\matrix-om9-handoff\303c98e676534ffb91c894c130fba7b7',
+output=ntpath.join(r'H:\FreeCAD-src\build\matrix-lamynus-handoff\303c98e676534ffb91c894c130fba7b7',
     'read-only-'+System.Guid.NewGuid().ToString('N'))
 os.makedirs(output)
 report={'scope':'Read-only current Matrix evidence after failed run; no application acceptance',

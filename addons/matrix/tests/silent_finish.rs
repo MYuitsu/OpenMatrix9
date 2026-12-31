@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Every Curve, Surface and Solid command, driven with common selections and inputs, either
 //! makes or changes something, or says why not: never finishes with nothing and no message.
-use om9_addon_abi::session::{Event, Geo, Input, Plane, Reply, Selected, SelectedMesh, Vec3};
+use lamynus_addon_abi::session::{Event, Geo, Input, Plane, Reply, Selected, SelectedMesh, Vec3};
 use serde_json::Value;
 
 fn sampled(id: &str, g: Geo, pts: Vec<Vec3>, closed: bool) -> Selected {
@@ -93,14 +93,14 @@ fn no_command_finishes_silently() {
     let mut silent = std::collections::BTreeMap::<String, Vec<String>>::new();
     let mut panics = vec![];
     let mut total = 0;
-    for cat in om9_matrix::CATEGORIES.iter().filter(|c| matches!(c.name, "Curve" | "Surface" | "Solid")) {
+    for cat in lamynus_matrix::CATEGORIES.iter().filter(|c| matches!(c.name, "Curve" | "Surface" | "Solid")) {
         for &cmd in cat.commands {
             for (fname, sel) in &fixtures {
                 for (sname, inputs) in &scripts {
                     total += 1;
                     let res = std::panic::catch_unwind(|| {
                         let mut e = Event { command: cmd.into(), input: Input::Start, state: Value::Null, plane: Plane::default(), selection: sel.clone(), pick: None, settings: Default::default() };
-                        let mut r = match om9_matrix::step(&e) { Ok(r) => r, Err(m) => return Some(format!("Err at start: {m}")) };
+                        let mut r = match lamynus_matrix::step(&e) { Ok(r) => r, Err(m) => return Some(format!("Err at start: {m}")) };
                         let mut last_prompt = r.prompt.clone();
                         for i in inputs {
                             if r.done || r.error.is_some() {
@@ -108,7 +108,7 @@ fn no_command_finishes_silently() {
                             }
                             e.state = r.state.clone();
                             e.input = i.clone();
-                            r = match om9_matrix::step(&e) { Ok(r) => r, Err(m) => return Some(format!("Err: {m}")) };
+                            r = match lamynus_matrix::step(&e) { Ok(r) => r, Err(m) => return Some(format!("Err: {m}")) };
                             if !r.prompt.is_empty() {
                                 last_prompt = r.prompt.clone();
                             }

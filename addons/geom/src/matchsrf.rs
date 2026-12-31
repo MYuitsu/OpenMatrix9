@@ -13,7 +13,7 @@
 use crate::exact::{self, Nc, euclid};
 use crate::network::Srf as Rows;
 use crate::nurbs::Srf;
-use om9_addon_abi::session::{Geo, Vec3, add, dist, scale, sub};
+use lamynus_addon_abi::session::{Geo, Vec3, add, dist, scale, sub};
 
 pub use crate::blendsrf::{Continuity, Edge};
 

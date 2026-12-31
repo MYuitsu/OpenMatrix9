@@ -43,41 +43,41 @@ MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-13"
 L3_ROOT = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M05 - Gems and Layout"
     / "L2-04-13 - 05-febe-gem-instance-edits-and-reports"
 )
 TARGET = (
-    f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
+    f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2; "
     "app tests need the OCCT bin and VC runtime on PATH"
 )
 
 # The app tests link OCCT, so the runtime DLL directories are prepended for the child runs.
 RUNTIME_PATH = [
     ROOT / "build" / "standalone-deps" / "occt-8.0.1-sdk" / "bin",
-    ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "clean-path-smoke" / "OpenMatrix9",
+    ROOT / "build" / "ci" / "standalone-local-r2-20261021" / "clean-path-smoke" / "Lamynus",
 ]
 
 CHECKS = [
     (
         "core-gem-edits.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "gem_edits", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "gem_edits", "-j", "2"],
     ),
     (
         "app-gem-edits.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "gem_edits", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "gem_edits", "-j", "2"],
     ),
     (
         "app-gem-map-overlay.log",
-        ["cargo", "test", "-p", "om9-app", "--lib", "-j", "2", "gem_edits"],
+        ["cargo", "test", "-p", "lamynus-app", "--lib", "-j", "2", "gem_edits"],
     ),
     (
         "core-gem-assets-regression.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "gem_assets", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "gem_assets", "-j", "2"],
     ),
     (
         "app-gem-panel-regression.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "gem_panel", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "gem_panel", "-j", "2"],
     ),
     (
         "core-transaction-regression.log",
@@ -85,7 +85,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--test",
             "atomic_transactions",
             "--test",
@@ -104,9 +104,9 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "-p",
-            "om9-app",
+            "lamynus-app",
             "--all-targets",
             "-j",
             "2",
@@ -120,14 +120,14 @@ CHECKS = [
 # Clippy is scoped to the files this task owns: the workspace is shared with other work in
 # flight, so a foreign warning is recorded (never hidden) instead of failing this batch.
 CLIPPY_SCOPE = {
-    "crates/om9-core/src/gem_edits.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/tests/gem_edits.rs",
-    "crates/om9-app/src/session/gem_edits.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/gem_edits.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/tests/gem_edits.rs",
+    "crates/lamynus-core/src/gem_edits.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/tests/gem_edits.rs",
+    "crates/lamynus-app/src/session/gem_edits.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem_edits.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/tests/gem_edits.rs",
 }
 
 
@@ -154,14 +154,14 @@ def assess_clippy(captured: str) -> tuple[list[str], list[str], bool]:
 
 
 CHANGED = [
-    "crates/om9-core/src/gem_edits.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/tests/gem_edits.rs",
-    "crates/om9-app/src/session/gem_edits.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/gem_edits.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/tests/gem_edits.rs",
+    "crates/lamynus-core/src/gem_edits.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/tests/gem_edits.rs",
+    "crates/lamynus-app/src/session/gem_edits.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem_edits.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/tests/gem_edits.rs",
     "tools/record_m05_l2_04_13_gem_instance_edits.py",
 ]
 
@@ -176,7 +176,7 @@ L3_PACKAGES = {
         "test": "the_positioner_moves_and_rotates_the_instance_in_place",
         "api": [
             (
-                "`om9_app::session::gem` positioner (`BuilderGemPositioner`)",
+                "`lamynus_app::session::gem` positioner (`BuilderGemPositioner`)",
                 "opens on the selected gem and edits `origin`/`rotation_deg`/`scale` without "
                 "touching the stored record",
             ),
@@ -192,7 +192,7 @@ L3_PACKAGES = {
         "positive": {
             "cases": [
                 "the positioner moves and rotates the selected gem in place",
-                "the gem keeps its object identity, `GemId` and `om9.gem` record",
+                "the gem keeps its object identity, `GemId` and `lamynus.gem` record",
                 "the move and rotate commit in one transaction and Undo restores the frame",
             ]
         },
@@ -217,7 +217,7 @@ L3_PACKAGES = {
         "test": "control_edits_every_selected_stone_in_one_transaction_and_undo_restores_it",
         "api": [
             (
-                "`om9_core::gem_edits::GemEdit`",
+                "`lamynus_core::gem_edits::GemEdit`",
                 "partial attribute edit (`cut/shape/length/width/depth/girdle/corner/material/"
                 "color`); a missing field means `leave alone`, never `reset to default`",
             ),
@@ -303,13 +303,13 @@ L3_PACKAGES = {
         "api": [
             (
                 "`gem_edits::GemStyle`",
-                "schema `om9.gem_style.v1`, version 1, name and a full attribute `GemEdit`; the "
+                "schema `lamynus.gem_style.v1`, version 1, name and a full attribute `GemEdit`; the "
                 "gem id, label and placement stay with the instance, not the style",
             ),
             (
                 "`GemStyleStore`",
                 "bounded (512) named store with case-insensitive replace-by-name; schema "
-                "`om9.gem_style_file.v1`",
+                "`lamynus.gem_style_file.v1`",
             ),
             (
                 "`GemStyleStore::{save_to,load_or_empty}`",
@@ -550,7 +550,7 @@ L3_PACKAGES = {
             ),
             (
                 "`Controller::gem_edits_apply` extension merge",
-                "only `om9.gem` is replaced; the `om9.gem.placement` link and every other slot are "
+                "only `lamynus.gem` is replaced; the `lamynus.gem.placement` link and every other slot are "
                 "carried over unchanged",
             ),
             (
@@ -562,7 +562,7 @@ L3_PACKAGES = {
         "positive": {
             "cases": [
                 "a size edit on a placed gem keeps the same entity id and `GemId`",
-                "the `om9.gem.placement` link still names the same curve and revision",
+                "the `lamynus.gem.placement` link still names the same curve and revision",
                 "the history report prints the stone identity and its live link",
                 "Undo restores the pre-edit attributes without changing either id",
             ]
@@ -677,24 +677,24 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
         gate = MANUAL
         crosswalk = {
-            "schema": "om9.m05.source_crosswalk.v1",
+            "schema": "lamynus.m05.source_crosswalk.v1",
             "l3_id": l3_id,
             "title": package["title"],
-            "owner": "om9-core gem_edits owner + om9-app gem edit/report session",
+            "owner": "lamynus-core gem_edits owner + lamynus-app gem edit/report session",
             "source_revision": head,
             "checkout_dirty": dirty,
             "sources": [
-                {"path": "crates/om9-core/src/gem_edits.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
-                {"path": "crates/om9-core/src/builder_style.rs", "state": "REUSED_NAME_RULES"},
-                {"path": "crates/om9-core/tests/gem_edits.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-core/src/gem_edits.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
+                {"path": "crates/lamynus-core/src/builder_style.rs", "state": "REUSED_NAME_RULES"},
+                {"path": "crates/lamynus-core/tests/gem_edits.rs", "state": "REGISTERED_TESTS"},
                 {
-                    "path": "crates/om9-app/src/session/gem_edits.rs",
+                    "path": "crates/lamynus-app/src/session/gem_edits.rs",
                     "state": "IMPLEMENTED_AND_TESTED",
                 },
-                {"path": "crates/om9-app/src/session/gem.rs", "state": "REUSED_GEM_SESSION"},
-                {"path": "crates/om9-app/src/session.rs", "state": "COMMAND_WIRING"},
-                {"path": "crates/om9-app/tests/gem_edits.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-app/src/session/gem.rs", "state": "REUSED_GEM_SESSION"},
+                {"path": "crates/lamynus-app/src/session.rs", "state": "COMMAND_WIRING"},
+                {"path": "crates/lamynus-app/tests/gem_edits.rs", "state": "REGISTERED_TESTS"},
             ],
             "source_audit": {
                 "matrix_assets": "NOT_COPIED",
@@ -702,12 +702,12 @@ def main() -> int:
                 "detail": (
                     "No Matrix asset, catalogue bitmap or decompiled resource is read or shipped. "
                     "Edits operate on the typed GemSpec/GemRecord owner and every weight comes "
-                    "from the closed procedural mesh in crates/om9-core/src/gem.rs."
+                    "from the closed procedural mesh in crates/lamynus-core/src/gem.rs."
                 ),
             },
             "planning_inputs": [
-                f"OM9_Milestones/M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/{package['folder']}/l3.json",
-                "OM9_Milestones/M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L2.json",
+                f"Lamynus_Milestones/M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/{package['folder']}/l3.json",
+                "Lamynus_Milestones/M05 - Gems and Layout/L2-04-13 - 05-febe-gem-instance-edits-and-reports/L2.json",
             ],
             "planning_tree_touched": False,
             "notes": [
@@ -740,10 +740,10 @@ def main() -> int:
   written to the document before Apply.
 - Apply is exactly one document transaction for every mutating command; a style save writes the
   versioned store atomically. Undo restores the previous records, geometry and label.
-- Refusals are typed `om9_core::Error` values (`Invalid`, `Missing`, `Stale`, `Busy`,
+- Refusals are typed `lamynus_core::Error` values (`Invalid`, `Missing`, `Stale`, `Busy`,
   `Budget`); an attribute, stone or row is never silently dropped or replaced.
-- Every edit keeps the `GemId`, the object id and the `om9.gem.placement` link; only the
-  `om9.gem` record and the regenerated geometry change.
+- Every edit keeps the `GemId`, the object id and the `lamynus.gem.placement` link; only the
+  `lamynus.gem` record and the regenerated geometry change.
 
 ## Verification
 
@@ -761,7 +761,7 @@ def main() -> int:
         write_json(
             directory / "positive.json",
             {
-                "schema": "om9.m05.l3_positive.v1",
+                "schema": "lamynus.m05.l3_positive.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["positive"]["cases"],
@@ -771,7 +771,7 @@ def main() -> int:
         write_json(
             directory / "negative.json",
             {
-                "schema": "om9.m05.l3_negative.v1",
+                "schema": "lamynus.m05.l3_negative.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["negative"]["cases"],
@@ -788,7 +788,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-app",
+                "lamynus-app",
                 "--test",
                 package["binary"],
                 "-j",
@@ -807,7 +807,7 @@ def main() -> int:
                         if line.startswith(("test result:", "error", "FAILED"))
                     ][-3:],
                     "test": package["test"],
-                    "package": "om9-app",
+                    "package": "lamynus-app",
                     "binary": package["binary"],
                 }
             ]
@@ -831,7 +831,7 @@ def main() -> int:
                             if line.startswith(("test result:", "error", "FAILED"))
                         ][-3:],
                         "test": extra,
-                        "package": "om9-app",
+                        "package": "lamynus-app",
                         "binary": package["binary"],
                     }
                 )
@@ -848,7 +848,7 @@ def main() -> int:
             write_json(
                 directory / f"{l4_id}.json",
                 {
-                    "schema": "om9.m05.l4.receipt.v1",
+                    "schema": "lamynus.m05.l4.receipt.v1",
                     "l3_id": l3_id,
                     "l4_id": l4_id,
                     "title": package["title"],
@@ -888,7 +888,7 @@ def main() -> int:
         write_json(
             directory / "observed.json",
             {
-                "schema": "om9.m05.l3_gem_edits_evidence.v1",
+                "schema": "lamynus.m05.l3_gem_edits_evidence.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "command": package["command"],
@@ -907,8 +907,8 @@ def main() -> int:
                     "fixture_manifest_sha256": manifest,
                 },
                 "tests": [
-                    "crates/om9-core/tests/gem_edits.rs",
-                    "crates/om9-app/tests/gem_edits.rs",
+                    "crates/lamynus-core/tests/gem_edits.rs",
+                    "crates/lamynus-app/tests/gem_edits.rs",
                 ],
                 "test": package["test"],
             },
@@ -925,7 +925,7 @@ def main() -> int:
     write_json(
         BATCH / "observed.json",
         {
-            "schema": "om9.m05.l2_gem_edits_evidence.v1",
+            "schema": "lamynus.m05.l2_gem_edits_evidence.v1",
             "l2_id": "OM9-L2-04-13",
             "title": "Gem Instance Edits And Reports",
             "date": "2026-10-28",
@@ -944,7 +944,7 @@ def main() -> int:
                 "density, history and link preservation, typed command)",
                 "app_gem_map_overlay": "3 passed (numbered caption projection, off-screen skip, "
                 "caption clamped inside the viewport)",
-                "clippy": "cargo clippy -p om9-core -p om9-app --all-targets -- --cap-lints warn; "
+                "clippy": "cargo clippy -p lamynus-core -p lamynus-app --all-targets -- --cap-lints warn; "
                 "diagnostics scoped to this task's files and foreign warnings listed below",
                 "clippy_foreign_warnings": foreign_warnings,
             },
@@ -1008,7 +1008,7 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
         encoding="utf-8",
     )
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -1019,16 +1019,16 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
         "feature_ids": ["OM9-L2-04-13"],
         "scope": (
             "M05 OM9-L2-04-13 gem instance edits and reports: typed edit/match/style/report owner "
-            "in om9-core::gem_edits plus the om9-app session for BuilderGemControl, "
+            "in lamynus-core::gem_edits plus the lamynus-app session for BuilderGemControl, "
             "OthersMatchAttributes, OthersSaveStyle, OthersLoadStyle, BuilderGemUpdate, "
             "BuilderGemMap, BuilderGemReporter and GemAttributeHistory; every mutating apply is "
-            "one transaction and every edit keeps the GemId and the om9.gem.placement link."
+            "one transaction and every edit keeps the GemId and the lamynus.gem.placement link."
         ),
         "notes": (
             "ghi chú: (1) GemEdit là bản sửa một phần — trường vắng mặt là 'giữ nguyên', không "
             "phải 'về mặc định'; (2) Match Attributes sao chép theo mask cut/shape/dimensions/"
-            "finish và giữ GemId của đích; (3) gem style dùng schema om9.gem_style.v1, store "
-            "om9.gem_style_file.v1, ghi atomic và tái dùng validate_style_name của builder style; "
+            "finish và giữ GemId của đích; (3) gem style dùng schema lamynus.gem_style.v1, store "
+            "lamynus.gem_style_file.v1, ghi atomic và tái dùng validate_style_name của builder style; "
             "(4) reporter tính khối lượng từ volume lưới kín × density theo bảng density "
             "gemological (kim cương 3.52, corundum 4.00, beryl 2.72, …), đối chiếu công thức "
             "thương mại L×W×depth×factor theo shape trong dung sai ±15%, và in 'NOT A "
@@ -1060,7 +1060,7 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
             "app_gem_panel_regression": "regression suite passed",
             "core_transaction_regression": "atomic_transactions + transaction_scopes passed",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
-            "clippy": "cargo clippy -p om9-core -p om9-app --all-targets -- --cap-lints warn; "
+            "clippy": "cargo clippy -p lamynus-core -p lamynus-app --all-targets -- --cap-lints warn; "
             "diagnostics scoped to this task's files; foreign warnings are listed in "
             "clippy_foreign_warnings",
             "clippy_foreign_warnings": foreign_warnings,
@@ -1092,14 +1092,14 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
             "Typed gem instance edit/report owner: partial attribute edits, mask-based Match "
             "Attributes, a versioned gem style store, geometry regeneration from the stored "
             "record, numbered map rows, count/weight aggregation and an attribute history that "
-            "keeps the GemId and the om9.gem.placement link"
+            "keeps the GemId and the lamynus.gem.placement link"
         ),
         "owner": {
-            "crates": ["om9-core", "om9-app"],
+            "crates": ["lamynus-core", "lamynus-app"],
             "tests": [
-                "crates/om9-core/tests/gem_edits.rs",
-                "crates/om9-app/tests/gem_edits.rs",
-                "crates/om9-app/src/ui/gem_edits.rs",
+                "crates/lamynus-core/tests/gem_edits.rs",
+                "crates/lamynus-app/tests/gem_edits.rs",
+                "crates/lamynus-app/src/ui/gem_edits.rs",
             ],
         },
         "evidence": [
@@ -1111,7 +1111,7 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
         ],
         "notes": (
             "Sửa gem là dữ liệu thuần rồi commit một transaction; GemId, object id và link "
-            "om9.gem.placement được giữ qua mọi lần sửa. Style ghi atomic vào store có version. "
+            "lamynus.gem.placement được giữ qua mọi lần sửa. Style ghi atomic vào store có version. "
             "Reporter dùng volume lưới × density theo bảng vật liệu và đối chiếu công thức thương "
             "mại ±15%, in rõ 'NOT A CERTIFICATE'. Gem Map có overlay đánh số trong viewport kèm "
             "cửa sổ key. 9 L3 đều còn gate M05-UI."
@@ -1144,7 +1144,7 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
             "date": "2026-10-28",
             "status": "AUTOMATED_VERIFIED_MANUAL_UI_PENDING",
             "target": TARGET,
-            "owner": {"crates": ["om9-core", "om9-app"]},
+            "owner": {"crates": ["lamynus-core", "lamynus-app"]},
             "command": package["command"],
             "evidence": [
                 f"implementation/evidence/M05/{l3_id}/observed.json",
@@ -1153,9 +1153,9 @@ All nine L3 are commands with a human-facing M05-UI gate, so none is marked DONE
             ],
             "manual_gate": "M05-UI",
             "tests": [
-                "crates/om9-core/tests/gem_edits.rs",
-                "crates/om9-app/tests/gem_edits.rs",
-                "crates/om9-app/src/ui/gem_edits.rs",
+                "crates/lamynus-core/tests/gem_edits.rs",
+                "crates/lamynus-app/tests/gem_edits.rs",
+                "crates/lamynus-app/src/ui/gem_edits.rs",
             ],
             "notes": package["positive_note"] + "; " + package["negative_note"],
         }

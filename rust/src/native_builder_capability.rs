@@ -21,7 +21,7 @@ fn counts_valid(records:usize,templates:usize,targets:usize)->bool{
 }
 /// Scalar-only traversal preflight; the full request still requires admission.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_builder_counts(records:usize,templates:usize,targets:usize)->bool{
+pub extern "C" fn lamynus_native_builder_counts(records:usize,templates:usize,targets:usize)->bool{
     counts_valid(records,templates,targets)
 }
 fn readable_header<T>(p:*const T,count:usize)->bool{
@@ -42,7 +42,7 @@ fn readable_header<T>(p:*const T,count:usize)->bool{
 /// allocations remain on this side. Unwinds return103; release panic=abort and
 /// native dependencies are not certified memory-safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_native_builder_capability(
+pub unsafe extern "C" fn lamynus_native_builder_capability(
     representation:u32,stage:u32,id:*const u8,id_len:usize,
     raw:*const u8,raw_len:usize,records:usize,templates:usize,targets:usize,
     flags:u32,dimensions:*const f64,dimension_count:usize)->u32{

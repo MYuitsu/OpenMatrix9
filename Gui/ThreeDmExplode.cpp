@@ -10,7 +10,7 @@
 #include <functional>
 #include <map>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 std::string utf8(const ON_wString& s) { ON_String v(s); return v.IsEmpty()?std::string{}:v.Array(); }
 std::string uuid(const ON_UUID& id) { char s[37]{}; ON_UuidToString(id,s); return s; }
@@ -77,7 +77,7 @@ class Decoder {
             InputTree::validate(*cloud);
             throw GeometryRepresentationUnavailable("PointCloud Explode has no editable representation",0);
         }
-        OM9_NATIVE_INPUT_ENTRY("explode.geometry.Duplicate");
+        LAMYNUS_NATIVE_INPUT_ENTRY("explode.geometry.Duplicate");
         std::unique_ptr<ON_Geometry> copy(ON_Geometry::Cast(source.Duplicate()));
         if(!copy||(!world.IsIdentity()&&!copy->Transform(world)))throw ExchangeError("Cannot transform exploded geometry");
         const auto g=copy.get();
@@ -106,7 +106,7 @@ class Decoder {
     void curve(const ON_Curve& c,const ON_Xform& world,ExplodeComponent item,const char* role) { native(c,world,std::move(item),role); }
     void cage(const ON_NurbsCage& c,const ON_Xform& world,ExplodeComponent item) {
         InputTree::validate(c);
-        OM9_NATIVE_INPUT_ENTRY("explode.cage.IsValid");
+        LAMYNUS_NATIVE_INPUT_ENTRY("explode.cage.IsValid");
         if(!c.IsValid())throw ExchangeError("Invalid source NURBS cage");
         auto descriptor=std::make_shared<ExplodeCage>();
         std::size_t count=1;
@@ -118,7 +118,7 @@ class Decoder {
             auto q=world*p;q*=result.scaleMm;descriptor->points.push_back(xyz(q));descriptor->weights.push_back(c.Weight(u,v,w));}
         item.cage=descriptor;
         for(int d=0;d<3;++d)for(int side=0;side<2;++side){
-            OM9_NATIVE_INPUT_ENTRY("explode.cage.IsoSurface");
+            LAMYNUS_NATIVE_INPUT_ENTRY("explode.cage.IsoSurface");
             std::unique_ptr<ON_NurbsSurface> surface(c.IsoSurface(d,c.Domain(d)[side]));
             if(!surface||!surface->IsValid())throw ExchangeError("Cannot evaluate exact cage boundary");
             auto part=item;part.name+="/Boundary"+std::to_string(d*2+side+1);native(*surface,world,std::move(part),"boundary-surface");}

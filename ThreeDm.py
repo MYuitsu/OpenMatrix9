@@ -8,11 +8,11 @@ import FreeCADGui as Gui
 
 
 def import_file(path, document=None, scale=0, mode='geometry'):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     doc = document or App.ActiveDocument
     if doc is None:
         raise RuntimeError("Open an active project before importing 3DM")
-    with tempfile.TemporaryDirectory(prefix="om9-3dm-") as staging:
+    with tempfile.TemporaryDirectory(prefix="lamynus-3dm-") as staging:
         prepared = _prepare_import(path, staging, scale, mode)
         objects = native.commit3dm(doc.Name, prepared)
         if mode == 'preserve':
@@ -33,7 +33,7 @@ def _mesh_from_rows(item):
 
 def _prepare_import(path, staging, scale, mode, model=None):
     """Convert verified source data without mutating a user document."""
-    import OpenMatrix9Gui as native, Part, Mesh
+    import LamynusGui as native, Part, Mesh
     if mode not in ('geometry', 'preserve', 'modeling'):raise RuntimeError('Invalid 3DM import mode')
     archive = None
     if model is not None:
@@ -112,33 +112,33 @@ def _insert_prepared(name, prepared, create_layer_groups=True):
         elif 'point_cloud_fields' in item:
             import ThreeDmPointCloud
             ThreeDmPointCloud.bind(obj,geometry)
-            obj.addProperty('App::PropertyPlacement','OM9BlockMemberPlacement','Rhino PointCloud')
+            obj.addProperty('App::PropertyPlacement','LamynusBlockMemberPlacement','Rhino PointCloud')
         else:
             obj.Mesh = geometry
-            obj.addProperty("App::PropertyString", "OM9MeshArchive", "Rhino 5")
-            obj.OM9MeshArchive = json.dumps(dict(vertices=item["vertices"], faces=item["faces"]))
-            obj.addProperty("App::PropertyString", "OM9MeshSignature", "Rhino 5")
-            obj.OM9MeshSignature = hashlib.sha256(repr(obj.Mesh.Topology).encode()).hexdigest()
-        if '_om9_geometry_result' in item:
-            obj.addProperty('App::PropertyString','OM9GeometryResult','Rhino 5')
-            obj.OM9GeometryResult=item['_om9_geometry_result']
-            obj.setEditorMode('OM9GeometryResult',1)
+            obj.addProperty("App::PropertyString", "LamynusMeshArchive", "Rhino 5")
+            obj.LamynusMeshArchive = json.dumps(dict(vertices=item["vertices"], faces=item["faces"]))
+            obj.addProperty("App::PropertyString", "LamynusMeshSignature", "Rhino 5")
+            obj.LamynusMeshSignature = hashlib.sha256(repr(obj.Mesh.Topology).encode()).hexdigest()
+        if '_lamynus_geometry_result' in item:
+            obj.addProperty('App::PropertyString','LamynusGeometryResult','Rhino 5')
+            obj.LamynusGeometryResult=item['_lamynus_geometry_result']
+            obj.setEditorMode('LamynusGeometryResult',1)
         obj.Label = item["name"] or obj.Name
-        obj.addProperty("App::PropertyFloat", "OM9Tolerance", "Rhino 5")
-        obj.OM9Tolerance = item["tolerance"]
-        obj.addProperty("App::PropertyString", "OM9LayerPath", "Rhino 5")
-        obj.OM9LayerPath = item["layer"]
-        obj.addProperty("App::PropertyBool", "OM9Locked", "Rhino 5")
-        obj.OM9Locked = item["locked"]
-        obj.addProperty("App::PropertyColor", "OM9Color", "Rhino 5")
-        obj.OM9Color = tuple(c / 255 for c in item["color"])
-        if hasattr(obj.ViewObject,'ShapeColor'):obj.ViewObject.ShapeColor = obj.OM9Color[:3]
-        if hasattr(obj.ViewObject,'LineColor'):obj.ViewObject.LineColor = obj.OM9Color[:3]
+        obj.addProperty("App::PropertyFloat", "LamynusTolerance", "Rhino 5")
+        obj.LamynusTolerance = item["tolerance"]
+        obj.addProperty("App::PropertyString", "LamynusLayerPath", "Rhino 5")
+        obj.LamynusLayerPath = item["layer"]
+        obj.addProperty("App::PropertyBool", "LamynusLocked", "Rhino 5")
+        obj.LamynusLocked = item["locked"]
+        obj.addProperty("App::PropertyColor", "LamynusColor", "Rhino 5")
+        obj.LamynusColor = tuple(c / 255 for c in item["color"])
+        if hasattr(obj.ViewObject,'ShapeColor'):obj.ViewObject.ShapeColor = obj.LamynusColor[:3]
+        if hasattr(obj.ViewObject,'LineColor'):obj.ViewObject.LineColor = obj.LamynusColor[:3]
         if hasattr(obj.ViewObject,'Deviation'):obj.ViewObject.Deviation=0.05
         if hasattr(obj.ViewObject,'AngularDeflection'):obj.ViewObject.AngularDeflection=5.0
         if obj.isDerivedFrom('Part::Feature'):
-            obj.ViewObject.addProperty('App::PropertyInteger','OM9IsoCurveDensity','Rhino display','Display-only Rhino isocurve density (-1: boundary only)')
-            obj.ViewObject.OM9IsoCurveDensity=int(item.get('wire_density',1))
+            obj.ViewObject.addProperty('App::PropertyInteger','LamynusIsoCurveDensity','Rhino display','Display-only Rhino isocurve density (-1: boundary only)')
+            obj.ViewObject.LamynusIsoCurveDensity=int(item.get('wire_density',1))
         obj.ViewObject.Visibility = item["visible"]
         if item.get('working_mode'):
             from ThreeDmModeling import bind_working_metadata
@@ -163,7 +163,7 @@ def _insert_prepared(name, prepared, create_layer_groups=True):
 
 
 def export_file(path, objects, geometry_only=False, modeling=False):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     import Part
     if type(geometry_only) is not bool:raise RuntimeError('Geometry-only export policy must be boolean')
     if type(modeling) is not bool:raise RuntimeError('Modeling export policy must be boolean')
@@ -172,7 +172,7 @@ def export_file(path, objects, geometry_only=False, modeling=False):
         return export_working(path,objects)
     def geometric_selection(selected):
         for obj in selected:
-            if obj.isDerivedFrom("App::DocumentObjectGroup") and not any(hasattr(obj,field) for field in ('OM9ArchiveMode','OM9DefinitionUUID','OM9NewDefinitionUUID','OM9SourceUUID')):
+            if obj.isDerivedFrom("App::DocumentObjectGroup") and not any(hasattr(obj,field) for field in ('LamynusArchiveMode','LamynusDefinitionUUID','LamynusNewDefinitionUUID','LamynusSourceUUID')):
                 yield from geometric_selection(obj.Group)
             else:
                 yield obj
@@ -189,15 +189,15 @@ def export_file(path, objects, geometry_only=False, modeling=False):
     if any(parent in selected and (parent.isDerivedFrom("PartDesign::Body") or parent.isDerivedFrom("App::Part"))
            for obj in objects for parent in obj.InListRecursive):
         raise RuntimeError("Select a container or its contained objects, without overlapping selections")
-    preserved=any(any(hasattr(obj,field) for field in ('OM9SourceUUID','OM9ArchiveMode','OM9DefinitionUUID','OM9NewDefinitionUUID','OM9NewInstanceUUID','OM9NewGeometryUUID','OM9NewMemberUUID')) or getattr(obj,'OM9DefinitionMemberProxy',False) or getattr(obj,'OM9Capability','') in ('retained','display-retained','incompatible') for obj in objects)
+    preserved=any(any(hasattr(obj,field) for field in ('LamynusSourceUUID','LamynusArchiveMode','LamynusDefinitionUUID','LamynusNewDefinitionUUID','LamynusNewInstanceUUID','LamynusNewGeometryUUID','LamynusNewMemberUUID')) or getattr(obj,'LamynusDefinitionMemberProxy',False) or getattr(obj,'LamynusCapability','') in ('retained','display-retained','incompatible') for obj in objects)
     if preserved and not geometry_only:return export_preserved(path,objects)
     if preserved:
         App.Console.PrintWarning('3DM geometry-only export omits source tables, block definitions, history and userdata; it exports supported current geometry.\n')
         import ThreeDmPointCloud
-        if any(getattr(obj,'OM9SourceClass','')=='ON_InstanceRef' or hasattr(obj,'OM9NewInstanceUUID') or ThreeDmPointCloud.is_adapter(obj) for obj in objects):
+        if any(getattr(obj,'LamynusSourceClass','')=='ON_InstanceRef' or hasattr(obj,'LamynusNewInstanceUUID') or ThreeDmPointCloud.is_adapter(obj) for obj in objects):
             # Flatten a verified current native graph, not a potentially stale
             # display cache. Native mesh remains mesh after affine expansion.
-            with tempfile.TemporaryDirectory(prefix='om9-flat-') as staging:
+            with tempfile.TemporaryDirectory(prefix='lamynus-flat-') as staging:
                 selected_archive=os.path.join(staging,'selected.3dm')
                 from ThreeDmArchiveState import preservation_request
                 request=preservation_request(objects,staging)
@@ -209,51 +209,51 @@ def export_file(path, objects, geometry_only=False, modeling=False):
                 prepared=dict(prepared,items=[{key:value for key,value in row.items() if key in geometry_keys}
                                              for row in prepared['items']])
                 return _write_geometry_atomic(native,prepared,path)
-        if any(hasattr(obj,'OM9ArchiveMode') or hasattr(obj,'OM9DefinitionUUID') or hasattr(obj,'OM9NewDefinitionUUID') or getattr(obj,'OM9Capability','') in ('retained','display-retained','incompatible') for obj in objects):
+        if any(hasattr(obj,'LamynusArchiveMode') or hasattr(obj,'LamynusDefinitionUUID') or hasattr(obj,'LamynusNewDefinitionUUID') or getattr(obj,'LamynusCapability','') in ('retained','display-retained','incompatible') for obj in objects):
             raise RuntimeError('Geometry-only export requires editable geometry or a supported placed block')
-    with tempfile.TemporaryDirectory(prefix="om9-3dm-") as staging:
+    with tempfile.TemporaryDirectory(prefix="lamynus-3dm-") as staging:
         return _write_geometry_atomic(native,_stage_current_geometry(objects,staging),path)
 
 
 def _stage_current_geometry(objects,staging):
     import Part
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     objects=list(objects);doc=App.ActiveDocument
     if doc is None:raise RuntimeError('Open an active project before geometry export')
     metadata=json.loads(native.exportLayerSelection3dm(doc.Name,objects))
     items = []
     tolerance = 1e-6
     for index, obj in enumerate(objects):
-        color = getattr(obj.ViewObject, "ShapeColor", getattr(obj, "OM9Color", (0.7, 0.7, 0.7)))
-        item = dict(name=obj.Label, layer=getattr(obj, "OM9LayerPath", "Default"),
+        color = getattr(obj.ViewObject, "ShapeColor", getattr(obj, "LamynusColor", (0.7, 0.7, 0.7)))
+        item = dict(name=obj.Label, layer=getattr(obj, "LamynusLayerPath", "Default"),
                     color=[round(c * 255) for c in color[:3]],
-                    visible=obj.ViewObject.Visibility, locked=getattr(obj, "OM9Locked", False))
+                    visible=obj.ViewObject.Visibility, locked=getattr(obj, "LamynusLocked", False))
         item['layer_object_id']=metadata['object_ids'][index]
         import ThreeDmPointCloud
         if ThreeDmPointCloud.is_adapter(obj):
-            if getattr(obj,'OM9Capability','')=='display-retained':raise RuntimeError('Derived PointCloud preview is not an independent export source')
+            if getattr(obj,'LamynusCapability','')=='display-retained':raise RuntimeError('Derived PointCloud preview is not an independent export source')
             item.update(ThreeDmPointCloud.stage(obj,None,staging,index))
             item['point_cloud_transform']=ThreeDmPointCloud.placement_matrix(obj)
         elif obj.isDerivedFrom("Mesh::Feature"):
             topology = obj.Mesh.Topology
             points, triangles = topology
             matrix = (obj.getGlobalPlacement() * obj.Placement.inverse()).toMatrix()
-            stored_signature = getattr(obj, "OM9MeshSignature", "")
+            stored_signature = getattr(obj, "LamynusMeshSignature", "")
             signature = hashlib.sha256(repr(topology).encode()).hexdigest() if stored_signature else None
             if stored_signature and stored_signature == signature:
-                original = json.loads(obj.OM9MeshArchive)
+                original = json.loads(obj.LamynusMeshArchive)
                 item["vertices"] = [list(matrix.multVec(App.Vector(*p))) for p in original["vertices"]]
                 item["faces"] = original["faces"]
             else:
                 item["vertices"] = [list(matrix.multVec(p)) for p in points]
                 item["faces"] = [[a, b, c, c] for a, b, c in triangles]
         else:
-            if getattr(obj,'OM9DefinitionMemberProxy',False) and obj.isDerivedFrom('App::Link') and getattr(obj,'ElementCount',0)!=0:
+            if getattr(obj,'LamynusDefinitionMemberProxy',False) and obj.isDerivedFrom('App::Link') and getattr(obj,'ElementCount',0)!=0:
                 raise RuntimeError('Geometry-only signed CAD proxy does not support link arrays')
             shape = Part.getShape(obj, "", needSubElement=False, transform=True)
             if shape is None or shape.isNull():
                 raise RuntimeError("Unsupported selected object: " + obj.Label)
-            if getattr(obj,'OM9DefinitionMemberProxy',False) and obj.isDerivedFrom('App::Link'):
+            if getattr(obj,'LamynusDefinitionMemberProxy',False) and obj.isDerivedFrom('App::Link'):
                 member=obj.LinkedObject
                 if member is None or not member.isDerivedFrom('Part::Feature'):
                     raise RuntimeError('Geometry-only CAD proxy requires an editable CAD member')
@@ -268,7 +268,7 @@ def _stage_current_geometry(objects,staging):
             from ThreeDmArchiveState import source_placement
             parent_matrix = App.Matrix(*source_placement(obj)) * obj.Placement.inverse().toMatrix()
             shape.transformShape(parent_matrix, False)
-            tolerance = max(tolerance, getattr(obj, "OM9Tolerance", 0.0), shape.getTolerance(1))
+            tolerance = max(tolerance, getattr(obj, "LamynusTolerance", 0.0), shape.getTolerance(1))
             filename = os.path.join(staging, str(index) + ".brep")
             shape.exportBrep(filename)
             item["brep"] = filename
@@ -281,7 +281,7 @@ def _write_geometry_atomic(native,prepared,path):
     if not prepared.get('items') and 'layer_session' not in prepared:raise RuntimeError('Select nonempty editable geometry')
     target=os.path.abspath(os.fspath(path))
     # Stage beside the destination so replacement is atomic on its filesystem.
-    descriptor,temporary=tempfile.mkstemp(prefix='.om9-',suffix='.3dm',dir=os.path.dirname(target));os.close(descriptor)
+    descriptor,temporary=tempfile.mkstemp(prefix='.lamynus-',suffix='.3dm',dir=os.path.dirname(target));os.close(descriptor)
     try:
         native.write3dm(json.dumps(prepared, separators=(',', ':')),temporary)
         os.replace(temporary,target)
@@ -308,13 +308,13 @@ def create_instance(definition, placement=None, name='Rhino block instance'):
     return create(definition,placement,name)
 
 def export_preserved(path, objects):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     from ThreeDmArchiveState import preservation_request
     objects=list(dict.fromkeys(objects))
     if not objects or App.ActiveDocument is None:raise RuntimeError('Select whole CAD, mesh or source-backed objects')
     if any(obj.Document!=App.ActiveDocument for obj in objects):raise RuntimeError('Selection must belong to the active project')
     native.validateDocument(App.ActiveDocument.Name)
-    with tempfile.TemporaryDirectory(prefix='om9-preserved-') as staging:
+    with tempfile.TemporaryDirectory(prefix='lamynus-preserved-') as staging:
         request=preservation_request(objects,staging)
         native.writePreserved3dm(json.dumps(request),os.path.abspath(os.fspath(path)))
 
@@ -327,14 +327,14 @@ def export_selection(path, geometry_only=False, modeling=False):
 
 def _export_layer_scope(path, scope):
     """Host API coordinator: native/Rust owns collection and layer policy."""
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     doc=App.ActiveDocument
     if doc is None:raise RuntimeError('Open an active project before 3DM handoff')
     selected=Gui.Selection.getSelectionEx() if scope==1 else []
     if any(s.SubElementNames for s in selected):raise RuntimeError('Select whole objects, without subelements')
     native.validateDocument(doc.Name)
     objects=native.collectLayerTransfer3dm(doc.Name,[s.Object for s in selected],scope)
-    with tempfile.TemporaryDirectory(prefix='om9-layer-export-') as staging:
+    with tempfile.TemporaryDirectory(prefix='lamynus-layer-export-') as staging:
         return _write_geometry_atomic(native,_stage_current_geometry(objects,staging),path)
 
 

@@ -23,9 +23,9 @@
 #include <stdexcept>
 #include <utility>
 
-extern "C" unsigned om9_gumball_associative_scale(const double*,const double*,double*);
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::GumballScaleCompound,Part::Compound)
+extern "C" unsigned lamynus_gumball_associative_scale(const double*,const double*,double*);
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::GumballScaleCompound,Part::Compound)
 namespace {
 [[noreturn]] void unsupported(const std::string& reason){
     throw std::runtime_error("UnsupportedOwner: associative Gumball Scale "+reason);
@@ -197,7 +197,7 @@ GumballAssociativeScalePlan planGumballAssociativeScale(
     const std::set<std::string>& retainedDefinitions){
     GumballAssociativeScalePlan plan;
     plan.source=&source;plan.copy=copy;
-    if(!affine||!frame||om9_gumball_associative_scale(affine,frame,plan.factors.data()))
+    if(!affine||!frame||lamynus_gumball_associative_scale(affine,frame,plan.factors.data()))
         unsupported("affine is singular, nonfinite, or is not diagonal in the Gumball frame");
     plan.normalizeOccurrence=dynamic_cast<App::Link*>(&source)!=nullptr;
     if(!plan.normalizeOccurrence)plan.sourcePlacementExpression=placementExpression(source);
@@ -239,7 +239,7 @@ GumballAssociativeScalePlan planGumballAssociativeScale(
                 preserveScalarExpressions(*owner,source,*expressions);continue;
             }
             auto* links=dynamic_cast<App::PropertyLinkBase*>(property);
-            if(!links||links->getScope()==App::LinkScope::Hidden||key=="OM9GumballScaleSource"
+            if(!links||links->getScope()==App::LinkScope::Hidden||key=="LamynusGumballScaleSource"
                 ||(group&&property==&group->Group))continue;
             std::vector<App::DocumentObject*> targets;
             std::vector<std::string> subs;
@@ -285,12 +285,12 @@ GumballAssociativeScaleResult createGumballAssociativeScale(
     auto* sourceBridge=plan.normalizeOccurrence?dynamic_cast<App::Link*>(
         document.addObject("App::Link",(stem+"ScaleSourceBridge").c_str())):nullptr;
     auto* normalizer=plan.normalizeOccurrence?dynamic_cast<Part::Compound*>(
-        document.addObject("OpenMatrix9Gui::GumballScaleCompound",(stem+"ScaleGeometry").c_str())):nullptr;
+        document.addObject("LamynusGui::GumballScaleCompound",(stem+"ScaleGeometry").c_str())):nullptr;
     auto* input=dynamic_cast<App::Link*>(document.addObject("App::Link",(stem+"ScaleInput").c_str()));
     auto* scale=dynamic_cast<Part::Scale*>(document.addObject("Part::Scale",(stem+"Scale").c_str()));
     auto* output=dynamic_cast<App::Link*>(document.addObject("App::Link",(stem+"Scaled").c_str()));
     auto* shapeOwner=plan.requiresShapeOwner?dynamic_cast<Part::Compound*>(
-        document.addObject("OpenMatrix9Gui::GumballScaleCompound",(stem+"ScaledShape").c_str())):nullptr;
+        document.addObject("LamynusGui::GumballScaleCompound",(stem+"ScaledShape").c_str())):nullptr;
     if(!input||!scale||!output||(plan.normalizeOccurrence&&(!sourceBridge||!normalizer))||(plan.requiresShapeOwner&&!shapeOwner))
         unsupported("native Compound, Link or Part::Scale type is unavailable");
     result.sourceBridge=sourceBridge;result.normalizer=normalizer;result.input=input;result.scale=scale;result.output=output;result.shapeOwner=shapeOwner;
@@ -334,9 +334,9 @@ GumballAssociativeScaleResult createGumballAssociativeScale(
     write(output,"LinkedObject",[&]{output->setLink(-1,scale);});
     write(output,"LinkTransform",[&]{output->getLinkTransformProperty()->setValue(true);});
     write(output,"LinkPlacement",[&]{output->getLinkPlacementProperty()->setValue(plan.resultFrame);});
-    write(output,"OM9GumballScaleSource",[&]{
+    write(output,"LamynusGumballScaleSource",[&]{
         auto* property=dynamic_cast<App::PropertyLinkGlobal*>(output->addDynamicProperty(
-            "App::PropertyLinkGlobal","OM9GumballScaleSource","Gumball",
+            "App::PropertyLinkGlobal","LamynusGumballScaleSource","Gumball",
             "Original parametric definition of this associative Gumball Scale result"));
         if(!property)unsupported("cannot persist the Scale source association");
         property->setValue(plan.source);
@@ -401,7 +401,7 @@ void verifyGumballAssociativeScale(const GumballAssociativeScalePlan& plan,
         ||bool(normalizer)!=plan.normalizeOccurrence||bool(shapeOwner)!=plan.requiresShapeOwner)
         unsupported("native graph types changed during publication");
     const auto actualPlacement=scale->getExpression(App::ObjectIdentifier(scale,std::string("Placement"))).expression;
-    const auto* association=output->getPropertyByName<App::PropertyLinkGlobal>("OM9GumballScaleSource");
+    const auto* association=output->getPropertyByName<App::PropertyLinkGlobal>("LamynusGumballScaleSource");
     const Base::Vector3d unit(1,1,1);
     if(input->getLinkedObject(false)!=(normalizer?normalizer:plan.source)
         ||!input->ExpressionEngine.getExpressions().empty()||!output->ExpressionEngine.getExpressions().empty()

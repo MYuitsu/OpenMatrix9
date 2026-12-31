@@ -8,7 +8,7 @@ from phase2_evidence import verify
 
 def check(runtime):
     runtime = Path(runtime)
-    module = runtime / 'Mod/OpenMatrix9'
+    module = runtime / 'Mod/Lamynus'
     if (module / 'ModelingCurveEditor.py').exists():
         raise RuntimeError('Production Python PointsOn editor remains packaged')
     manifest = runtime / 'phase2-build.json'
@@ -23,7 +23,7 @@ def check(runtime):
         raise RuntimeError('Production Python PointsOn source remains')
     return {'ok': True, 'scope': 'packaging and safe-core compiler guards; host macros prove behavior',
             'manifest': str(manifest), 'manifest_sha256': hashlib.sha256(manifest.read_bytes()).hexdigest(),
-            'native_module_sha256': data['runtime_sha256']['bin/OpenMatrix9Gui.pyd'],
+            'native_module_sha256': data['runtime_sha256']['bin/LamynusGui.pyd'],
             'python_points_on_removed': True, 'safe_core_guards': 3}
 
 

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m04.l3_fixture.v1",
+  "schema": "lamynus.m04.l3_fixture.v1",
   "l3_id": "OM9-L3-01-04-009",
   "case": "negative",
   "input": "corrupt fixture JSON, a wrong node index, an edge outside the record, a tampered hash",

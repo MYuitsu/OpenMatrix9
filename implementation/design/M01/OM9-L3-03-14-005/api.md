@@ -1,7 +1,7 @@
 # OM9-L3-03-14-005 — Matrix Object Info Overlay (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**).
-Implementation owner: `crates/om9-core/src/object_info.rs`. Behaviour reference:
+Implementation owner: `crates/lamynus-core/src/object_info.rs`. Behaviour reference:
 Matrix8 book 1, pages 32-34 (shipped with the milestone under `reference/`).
 
 Oracle — positive: *Select box shows type, bounding box dimensions, geometry
@@ -44,12 +44,12 @@ validity that cannot be judged is `None`, never an invented `true`.
 
 `MatrixApp::object_info_label` paints the line beside a **single** selected object:
 the object's centre is projected with `view.camera.project`, and the text is
-`om9_core::object_info::label_text(&info)` — `type · x × y × z · valid`, or
+`lamynus_core::object_info::label_text(&info)` — `type · x × y × z · valid`, or
 `type · unavailable (reason) · invalid`, drawn in the object's layer colour.
 The audit receipt carries the same line as `object_info { kind, label }`, so a real
 window can be checked without a screenshot.
 
-Unit test: `om9-core` `object_info::label_tests::the_label_reads_type_size_and_validity`
+Unit test: `lamynus-core` `object_info::label_tests::the_label_reads_type_size_and_validity`
 (known size, unavailable size, and an unjudged validity).
 
 ## 3. Ownership

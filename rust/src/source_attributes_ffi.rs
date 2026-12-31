@@ -25,13 +25,13 @@ unsafe fn text<'a>(t:Text)->Result<&'a str,()> {
     std::str::from_utf8(bytes).map_err(|_|())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_source_attribute_counts(materials:usize,text_bytes:usize)->u32 {
+pub extern "C" fn lamynus_source_attribute_counts(materials:usize,text_bytes:usize)->u32 {
     u32::from(!model::counts_allowed(materials,text_bytes))
 }
 /// # Safety
 /// Caller supplies the live initialized input and writable output contract above.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_source_attributes_json(i:AttributesInput,output:*mut u8,capacity:usize)->JsonSummary {
+pub unsafe extern "C" fn lamynus_source_attributes_json(i:AttributesInput,output:*mut u8,capacity:usize)->JsonSummary {
     if !output_valid(output,capacity){return error(1002);}
     if !model::flags_valid(i.known,i.values){return error(5000);}
     if !model::counts_allowed(i.material_count,0)||!envelope(i.materials,i.material_count){return error(5001);}

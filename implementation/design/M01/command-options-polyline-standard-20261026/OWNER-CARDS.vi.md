@@ -162,7 +162,7 @@ Các lệnh này có geometry native/capability riêng. Nếu build thiếu capa
 
 ## 9. Solid provider: tách Box và Sphere dù cùng pending type
 
-Nguồn `session/solid.rs`, tests `solid.rs`, `solid_workflows.rs`. Đọc thêm `skills/openmatrix9-feature-port/references/solid-box-sphere-contract.md` trước khi sửa stage/mode.
+Nguồn `session/solid.rs`, tests `solid.rs`, `solid_workflows.rs`. Đọc thêm `skills/lamynus-feature-port/references/solid-box-sphere-contract.md` trước khi sửa stage/mode.
 
 ### 9.1. Box
 

@@ -3,14 +3,14 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh
 from PySide6 import QtCore,QtWidgets
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'decisions':[]}
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'decisions':[]}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def events():QtWidgets.QApplication.processEvents()
 def run():
  try:
-  import OpenMatrix9Gui as native
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench');events()
+  import LamynusGui as native
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench');events()
   cases=[(1,2,4,0,4),(1,8,4,0,101),(2,3,4,0,6),(2,8,4,0,6),(2,10,4,0,6),(2,12,4,0,6),
          (3,4,7,0,4),(3,2,0,0,102),(4,6,0,0,4),(4,8,0,0,5),(4,2,0,0,101),
          (7,6,4,4,4),(7,6,4,5,102),(1,2,5,0,102),(0,2,4,0,100)]
@@ -24,7 +24,7 @@ def run():
   doc.openTransaction('Sources');bad=doc.addObject('Part::Feature','BadCurve');bad.Shape=curve.toShape();doc.commitTransaction()
   doc.openTransaction('Redo');bad.Label='Redo witness';doc.commitTransaction();doc.undo()
   baseline=(tuple(o.Name for o in doc.Objects),doc.UndoCount,doc.RedoCount,bad.Shape.exportBrepToString())
-  transcript=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript');transcript.clear()
+  transcript=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript');transcript.clear()
   join_command=next(c for c in Gui.listCommands() if c.lower().endswith('topiconjoin'))
   Gui.Selection.clearSelection();Gui.Selection.addSelection(bad);Gui.runCommand(join_command,0);events()
   text=transcript.toPlainText()

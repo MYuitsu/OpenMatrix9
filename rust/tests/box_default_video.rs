@@ -1,4 +1,4 @@
-use openmatrix9_rust::solid::{Effect,Kind,Session};
+use lamynus_rust::solid::{Effect,Kind,Session};
 
 #[test]
 fn box_starts_default_three_picks_without_selecting_an_option() {

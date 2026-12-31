@@ -1,5 +1,5 @@
 [package]
-name = "om9-project-manager-audit-probe"
+name = "lamynus-project-manager-audit-probe"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -7,6 +7,6 @@ publish = false
 [workspace]
 
 [dependencies]
-om9-core = { path = "../../../../crates/om9-core" }
+lamynus-core = { path = "../../../../crates/lamynus-core" }
 serde = { version = "=1.0.228", features = ["derive", "rc"] }
 serde_json = { version = "=1.0.150", features = ["float_roundtrip"] }

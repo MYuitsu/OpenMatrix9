@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Book 2 pp. 156–157. Keep clicks, not generated meshes, in the session.
 //! Rebuild the pending chain when a diameter, mirror or continuity changes.
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Reply, Vec3, Want, add, cross, dist, dot, norm, scale, sub,
     unit,
 };
-use om9_addon_geom::{
+use lamynus_addon_geom::{
     mesh::{self, Frame},
     sdf::closest_on_triangle,
 };

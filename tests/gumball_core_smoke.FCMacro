@@ -5,22 +5,22 @@ import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtWidgets,QtTest,QtGui
 sys.path.insert(0,str(Path(__file__).parent));from gumball_capture import capture_view
 from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-022']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-022']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def events():QtWidgets.QApplication.processEvents()
 def command(text):
-    console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+    console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
     console.setFocus();QtTest.QTest.keyClicks(console,text);QtTest.QTest.keyClick(console,QtCore.Qt.Key_Return);events()
 def run():
     try:
-        import OpenMatrix9Gui as native
-        report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+        import LamynusGui as native
+        report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('GumballCore');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(2,3,4);doc.recompute();events()
         Gui.activeDocument().activeView().viewAxonometric();Gui.activeDocument().activeView().fitAll();events()
-        Gui.Selection.addSelection(box);Gui.runCommand('OM9_Gumball');events();QtTest.QTest.qWait(220)
+        Gui.Selection.addSelection(box);Gui.runCommand('LAMYNUS_Gumball');events();QtTest.QTest.qWait(220)
         report['state']=native.gumballState();handles=native.gumballHandles();report['handles']=handles
         check('native scene exposes actual picked handles',bool(handles) and any(h['name']=='MoveX' and h['hit_verified'] for h in handles))
         check('all thirteen transform handle identities are pickable',len([h for h in handles if h['handle']<13])==13)
@@ -47,7 +47,7 @@ def run():
         h=next(h for h in handles if h['name']=='MoveX' and h['hit_verified'])
         QtTest.QTest.mouseClick(viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,QtCore.QPoint(h['x'],h['y']));events()
         check('pointer hit begins Rust gesture',native.gumballState()['phase']==2)
-        editor=Gui.getMainWindow().findChild(QtWidgets.QLineEdit,'OM9GumballNumeric')
+        editor=Gui.getMainWindow().findChild(QtWidgets.QLineEdit,'LamynusGumballNumeric')
         check('handle click opens native numeric editor',editor is not None and editor.isVisible())
         original_shape=box.Shape
         class InitialObserver:
@@ -73,8 +73,8 @@ def run():
         def numeric(name,value,mods=QtCore.Qt.NoModifier):
             pos=target(name);viewport.setFocus();QtTest.QTest.mouseClick(viewport,QtCore.Qt.LeftButton,mods,pos);events()
             check(name+' click owns gesture',native.gumballState()['phase']==2)
-            field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if w.isVisible())
-            QtTest.QTest.keyClicks(field,value);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);events();report['last_numeric']=native.gumballState();report['transcript']=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript').toPlainText()
+            field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if w.isVisible())
+            QtTest.QTest.keyClicks(field,value);QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);events();report['last_numeric']=native.gumballState();report['transcript']=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript').toPlainText()
         def drag(name,mods=QtCore.Qt.NoModifier):
             pos=target(name);viewport.setFocus();QtTest.QTest.mousePress(viewport,QtCore.Qt.LeftButton,mods,pos)
             # This fixture keeps the axonometric camera: upward screen motion
@@ -104,7 +104,7 @@ def run():
         end=drag('MoveFree');release(end);check('origin handle moves geometry',any(abs(v)>1e-5 for v in (box.Shape.BoundBox.XMin,box.Shape.BoundBox.YMin,box.Shape.BoundBox.ZMin)));doc.undo();events()
         undo=doc.UndoCount;end=drag('MoveX');command('5 mm');check('CMD focus preserves viewport mouse grab',QtWidgets.QWidget.mouseGrabber()==viewport);check('Enter during held drag only sets constraint',abs(box.Shape.BoundBox.XMin)<1e-10 and doc.UndoCount==undo);release(end);check('release commits the typed drag constraint',abs(box.Shape.BoundBox.XMin-5)<1e-10);doc.undo();events()
         pos=target('MoveX');QtTest.QTest.mouseClick(viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,pos);events()
-        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if w.isVisible())
+        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if w.isVisible())
         ime=QtGui.QInputMethodEvent();ime.setCommitString('2 mm');QtWidgets.QApplication.sendEvent(field,ime)
         report['ime']={'text':field.text(),'active_focus':field.hasFocus(),'window_focus':Gui.getMainWindow().focusWidget().objectName() if Gui.getMainWindow().focusWidget() else None}
         check('numeric editor retains IME commit and text focus',field.text()=='2 mm' and Gui.getMainWindow().focusWidget()==field)
@@ -116,7 +116,7 @@ def run():
         before=len(doc.Objects);numeric('MoveX','4 mm',QtCore.Qt.AltModifier)
         App.removeDocumentObserver(observer)
         copied=next(o for o in doc.Objects if o.TypeId=='Part::Feature' and o.Name!=box.Name)
-        check('Alt numeric copy has independent identity and preserves source',len(doc.Objects)==before+1 and copied.Name!=box.Name and bool(copied.OM9GumballIdentity) and abs(box.Shape.BoundBox.XMin)<1e-10 and abs(copied.Shape.BoundBox.XMin-4)<1e-10);doc.undo();events();select(box)
+        check('Alt numeric copy has independent identity and preserves source',len(doc.Objects)==before+1 and copied.Name!=box.Name and bool(copied.LamynusGumballIdentity) and abs(box.Shape.BoundBox.XMin)<1e-10 and abs(copied.Shape.BoundBox.XMin-4)<1e-10);doc.undo();events();select(box)
         count,undo=len(doc.Objects),doc.UndoCount;oldframe=native.gumballState()['frame'];end=drag('MoveX',QtCore.Qt.ControlModifier);release(end)
         check('Ctrl-start relocates only widget',native.gumballState()['frame']!=oldframe and abs(box.Shape.BoundBox.XMin)<1e-10 and (len(doc.Objects),doc.UndoCount)==(count,undo))
         select();select(box)
@@ -167,13 +167,13 @@ def run():
         observer=SameWriterObserver();App.addDocumentObserver(observer);release(end);App.removeDocumentObserver(observer)
         check('same-source callback geometry replacement aborts whole transaction',observer.fired and abs(box.Shape.Volume-24)<1e-8 and abs(box.Shape.BoundBox.XMin)<1e-8 and doc.UndoCount==undo)
         select(box);pos=target('MoveX');QtTest.QTest.mouseClick(viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,pos);events()
-        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if w.isVisible());QtTest.QTest.keyClick(field,QtCore.Qt.Key_Escape);events();check('first Esc closes numeric editor only',native.gumballState()['phase']==2)
+        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if w.isVisible());QtTest.QTest.keyClick(field,QtCore.Qt.Key_Escape);events();check('first Esc closes numeric editor only',native.gumballState()['phase']==2)
         QtTest.QTest.keyClick(viewport,QtCore.Qt.Key_Escape);events();check('second Esc cancels gesture',native.gumballState()['phase']==1)
         QtTest.QTest.qWait(120);Gui.activeDocument().activeView().fitAll();QtTest.QTest.qWait(120)
         report['ok']=True
     except Exception:report.update(ok=False,error=traceback.format_exc())
     finally:
-        report['transcript']=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript').toPlainText()
+        report['transcript']=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript').toPlainText()
         Gui.getMainWindow().grab().save(str(out/'viewport.png'))
         for name in list(App.listDocuments()):App.closeDocument(name)
         (out/'results.json').write_text(json.dumps(report,indent=2));Gui.getMainWindow().close()

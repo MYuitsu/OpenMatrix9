@@ -1,7 +1,7 @@
 # Exercise the actual report-reader functions without launching applications.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$runtime='H:/FreeCAD-src/build/om9-perf-sdk'
+$runtime='H:/FreeCAD-src/build/lamynus-perf-sdk'
 $expectedManifest='5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d'
 $tokens=$null;$errors=$null
 $ast=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run_rhino5_phase12_verify.ps1'),[ref]$tokens,[ref]$errors)
@@ -33,7 +33,7 @@ Case 'wrong-manifest' $false {param($d) $d.phase2_binding.manifest_sha256='wrong
 Case 'wrong-module' $false {param($d) $d.module_sha256='wrong'}
 Case 'missing-geometry-module-observation' $false {param($d) $d.PSObject.Properties.Remove('module_sha256')}
 Case 'nonzero-process-exit' $false {param($d) $d.phase2_binding.process_exit_code=1}
-Case 'wrong-executable' $false {param($d) $d.phase2_binding.executable='H:/FreeCAD-src/build/om9-phase2-rust-sdk/bin/FreeCAD.exe'}
+Case 'wrong-executable' $false {param($d) $d.phase2_binding.executable='H:/FreeCAD-src/build/lamynus-phase2-rust-sdk/bin/FreeCAD.exe'}
 Case 'invalid-owned-pid' $false {param($d) $d.phase2_binding.owned_pid=0}
 Case 'changed-macro' $false {param($d) $d.phase2_binding.macro_sha256='wrong'}
 foreach($name in @('core_end_snap_smoke.FCMacro','core_point_snap_smoke.FCMacro')){

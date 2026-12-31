@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix-style **Settings** menu commands for OM9, written from the documented behaviour:
+//! Matrix-style **Settings** menu commands for Lamynus, written from the documented behaviour:
 //!
 //! - **Prong Builder**: prongs per stone (Gem North: N prongs at an angle) or shared between
 //!   the stones of a line (Gem Flow: 2 or 1 shared prongs, end prongs);
@@ -10,10 +10,10 @@
 //! - **Channel Border Curve**: border curves on both sides of a line of stones.
 //!
 //! Sizes in percent are of the stone's girdle size (its smaller dimension); lengths in mm.
-use om9_addon_abi::session::{Event, Geo, Interactive, Reply, Vec3, add, cross, dist, fmt, scale, sub, unit};
-use om9_addon_geom::cmd::{Built, ignored, selected_curves, selected_gems, selection_command};
-use om9_addon_geom::gems::{PlacedGem, chain};
-use om9_addon_geom::mesh::{self, Mesh};
+use lamynus_addon_abi::session::{Event, Geo, Interactive, Reply, Vec3, add, cross, dist, fmt, scale, sub, unit};
+use lamynus_addon_geom::cmd::{Built, ignored, selected_curves, selected_gems, selection_command};
+use lamynus_addon_geom::gems::{PlacedGem, chain};
+use lamynus_addon_geom::mesh::{self, Mesh};
 use std::f64::consts::TAU;
 
 pub const PRONG_BUILDER: &str = "BuilderProngAdder";
@@ -38,7 +38,7 @@ impl Interactive for Settings {
         };
         // The stones remember the setting made on them (Match Attributes, Load Style).
         if r.done && matches!(e.command.as_str(), PRONG_BUILDER | BEZEL | HEAD) {
-            r.records.extend(om9_addon_geom::cmd::remember_style(e));
+            r.records.extend(lamynus_addon_geom::cmd::remember_style(e));
         }
         Ok(r)
     }
@@ -482,7 +482,7 @@ fn channel_border(e: &Event) -> Reply {
         }
         let create: Vec<Geo> = sides
             .iter()
-            .filter_map(|pts| om9_addon_geom::interpolate(pts, 3, closed))
+            .filter_map(|pts| lamynus_addon_geom::interpolate(pts, 3, closed))
             .collect();
         Ok(Built {
             summary: format!("{} border curves {} mm off {} stones{}", create.len(), fmt(offset), gems.len(), ignored(other)),

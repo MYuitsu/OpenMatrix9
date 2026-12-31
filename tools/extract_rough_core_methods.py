@@ -1,13 +1,13 @@
 """Extract the method inventory of the rough-jewellery core files.
 
-Names and signatures only - no bodies. This is the input for writing OM9 algorithm
+Names and signatures only - no bodies. This is the input for writing Lamynus algorithm
 descriptions, and it doubles as evidence that an anchor points at a real operation.
 """
 import json
 import re
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "ref/matrix/decompiled-ui/Matrix"
 OUT = ROOT / "build" / "rough-core-methods.json"
 
@@ -60,7 +60,7 @@ FAMILIES = {
 
 
 def main():
-    payload = {"schema": "om9.rough_core_methods.v1", "files": {}}
+    payload = {"schema": "lamynus.rough_core_methods.v1", "files": {}}
     missing = []
     for rel in TARGETS:
         path = CORE / rel

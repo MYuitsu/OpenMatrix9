@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-03-14-003-01",
   "l3_id": "OM9-L3-03-14-003",
   "l3_title": "Layer Visible And Locked Controls",
@@ -11,7 +11,7 @@
   "positive_oracle": "Toggle visible/locked on Gems affects viewport and picking immediately",
   "negative_oracle": "Locked object edit attempt must have no mutation and informative status",
   "behaviour_reference": {
-    "source": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
+    "source": "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
     "quote": "It also organizes things by turning off or hiding those parts you don't need to see right at the moment; selecting things you need to use all at once, and \"locking\" layers you don't wish to change with a certain operation.",
     "decision": "Hide = not visible and not pickable; lock = visible for inspection but protected from change. Both are per layer and take effect at once."
   },
@@ -29,8 +29,8 @@
         "gui.rs:118 comment: only the nodes that depend on a datum are marked dirty"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "A property change repaints only what depends on it: the idea OM9 keeps when one layer toggle flips visibility for its objects. QymCAD has no layer lock.",
-      "om9_owner": "crates/om9-app/src/session/layers.rs"
+      "what_is_missing": "A property change repaints only what depends on it: the idea Lamynus keeps when one layer toggle flips visibility for its objects. QymCAD has no layer lock.",
+      "lamynus_owner": "crates/lamynus-app/src/session/layers.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -40,7 +40,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layer surface.",
-      "om9_owner": "crates/om9-app/src/ui/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -50,7 +50,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No layer flags.",
-      "om9_owner": "crates/om9-core/src/model.rs"
+      "lamynus_owner": "crates/lamynus-core/src/model.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -60,7 +60,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "crates/om9-core/Cargo.toml"
+      "lamynus_owner": "crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -76,6 +76,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-03-14-003/positive.json",
     "implementation/fixtures/M01/OM9-L3-03-14-003/negative.json",
-    "crates/om9-app/tests/layer_visible_locked.rs"
+    "crates/lamynus-app/tests/layer_visible_locked.rs"
   ]
 }

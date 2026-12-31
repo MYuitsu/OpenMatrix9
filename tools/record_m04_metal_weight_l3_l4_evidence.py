@@ -25,8 +25,8 @@ ROLES = {
     "06": ("ACCEPT", "acceptance"),
 }
 
-CORE = ("om9-core", "metal_weight")
-APP = ("om9-app", "metal_weights")
+CORE = ("lamynus-core", "metal_weight")
+APP = ("lamynus-app", "metal_weights")
 
 L3S = [
     {
@@ -43,17 +43,17 @@ L3S = [
             (*APP, "the_icon_reports_a_closed_box_in_grams_and_pennyweights_without_editing"),
         ],
         "sources": [
-            ("crates/om9-core/src/metal_weight.rs", ["SolidMeasure", "closed_solid_volume_mm3", "volume_mm3_from_project"]),
-            ("crates/om9-app/src/session/metal.rs", ["Controller::measure_metal_entity"]),
-            ("crates/om9-kernel/src/creation.rs", ["measure", "Measures::closed", "Measures::solids"]),
+            ("crates/lamynus-core/src/metal_weight.rs", ["SolidMeasure", "closed_solid_volume_mm3", "volume_mm3_from_project"]),
+            ("crates/lamynus-app/src/session/metal.rs", ["Controller::measure_metal_entity"]),
+            ("crates/lamynus-kernel/src/creation.rs", ["measure", "Measures::closed", "Measures::solids"]),
         ],
         "changed": [
-            "crates/om9-core/src/metal_weight.rs",
-            "crates/om9-core/src/lib.rs",
-            "crates/om9-app/src/session/metal.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-core/tests/metal_weight.rs",
-            "crates/om9-app/tests/metal_weights.rs",
+            "crates/lamynus-core/src/metal_weight.rs",
+            "crates/lamynus-core/src/lib.rs",
+            "crates/lamynus-app/src/session/metal.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-core/tests/metal_weight.rs",
+            "crates/lamynus-app/tests/metal_weights.rs",
         ],
         "notes": [
             "The kernel measures canonical source, never the display mesh or a bounding box.",
@@ -73,16 +73,16 @@ L3S = [
             (*CORE, "a_builtin_material_carries_provenance_and_an_uncertainty_band"),
         ],
         "sources": [
-            ("crates/om9-core/src/metal_weight.rs", ["MetalMaterial", "DensityUnit", "MetalMaterialRegistry::builtin"]),
-            ("crates/om9-app/src/session/metal.rs", ["Controller::metal_registry", "DEFAULT_MATERIAL_ID"]),
+            ("crates/lamynus-core/src/metal_weight.rs", ["MetalMaterial", "DensityUnit", "MetalMaterialRegistry::builtin"]),
+            ("crates/lamynus-app/src/session/metal.rs", ["Controller::metal_registry", "DEFAULT_MATERIAL_ID"]),
         ],
         "changed": [
-            "crates/om9-core/src/metal_weight.rs",
-            "crates/om9-core/src/lib.rs",
-            "crates/om9-app/src/session/metal.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-core/tests/metal_weight.rs",
-            "crates/om9-app/tests/metal_weights.rs",
+            "crates/lamynus-core/src/metal_weight.rs",
+            "crates/lamynus-core/src/lib.rs",
+            "crates/lamynus-app/src/session/metal.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-core/tests/metal_weight.rs",
+            "crates/lamynus-app/tests/metal_weights.rs",
         ],
         "notes": [
             "Every density is stored in g/cm^3; kg/m^3 must be declared through DensityUnit so a 1000x error cannot be silent.",
@@ -102,17 +102,17 @@ L3S = [
             (*APP, "the_command_line_matches_the_icon_and_accepts_a_material"),
         ],
         "sources": [
-            ("crates/om9-core/src/metal_weight.rs", ["MetalEstimate", "grams_to_dwt", "MM3_PER_CM3", "GRAMS_PER_DWT"]),
-            ("crates/om9-app/src/session/metal.rs", ["Controller::calculate_metal_weights", "parse_command"]),
-            ("crates/om9-app/src/session/measure.rs", ["MeasureUnit::Gram", "MeasureUnit::Pennyweight"]),
+            ("crates/lamynus-core/src/metal_weight.rs", ["MetalEstimate", "grams_to_dwt", "MM3_PER_CM3", "GRAMS_PER_DWT"]),
+            ("crates/lamynus-app/src/session/metal.rs", ["Controller::calculate_metal_weights", "parse_command"]),
+            ("crates/lamynus-app/src/session/measure.rs", ["MeasureUnit::Gram", "MeasureUnit::Pennyweight"]),
         ],
         "changed": [
-            "crates/om9-core/src/metal_weight.rs",
-            "crates/om9-app/src/session/metal.rs",
-            "crates/om9-app/src/session/measure.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-core/tests/metal_weight.rs",
-            "crates/om9-app/tests/metal_weights.rs",
+            "crates/lamynus-core/src/metal_weight.rs",
+            "crates/lamynus-app/src/session/metal.rs",
+            "crates/lamynus-app/src/session/measure.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-core/tests/metal_weight.rs",
+            "crates/lamynus-app/tests/metal_weights.rs",
         ],
         "notes": [
             "DWT uses 1 dwt = 1.55517384 g; both grams and dwt are carried in the report and command line.",
@@ -134,15 +134,15 @@ L3S = [
             (*APP, "an_assignment_that_omits_a_selected_body_is_refused"),
         ],
         "sources": [
-            ("crates/om9-core/src/metal_weight.rs", ["MassPart", "MassBreakdown::compute", "MassEntry"]),
-            ("crates/om9-app/src/session/metal.rs", ["Controller::calculate_metal_weights_with", "MetalPartReport"]),
+            ("crates/lamynus-core/src/metal_weight.rs", ["MassPart", "MassBreakdown::compute", "MassEntry"]),
+            ("crates/lamynus-app/src/session/metal.rs", ["Controller::calculate_metal_weights_with", "MetalPartReport"]),
         ],
         "changed": [
-            "crates/om9-core/src/metal_weight.rs",
-            "crates/om9-app/src/session/metal.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-core/tests/metal_weight.rs",
-            "crates/om9-app/tests/metal_weights.rs",
+            "crates/lamynus-core/src/metal_weight.rs",
+            "crates/lamynus-app/src/session/metal.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-core/tests/metal_weight.rs",
+            "crates/lamynus-app/tests/metal_weights.rs",
         ],
         "notes": [
             "A duplicate key is refused rather than silently merged; the one-row `instances` field is the only way to state a count.",
@@ -164,15 +164,15 @@ L3S = [
             (*APP, "a_missing_density_is_a_typed_refusal_not_a_zero_mass"),
         ],
         "sources": [
-            ("crates/om9-core/src/metal_weight.rs", ["closed_solid_volume_mm3", "MetalEstimate::new", "MassBreakdown::compute"]),
-            ("crates/om9-app/src/session/metal.rs", ["Controller::calculate_metal_weights_with", "Controller::metal_report"]),
+            ("crates/lamynus-core/src/metal_weight.rs", ["closed_solid_volume_mm3", "MetalEstimate::new", "MassBreakdown::compute"]),
+            ("crates/lamynus-app/src/session/metal.rs", ["Controller::calculate_metal_weights_with", "Controller::metal_report"]),
         ],
         "changed": [
-            "crates/om9-core/src/metal_weight.rs",
-            "crates/om9-app/src/session/metal.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-core/tests/metal_weight.rs",
-            "crates/om9-app/tests/metal_weights.rs",
+            "crates/lamynus-core/src/metal_weight.rs",
+            "crates/lamynus-app/src/session/metal.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-core/tests/metal_weight.rs",
+            "crates/lamynus-app/tests/metal_weights.rs",
         ],
         "notes": [
             "The report is computed into a local value and stored only after every body succeeds.",
@@ -261,7 +261,7 @@ def main() -> int:
         tests = [test for _, _, test in spec["tests"]]
 
         positive = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "positive",
             "input": spec["goal"],
@@ -270,7 +270,7 @@ def main() -> int:
             "notes": spec["notes"],
         }
         negative = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "negative",
             "expected": spec["negative"],
@@ -287,10 +287,10 @@ def main() -> int:
         ).hexdigest()
 
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": spec["id"],
             "title": spec["title"],
-            "owner": "om9-core metal_weight over the om9-app Metal Weights command",
+            "owner": "lamynus-core metal_weight over the lamynus-app Metal Weights command",
             "source_revision": revision,
             "checkout_dirty": dirty,
             "sources": [
@@ -331,7 +331,7 @@ def main() -> int:
                 receipt(package, binary, test) for package, binary, test in spec["tests"]
             ]
             l4 = {
-                "schema": "om9.m04.l4.receipt.v1",
+                "schema": "lamynus.m04.l4.receipt.v1",
                 "l3_id": spec["id"],
                 "title": spec["title"],
                 "generated_at_utc": generated,
@@ -402,10 +402,10 @@ dashboard accepts the AUTOMATED_EVIDENCE_ONLY record below. **No human signature
                     }
                 )
         review = {
-            "schema": "om9.ui-review.v1",
+            "schema": "lamynus.ui-review.v1",
             "l3_id": spec["id"],
             "reviewer": {
-                "name": "OM9 automated evidence gate",
+                "name": "Lamynus automated evidence gate",
                 "role": "automated acceptance; no human signature",
                 "status": "AUTOMATED_EVIDENCE_ONLY",
             },

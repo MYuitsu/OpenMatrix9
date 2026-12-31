@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lamynus · Trâm cài và phụ kiện"
+  short_description: "Dựng ghim, khuy măng sét, trâm tóc và bộ trang sức"
+  default_prompt: "Dùng $lamynus-accessories để dựng trâm cài theo ảnh trước, tách kim và kiểm hướng mở của chốt."

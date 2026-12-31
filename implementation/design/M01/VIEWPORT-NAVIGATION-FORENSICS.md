@@ -1,7 +1,7 @@
 # Viewport navigation forensics — per-view clock, gesture capture, retargeted transitions
 
 Status: **analysis + implementation plan**, 2026-10-21. This file is not runtime evidence.
-Owner: OM9 viewport / M01. Related:
+Owner: Lamynus viewport / M01. Related:
 [CAMERA-NAVIGATION-OPTIMIZATION.md](CAMERA-NAVIGATION-OPTIMIZATION.md).
 
 ## 1. Log evidence
@@ -133,14 +133,14 @@ struct DragCapture {
 
 ## 6. Frame loop
 
-- Each `NavState` owns a `FramePacer` (30 Hz target; `OM9_FRAME_HZ`).
+- Each `NavState` owns a `FramePacer` (30 Hz target; `LAMYNUS_FRAME_HZ`).
 - `begin` is called only by the state that owns a drag, transition, or wheel pending; never by all four
   panes.
 - `finish` is called exactly once by that state.
 - While a mouse button is down but delta is zero, schedule the next frame anyway.
 - While idle, no pacing.
 - Keep the pacer's sleep for the 30 Hz stage. If post-fix continuous outliers persist, run the
-  `OM9_PACE_SLEEP=0` experiment: deadline scheduling only, measure input age and jitter, then choose.
+  `LAMYNUS_PACE_SLEEP=0` experiment: deadline scheduling only, measure input age and jitter, then choose.
 - Log every paced frame with `dt_ms`, `gap_ms`, `mode`, `owner`, `transition_t`, `input_age_ms`.
 
 ## 7. Instrumentation
@@ -154,7 +154,7 @@ Add to the camera/frame record:
 - `wheel_pending`;
 - `pacer_skew_ms` (actual dt − target).
 
-A separate `nav_frame` event (env `OM9_NAV_FRAME_LOG=1`) writes every paced frame, including settle
+A separate `nav_frame` event (env `LAMYNUS_NAV_FRAME_LOG=1`) writes every paced frame, including settle
 frames. This closes the current blind spot.
 
 ## 8. Tests and acceptance
@@ -173,12 +173,12 @@ Unit / UI:
 
 Manual / logs:
 
-- 125 stone + 729, `OM9_FRAME_HZ=30`:
+- 125 stone + 729, `LAMYNUS_FRAME_HZ=30`:
   - continuous frames p95 ≤35 ms, max ≤40 ms;
   - no `dt ≈ gap` while a drag capture is active;
   - 0 unexplained outliers >40 ms.
 - Deep zoom 100→0.2 mm: no near clip, no teleport, several intermediate frames.
-- `om9-app --lib` all pass; `world_picking` 7/7; accuracy unchanged.
+- `lamynus-app --lib` all pass; `world_picking` 7/7; accuracy unchanged.
 - Evidence: `build/stress-27000/nav-owner-125.jsonl`, `nav-owner-729.jsonl`.
 
 ## 9. Phases

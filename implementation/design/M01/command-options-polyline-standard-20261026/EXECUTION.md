@@ -8,12 +8,12 @@ This file records implementation facts and test evidence. It is not a human mile
 
 - Base commit: `71852257` (worktree intentionally dirty from parallel work).
 - Documentation bundle validator: baseline bundle itself is `PASS`; after this checkpoint's source changes the
-  validator reports expected hash drift for `crates/om9-app/src/ui/command.rs` (single shortcut/underline path).
+  validator reports expected hash drift for `crates/lamynus-app/src/ui/command.rs` (single shortcut/underline path).
   Per the bundle README this drift is recorded here, not repaired by resetting the baseline or the code.
   - 39 groups, 37 registered providers, 57 Controller pending fields, 19 additional pending owners.
   - 39 owner cards, 13 task packages, 50 acceptance templates, 0 executed acceptance rows.
   - 51 source hashes, 46 links, 0 errors.
-- Build target: `L:/om9-target`, `-j 2`; no build inside the checkout.
+- Build target: `L:/lamynus-target`, `-j 2`; no build inside the checkout.
 
 ## Implemented and verified this checkpoint
 
@@ -88,7 +88,7 @@ This file records implementation facts and test evidence. It is not a human mile
   expected volume, proving the choice changes actual owner geometry rather than only its label.
 - P10 Mirror check added: shared `Copy` toggles the Delete-Input mode; two plane points then reflect the
   original line in place with the expected mirrored start.
-- Registry refreshed from 37 to 56 providers after the 19 additional-owner migration. `om9-app --lib`
+- Registry refreshed from 37 to 56 providers after the 19 additional-owner migration. `lamynus-app --lib`
   passes 179 tests; the legacy owner-fixture test keeps its original 37 deep fixtures and skips owners
   whose dedicated integration target now provides the stronger geometry/state proof.
 - Full app regression found and fixed a phase regression: `phase()` had lost the active `CommandSession`
@@ -136,91 +136,91 @@ This file records implementation facts and test evidence. It is not a human mile
 ## Test evidence (all pass)
 
 ```text
-cargo test -p om9-app --test command_options_interface -j 2
+cargo test -p lamynus-app --test command_options_interface -j 2
   test result: ok. 9 passed; 0 failed
-cargo test -p om9-app --test polyline_options_interface -j 2
+cargo test -p lamynus-app --test polyline_options_interface -j 2
   test result: ok. 3 passed; 0 failed
-cargo test -p om9-app --test polyline_mode_regression -j 2
+cargo test -p lamynus-app --test polyline_mode_regression -j 2
   test result: ok. 9 passed; 0 failed
-cargo test -p om9-app --test command_options_and_repeat -j 2
+cargo test -p lamynus-app --test command_options_and_repeat -j 2
   test result: ok. 6 passed; 0 failed
-cargo test -p om9-app --test pinned_command -j 2
+cargo test -p lamynus-app --test pinned_command -j 2
   test result: ok. 7 passed; 0 failed
-cargo test -p om9-app --test polyline_shortcuts -j 2
+cargo test -p lamynus-app --test polyline_shortcuts -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_options -j 2
+cargo test -p lamynus-app --test surface_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test rail_revolve --features occt-brep -j 2
+cargo test -p lamynus-app --test rail_revolve --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test tween_surfaces --features occt-brep -j 2
+cargo test -p lamynus-app --test tween_surfaces --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test seam_srf --features occt-brep -j 2
+cargo test -p lamynus-app --test seam_srf --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test polyline_mode_regression --test polyline_options_interface --test command_options_interface -j 2
+cargo test -p lamynus-app --test polyline_mode_regression --test polyline_options_interface --test command_options_interface -j 2
   test result: ok (9 + 3 + 9 passed)
-cargo test -p om9-app --test surface_menu -j 2
+cargo test -p lamynus-app --test surface_menu -j 2
   test result: ok. 42 passed; 0 failed
-cargo test -p om9-app --test extend_shrink --features occt-brep -j 2
+cargo test -p lamynus-app --test extend_shrink --features occt-brep -j 2
   test result: ok. 3 passed; 0 failed
-cargo test -p om9-app --test split_srf --features occt-brep -j 2
+cargo test -p lamynus-app --test split_srf --features occt-brep -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test match_srf --features occt-brep -j 2
+cargo test -p lamynus-app --test match_srf --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test tangent_srf --features occt-brep -j 2
+cargo test -p lamynus-app --test tangent_srf --features occt-brep -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu chamfer_setback_uses -j 2
+cargo test -p lamynus-app --test surface_menu chamfer_setback_uses -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu fillet_radius_options -j 2
+cargo test -p lamynus-app --test surface_menu fillet_radius_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu variable_chamfer_options -j 2
+cargo test -p lamynus-app --test surface_menu variable_chamfer_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu variable_blend_options -j 2
+cargo test -p lamynus-app --test surface_menu variable_blend_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu variable_offset_options -j 2
+cargo test -p lamynus-app --test surface_menu variable_offset_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test extend_shrink --features occt-brep -j 2
+cargo test -p lamynus-app --test extend_shrink --features occt-brep -j 2
   test result: ok. 4 passed; 0 failed
-cargo test -p om9-app --test surface_menu sweep1_history -j 2
+cargo test -p lamynus-app --test surface_menu sweep1_history -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu soft_edit_options -j 2
+cargo test -p lamynus-app --test surface_menu soft_edit_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test top11_options -j 2
+cargo test -p lamynus-app --test top11_options -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test surface_menu sweep2_slash -j 2
+cargo test -p lamynus-app --test surface_menu sweep2_slash -j 2
   test result: ok. 1 passed; 0 failed
-cargo test -p om9-app --test command_options_interface -j 2
+cargo test -p lamynus-app --test command_options_interface -j 2
   test result: ok. 9 passed; 0 failed (includes same-owner new-run rejection)
-cargo test -p om9-app --test rect --features occt-brep -j 2
+cargo test -p lamynus-app --test rect --features occt-brep -j 2
   test result: ok. 16 passed; 0 failed
-cargo test -p om9-app --test offset --features occt-brep -j 2
+cargo test -p lamynus-app --test offset --features occt-brep -j 2
   test result: ok. 4 passed; 0 failed
-cargo test -p om9-app --test arc --features occt-brep -j 2
+cargo test -p lamynus-app --test arc --features occt-brep -j 2
   test result: ok. 13 passed; 0 failed
-cargo test -p om9-app --test angle_isocurve --features occt-brep -j 2
+cargo test -p lamynus-app --test angle_isocurve --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test cross_section --features occt-brep -j 2
+cargo test -p lamynus-app --test cross_section --features occt-brep -j 2
   test result: ok. 3 passed; 0 failed
-cargo test -p om9-app --test extrude_surface --features occt-brep -j 2
+cargo test -p lamynus-app --test extrude_surface --features occt-brep -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --test circle --features occt-brep -j 2
+cargo test -p lamynus-app --test circle --features occt-brep -j 2
   test result: ok. 29 passed; 0 failed
-cargo test -p om9-app --test ellipse --features occt-brep -j 2
+cargo test -p lamynus-app --test ellipse --features occt-brep -j 2
   test result: ok. 22 passed; 0 failed
-cargo test -p om9-app --test solid --features occt-brep -j 2
+cargo test -p lamynus-app --test solid --features occt-brep -j 2
   test result: ok. 70 passed; 1 ignored
-cargo test -p om9-app --test top11_options -j 2
+cargo test -p lamynus-app --test top11_options -j 2
   test result: ok. 2 passed; 0 failed
-cargo test -p om9-app --lib -j 2
+cargo test -p lamynus-app --lib -j 2
   test result: ok. 179 passed; 0 failed
-cargo test -p om9-app --test command_context -j 2
+cargo test -p lamynus-app --test command_context -j 2
   test result: ok. 5 passed; 0 failed
-cargo test -p om9-app --test command_values -j 2
+cargo test -p lamynus-app --test command_values -j 2
   test result: ok. 7 passed; 0 failed
-cargo test -p om9-app --test command_snapshot -j 2
+cargo test -p lamynus-app --test command_snapshot -j 2
   test result: ok. 3 passed; 0 failed
-cargo test -p om9-app --test surface_menu --test offset --test offset_on_surface --test offset_normal -j 2
+cargo test -p lamynus-app --test surface_menu --test offset --test offset_on_surface --test offset_normal -j 2
   test result: ok (3 + 1 + 1 + 41 passed)
-cargo test -p om9-app --test rect --test arc --test circle --test helix -j 2
+cargo test -p lamynus-app --test rect --test arc --test circle --test helix -j 2
   test result: ok (15 + 8 + 6 + 6 passed)
 ```
 
@@ -266,7 +266,7 @@ All 19 remain `AUDIT_REQUIRED` until their exact parser, stage and transaction b
 
 ## Known gaps
 
-- Full `cargo test -p om9-app --tests` currently reports failures in `file_widgets` around the expected
+- Full `cargo test -p lamynus-app --tests` currently reports failures in `file_widgets` around the expected
   coordinator snapshot and the Browse control after an unsupported save path. These tests were not edited
   by this checkpoint; treat them as a separate baseline failure to investigate, not as option-interface
   evidence. A deferred-staging experiment was reverted; the file lifecycle remains as it was.
@@ -281,7 +281,7 @@ All 19 remain `AUDIT_REQUIRED` until their exact parser, stage and transaction b
 The user reported that commands still showed a row of option buttons above the command
 row and asked for the Polyline presentation in every command.
 
-- `crates/om9-app/src/ui/command.rs` now adopts `Controller::prompt_with_options()` every
+- `crates/lamynus-app/src/ui/command.rs` now adopts `Controller::prompt_with_options()` every
   frame, so typed, menu, toolbar (including `ui/top11::top11_action`) and
   `DispatchOutcome::Top11` starts all render the same inline signature. The stale prompt
   that produced the floating row cannot survive a frame.
@@ -302,7 +302,7 @@ Evidence filed in `docs/validation/2026-11-01-command-options-inline.md`:
 `command_inline_options` (9, including a catalog sweep that starts 67 commands headlessly
 and checks all 41 that publish options), `command_options_interface` (74),
 `pinned_command` (7), `chrome_actions` (30), plus the passing Polyline/token/snapshot suites.
-The full `om9-app` suite still reports failures outside this work (icon-size audit, shell
+The full `lamynus-app` suite still reports failures outside this work (icon-size audit, shell
 docking status surface, transform availability, grid colours); the icon-size and grid
 failures reproduce on build artifacts made before this change, and the rest belong to
 parallel work in this worktree.
@@ -311,7 +311,7 @@ parallel work in this worktree.
 
 The user's Matrix screenshots show two Circle prompts: `Center of circle ( Deformable
 Vertical 2Point 3Point Tangent AroundCurve FitPoints ):` and `Diameter <17.559> ( Radius
-Orientation Circumference Area ):`; OM9 published 18 options after the center.
+Orientation Circumference Area ):`; Lamynus published 18 options after the center.
 
 - `circle_option_tokens` now publishes the *other* modes only before the first point
   (seven entries, current mode omitted) and, after the center, the three other measures

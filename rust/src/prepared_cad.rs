@@ -8,14 +8,14 @@ pub const MAX_METADATA_NODES:usize=4_000_000;
 /// actual operation/type/options; this does not select an import backend or
 /// certify conversion, parameterization, source lifetime or attributes.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_cad_result_admit(root:u32,valid:u32,solid:u32)->u32 {
+pub extern "C" fn lamynus_native_cad_result_admit(root:u32,valid:u32,solid:u32)->u32 {
     if root>7 || valid>2 || solid>2 {return 1;}
     if valid==0 {return 7;} // KernelFailure: absence is not permission.
     if valid==1 || (root==2 && solid!=2) {return 3;} // InvalidTrim/topology.
     0
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_cad_admit(root:u32,valid:u32,solid:u32)->u32 {
+pub extern "C" fn lamynus_prepared_cad_admit(root:u32,valid:u32,solid:u32)->u32 {
     let kind=match root {0|1=>RepresentationKind::Brep,2=>RepresentationKind::Solid,
         3=>RepresentationKind::Shell,4=>RepresentationKind::TrimmedFace,
         5=>RepresentationKind::Polycurve,6=>RepresentationKind::Curve,
@@ -25,22 +25,22 @@ pub extern "C" fn om9_prepared_cad_admit(root:u32,valid:u32,solid:u32)->u32 {
         conversion:ConversionPolicy::ExistingConverters,
         preservation:PreservationPolicy::ReportObservedFacts};
     if operation_capability(OperationId::ImportWorkingV5,kind,options).is_err(){return 1;}
-    om9_native_cad_result_admit(root,valid,solid)
+    lamynus_native_cad_result_admit(root,valid,solid)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_cad_budget(meta_nodes:usize,meta_bytes:usize,native_nodes:usize,native_bytes:usize)->u32 {
+pub extern "C" fn lamynus_prepared_cad_budget(meta_nodes:usize,meta_bytes:usize,native_nodes:usize,native_bytes:usize)->u32 {
     if meta_nodes>MAX_METADATA_NODES || native_nodes>MAX_NODES ||
         meta_bytes.checked_add(native_bytes).is_none_or(|v|v>MAX_BYTES) {2}else{0}
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_metadata(nodes:usize,bytes:usize,depth:usize)->u32 {
+pub extern "C" fn lamynus_prepared_metadata(nodes:usize,bytes:usize,depth:usize)->u32 {
     if depth>64 || nodes>MAX_METADATA_NODES || bytes>MAX_BYTES {2}else{0}
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_number(value:f64)->u32 {if value.is_finite(){0}else{4}}
+pub extern "C" fn lamynus_prepared_number(value:f64)->u32 {if value.is_finite(){0}else{4}}
 /// Exact native scalar facts only; no Python object or callback enters Rust.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_prepared_binding_field(field:u32,kind:u32,value:f64,count:usize)->u32 {
+pub extern "C" fn lamynus_prepared_binding_field(field:u32,kind:u32,value:f64,count:usize)->u32 {
     // kind: missing0, Unicode1, float2, bool3, sequence4, other5, signed integer6.
     match field {
         0|1|8 => if kind==1 {0}else{1}, // name/layer/other host string

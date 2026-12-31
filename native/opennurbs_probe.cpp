@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Authored native dependency/format probe. Not an OM9 import/export capability.
+// Authored native dependency/format probe. Not an Lamynus import/export capability.
 // Upstream openNURBS ownership stays inside this dedicated process; no borrowed
 // document/view/shape pointer crosses an ABI. General archive peak safety and
 // process containment must be accepted before integrating a native operation.
@@ -70,7 +70,7 @@ void write_partial_block(const std::filesystem::path& path) {
 void write_fixture(const std::filesystem::path& path, int version, bool tables=false) {
   ONX_Model model;
   model.m_settings.m_ModelUnitsAndTolerances.m_unit_system = ON::LengthUnitSystem::Millimeters;
-  model.m_properties.m_Application.m_application_name = L"OpenMatrix9 standalone authored dependency probe";
+  model.m_properties.m_Application.m_application_name = L"Lamynus standalone authored dependency probe";
   model.AddDefaultLayer(L"Authored", ON_Color::Black);
   if(tables) {
     auto component=[&](ON_ModelComponent& c,const wchar_t* name) {
@@ -142,7 +142,7 @@ std::string inventory(const std::filesystem::path& path) {
 }
 int wmain(int argc,wchar_t** argv) {
   try {
-    require(argc==3 || argc==4,"usage: om9-opennurbs-probe --write-fixture|--inspect path [5-9]");
+    require(argc==3 || argc==4,"usage: lamynus-opennurbs-probe --write-fixture|--inspect path [5-9]");
     Library library;
     const std::filesystem::path path(argv[2]);const std::wstring mode(argv[1]);
     if(mode==L"--write-partial-block" && argc==3) { write_partial_block(path); return 0; }
@@ -155,6 +155,6 @@ int wmain(int argc,wchar_t** argv) {
     else require(argc==3 && mode==L"--inspect","unsupported probe command");
     // Produce owned output before publishing any success bytes.
     const std::string report=inventory(path);std::cout << report << '\n';return 0;
-  } catch(const std::exception& error) {std::cerr << "OM9 openNURBS probe: " << error.what() << '\n';return 1;}
-  catch(...) {std::cerr << "OM9 openNURBS probe: native exception\n";return 2;}
+  } catch(const std::exception& error) {std::cerr << "Lamynus openNURBS probe: " << error.what() << '\n';return 1;}
+  catch(...) {std::cerr << "Lamynus openNURBS probe: native exception\n";return 2;}
 }

@@ -1,7 +1,7 @@
 # OM9-L3-01-02-007 — Undo Redo Journal (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-core/src/transaction.rs` + `om9-app/src/session.rs`. Reuse decision: **ADAPT the document-is-the-truth habit of `gui.rs`; ADD the journal rules as contract tests** (see
+Implementation owner: `standalone/crates/lamynus-core/src/transaction.rs` + `lamynus-app/src/session.rs`. Reuse decision: **ADAPT the document-is-the-truth habit of `gui.rs`; ADD the journal rules as contract tests** (see
 `source_crosswalk.json`).
 
 Oracle — positive: *Create object -> undo removes -> redo restores stable ID and layer.* Negative: *Undo after delete/reorder must not replay corrupted references.*

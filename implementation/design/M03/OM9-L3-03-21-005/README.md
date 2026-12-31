@@ -5,8 +5,8 @@
 - Command line: `DimAligned`
 - Annotation kind: `Kind::Aligned`
 - Selection rule: nothing selected
-- Body: `crates/om9-app/src/session/annotation.rs`
-- Model owner: `crates/om9-core/src/annotation.rs` (`Annotation`, `Kind`, `layout`, slot `annotation::SLOT`)
+- Body: `crates/lamynus-app/src/session/annotation.rs`
+- Model owner: `crates/lamynus-core/src/annotation.rs` (`Annotation`, `Kind`, `layout`, slot `annotation::SLOT`)
 
 ## What the row does
 
@@ -35,13 +35,13 @@ that plane's axes so a later projection cannot reinterpret the annotation.
 
 ## Milestone ownership
 
-Implemented in `OM9-L2-03-21` itself: the typed owner is `om9_core::annotation`, and the row adds
+Implemented in `OM9-L2-03-21` itself: the typed owner is `lamynus_core::annotation`, and the row adds
 no second geometry kernel. The manual UI gate stays open (see the evidence file).
 
 ## Verification
 
-- `cargo test -p om9-app --test annotation` → 8 passed
-- `cargo test -p om9-app --test annotation_ui` → 3 passed
-- `cargo test -p om9-app --test annotation five_dimension_families_have_independent_value_oracles_and_one_undo` (this row's oracle)
+- `cargo test -p lamynus-app --test annotation` → 8 passed
+- `cargo test -p lamynus-app --test annotation_ui` → 3 passed
+- `cargo test -p lamynus-app --test annotation five_dimension_families_have_independent_value_oracles_and_one_undo` (this row's oracle)
 
 The golden case: witness points (0,0) and (3,4) -> the label reads 5.

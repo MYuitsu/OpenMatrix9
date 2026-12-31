@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/changes.rs, crates/om9-app/src/session/contract.rs`. Reuse decision: **ADD the pure diff and the observer host; publish from the existing commit sites**.
+Implementation owner: `crates/lamynus-core/src/changes.rs, crates/lamynus-app/src/session/contract.rs`. Reuse decision: **ADD the pure diff and the observer host; publish from the existing commit sites**.
 
 Oracle — positive: *Mỗi publish sinh tối đa một batch đúng thứ tự, revision tăng; tài liệu không đổi thì không có batch.*
 Negative: *Observer panic/lỗi bị gỡ sau một diagnostic; observer không thể mutation tái nhập.*
@@ -30,8 +30,8 @@ impl Controller { pub fn add_document_observer(&mut self, Box<dyn DocumentObserv
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_changes -> 6 passed`
-- `cargo test -p om9-app --test document_contract l3_011 -> 4 passed`
+- `cargo test -p lamynus-core --test document_changes -> 6 passed`
+- `cargo test -p lamynus-app --test document_contract l3_011 -> 4 passed`
 
 ## 4. Evidence
 

@@ -9,13 +9,13 @@ $ErrorActionPreference='Stop'
 foreach($name in @('HostRoot','PluginRoot','Macro','Output')){
  Set-Variable -Name $name -Value ([IO.Path]::GetFullPath((Get-Variable -Name $name -ValueOnly)))
 }
-$exe=Join-Path $HostRoot 'bin/FreeCAD.exe';$plugin=Join-Path $PluginRoot 'bin/OpenMatrix9Gui.pyd'
+$exe=Join-Path $HostRoot 'bin/FreeCAD.exe';$plugin=Join-Path $PluginRoot 'bin/LamynusGui.pyd'
 foreach($file in @($exe,$plugin,$Macro,(Join-Path $PluginRoot 'InitGui.py'))){
  if(-not(Test-Path -LiteralPath $file -PathType Leaf)){throw "Native CI input missing: $file"}
 }
 if(Test-Path -LiteralPath (Join-Path $Output 'results.json')){throw 'Native CI output already contains a report'}
 New-Item -ItemType Directory -Path $Output -Force|Out-Null
-$keys=@('PATH','TEMP','TMP','FREECAD_USER_HOME','OM9_SMOKE_OUTPUT','OM9_TEST_NATIVE_DIR','OM9_TEST_PLUGIN','OM9_TEST_HOST','OM9_PLUGIN_ROOT','QT_OPENGL','QT_OPENGL_DLL','PYTHONHOME','PYTHONPATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH')
+$keys=@('PATH','TEMP','TMP','FREECAD_USER_HOME','LAMYNUS_SMOKE_OUTPUT','LAMYNUS_TEST_NATIVE_DIR','LAMYNUS_TEST_PLUGIN','LAMYNUS_TEST_HOST','LAMYNUS_PLUGIN_ROOT','QT_OPENGL','QT_OPENGL_DLL','PYTHONHOME','PYTHONPATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH')
 $old=@{};foreach($key in $keys){$old[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
 $before=(Get-FileHash -LiteralPath $plugin).Hash
 try{
@@ -23,24 +23,24 @@ try{
  foreach($key in @('PYTHONHOME','PYTHONPATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH')){Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue}
  $env:TEMP=Join-Path $Output 'temporary';$env:TMP=$env:TEMP
  New-Item -ItemType Directory -Path $env:TEMP -Force|Out-Null
- $env:FREECAD_USER_HOME=Join-Path $Output 'profile';$env:OM9_SMOKE_OUTPUT=$Output
- $env:OM9_TEST_NATIVE_DIR=Join-Path $PluginRoot 'bin';$env:OM9_TEST_PLUGIN=$PluginRoot;$env:OM9_TEST_HOST=$HostRoot;$env:OM9_PLUGIN_ROOT=$PluginRoot
+ $env:FREECAD_USER_HOME=Join-Path $Output 'profile';$env:LAMYNUS_SMOKE_OUTPUT=$Output
+ $env:LAMYNUS_TEST_NATIVE_DIR=Join-Path $PluginRoot 'bin';$env:LAMYNUS_TEST_PLUGIN=$PluginRoot;$env:LAMYNUS_TEST_HOST=$HostRoot;$env:LAMYNUS_PLUGIN_ROOT=$PluginRoot
  . (Join-Path $PSScriptRoot 'gui-profile.ps1')
- Initialize-OM9CIGuiProfile $HostRoot $Output|Out-Null
+ Initialize-LAMYNUSCIGuiProfile $HostRoot $Output|Out-Null
  $macroLiteral=$Macro|ConvertTo-Json -Compress
  $bootstrap=@"
 import os, sys
 from pathlib import Path
-expected = Path(os.environ['OM9_TEST_NATIVE_DIR']) / 'OpenMatrix9Gui.pyd'
-loaded = sys.modules.get('OpenMatrix9Gui')
+expected = Path(os.environ['LAMYNUS_TEST_NATIVE_DIR']) / 'LamynusGui.pyd'
+loaded = sys.modules.get('LamynusGui')
 if loaded is not None and Path(loaded.__file__).resolve() != expected.resolve():
     raise RuntimeError('A different native plugin was already loaded: ' + loaded.__file__)
 sys.path.insert(0, str(expected.parent))
-module_root = Path(os.environ['OM9_TEST_PLUGIN'])
+module_root = Path(os.environ['LAMYNUS_TEST_PLUGIN'])
 sys.path.insert(0, str(module_root))
 import FreeCADGui as Gui
-if 'OpenMatrix9Workbench' in Gui.listWorkbenches():
-    Gui.removeWorkbench('OpenMatrix9Workbench')
+if 'LamynusWorkbench' in Gui.listWorkbenches():
+    Gui.removeWorkbench('LamynusWorkbench')
 init_gui = module_root / 'InitGui.py'
 exec(compile(init_gui.read_bytes(), str(init_gui), 'exec'), dict(__name__='__main__', __file__=str(init_gui)))
 # A hidden Win32 launch can leave Qt's window unexposed while isVisible is true.
@@ -59,7 +59,7 @@ QtWidgets.QApplication.processEvents()
 fixture = dict(requested=[1800, 1000], actual=[main_window.width(), main_window.height()],
                device_pixel_ratio=main_window.devicePixelRatioF(), exposed=main_window.windowHandle().isExposed())
 import json
-(Path(os.environ['OM9_SMOKE_OUTPUT']) / 'window-fixture.json').write_text(json.dumps(fixture), encoding='utf-8')
+(Path(os.environ['LAMYNUS_SMOKE_OUTPUT']) / 'window-fixture.json').write_text(json.dumps(fixture), encoding='utf-8')
 if fixture['actual'] != fixture['requested'] or not fixture['exposed']:
     raise RuntimeError('The isolated native fixture did not reach its requested client size')
 script = Path($macroLiteral)

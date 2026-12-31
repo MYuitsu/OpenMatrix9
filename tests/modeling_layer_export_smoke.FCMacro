@@ -3,7 +3,7 @@ import json,os,tempfile,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part,Mesh
 from PySide6 import QtCore
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[]};docs=[]
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[]};docs=[]
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -13,8 +13,8 @@ def rejected(work):
     return False
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('LayerExport');docs.append(doc.Name);doc.UndoMode=1
+        import LamynusGui as native,ThreeDm
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('LayerExport');docs.append(doc.Name);doc.UndoMode=1
         box=doc.addObject('Part::Feature','RingCurrent');box.Shape=Part.makeBox(2,3,4)
         mesh=doc.addObject('Mesh::Feature','MeshException');mesh.Mesh=Mesh.Mesh([(App.Vector(0,0,0),App.Vector(3,0,0),App.Vector(0,4,0))])
         curve=doc.addObject('Part::Feature','ContinueCurve');curve.Shape=Part.makeLine(App.Vector(10,0,0),App.Vector(13,0,0));doc.recompute()
@@ -60,7 +60,7 @@ def run():
         foreign=App.newDocument('ForeignExport');docs.append(foreign.Name);other=foreign.addObject('Part::Feature',box.Name);other.Shape=Part.makeBox(1,1,1);foreign.recompute()
         App.setActiveDocument(doc.Name);Gui.setActiveDocument(doc.Name)
         check('same-name foreign native object is rejected',rejected(lambda:native.exportLayerSelection3dm(doc.Name,[other])))
-        owner=next(o for o in doc.Objects if o.TypeId=='OpenMatrix9Gui::LayerDocumentObject')
+        owner=next(o for o in doc.Objects if o.TypeId=='LamynusGui::LayerDocumentObject')
         check('trusted layer metadata is not an export model',rejected(lambda:native.exportLayerSelection3dm(doc.Name,[owner])))
         check('duplicate native selection rejects before geometry serialization',rejected(lambda:native.exportLayerSelection3dm(doc.Name,[box,box])))
         with tempfile.TemporaryDirectory() as directory:

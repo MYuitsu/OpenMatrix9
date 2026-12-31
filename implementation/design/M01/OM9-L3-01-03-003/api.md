@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/model.rs`. Reuse decision: **ADD GeometryHandle/DisplayAttributes queries over the existing Entity record**.
+Implementation owner: `crates/lamynus-core/src/model.rs`. Reuse decision: **ADD GeometryHandle/DisplayAttributes queries over the existing Entity record**.
 
 Oracle — positive: *Handle và display attributes truy vấn được riêng, không sửa bản ghi.*
 Negative: *Handle cũ/treo là Stale, không bao giờ trỏ vào đối tượng đang sống.*
@@ -26,7 +26,7 @@ impl Document { pub fn geometry_handle(&self, id) -> Result<GeometryHandle>;
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_003 -> 2 passed`
+- `cargo test -p lamynus-core --test document_graph l3_003 -> 2 passed`
 
 ## 4. Evidence
 

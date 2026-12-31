@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Measure OM9 Sculpt input-to-display on Windows using Intel PresentMon.
+"""Measure Lamynus Sculpt input-to-display on Windows using Intel PresentMon.
 
-Build OM9 Release with test-fixtures. The fixture replays pointer events in
+Build Lamynus Release with test-fixtures. The fixture replays pointer events in
 the native window. ETW tracks only that process. Missing frames remain missing.
 """
 import argparse
@@ -72,7 +72,7 @@ def acknowledge_display(output, trace, draws, ack, origin, us_per_tick):
 
 
 def click_benchmark_window(user, window, owner, pid):
-    """Click only an exposed point verified to belong to the disposable OM9 window."""
+    """Click only an exposed point verified to belong to the disposable Lamynus window."""
     user.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                                   ctypes.c_int, ctypes.c_int, wintypes.UINT]
     user.WindowFromPoint.argtypes = [wintypes.POINT]
@@ -197,11 +197,11 @@ def capture(args, env, trace, origin, us_per_tick):
     stop = threading.Event()
     pacer = None
     if args.hold_ms or args.await_display:
-        draws = Path(env["OM9_SCULPT_ETW_LOG"])
+        draws = Path(env["LAMYNUS_SCULPT_ETW_LOG"])
         ack = args.csv.with_suffix(".ack")
         draws.touch()
         ack.write_text("")
-        env["OM9_SCULPT_SCREEN"] = str(ack)
+        env["LAMYNUS_SCULPT_SCREEN"] = str(ack)
         if args.hold_ms:
             pacer = threading.Thread(target=pace_events, args=(draws, ack, args.hold_ms, stop), daemon=True)
             pacer.start()
@@ -212,7 +212,7 @@ def capture(args, env, trace, origin, us_per_tick):
             args=(app, args.csv.with_suffix(".memory.json"), stop,
                   args.foreground or args.click_focus, args.click_focus), daemon=True)
         memory.start()
-        session = f"OM9Sculpt{app.pid}"
+        session = f"LamynusSculpt{app.pid}"
         try:
             destination = ["--output_stdout"] if args.await_display else ["--output_file", trace]
             trace_process = subprocess.Popen([
@@ -238,7 +238,7 @@ def capture(args, env, trace, origin, us_per_tick):
                 if reader:
                     reader.join(timeout=10)
             if return_code:
-                raise RuntimeError(f"OM9 exited with code {return_code}")
+                raise RuntimeError(f"Lamynus exited with code {return_code}")
         finally:
             stop.set()
             memory.join(timeout=2)
@@ -342,7 +342,7 @@ def main():
     parser.add_argument("--dynamic", action="store_true")
     parser.add_argument("--million", action="store_true")
     parser.add_argument("--input-mesh", action="store_true",
-                        help="Benchmark the editable mesh and saved Sculpt levels in the supplied OM9 fixture")
+                        help="Benchmark the editable mesh and saved Sculpt levels in the supplied Lamynus fixture")
     parser.add_argument("--foreground", action="store_true",
                         help="Ask Windows to foreground the benchmark window, and record how often it had focus")
     parser.add_argument("--click-focus", action="store_true",
@@ -356,16 +356,16 @@ def main():
     draws = args.csv.with_suffix(".draw.csv")
     if any(p.exists() for p in (args.csv, trace, draws)):
         parser.error(f"measurement already exists: {args.csv}")
-    env = dict(os.environ, OM9_SCULPT_BENCH=str(args.csv), OM9_SCULPT_ETW_LOG=str(draws),
-               OM9_SCULPT_TRIALS=str(args.trials), OM9_SCULPT_BRUSH=args.brush,
-               OM9_SCULPT_AXES=args.axes)
-    for name, enabled in (("OM9_SCULPT_DYNAMIC", args.dynamic), ("OM9_SCULPT_MILLION", args.million),
-                          ("OM9_SCULPT_INPUT_MESH", args.input_mesh)):
+    env = dict(os.environ, LAMYNUS_SCULPT_BENCH=str(args.csv), LAMYNUS_SCULPT_ETW_LOG=str(draws),
+               LAMYNUS_SCULPT_TRIALS=str(args.trials), LAMYNUS_SCULPT_BRUSH=args.brush,
+               LAMYNUS_SCULPT_AXES=args.axes)
+    for name, enabled in (("LAMYNUS_SCULPT_DYNAMIC", args.dynamic), ("LAMYNUS_SCULPT_MILLION", args.million),
+                          ("LAMYNUS_SCULPT_INPUT_MESH", args.input_mesh)):
         if enabled:
             env[name] = "1"
         else:
             env.pop(name, None)
-    env.pop("OM9_SCULPT_SCREEN", None)
+    env.pop("LAMYNUS_SCULPT_SCREEN", None)
     origin, us_per_tick = qpc_clock()
     args.csv.with_suffix(".clock.json").write_text(json.dumps(
         {"unix_us_origin": origin, "us_per_qpc_tick": us_per_tick}) + "\n", encoding="utf-8")

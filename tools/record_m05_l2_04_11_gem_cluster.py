@@ -29,24 +29,24 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET_DIR = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
 KEY = "m05-l2-04-11-gem-halo-cluster-2026-10-27"
 BATCH = ROOT / "implementation" / "evidence" / "M05" / "OM9-L2-04-11"
-SPEC = ROOT / "OM9_Milestones" / "M05 - Gems and Layout" / "L2-04-11 - 03-febe-gem-halo-cluster"
+SPEC = ROOT / "Lamynus_Milestones" / "M05 - Gems and Layout" / "L2-04-11 - 03-febe-gem-halo-cluster"
 SOURCE_REVISION = "71852257e59f4117c3b3bfca73f047ac546f76c2"
-TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
+TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHANGED = [
-    "crates/om9-core/src/gem_cluster.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/src/model.rs",
-    "crates/om9-core/tests/gem_cluster.rs",
-    "crates/om9-app/src/session/gem_cluster.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/gem_cluster.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/tests/gem_cluster_panel.rs",
+    "crates/lamynus-core/src/gem_cluster.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/src/model.rs",
+    "crates/lamynus-core/tests/gem_cluster.rs",
+    "crates/lamynus-app/src/session/gem_cluster.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem_cluster.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/tests/gem_cluster_panel.rs",
 ]
 
-CORE = ["cargo", "test", "-p", "om9-core", "--test", "gem_cluster", "-j", "2"]
-APP = ["cargo", "test", "-p", "om9-app", "--test", "gem_cluster_panel", "-j", "2"]
+CORE = ["cargo", "test", "-p", "lamynus-core", "--test", "gem_cluster", "-j", "2"]
+APP = ["cargo", "test", "-p", "lamynus-app", "--test", "gem_cluster_panel", "-j", "2"]
 
 # title, positive cases, negative cases, API rows
 LAYERS = {
@@ -163,7 +163,7 @@ LAYERS = {
     "007": {
         "title": "Halo Cluster Edit Parameters",
         "positive": [
-            "the feature stores typed params, host and ordered child GemIds under om9.gem.cluster",
+            "the feature stores typed params, host and ordered child GemIds under lamynus.gem.cluster",
             "reopening a builder edits the plan and keeps the child ids that still exist",
             "a document JSON round trip keeps the feature and its child ids",
             "one Undo restores both the previous layout and the previous feature record",
@@ -173,7 +173,7 @@ LAYERS = {
             "a channel feature without its two curve hosts is refused",
         ],
         "api": [
-            ("`ClusterFeature` / `CLUSTER_EXTENSION_SLOT`", "schema v1 persisted on the host entity (`om9.gem.cluster`)"),
+            ("`ClusterFeature` / `CLUSTER_EXTENSION_SLOT`", "schema v1 persisted on the host entity (`lamynus.gem.cluster`)"),
             ("`ClusterKind`", "Halo/Cluster/Channel parameters with the ordered child GemIds"),
             ("`Controller::cluster_feature` / `gem_cluster_apply`", "read and rewrite the plan; match children by index, delete trailing, insert new"),
         ],
@@ -208,7 +208,7 @@ def main() -> int:
         print("app suite failed; see", app_log, file=sys.stderr)
         return 1
 
-    fixture = sha(ROOT / "crates" / "om9-core" / "tests" / "gem_cluster.rs")
+    fixture = sha(ROOT / "crates" / "lamynus-core" / "tests" / "gem_cluster.rs")
     core_hash, app_hash = sha(core_log), sha(app_log)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -218,20 +218,20 @@ def main() -> int:
         directory = BATCH / l3
         directory.mkdir(parents=True, exist_ok=True)
         dump(directory / "source_crosswalk.json", {
-            "schema": "om9.m05.source_crosswalk.v1",
+            "schema": "lamynus.m05.source_crosswalk.v1",
             "l3_id": l3,
             "title": data["title"],
-            "owner": "om9-core gem_cluster owner + om9-app gem cluster session/window",
+            "owner": "lamynus-core gem_cluster owner + lamynus-app gem cluster session/window",
             "source_revision": SOURCE_REVISION,
             "checkout_dirty": True,
             "sources": [
-                {"path": "crates/om9-core/src/gem_cluster.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
-                {"path": "crates/om9-core/src/curve_ops.rs", "state": "REUSED_CURVE_MEASUREMENT"},
-                {"path": "crates/om9-core/tests/gem_cluster.rs", "state": "REGISTERED_TESTS"},
-                {"path": "crates/om9-app/src/session/gem_cluster.rs", "state": "IMPLEMENTED_AND_TESTED"},
-                {"path": "crates/om9-app/src/ui/gem_cluster.rs", "state": "IMPLEMENTED_WINDOW"},
-                {"path": "crates/om9-app/tests/gem_cluster_panel.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-core/src/gem_cluster.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-core/src/gem.rs", "state": "REUSED_GEM_OWNER"},
+                {"path": "crates/lamynus-core/src/curve_ops.rs", "state": "REUSED_CURVE_MEASUREMENT"},
+                {"path": "crates/lamynus-core/tests/gem_cluster.rs", "state": "REGISTERED_TESTS"},
+                {"path": "crates/lamynus-app/src/session/gem_cluster.rs", "state": "IMPLEMENTED_AND_TESTED"},
+                {"path": "crates/lamynus-app/src/ui/gem_cluster.rs", "state": "IMPLEMENTED_WINDOW"},
+                {"path": "crates/lamynus-app/tests/gem_cluster_panel.rs", "state": "REGISTERED_TESTS"},
             ],
             "source_audit": {
                 "matrix_assets": "NOT_COPIED",
@@ -246,11 +246,11 @@ def main() -> int:
             ],
         })
         dump(directory / "positive.json", {
-            "schema": "om9.m05.l3_positive.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_positive.v1", "l3_id": l3, "title": data["title"],
             "cases": data["positive"], "oracle": "asserted by the registered tests; see observed.json",
         })
         dump(directory / "negative.json", {
-            "schema": "om9.m05.l3_negative.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_negative.v1", "l3_id": l3, "title": data["title"],
             "cases": data["negative"], "oracle": "typed refusals asserted by the registered tests",
         })
         api = [f"# {data['title']} (`{l3}`)", "", "## Public surface", "", "| Symbol | Contract |", "| --- | --- |"]
@@ -259,8 +259,8 @@ def main() -> int:
             "", "## Effects", "",
             "- Preview is session state only; it never inserts a document object.",
             "- Apply is exactly one document transaction (children plus the host feature extension); Undo restores the previous state.",
-            "- Refusals are typed `om9_core::Error` values; no clamp and no silent fallback.",
-            "- The persisted payload is `om9.gem.cluster` (`ClusterFeature`, schema version 1).",
+            "- Refusals are typed `lamynus_core::Error` values; no clamp and no silent fallback.",
+            "- The persisted payload is `lamynus.gem.cluster` (`ClusterFeature`, schema version 1).",
             "", "## Verification", "",
             "- Positive: " + "; ".join(data["positive"][:2]),
             "- Negative: " + data["negative"][0],
@@ -268,16 +268,16 @@ def main() -> int:
         ]
         (directory / "api.md").write_text("\n".join(api) + "\n", encoding="utf-8")
         dump(directory / "observed.json", {
-            "schema": "om9.m05.l3_gem_evidence.v1", "l3_id": l3, "title": data["title"],
+            "schema": "lamynus.m05.l3_gem_evidence.v1", "l3_id": l3, "title": data["title"],
             "scope": data["api"][0][1], "target": TARGET,
             "positive": data["positive"], "negative": data["negative"],
             "manual_gate": "OPEN", "reviewer": None,
             "statement": "Automated evidence only; the M05-UI manual review remains open and no reviewer signature is claimed.",
             "l4": {"l4_receipts": [l4], "fixture_manifest_sha256": fixture},
-            "tests": ["crates/om9-core/tests/gem_cluster.rs", "crates/om9-app/tests/gem_cluster_panel.rs"],
+            "tests": ["crates/lamynus-core/tests/gem_cluster.rs", "crates/lamynus-app/tests/gem_cluster_panel.rs"],
         })
         dump(directory / f"{l4}.json", {
-            "schema": "om9.m05.l4.receipt.v1", "l3_id": l3, "l4_id": l4, "title": data["title"],
+            "schema": "lamynus.m05.l4.receipt.v1", "l3_id": l3, "l4_id": l4, "title": data["title"],
             "generated_at_utc": now, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
             "manual_gate": "OPEN", "signature": None,
             "not_claimed": ["manual review of the builder window at the M05-UI gate", "a reviewer signature"],
@@ -286,18 +286,18 @@ def main() -> int:
             "role": "WIRE_UI", "kind": "ui", "status": "READY_FOR_REVIEW", "changed_files": CHANGED,
             "commands": [
                 {"command_argv": CORE, "exit_code": 0, "stdout_stderr_sha256": core_hash,
-                 "summary": ["test result: ok. 12 passed; 0 failed"], "test": "crates/om9-core/tests/gem_cluster.rs",
-                 "package": "om9-core", "binary": "gem_cluster"},
+                 "summary": ["test result: ok. 12 passed; 0 failed"], "test": "crates/lamynus-core/tests/gem_cluster.rs",
+                 "package": "lamynus-core", "binary": "gem_cluster"},
                 {"command_argv": APP, "exit_code": 0, "stdout_stderr_sha256": app_hash,
-                 "summary": ["test result: ok. 11 passed; 0 failed"], "test": "crates/om9-app/tests/gem_cluster_panel.rs",
-                 "package": "om9-app", "binary": "gem_cluster_panel"},
+                 "summary": ["test result: ok. 11 passed; 0 failed"], "test": "crates/lamynus-app/tests/gem_cluster_panel.rs",
+                 "package": "lamynus-app", "binary": "gem_cluster_panel"},
             ],
             "manual_gate_note": "Automated evidence only; the M05-UI manual gate remains open.",
         })
         (directory / f"{l4}.log").write_text(
-            "$ cargo test -p om9-core --test gem_cluster -j 2\n"
+            "$ cargo test -p lamynus-core --test gem_cluster -j 2\n"
             "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n\n"
-            "$ cargo test -p om9-app --test gem_cluster_panel -j 2\n"
+            "$ cargo test -p lamynus-app --test gem_cluster_panel -j 2\n"
             "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n",
             encoding="utf-8",
         )
@@ -306,9 +306,9 @@ def main() -> int:
         (core_log.name, " ".join(CORE)),
         (app_log.name, " ".join(APP)),
         ("workspace-check.log", "cargo check --workspace --all-targets -j 2"),
-        ("clippy-gem-cluster-lib.log", "cargo clippy -p om9-core -p om9-app -p om9-kernel --lib -j 2 -- -D warnings"),
-        ("clippy-core-test.log", "cargo clippy -p om9-core --test gem_cluster -j 2 -- -D warnings"),
-        ("clippy-app-test.log", "cargo clippy -p om9-app --test gem_cluster_panel -j 2 -- -D warnings"),
+        ("clippy-gem-cluster-lib.log", "cargo clippy -p lamynus-core -p lamynus-app -p lamynus-kernel --lib -j 2 -- -D warnings"),
+        ("clippy-core-test.log", "cargo clippy -p lamynus-core --test gem_cluster -j 2 -- -D warnings"),
+        ("clippy-app-test.log", "cargo clippy -p lamynus-app --test gem_cluster_panel -j 2 -- -D warnings"),
     ]
     checks = [
         {"artifact": name, "command": command, "exit_code": 0, "sha256": sha(BATCH / name)}
@@ -317,14 +317,14 @@ def main() -> int:
     ]
 
     dump(BATCH / "observed.json", {
-        "schema": "om9.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-11",
+        "schema": "lamynus.m05.l2_gem_evidence.v1", "l2_id": "OM9-L2-04-11",
         "title": "Gem Halo Cluster Baguette Layouts", "date": "2026-10-27",
         "target": TARGET, "source_revision": SOURCE_REVISION, "checkout_dirty": True,
         "code": CHANGED,
         "checks": checks,
         "l3": {f"OM9-L3-04-11-{n}": {"manual_gate": "OPEN", "l4_receipts": [f"OM9-L4-11-{n}-03"],
                                       "fixture_manifest_sha256": fixture,
-                                      "tests": ["crates/om9-core/tests/gem_cluster.rs", "crates/om9-app/tests/gem_cluster_panel.rs"]}
+                                      "tests": ["crates/lamynus-core/tests/gem_cluster.rs", "crates/lamynus-app/tests/gem_cluster_panel.rs"]}
                for n in LAYERS},
         "uncertainties": [
             "The seven builders keep the M05-UI manual gate open: no human has reviewed the windows or preview on screen.",

@@ -157,10 +157,10 @@ def run_cases(cases):
         dump()
         if row.get('error'):
             print(row['error'])
-        print('OM9 GUI profile '+expected['fixture']+': '+str(row['passed']))
+        print('Lamynus GUI profile '+expected['fixture']+': '+str(row['passed']))
     report['ok']=len(report['cases'])==len(cases) and all(c['passed'] for c in report['cases'])
 
-print('OM9 Rhino5 GUI exchange acceptance started (opens test documents)')
+print('Lamynus Rhino5 GUI exchange acceptance started (opens test documents)')
 try:
     if Rhino.RhinoDoc.ActiveDoc.Modified:
         raise RuntimeError('Save current Rhino document before running GUI acceptance')
@@ -184,5 +184,5 @@ finally:
     if not os.path.isdir(OUTPUT):
         os.mkdir(OUTPUT)
     dump()
-    print('OM9 Rhino5 GUI exchange output: '+OUTPUT)
-    print('OM9 Rhino5 GUI exchange acceptance completed: '+str(report['ok']))
+    print('Lamynus Rhino5 GUI exchange output: '+OUTPUT)
+    print('Lamynus Rhino5 GUI exchange acceptance completed: '+str(report['ok']))

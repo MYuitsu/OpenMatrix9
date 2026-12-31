@@ -6,7 +6,7 @@
   "oracle": "Khoảng pixel=0 hoặc target length<=0 báo lỗi, không có chia zero",
   "expected": "A typed refusal or explicit warning; no empty quad, no aspect corruption, no divide-by-zero and no unchecked hash.",
   "evidence": [
-    "om9-app pictureframe unit: 6 passed"
+    "lamynus-app pictureframe unit: 6 passed"
   ],
   "status": "PASS"
 }

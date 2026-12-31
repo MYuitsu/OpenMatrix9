@@ -79,7 +79,7 @@ fn call(f: impl FnOnce() -> u32) -> u32 {
 /// # Safety
 /// Output is writable and aligned for one u32. No native references are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_selection_alignment(
+pub unsafe extern "C" fn lamynus_gumball_selection_alignment(
     requested: u32, roots: usize, components: u32, out: *mut u32,
 ) -> u32 {
     call(|| {
@@ -96,7 +96,7 @@ pub unsafe extern "C" fn om9_gumball_selection_alignment(
 /// # Safety
 /// Matrices and old factors are readable; output writable, aligned and nonoverlapping.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_owner_scale(affine:*const f64,world:*const f64,old_scale:*const f64,kind:u32,out:*mut crate::gumball_owner::OwnerScale)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_owner_scale(affine:*const f64,world:*const f64,old_scale:*const f64,kind:u32,out:*mut crate::gumball_owner::OwnerScale)->u32 {
     call(|| {
         if affine.is_null()||world.is_null()||old_scale.is_null()||out.is_null(){return 1;}
         let read=|p,n|unsafe{std::slice::from_raw_parts(p,n)};
@@ -108,7 +108,7 @@ pub unsafe extern "C" fn om9_gumball_owner_scale(affine:*const f64,world:*const 
 /// Text is readable for length bytes, both outputs writable for one u32.
 /// 0 recognized, 1 another command, 2 invalid; failure leaves outputs untouched.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_command(
+pub unsafe extern "C" fn lamynus_gumball_command(
     text: *const u8,
     length: usize,
     kind_out: *mut u32,
@@ -148,7 +148,7 @@ fn update(id: u64, event: Event) -> u32 {
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_report(id:u64,out:*mut u8,capacity:usize,needed:*mut usize)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_report(id:u64,out:*mut u8,capacity:usize,needed:*mut usize)->u32 {
     call(||{
         if needed.is_null()||capacity>4*1024*1024||out.is_null()&&capacity!=0{return 1;}
         let Ok(registry)=registry().lock() else{return 1;};let Some(session)=registry.sessions.get(&id) else{return 1;};
@@ -187,7 +187,7 @@ fn packed(f: Frame) -> [f64; 12] {
 /// # Safety
 /// Both inputs are readable for 12 doubles, satisfying the pointer contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_frame(id: u64, f: *const f64, cp: *const f64) -> u32 {
+pub unsafe extern "C" fn lamynus_gumball_frame(id: u64, f: *const f64, cp: *const f64) -> u32 {
     call(|| {
         if f.is_null() || cp.is_null() {
             return 1;
@@ -207,7 +207,7 @@ pub unsafe extern "C" fn om9_gumball_frame(id: u64, f: *const f64, cp: *const f6
 /// Source is null for transient/multiple selection or readable for one record.
 /// Both frames are readable for twelve doubles; nothing borrowed is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_owner_frame(id:u64,source:*const GumballSource,f:*const f64,cp:*const f64)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_owner_frame(id:u64,source:*const GumballSource,f:*const f64,cp:*const f64)->u32 {
     call(|| {
         if f.is_null()||cp.is_null(){return 1;}
         let Ok(f)=frame(unsafe{std::slice::from_raw_parts(f,12)}.try_into().unwrap()) else{return 2;};
@@ -219,7 +219,7 @@ pub unsafe extern "C" fn om9_gumball_owner_frame(id:u64,source:*const GumballSou
 /// # Safety
 /// Inputs are readable for 3 doubles, output writable for 12, nonoverlapping.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_frame_from_directions(
+pub unsafe extern "C" fn lamynus_gumball_frame_from_directions(
     o: *const f64,
     x: *const f64,
     n: *const f64,
@@ -243,7 +243,7 @@ pub unsafe extern "C" fn om9_gumball_frame_from_directions(
 /// Points contains count readable triples, output six writable doubles,
 /// aligned and nonoverlapping. Nothing borrowed is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_mesh_directions(points:*const Point,count:usize,out:*mut f64)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_mesh_directions(points:*const Point,count:usize,out:*mut f64)->u32 {
     call(|| {
         if points.is_null()||count==0||count>131072||count%3!=0||out.is_null(){return 1;}
         let Ok((x,n))=crate::gumball_view::mesh_directions(unsafe{std::slice::from_raw_parts(points,count)})else{return 2;};
@@ -280,7 +280,7 @@ impl From<Source> for GumballSource {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_gumball_create() -> u64 {
+pub extern "C" fn lamynus_gumball_create() -> u64 {
     catch_unwind(|| {
         let Ok(mut r) = registry().lock() else {
             return 0;
@@ -298,7 +298,7 @@ pub extern "C" fn om9_gumball_create() -> u64 {
     .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_gumball_destroy(id: u64) -> u32 {
+pub extern "C" fn lamynus_gumball_destroy(id: u64) -> u32 {
     call(|| {
         let Ok(mut r) = registry().lock() else {
             return 1;
@@ -313,7 +313,7 @@ pub extern "C" fn om9_gumball_destroy(id: u64) -> u32 {
 /// # Safety
 /// Input records and source array satisfy the module pointer contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_begin(
+pub unsafe extern "C" fn lamynus_gumball_begin(
     id: u64,
     input: *const GumballBegin,
     sources: *const GumballSource,
@@ -365,7 +365,7 @@ pub unsafe extern "C" fn om9_gumball_begin(
 /// # Safety
 /// Event is a readable record satisfying the module pointer contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_event(id: u64, input: *const GumballEvent) -> u32 {
+pub unsafe extern "C" fn lamynus_gumball_event(id: u64, input: *const GumballEvent) -> u32 {
     call(|| {
         if input.is_null() {
             return 1;
@@ -420,7 +420,7 @@ pub unsafe extern "C" fn om9_gumball_event(id: u64, input: *const GumballEvent) 
 /// # Safety
 /// Optional input/output are aligned, valid nonoverlapping records. No pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_settings(id:u64,input:*const crate::gumball_view::ViewSettings,out:*mut crate::gumball_view::ViewSettings)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_settings(id:u64,input:*const crate::gumball_view::ViewSettings,out:*mut crate::gumball_view::ViewSettings)->u32 {
     call(|| {
         if input.is_null()&&out.is_null(){return 1;}
         let Ok(mut r)=registry().lock()else{return 1;};let Some(s)=r.sessions.get_mut(&id)else{return 1;};
@@ -429,13 +429,13 @@ pub unsafe extern "C" fn om9_gumball_settings(id:u64,input:*const crate::gumball
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_gumball_restore_defaults(id:u64)->u32 {
+pub extern "C" fn lamynus_gumball_restore_defaults(id:u64)->u32 {
     call(|| {let Ok(mut r)=registry().lock()else{return 1;};let Some(s)=r.sessions.get_mut(&id)else{return 1;};match s.set_settings(Default::default()){Ok(())=>0,Err(_)=>2}})
 }
 /// # Safety
 /// Points contains count triples (at most 131072), readable for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_extents(id:u64,points:*const Point,count:usize)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_extents(id:u64,points:*const Point,count:usize)->u32 {
     call(|| {
         if points.is_null()||count==0||count>131072{return 1;}
         let Ok(mut r)=registry().lock()else{return 1;};let Some(s)=r.sessions.get_mut(&id)else{return 1;};
@@ -445,7 +445,7 @@ pub unsafe extern "C" fn om9_gumball_extents(id:u64,points:*const Point,count:us
 /// # Safety
 /// Projection and points are readable; output is writable and nonoverlapping.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_layout(id:u64,projection:*const crate::gumball_view::ViewProjection,points:*const Point,count:usize,out:*mut crate::gumball_view::ViewLayout)->u32 {
+pub unsafe extern "C" fn lamynus_gumball_layout(id:u64,projection:*const crate::gumball_view::ViewProjection,points:*const Point,count:usize,out:*mut crate::gumball_view::ViewLayout)->u32 {
     call(|| {
         if projection.is_null()||points.is_null()||count==0||count>131072||out.is_null(){return 1;}
         let Ok(r)=registry().lock()else{return 1;};let Some(s)=r.sessions.get(&id)else{return 1;};
@@ -456,7 +456,7 @@ pub unsafe extern "C" fn om9_gumball_layout(id:u64,projection:*const crate::gumb
 /// # Safety
 /// Text is readable for length bytes and satisfies the module pointer contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_input(id: u64, text: *const u8, length: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_gumball_input(id: u64, text: *const u8, length: usize) -> u32 {
     call(|| {
         if text.is_null() || length == 0 || length > 1024 {
             return 1;
@@ -471,7 +471,7 @@ pub unsafe extern "C" fn om9_gumball_input(id: u64, text: *const u8, length: usi
 /// # Safety
 /// Output is writable for one record and satisfies the module pointer contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_snapshot(id: u64, out: *mut GumballSnapshot) -> u32 {
+pub unsafe extern "C" fn lamynus_gumball_snapshot(id: u64, out: *mut GumballSnapshot) -> u32 {
     call(|| {
         if out.is_null() {
             return 1;
@@ -507,7 +507,7 @@ pub unsafe extern "C" fn om9_gumball_snapshot(id: u64, out: *mut GumballSnapshot
 /// # Safety
 /// Output is writable for capacity records, written for one usize; nonoverlapping.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_sources(
+pub unsafe extern "C" fn lamynus_gumball_sources(
     id: u64,
     out: *mut GumballSource,
     capacity: usize,

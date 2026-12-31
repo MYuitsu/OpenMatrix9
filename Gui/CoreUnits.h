@@ -5,9 +5,9 @@
 #include <cstdint>
 #include <string>
 struct _object;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class UnitSettings final : public App::DocumentObject {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::UnitSettings);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::UnitSettings);
 public:
     UnitSettings();
     App::PropertyString Context;

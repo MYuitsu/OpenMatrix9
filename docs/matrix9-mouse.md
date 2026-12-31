@@ -1,4 +1,4 @@
-# Hành vi chuột trong OpenMatrix9
+# Hành vi chuột trong Lamynus
 
 Phần này triển khai điều hướng bốn viewport, chọn đối tượng và xác nhận lệnh. Rust quyết định ánh xạ nút/phím và ngưỡng kéo; C++/Qt thao tác camera, selection và gọi cùng handler menu/CMD. Đây là phần triển khai có giới hạn, chưa phải toàn bộ hành vi Matrix9.
 
@@ -31,7 +31,7 @@ Nguồn ưu tiên là specs cục bộ `01-core`, đặc biệt `OM9-VIEW-004`: 
 
 Ngưỡng phân biệt nhấp/kéo là 4 pixel logic, nên nhất quán giữa DPI 100% và 200%. Mất bắt chuột hoặc ứng dụng mất focus kết thúc thao tác; hover sau đó không tiếp tục điều hướng. Các task khóa camera/selection/document được tôn trọng. Chuột trái khi chỉnh sửa native và khi công cụ nhập điểm đang hoạt động đi qua handler hiện có, ngoại trừ Ctrl-kéo để zoom.
 
-Preferences tại `BaseApp/Preferences/Mod/OpenMatrix9/Mouse`:
+Preferences tại `BaseApp/Preferences/Mod/Lamynus/Mouse`:
 
 | Khóa | Giá trị |
 | --- | --- |

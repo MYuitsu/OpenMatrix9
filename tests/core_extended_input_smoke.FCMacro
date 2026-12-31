@@ -5,7 +5,7 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input, command_prompt
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[],'feature_ids':['OM9-MEASURE-001','OM9-MEASURE-002','OM9-VIEW-001','OM9-CURVE-001','OM9-CURVE-002','OM9-CURVE-003','OM9-CURVE-004','OM9-CURVE-005','OM9-CURVE-006','OM9-SOLID-012','OM9-SOLID-014']}
 FRAME=(10.,20.,30.,0.,1.,0.,0.,0.,1.,1.,0.,0.)
 def settle():QtTest.QTest.qWait(100)
@@ -15,7 +15,7 @@ def check(name,value):result['checks'].append({'name':name,'passed':bool(value)}
 def near(actual,expected,tol=1e-8):return len(actual)==len(expected) and all(abs(a-b)<tol for a,b in zip(actual,expected))
 def measure(first,second,expected_first,expected_second,notation):
     enter('Distance');enter(first);enter(second)
-    raw=window.property('om9MeasurementReport');info=json.loads(raw) if raw else {'inputs':[]}
+    raw=window.property('lamynusMeasurementReport');info=json.loads(raw) if raw else {'inputs':[]}
     inputs=info['inputs']
     expected=math.sqrt(sum((a-b)**2 for a,b in zip(expected_first,expected_second)))
     try:actual=float(prompt.text().split()[1]) if prompt.text().startswith('Distance: ') else float('nan')
@@ -57,19 +57,19 @@ def run():
     global doc,field,prompt,window,source
     try:
         QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_DontUseNativeDialogs,True)
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM
         doc=App.newDocument('ExtendedInput');doc.UndoMode=1;settle()
-        cold=os.environ.get('OM9_EXTENDED_RESTORE_REPORT')
+        cold=os.environ.get('LAMYNUS_EXTENDED_RESTORE_REPORT')
         if cold:
             saved=json.loads(Path(cold).read_text());App.closeDocument(doc.Name)
             doc=App.openDocument(saved['saved_document']);obj=doc.getObject(saved['saved_name'])
-            check('cold restore retains exact polar input report',obj.OM9CoordinateReport==saved['saved_provenance'])
+            check('cold restore retains exact polar input report',obj.LamynusCoordinateReport==saved['saved_provenance'])
             check('cold restore retains polar image dimensions',abs(obj.XSize.Value-5)<1e-9 and abs(obj.YSize.Value-2.5)<1e-9)
             check('cold restore retains transformed polar image placement',(obj.Placement.Base-App.Vector(10,22.5,31.25)).Length<1e-8)
             check('cold restore retains embedded polar image',Path(obj.ImageFile).is_file() and not QtGui.QImage(obj.ImageFile).isNull())
             result['ok']=all(c['passed'] for c in result['checks']);return
         window=Gui.getMainWindow();field=command_input(window);prompt=command_prompt(window)
-        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0)
+        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0)
         area.setActiveSubWindow(sub);settle();OM.setCPlane(doc.Name,0,FRAME)
         Gui.activeDocument().Modified=False
         before=(len(doc.Objects),doc.UndoCount,len(doc.RedoNames),Gui.activeDocument().Modified,dict(doc.Meta))
@@ -90,7 +90,7 @@ def run():
         check('Angle accepts non-Cartesian world directions',prompt.text()=='Angle: 0 degrees');enter('Cancel')
         for invalid in ['rw5<','rw5<NaN','rw5<90mm','1/0,0,0','<90','rw5<90 trailing','5<1000000000-1/9007199254740991','w0.00001,0.00001<99990']:
             enter('Distance');enter('w13,21,32');enter(invalid);enter('wr0,5,0')
-            info=json.loads(window.property('om9MeasurementReport')) if window.property('om9MeasurementReport') else {'inputs':[]}
+            info=json.loads(window.property('lamynusMeasurementReport')) if window.property('lamynusMeasurementReport') else {'inputs':[]}
             check('invalid extended input retains accepted point '+invalid,prompt.text()=='Distance: 5 mm' and len(info['inputs'])==2 and info['inputs'][0]['original_text']=='w13,21,32')
         check('extended measurements preserve document state',before==(len(doc.Objects),doc.UndoCount,len(doc.RedoNames),Gui.activeDocument().Modified,dict(doc.Meta)))
         OM.setUnitContext(doc.Name,25.4,1.,.01,.001,.02)
@@ -103,17 +103,17 @@ def run():
         images=[o for o in doc.Objects if o.TypeId=='Image::ImagePlane']
         check('PictureFrame accepts polar width point without scalar fallback',len(images)==1 and len(doc.Objects)==count+1 and doc.UndoCount==undo+1)
         if images:
-            obj=images[0];info=json.loads(obj.OM9CoordinateReport)
+            obj=images[0];info=json.loads(obj.LamynusCoordinateReport)
             check('polar image geometry and notation agree',abs(obj.XSize.Value-5.)<1e-9 and (obj.Placement.Base-App.Vector(10,22.5,31.25)).Length<1e-8 and info['inputs'][1].get('notation',{}).get('kind')=='polar')
             archive=out/'extended-input.FCStd';doc.saveAs(str(archive))
-            result.update(saved_document=str(archive),saved_name=obj.Name,saved_provenance=obj.OM9CoordinateReport)
+            result.update(saved_document=str(archive),saved_name=obj.Name,saved_provenance=obj.LamynusCoordinateReport)
         picture();enter('0,0,0');enter('1-1/2in')
         images=[o for o in doc.Objects if o.TypeId=='Image::ImagePlane']
         check('PictureFrame accepts fractional width with explicit length unit',len(images)==2 and abs(images[-1].XSize.Value-38.1)<1e-9)
         if len(images)==2:
-            obj=images[-1];saved=obj.OM9CoordinateReport;name=obj.Name
+            obj=images[-1];saved=obj.LamynusCoordinateReport;name=obj.Name
             doc.undo();check('extended image Undo removes output',doc.getObject(name) is None)
-            doc.redo();check('extended image Redo preserves exact notation',doc.getObject(name).OM9CoordinateReport==saved)
+            doc.redo();check('extended image Redo preserves exact notation',doc.getObject(name).LamynusCoordinateReport==saved)
         create('Line',['0,0,0','5<90'],lambda o:(o.Shape.Vertexes[-1].Point-App.Vector(10,20,35)).Length<1e-8)
         create('Polyline',['0,0,0','5<0','5<90',''],lambda o:len(o.Shape.Edges)==2 and (o.Shape.Vertexes[-1].Point-App.Vector(10,20,35)).Length<1e-8)
         create('InterpCrv',['0,0,0','5<0','5<90',''],lambda o:(o.Shape.Vertexes[-1].Point-App.Vector(10,20,35)).Length<1e-8)

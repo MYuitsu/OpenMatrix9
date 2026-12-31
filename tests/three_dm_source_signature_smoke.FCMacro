@@ -2,22 +2,22 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[]}
 def check(name,passed):
     result['checks'].append(dict(name=name,passed=bool(passed)))
     if not passed:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         import ThreeDm, ThreeDmArchiveState as state, Part
         doc=App.newDocument('SignatureTest')
-        objects=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'om9-merge-source.3dm'),doc,mode='preserve')
+        objects=ThreeDm.import_file(str(Path(tempfile.gettempdir())/'lamynus-merge-source.3dm'),doc,mode='preserve')
         obj=next(o for o in objects if o.isDerivedFrom('Part::Feature'))
         original=state.source_signature(obj)
-        check('actual baseline signature',original==obj.OM9SourceSignature)
-        check('archive owner identity',obj.OM9ArchiveOwner.OM9ImportNamespace==obj.OM9ImportNamespace)
-        check('persistent source record',json.loads(obj.OM9SourceRecord)['source_uuid']==obj.OM9SourceUUID)
+        check('actual baseline signature',original==obj.LamynusSourceSignature)
+        check('archive owner identity',obj.LamynusArchiveOwner.LamynusImportNamespace==obj.LamynusImportNamespace)
+        check('persistent source record',json.loads(obj.LamynusSourceRecord)['source_uuid']==obj.LamynusSourceUUID)
         check('signature deterministic',original==state.source_signature(obj))
         placement=obj.Placement
         obj.Placement.Base=App.Vector(100,200,300)
@@ -37,12 +37,12 @@ def run():
         obj.ViewObject.ShapeColor=color
         check('geometry and metadata revert signature',state.source_signature(obj)==original)
         copy=doc.copyObject(obj,False)
-        check('copy retains archive ownership',copy.OM9ArchiveOwner==obj.OM9ArchiveOwner and copy.OM9SourceUUID==obj.OM9SourceUUID)
+        check('copy retains archive ownership',copy.LamynusArchiveOwner==obj.LamynusArchiveOwner and copy.LamynusSourceUUID==obj.LamynusSourceUUID)
         check('copy has independent host identity',copy.Name!=obj.Name)
         path=out/'signature.FCStd';doc.saveAs(str(path));name=doc.Name;objectName=obj.Name;App.closeDocument(name)
         doc=App.openDocument(str(path));obj=doc.getObject(objectName)
-        check('signature survives FCStd reload',state.source_signature(obj)==original==obj.OM9SourceSignature)
-        check('owner survives FCStd reload',obj.OM9ArchiveOwner is not None and json.loads(obj.OM9SourceRecord)['source_uuid']==obj.OM9SourceUUID)
+        check('signature survives FCStd reload',state.source_signature(obj)==original==obj.LamynusSourceSignature)
+        check('owner survives FCStd reload',obj.LamynusArchiveOwner is not None and json.loads(obj.LamynusSourceRecord)['source_uuid']==obj.LamynusSourceUUID)
         result['ok']=True
     except Exception:
         result['ok']=False;result['error']=traceback.format_exc()

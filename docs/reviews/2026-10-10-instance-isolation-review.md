@@ -155,32 +155,32 @@ SHA256 values were read directly from the listed files. Production files below
 were also compared with `661529f` and have identical source lines. Native CMake
 adds only the instance target, existing merger compilation/linkage, and CTest
 registration. The independent native target inherits the existing Rust library
-through `OM9ThreeDm` public linkage; no new policy implementation is added.
+through `LamynusThreeDm` public linkage; no new policy implementation is added.
 
 | File | SHA256 |
 |---|---|
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/rhino_core_instance_isolation.cpp` | `f8ec96cada1dba32eec5e3354306e921ed37d1cdf7d9c172bea0c2c0b5309df9` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/rhino_core_instance_isolation_smoke.FCMacro` | `96062e6a19e7c14d088c818ba9d68fe64a597bd1282aa5d03d42ae9560e4a9fe` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/native/CMakeLists.txt` | `9b6408fb98392b809692d8e5abb633ecaf64a5d6925722474f3677051c04dcae` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/docs/superpowers/plans/2026-10-10-rhino-core-instance-isolation.md` | `0d7add2a0378e3216fb376e3599bb239266add2a8f719405b8a0692b302c5ea5` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmArchive.cpp` | `5c18f465c7141847a2337a41fc7d940714601c99ed3d8c393fa189f5224ebcd0` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmTransforms.cpp` | `aaec4422174faee6e1fd51a666931ad95da04f452c3efb6c1bd6ec9cbd9ed395` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/Gui/ThreeDmMerge.cpp` | `8690af306b4f3d0c9e07e432328f803fe2dc088a779859130fb7325e33b14d83` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/ThreeDmArchiveState.py` | `6b2bf6afb2b189805eb7520945a9931239cadc42cae394a09051e83da545180e` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/ThreeDm.py` | `348f514a53f62199c25ba9fc63d2bbb8fd9da27183b10b761b55000c0298c76d` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/tests/three_dm_new_blocks_smoke.FCMacro` | `70ee734ad30714865ef9f98a03e4fcba34c2070895324603a8263bdc7596a55e` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/native/rhino_core_instance_isolation.cpp` | `f8ec96cada1dba32eec5e3354306e921ed37d1cdf7d9c172bea0c2c0b5309df9` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/rhino_core_instance_isolation_smoke.FCMacro` | `96062e6a19e7c14d088c818ba9d68fe64a597bd1282aa5d03d42ae9560e4a9fe` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/native/CMakeLists.txt` | `9b6408fb98392b809692d8e5abb633ecaf64a5d6925722474f3677051c04dcae` |
+| `H:/FreeCAD-src/Mod/Lamynus/docs/superpowers/plans/2026-10-10-rhino-core-instance-isolation.md` | `0d7add2a0378e3216fb376e3599bb239266add2a8f719405b8a0692b302c5ea5` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmArchive.cpp` | `5c18f465c7141847a2337a41fc7d940714601c99ed3d8c393fa189f5224ebcd0` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmTransforms.cpp` | `aaec4422174faee6e1fd51a666931ad95da04f452c3efb6c1bd6ec9cbd9ed395` |
+| `H:/FreeCAD-src/Mod/Lamynus/Gui/ThreeDmMerge.cpp` | `8690af306b4f3d0c9e07e432328f803fe2dc088a779859130fb7325e33b14d83` |
+| `H:/FreeCAD-src/Mod/Lamynus/ThreeDmArchiveState.py` | `6b2bf6afb2b189805eb7520945a9931239cadc42cae394a09051e83da545180e` |
+| `H:/FreeCAD-src/Mod/Lamynus/ThreeDm.py` | `348f514a53f62199c25ba9fc63d2bbb8fd9da27183b10b761b55000c0298c76d` |
+| `H:/FreeCAD-src/Mod/Lamynus/tests/three_dm_new_blocks_smoke.FCMacro` | `70ee734ad30714865ef9f98a03e4fcba34c2070895324603a8263bdc7596a55e` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/results.json` | `237bc3d93758a48ced2d83695e39f0331ce9ade64dc46f99699697c84b77f965` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-exit.json` | `d2dc11e90a2808a1930110afc9f5d05e202267dca8e15af158360c0d860c878d` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-build.log` | `3b05ce7260faaecf9814abd8b9f3a40d3d0cb6639a37d2e4b4f97c8d3721ff81` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-run.log` | `89027aba4387735e31d9a4743dfd5188263e3fe805e9531e65f4bcedcd618ebe` |
 | `H:/FreeCAD-src/build/rcore-native/ThreeDmInstanceIsolationTests.exe` | `3a21039c487e5d086d6c53608a4f74b6794f6bfefe1ff82b8beea448a4194e4c` |
-| `H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd` | `61708e51c37e9dc150d355b968a5be9ab29886858ae9ce0cea108fc2b87e5e09` |
+| `H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd` | `61708e51c37e9dc150d355b968a5be9ab29886858ae9ce0cea108fc2b87e5e09` |
 | `H:/FreeCAD-src/build/p0-instance-regressions-exit.json` | `1a9007ee0d1b93d78bcb1a65ee37ec8101b99a7f6501b9d76ff23e197ee89a2b` |
 | `H:/FreeCAD-src/build/p0-instance-regressions-ctest.log` | `1dc1c628f99dff7332b80171dc75b5995989a5d9d2030a4fab232a58ab1d71c2` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/results.json` | `c462a91e492725dcc651116be431a6def44209e041839f4e91d823775736378c` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/merge-native-module.json` | `de1b1e85106c4711d6c1c05df9cbd716dba422e27a4e37b775359aa691865656` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/046b74d10162481a9bf16c4ed140f47a/results.json` | `01ba7d7ea40202b8e42174de37e2ae25e3d0220287e7b5b94341785fd1407807` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/046b74d10162481a9bf16c4ed140f47a/merge-native-module.json` | `2b52f22c60edbdca7401feb4df2168013501e03c023fb4b41483c3f69a39df0b` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/results.json` | `c462a91e492725dcc651116be431a6def44209e041839f4e91d823775736378c` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/merge-native-module.json` | `de1b1e85106c4711d6c1c05df9cbd716dba422e27a4e37b775359aa691865656` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/046b74d10162481a9bf16c4ed140f47a/results.json` | `01ba7d7ea40202b8e42174de37e2ae25e3d0220287e7b5b94341785fd1407807` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/046b74d10162481a9bf16c4ed140f47a/merge-native-module.json` | `2b52f22c60edbdca7401feb4df2168013501e03c023fb4b41483c3f69a39df0b` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/instance-source.3dm` | `ac142227e824e6d87bedebf19c605404b15b9fac26fe5a26cf1df972520ed655` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/instance-edited.3dm` | `8e36e64f3cd14352f1b8e1341ee2debe70af4161ff5f04df6867d4383e310021` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/original-member.bin` | `7d2ef49da1acb5d99268cf1edc4815f37d792ab7ed3c92af6f94472df64fd2d9` |
@@ -189,10 +189,10 @@ through `OM9ThreeDm` public linkage; no new policy implementation is added.
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/current-A.bin` | `0d190f115abb2d75e8e0f219d55e3270005fb4dcfa23da5de721544bcfbcea63` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/original-definition.bin` | `506782ef0eb48aac0ca9fc6585d4e9bfe612cb60c82fb515c01d16e8271eab0b` |
 | `H:/FreeCAD-src/build/p0-instance-native-final-artifacts/instance-fixtures/current-definition.bin` | `506782ef0eb48aac0ca9fc6585d4e9bfe612cb60c82fb515c01d16e8271eab0b` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/initial-structural.3dm` | `0a6c6244afa9a4c1501b1c0d67d47bb2902945acc05537dd4a933aba2ca8257c` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/edited-structural.3dm` | `af5a511ef1da5d0353da849a30565f933fe6bf9c15e567fbc0bfc9a629971ad3` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/working-current.3dm` | `d61fdc7518bafea90224acfa0d511276347d27176ef2881b1d61e311326b1124` |
-| `H:/FreeCAD-src/Mod/OpenMatrix9/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/shared-instances.FCStd` | `72c1c2d6bc4df8c3649ad86f5ba42cba160ef49ef2ba4dc25d6eaa99d746cf0f` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/initial-structural.3dm` | `0a6c6244afa9a4c1501b1c0d67d47bb2902945acc05537dd4a933aba2ca8257c` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/edited-structural.3dm` | `af5a511ef1da5d0353da849a30565f933fe6bf9c15e567fbc0bfc9a629971ad3` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/working-current.3dm` | `d61fdc7518bafea90224acfa0d511276347d27176ef2881b1d61e311326b1124` |
+| `H:/FreeCAD-src/Mod/Lamynus/build/merge_replay-1/7df9aa4dabe7493bbd9b142d940c0559/shared-instances.FCStd` | `72c1c2d6bc4df8c3649ad86f5ba42cba160ef49ef2ba4dc25d6eaa99d746cf0f` |
 
 ## Scope left open
 

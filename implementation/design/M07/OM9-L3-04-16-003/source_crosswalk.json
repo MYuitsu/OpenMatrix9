@@ -1,5 +1,5 @@
 {
-  "schema": "om9.source_crosswalk.v1",
+  "schema": "lamynus.source_crosswalk.v1",
   "l3": "OM9-L3-04-16-003",
   "title": "Gem Cutter Library Profiles",
   "recorded_at": "2026-10-28",
@@ -21,8 +21,8 @@
     "GemCutterLibrary"
   ],
   "rust_owner": [
-    "crates/om9-core/src/cutters/library.rs",
-    "crates/om9-app/src/session/gem_cutters.rs"
+    "crates/lamynus-core/src/cutters/library.rs",
+    "crates/lamynus-app/src/session/gem_cutters.rs"
   ],
   "symbols": [
     "cutters::library::CutterPreset",
@@ -41,18 +41,18 @@
     ]
   },
   "previous_code_audit": [
-    "crates/om9-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
-    "crates/om9-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
-    "crates/om9-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
-    "crates/om9-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
+    "crates/lamynus-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
+    "crates/lamynus-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
+    "crates/lamynus-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
+    "crates/lamynus-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
   ],
   "tests": [
-    "cargo test -p om9-core --test cutters every_library_preset_builds_a_closed_cutter",
-    "cargo test -p om9-core --test cutters the_library_2d_scale_is_a_typed_control",
-    "cargo test -p om9-app --test gem_cutters the_library_command_builds_each_preset_and_records_the_seat"
+    "cargo test -p lamynus-core --test cutters every_library_preset_builds_a_closed_cutter",
+    "cargo test -p lamynus-core --test cutters the_library_2d_scale_is_a_typed_control",
+    "cargo test -p lamynus-app --test gem_cutters the_library_command_builds_each_preset_and_records_the_seat"
   ],
   "limitations": [
     "The ten presets are the manual's own table (Z in pavilion-depth units, radius in girdle-radius units); a user preset library is not part of this owner.",
-    "The library writes the same om9.cutter slot as the Gem Cutter with kind=gem_cutter_library, so the display filter and the jewelry report read one record shape."
+    "The library writes the same lamynus.cutter slot as the Gem Cutter with kind=gem_cutter_library, so the display filter and the jewelry report read one record shape."
   ]
 }

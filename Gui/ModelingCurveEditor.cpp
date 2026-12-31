@@ -33,12 +33,12 @@
 #include <cmath>
 #include <stdexcept>
 namespace {
-using OpenMatrix9Gui::phase2Require;
+using LamynusGui::phase2Require;
 struct Basis {App::DocumentObject* object;Part::PropertyPartShape* property;Handle(Geom_BSplineCurve) curve;double first,last;TopoDS_Edge edge;std::uint64_t layerGeneration;};
 Basis readBasis(App::Document& doc,const std::string& name) {
-    const auto generation=OpenMatrix9Gui::layerMutationGeneration(doc,{name},1);
+    const auto generation=LamynusGui::layerMutationGeneration(doc,{name},1);
     auto* object=doc.getObject(name.c_str());if(!object||object->getLinkedObject(true)!=object)throw std::runtime_error("Select one owning editable native curve, not a Link");
-    const auto info=OpenMatrix9Gui::classifySnapObject(object);if(!info.native_cad||info.preview)throw std::runtime_error("Selection is not independently editable CAD");
+    const auto info=LamynusGui::classifySnapObject(object);if(!info.native_cad||info.preview)throw std::runtime_error("Selection is not independently editable CAD");
     auto* property=object->getPropertyByName<Part::PropertyPartShape>("Shape");
     TopExp_Explorer faces(info.shape,TopAbs_FACE);if(faces.More())throw std::runtime_error("Surface/solid CV editing is outside this curve editor");
     TopExp_Explorer edges(info.shape,TopAbs_EDGE);if(!edges.More())throw std::runtime_error("Select a single native curve edge");
@@ -55,7 +55,7 @@ QJsonObject values(const Basis& basis) {
     for(int i=1;i<=basis.curve->NbPoles();++i) {const auto p=basis.curve->Pole(i);poles.append(QJsonArray{p.X(),p.Y(),p.Z()});weights.append(basis.curve->Weight(i));}
     for(int i=1;i<=basis.curve->NbKnots();++i) {knots.append(basis.curve->Knot(i));multiplicities.append(basis.curve->Multiplicity(i));}
     QJsonObject output{{"degree",basis.curve->Degree()},{"periodic",bool(basis.curve->IsPeriodic())},{"poles",poles},{"weights",weights},{"knots",knots},{"multiplicities",multiplicities},{"first",basis.first},{"last",basis.last}};
-    const auto info=OpenMatrix9Gui::classifySnapObject(basis.object);
+    const auto info=LamynusGui::classifySnapObject(basis.object);
     QJsonArray placement;for(int i=0;i<4;++i)for(int j=0;j<4;++j)placement.append(info.global_transform[i][j]);
     QJsonObject signature=output;signature["placement"]=placement;signature["object_identity"]=QString::number(reinterpret_cast<quintptr>(basis.object));
     signature["document_identity"]=QString::number(reinterpret_cast<quintptr>(basis.object->getDocument()));
@@ -66,47 +66,47 @@ QJsonObject values(const Basis& basis) {
     output["signature"]=QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(signature).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
     return output;
 }
-bool ready(App::Document& doc) {auto* gui=Gui::Application::Instance->activeDocument();return &doc==App::GetApplication().getActiveDocument()&&gui&&!gui->getInEdit()&&!gui->isAboutToClose()&&om9AlterDocument(&doc);}
+bool ready(App::Document& doc) {auto* gui=Gui::Application::Instance->activeDocument();return &doc==App::GetApplication().getActiveDocument()&&gui&&!gui->getInEdit()&&!gui->isAboutToClose()&&lamynusAlterDocument(&doc);}
 std::string joinCurves(App::Document& doc,const std::vector<std::string>& names) {
-    if(!ready(doc))throw std::runtime_error("Join needs an editable active project");phase2Require(om9_phase2_join_options(names.size(),1));
-    OpenMatrix9Gui::requireLayerGeometryEditable(doc);
-    OpenMatrix9Gui::layerMutationGeneration(doc,names,1);
-    std::vector<std::uint64_t> tokens;for(const auto& name:names){auto* object=doc.getObject(name.c_str());tokens.push_back(object?std::uint64_t(object->getID())+1:0);}phase2Require(om9_phase2_join_selection(tokens.data(),tokens.size(),1));
+    if(!ready(doc))throw std::runtime_error("Join needs an editable active project");phase2Require(lamynus_phase2_join_options(names.size(),1));
+    LamynusGui::requireLayerGeometryEditable(doc);
+    LamynusGui::layerMutationGeneration(doc,names,1);
+    std::vector<std::uint64_t> tokens;for(const auto& name:names){auto* object=doc.getObject(name.c_str());tokens.push_back(object?std::uint64_t(object->getID())+1:0);}phase2Require(lamynus_phase2_join_selection(tokens.data(),tokens.size(),1));
     TopTools_ListOfShape edges;std::size_t count=0;
     for(const auto& name:names) {
-        const auto info=OpenMatrix9Gui::classifySnapObject(doc.getObject(name.c_str()));
+        const auto info=LamynusGui::classifySnapObject(doc.getObject(name.c_str()));
         if(!info.native_cad||info.preview||info.kind!=2)throw std::runtime_error("Join supports native curves only");
         if(BRep_Tool::IsClosed(info.shape))throw std::runtime_error("Join requires open curves with free endpoints; a closed curve has no endpoint to join");
         gp_GTrsf transform;for(int i=1;i<=3;++i)for(int j=1;j<=4;++j)transform.SetValue(i,j,info.global_transform[i-1][j-1]);
         const auto world=BRepBuilderAPI_GTransform(info.shape,transform,true).Shape();
         for(TopExp_Explorer explorer(world,TopAbs_EDGE);explorer.More();explorer.Next()) {
             if(BRep_Tool::IsClosed(explorer.Current()))throw std::runtime_error("Join cannot include a closed curve segment");
-            phase2Require(om9_phase2_join_options(names.size(),++count));edges.Append(explorer.Current());
+            phase2Require(lamynus_phase2_join_options(names.size(),++count));edges.Append(explorer.Current());
         }
     }
     BRepBuilderAPI_MakeWire builder;builder.Add(edges);
     if(builder.Error()!=BRepBuilderAPI_WireDone||!builder.IsDone())throw std::runtime_error("Selected curves do not form one connected wire");
     const auto wire=builder.Wire();
     if(!BRepCheck_Analyzer(wire).IsValid())throw std::runtime_error("Join could not construct a valid native wire");
-    OpenMatrix9Gui::validateCurveWire(wire,count);
-    OpenMatrix9Gui::layerMutationGeneration(doc,names,1);
-    const auto transaction=om9OpenTransaction(doc,"Join curves");
-    try {OpenMatrix9Gui::LayerGeometryTransaction layers(doc,transaction);OpenMatrix9Gui::layerMutationGeneration(doc,names,1);auto* object=doc.addObject("Part::Feature","JoinedCurve");object->getPropertyByName<Part::PropertyPartShape>("Shape")->setValue(wire);doc.recompute();const std::string name=object->getNameInDocument();layers.finish();om9CommitTransaction(doc);return name;}
-    catch(...){if(OpenMatrix9Gui::ownsLayerGeometryTransaction(doc,transaction))om9AbortTransaction(doc);throw;}
+    LamynusGui::validateCurveWire(wire,count);
+    LamynusGui::layerMutationGeneration(doc,names,1);
+    const auto transaction=lamynusOpenTransaction(doc,"Join curves");
+    try {LamynusGui::LayerGeometryTransaction layers(doc,transaction);LamynusGui::layerMutationGeneration(doc,names,1);auto* object=doc.addObject("Part::Feature","JoinedCurve");object->getPropertyByName<Part::PropertyPartShape>("Shape")->setValue(wire);doc.recompute();const std::string name=object->getNameInDocument();layers.finish();lamynusCommitTransaction(doc);return name;}
+    catch(...){if(LamynusGui::ownsLayerGeometryTransaction(doc,transaction))lamynusAbortTransaction(doc);throw;}
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 QJsonObject readModelingCurveBasis(App::Document& doc,const std::string& name) {return values(readBasis(doc,name));}
 CurveEditResult editModelingCurve(App::Document& doc,const std::string& name,const CurveEditRequest& request) {
     if(!ready(doc))throw std::runtime_error("The active project is not editable");
     requireLayerGeometryEditable(doc);
     const auto original=readBasis(doc,name);const auto current=values(original);const auto& input=request.basis;
     const auto signature=input.value("signature").toString().toUtf8(),currentSignature=current.value("signature").toString().toUtf8();
-    const Om9WitnessInput initial{std::uint64_t(reinterpret_cast<std::uintptr_t>(&doc)),std::uint64_t(original.object->getID())+1,0,reinterpret_cast<const std::uint8_t*>(signature.constData()),std::size_t(signature.size())};
+    const LamynusWitnessInput initial{std::uint64_t(reinterpret_cast<std::uintptr_t>(&doc)),std::uint64_t(original.object->getID())+1,0,reinterpret_cast<const std::uint8_t*>(signature.constData()),std::size_t(signature.size())};
     auto now=initial;now.signature=reinterpret_cast<const std::uint8_t*>(currentSignature.constData());now.signature_len=currentSignature.size();
-    CurveBasisTransfer decoded(input);auto raw=decoded.input();const auto session=om9_phase2_session_create(&initial,&raw);phase2Require(session!=0);
-    struct Drop {std::uint64_t h;~Drop(){om9_phase2_session_drop(h);}} drop{session};
-    phase2Require(om9_phase2_session_check(session,&now),session);const CurveBasisTransfer owned(session);
+    CurveBasisTransfer decoded(input);auto raw=decoded.input();const auto session=lamynus_phase2_session_create(&initial,&raw);phase2Require(session!=0);
+    struct Drop {std::uint64_t h;~Drop(){lamynus_phase2_session_drop(h);}} drop{session};
+    phase2Require(lamynus_phase2_session_check(session,&now),session);const CurveBasisTransfer owned(session);
     const int degree=int(owned.degree),count=int(owned.poles.size()/3),kcount=int(owned.knots.size());
     NCollection_Array1<gp_Pnt> nativePoles(1,count);NCollection_Array1<double> nativeWeights(1,count),nativeKnots(1,kcount);NCollection_Array1<int> nativeMults(1,kcount);
     for(int i=0;i<count;++i) {nativePoles.SetValue(i+1,gp_Pnt(owned.poles[i*3],owned.poles[i*3+1],owned.poles[i*3+2]));nativeWeights.SetValue(i+1,owned.weights[i]);}
@@ -117,16 +117,16 @@ CurveEditResult editModelingCurve(App::Document& doc,const std::string& name,con
     BRepBuilderAPI_MakeEdge builder(curve,first,last);if(!builder.IsDone())throw std::runtime_error("Edited curve cannot form a native edge");
     auto shape=builder.Edge();shape.Orientation(original.edge.Orientation());shape.Location(original.property->getValue().Location());
     if(!BRepCheck_Analyzer(shape).IsValid())throw std::runtime_error("Edited curve is not valid CAD");
-    const auto transaction=om9OpenTransaction(doc,"Edit curve CV");
+    const auto transaction=lamynusOpenTransaction(doc,"Edit curve CV");
     try {
         LayerGeometryTransaction layers(doc,transaction);
         const auto commitBasis=readBasis(doc,name);
         const auto commitSignature=values(commitBasis).value("signature").toString().toUtf8();
-        const Om9WitnessInput commitWitness{std::uint64_t(reinterpret_cast<std::uintptr_t>(&doc)),std::uint64_t(commitBasis.object->getID())+1,0,reinterpret_cast<const std::uint8_t*>(commitSignature.constData()),std::size_t(commitSignature.size())};
-        phase2Require(om9_phase2_session_check(session,&commitWitness),session);
-        commitBasis.property->setValue(shape);doc.recompute();layers.finish();om9CommitTransaction(doc);
+        const LamynusWitnessInput commitWitness{std::uint64_t(reinterpret_cast<std::uintptr_t>(&doc)),std::uint64_t(commitBasis.object->getID())+1,0,reinterpret_cast<const std::uint8_t*>(commitSignature.constData()),std::size_t(commitSignature.size())};
+        phase2Require(lamynus_phase2_session_check(session,&commitWitness),session);
+        commitBasis.property->setValue(shape);doc.recompute();layers.finish();lamynusCommitTransaction(doc);
     }
-    catch(...){if(ownsLayerGeometryTransaction(doc,transaction))om9AbortTransaction(doc);throw;}
+    catch(...){if(ownsLayerGeometryTransaction(doc,transaction))lamynusAbortTransaction(doc);throw;}
     return {true};
 }
 bool modelingCurveEditorAvailable() {
@@ -143,7 +143,7 @@ bool startModelingCurveEditor() {
 }
 bool modelingCurveJoinAvailable() {
     auto* doc=App::GetApplication().getActiveDocument();if(!doc||!ready(*doc))return false;
-    const auto selected=Gui::Selection().getSelection(doc->getName());if(!om9_phase2_join_options(selected.size(),1))return false;
+    const auto selected=Gui::Selection().getSelection(doc->getName());if(!lamynus_phase2_join_options(selected.size(),1))return false;
     for(const auto& entry:selected){if(entry.SubName&&*entry.SubName)return false;const auto info=classifySnapObject(entry.pObject);if(!info.native_cad||info.preview||info.kind!=2)return false;}
     std::vector<std::string> names;names.reserve(selected.size());for(const auto& entry:selected)names.emplace_back(entry.FeatName);
     try{requireLayerGeometryEditable(*doc);layerMutationGeneration(*doc,names,1);}catch(const std::exception&){return false;}
@@ -170,14 +170,14 @@ PyObject* edit(PyObject*,PyObject* args) {
     auto* doc=App::GetApplication().getDocument(docName);if(!doc){PyErr_SetString(PyExc_ValueError,"Missing curve document");return nullptr;}
     QJsonParseError error;const auto document=QJsonDocument::fromJson(json,&error);
     if(error.error!=QJsonParseError::NoError||!document.isObject()){PyErr_SetString(PyExc_ValueError,"Invalid typed curve request");return nullptr;}
-    try {OpenMatrix9Gui::editModelingCurve(*doc,name,{document.object()});Py_RETURN_NONE;}
+    try {LamynusGui::editModelingCurve(*doc,name,{document.object()});Py_RETURN_NONE;}
     catch(const Standard_Failure& e){PyErr_SetString(PyExc_ValueError,e.GetMessageString());return nullptr;}
     catch(const std::exception& e){PyErr_SetString(PyExc_ValueError,e.what());return nullptr;}
 }
 PyObject* join(PyObject*,PyObject* args) {
     const char *docName;PyObject* input;if(!PyArg_ParseTuple(args,"sO",&docName,&input))return nullptr;
     auto* doc=App::GetApplication().getDocument(docName);if(!doc){PyErr_SetString(PyExc_ValueError,"Missing curve document");return nullptr;}
-    const auto count=PySequence_Size(input);if(count<0)return nullptr;if(!om9_phase2_join_options(std::size_t(count),1)){PyErr_SetString(PyExc_ValueError,OpenMatrix9Gui::phase2Error().c_str());return nullptr;}
+    const auto count=PySequence_Size(input);if(count<0)return nullptr;if(!lamynus_phase2_join_options(std::size_t(count),1)){PyErr_SetString(PyExc_ValueError,LamynusGui::phase2Error().c_str());return nullptr;}
     std::vector<std::string> names;
     for(Py_ssize_t i=0;i<count;++i){auto* item=PySequence_GetItem(input,i);if(!item)return nullptr;const char* value=PyUnicode_AsUTF8(item);if(!value){Py_DECREF(item);return nullptr;}names.emplace_back(value);Py_DECREF(item);}
     try{const auto name=joinCurves(*doc,names);return PyUnicode_FromString(name.c_str());}

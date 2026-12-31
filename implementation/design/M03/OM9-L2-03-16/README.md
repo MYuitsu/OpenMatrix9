@@ -15,7 +15,7 @@ reach a different implementation than the menu.
 
 - Three rows pointed at placeholder ids that no catalog contains (`OM9-CURVE-114`,
   `-141`, `-147`); they now use `OM9-CURVE-014`, `-042` and `-049`.
-- Eleven icons in `crates/om9-app/src/icons.rs` mapped a row to a different command
+- Eleven icons in `crates/lamynus-app/src/icons.rs` mapped a row to a different command
   (for example `Curve` ran Point, `Sketch on Mesh` ran Polygon, `Continue Interpolated
   Curve` ran Interp Curve); every palette icon now maps to its own row.
 - `CrvStart`/`CrvEnd` were swapped against the authored catalog (032/033); the ids now
@@ -39,10 +39,10 @@ reach a different implementation than the menu.
 ## Verification
 
 ```
-cargo test -p om9-app -j 2 --test curve_menu --test crv2view --test crv_ends
-cargo check -p om9-app -j 2
-cargo clippy -p om9-app --test curve_menu -j 2 -- -D warnings
-rustfmt --edition 2024 --check crates/om9-app/src/curve_menu.rs
+cargo test -p lamynus-app -j 2 --test curve_menu --test crv2view --test crv_ends
+cargo check -p lamynus-app -j 2
+cargo clippy -p lamynus-app --test curve_menu -j 2 -- -D warnings
+rustfmt --edition 2024 --check crates/lamynus-app/src/curve_menu.rs
 python tools/sync_m03_l2_03_16_records.py
 python tools/audit_m03_l2_03_16.py
 python tools/public_source_audit.py

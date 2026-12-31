@@ -3,10 +3,10 @@
 #include <GProp_GProps.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 int main(){try{
-    ON::Begin();auto root=std::filesystem::path(OM9_MODELING_FIXTURES);std::filesystem::create_directories(root);
+    ON::Begin();auto root=std::filesystem::path(LAMYNUS_MODELING_FIXTURES);std::filesystem::create_directories(root);
     for(auto units:{ON::LengthUnitSystem::Millimeters,ON::LengthUnitSystem::Centimeters}){
         ONX_Model model;ON_Layer layer;layer.SetName(L"Working::Geometry");auto l=model.AddModelComponent(layer);
         model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(units);model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance=1e-7;

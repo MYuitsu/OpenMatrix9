@@ -4,9 +4,9 @@
   "date": "2026-10-22",
   "decision": "REUSE",
   "source_paths": [
-    "crates/om9-app/src/dock_layout.rs",
-    "crates/om9-app/src/ui/chrome.rs",
-    "crates/om9-app/src/ui.rs"
+    "crates/lamynus-app/src/dock_layout.rs",
+    "crates/lamynus-app/src/ui/chrome.rs",
+    "crates/lamynus-app/src/ui.rs"
   ],
   "api": "SectionState collapse/order/dock/float + panel ops",
   "tests": [

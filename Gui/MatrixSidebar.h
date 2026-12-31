@@ -10,7 +10,7 @@ class QMainWindow;
 class QVBoxLayout;
 class QToolButton;
 class QTimer;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct HostCallbacks {
     std::function<bool(std::size_t)> available;
     std::function<bool(std::size_t)> execute;

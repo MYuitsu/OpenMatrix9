@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 namespace App { class Document; }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct SurfaceInput {
     std::string object, sub;
     bool closed=false, reverse=false;

@@ -33,9 +33,9 @@ impl ViewHistory {
     }
 }
 
-/// This bounded history is an OM9 storage policy, not a recovered Rhino limit.
+/// This bounded history is an Lamynus storage policy, not a recovered Rhino limit.
 const MAX_HISTORY: usize = 256;
-/// OM9 document storage budgets, not recovered Rhino limits. The aggregate
+/// Lamynus document storage budgets, not recovered Rhino limits. The aggregate
 /// UTF-8 label budget leaves room for 4096 frames/identities and JSON escaping
 /// inside the native adapter's 4 MiB persisted metadata limit.
 pub const MAX_NAMED_PLANES: usize = 4096;
@@ -185,7 +185,7 @@ impl Registry {
     fn check_name_budget(bytes: usize) -> Result<(), String> {
         if bytes > MAX_NAMED_LABEL_BYTES {
             Err(
-                "Named construction plane labels exceed the OM9 document limit of 512 KiB UTF-8"
+                "Named construction plane labels exceed the Lamynus document limit of 512 KiB UTF-8"
                     .into(),
             )
         } else {
@@ -320,7 +320,7 @@ unsafe fn read_frame(frame: *const f64) -> Result<Frame, String> {
 /// # Safety
 /// `frame` is null or points to 12 readable doubles for this call only.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_ensure(document: u64, view: u64, frame: *const f64) -> bool {
+pub unsafe extern "C" fn lamynus_cplane_ensure(document: u64, view: u64, frame: *const f64) -> bool {
     let Ok(frame) = (unsafe { read_frame(frame) }) else {
         return false;
     };
@@ -333,7 +333,7 @@ pub unsafe extern "C" fn om9_cplane_ensure(document: u64, view: u64, frame: *con
 /// # Safety
 /// `frame` is null or points to 12 readable doubles for this call only.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_set(document: u64, view: u64, frame: *const f64) -> bool {
+pub unsafe extern "C" fn lamynus_cplane_set(document: u64, view: u64, frame: *const f64) -> bool {
     let Ok(frame) = (unsafe { read_frame(frame) }) else {
         return false;
     };
@@ -347,7 +347,7 @@ pub unsafe extern "C" fn om9_cplane_set(document: u64, view: u64, frame: *const 
 /// `frame` is null or points to 12 writable doubles. `revision` is null or one
 /// writable u64. Writable buffers do not alias and no pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_read(
+pub unsafe extern "C" fn lamynus_cplane_read(
     document: u64,
     view: u64,
     frame: *mut f64,
@@ -377,7 +377,7 @@ pub unsafe extern "C" fn om9_cplane_read(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_previous(document: u64, view: u64) -> bool {
+pub extern "C" fn lamynus_cplane_previous(document: u64, view: u64) -> bool {
     state()
         .lock()
         .ok()
@@ -385,7 +385,7 @@ pub extern "C" fn om9_cplane_previous(document: u64, view: u64) -> bool {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_next(document: u64, view: u64) -> bool {
+pub extern "C" fn lamynus_cplane_next(document: u64, view: u64) -> bool {
     state()
         .lock()
         .ok()
@@ -393,7 +393,7 @@ pub extern "C" fn om9_cplane_next(document: u64, view: u64) -> bool {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_set_world(document: u64, view: u64, plane: u32) -> bool {
+pub extern "C" fn lamynus_cplane_set_world(document: u64, view: u64, plane: u32) -> bool {
     state()
         .lock()
         .ok()
@@ -401,7 +401,7 @@ pub extern "C" fn om9_cplane_set_world(document: u64, view: u64, plane: u32) -> 
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_history_available(document: u64, view: u64, forward: bool) -> bool {
+pub extern "C" fn lamynus_cplane_history_available(document: u64, view: u64, forward: bool) -> bool {
     state()
         .lock()
         .ok()
@@ -409,14 +409,14 @@ pub extern "C" fn om9_cplane_history_available(document: u64, view: u64, forward
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_drop_view(document: u64, view: u64) {
+pub extern "C" fn lamynus_cplane_drop_view(document: u64, view: u64) {
     if let Ok(mut state) = state().lock() {
         state.drop_view(document, view);
     }
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_drop_document(document: u64) {
+pub extern "C" fn lamynus_cplane_drop_document(document: u64) {
     if let Ok(mut state) = state().lock() {
         state.drop_document(document);
     }
@@ -425,7 +425,7 @@ pub extern "C" fn om9_cplane_drop_document(document: u64) {
 /// # Safety
 /// `name` is null or a readable NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_named_save(
+pub unsafe extern "C" fn lamynus_cplane_named_save(
     document: u64,
     view: u64,
     name: *const c_char,
@@ -450,7 +450,7 @@ pub unsafe extern "C" fn om9_cplane_named_save(
 /// # Safety
 /// `name` is null or a readable NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_named_rename(
+pub unsafe extern "C" fn lamynus_cplane_named_rename(
     document: u64,
     id: u64,
     name: *const c_char,
@@ -468,7 +468,7 @@ pub unsafe extern "C" fn om9_cplane_named_rename(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_named_restore(document: u64, view: u64, id: u64) -> bool {
+pub extern "C" fn lamynus_cplane_named_restore(document: u64, view: u64, id: u64) -> bool {
     state()
         .lock()
         .ok()
@@ -476,7 +476,7 @@ pub extern "C" fn om9_cplane_named_restore(document: u64, view: u64, id: u64) ->
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cplane_named_count(document: u64) -> usize {
+pub extern "C" fn lamynus_cplane_named_count(document: u64) -> usize {
     state()
         .lock()
         .ok()
@@ -489,7 +489,7 @@ pub extern "C" fn om9_cplane_named_count(document: u64) -> usize {
 /// Returns required UTF-8 name bytes including NUL, or 0 for no record. A null
 /// name queries size; an undersized name buffer is not written.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_named_read(
+pub unsafe extern "C" fn lamynus_cplane_named_read(
     document: u64,
     index: usize,
     id: *mut u64,
@@ -531,7 +531,7 @@ pub unsafe extern "C" fn om9_cplane_named_read(
 /// NUL-terminated UTF-8 string pointers, and count*12 readable doubles. Null is
 /// permitted only when count is zero. No pointer is retained; import is atomic.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_named_import(
+pub unsafe extern "C" fn lamynus_cplane_named_import(
     document: u64,
     ids: *const u64,
     names: *const *const c_char,
@@ -569,7 +569,7 @@ pub unsafe extern "C" fn om9_cplane_named_import(
 /// points is null or 9 readable doubles; frame is null or 12 writable doubles.
 /// Input/output do not alias. Validation failure leaves the output unchanged.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cplane_three_points(points: *const f64, frame: *mut f64) -> bool {
+pub unsafe extern "C" fn lamynus_cplane_three_points(points: *const f64, frame: *mut f64) -> bool {
     if points.is_null() || frame.is_null() {
         return false;
     }

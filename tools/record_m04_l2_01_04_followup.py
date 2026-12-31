@@ -4,9 +4,9 @@
 The first batch closed the graph kernel. This follow-up adds the pieces the kernel alone
 could not prove:
 
-* a real rail/profile/sweep producer chain (`om9-core/src/producers.rs`) with the OCCT
-  sweep backend and topology provider (`om9-kernel/src/associative.rs`);
-* the public history read contract in `om9-sdk` and its host dispatch;
+* a real rail/profile/sweep producer chain (`lamynus-core/src/producers.rs`) with the OCCT
+  sweep backend and topology provider (`lamynus-kernel/src/associative.rs`);
+* the public history read contract in `lamynus-sdk` and its host dispatch;
 * a delta-based `PreviewSession`.
 
 Every log is the captured output of the command in its header. The tool writes
@@ -64,7 +64,7 @@ def main() -> int:
     checks = [
         (
             "producers-core.log",
-            ["cargo", "test", "-p", "om9-core", "--test", "producers", "-j", "2"],
+            ["cargo", "test", "-p", "lamynus-core", "--test", "producers", "-j", "2"],
             False,
         ),
         (
@@ -73,7 +73,7 @@ def main() -> int:
                 "cargo",
                 "test",
                 "-p",
-                "om9-kernel",
+                "lamynus-kernel",
                 "--features",
                 "3dm-brep",
                 "--test",
@@ -85,17 +85,17 @@ def main() -> int:
         ),
         (
             "associative-regression.log",
-            ["cargo", "test", "-p", "om9-core", "--test", "associative_rebuild", "-j", "2"],
+            ["cargo", "test", "-p", "lamynus-core", "--test", "associative_rebuild", "-j", "2"],
             False,
         ),
         (
             "sdk-history.log",
-            ["cargo", "test", "-p", "om9-plugin-host", "--lib", "-j", "2", "history"],
+            ["cargo", "test", "-p", "lamynus-plugin-host", "--lib", "-j", "2", "history"],
             False,
         ),
         (
             "external-plugin.log",
-            ["cargo", "check", "-p", "om9-hello-plugin", "-j", "2"],
+            ["cargo", "check", "-p", "lamynus-hello-plugin", "-j", "2"],
             False,
         ),
         (
@@ -104,13 +104,13 @@ def main() -> int:
                 "cargo",
                 "clippy",
                 "-p",
-                "om9-core",
+                "lamynus-core",
                 "-p",
-                "om9-sdk",
+                "lamynus-sdk",
                 "-p",
-                "om9-plugin-host",
+                "lamynus-plugin-host",
                 "-p",
-                "om9-hello-plugin",
+                "lamynus-hello-plugin",
                 "--all-targets",
                 "-j",
                 "2",
@@ -154,12 +154,12 @@ def main() -> int:
     _, revision = run(["git", "rev-parse", "HEAD"])
     _, status = run(["git", "status", "--porcelain"])
     observed = {
-        "schema": "om9.m04.followup.v1",
+        "schema": "lamynus.m04.followup.v1",
         "l2": "OM9-L2-01-04",
         "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_revision": revision.strip().splitlines()[0] if revision.strip() else "UNRESOLVED",
         "checkout_dirty": bool(status.strip()),
-        "target": f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
+        "target": f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2",
         "scope": [
             "real ring rail/profile/sweep producer chain",
             "OCCT sweep backend and topology provider for PublishedSubshapes",
@@ -168,12 +168,12 @@ def main() -> int:
             "delta-based PreviewSession",
         ],
         "code": [
-            "crates/om9-core/src/producers.rs",
-            "crates/om9-core/src/associative.rs",
-            "crates/om9-kernel/src/associative.rs",
-            "crates/om9-kernel/tests/associative_history.rs",
-            "crates/om9-sdk/src/lib.rs",
-            "crates/om9-plugin-host/src/staged.rs",
+            "crates/lamynus-core/src/producers.rs",
+            "crates/lamynus-core/src/associative.rs",
+            "crates/lamynus-kernel/src/associative.rs",
+            "crates/lamynus-kernel/tests/associative_history.rs",
+            "crates/lamynus-sdk/src/lib.rs",
+            "crates/lamynus-plugin-host/src/staged.rs",
             "sdk/examples/hello-plugin/src/lib.rs",
         ],
         "checks": results,
@@ -186,7 +186,7 @@ def main() -> int:
         json.dumps(observed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -213,14 +213,14 @@ def main() -> int:
             "producers_occt": "2 passed (real B-Rep sweep, edge/face/vertex topology, reference after edit)",
             "associative_rebuild": "24 passed (including the delta preview)",
             "plugin_host": "3 history tests passed (list/dependencies/provenance/plan, read-only, bad id)",
-            "external_plugin": "om9-hello-plugin compiles against the public SDK with HistoryDemo",
-            "clippy": "om9-core/sdk/plugin-host/example: -D warnings clean; om9-kernel has one pre-existing "
+            "external_plugin": "lamynus-hello-plugin compiles against the public SDK with HistoryDemo",
+            "clippy": "lamynus-core/sdk/plugin-host/example: -D warnings clean; lamynus-kernel has one pre-existing "
             "suspicious_assignment_formatting in measurement.rs outside this batch",
         },
         "uncertainties": [
             "Builder UI (live handles, panels, command frame) belongs to OM9-L2-03-11 / OM9-L2-04-02; batch này chỉ mở service headless mà builder gọi.",
             "Chưa thêm mutation transaction cho history recipe: app owner quyết định cách journal recompute; app hiện replay qua Mutation::Geometry.",
-            "External plugin mới được compile trong workspace; package .om9p + chạy app cần tools/validate_plugin_sdk.py với binary om9/om9-plugin đã build.",
+            "External plugin mới được compile trong workspace; package .lamplugin + chạy app cần tools/validate_plugin_sdk.py với binary lamynus/lamynus-plugin đã build.",
             f"OCCT test cần DLL trong {TARGET_DIR}/debug trên PATH; CI không đặt PATH sẽ không chạy được test này.",
         ],
         "manual_gate": "AUTO_ONLY: evidence tự động; không tuyên bố chữ ký người thật",

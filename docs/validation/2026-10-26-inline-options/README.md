@@ -8,10 +8,10 @@ Polyline, instead of a floating chip row over the transcript. The Curve menu mod
 
 | File | Change |
 | --- | --- |
-| `crates/om9-app/src/session.rs` | `Controller::prompt_with_options()` composes `(<label> <label> …)` before the trailing colon when the prompt does not already name the options. `Controller::prompt()` is untouched so history echoes and existing assertions stay stable. |
-| `crates/om9-app/src/ui.rs` | The three `transcript.set_prompt` call sites use `prompt_with_options()`. |
-| `crates/om9-app/src/ui/files.rs` | The two file-dialog prompt refreshes use `prompt_with_options()`. |
-| `crates/om9-app/tests/command_inline_options.rs` | 4 tests: 8 started providers compose the signature in order; Polyline is unchanged; the idle prompt stays `Command: `; the egui bar registers clickable `Degree`/`Cancel` rects inside the prompt. |
+| `crates/lamynus-app/src/session.rs` | `Controller::prompt_with_options()` composes `(<label> <label> …)` before the trailing colon when the prompt does not already name the options. `Controller::prompt()` is untouched so history echoes and existing assertions stay stable. |
+| `crates/lamynus-app/src/ui.rs` | The three `transcript.set_prompt` call sites use `prompt_with_options()`. |
+| `crates/lamynus-app/src/ui/files.rs` | The two file-dialog prompt refreshes use `prompt_with_options()`. |
+| `crates/lamynus-app/tests/command_inline_options.rs` | 4 tests: 8 started providers compose the signature in order; Polyline is unchanged; the idle prompt stays `Command: `; the egui bar registers clickable `Degree`/`Cancel` rects inside the prompt. |
 
 ## Verification (all commands run with `CARGO_TARGET_DIR=L:\om9-target`, `-j 2`)
 

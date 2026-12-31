@@ -3,13 +3,13 @@
 from pathlib import Path
 import os
 
-fixture=Path(os.environ['OM9_FIXTURE_HELPER_DIR'])/'circle_nonplanar_smoke.FCMacro'
+fixture=Path(os.environ['LAMYNUS_FIXTURE_HELPER_DIR'])/'circle_nonplanar_smoke.FCMacro'
 source=fixture.read_text(encoding='utf-8')
 needle='    c=o.Shape.Edges[0].Curve\n    return isinstance(c,Part.Circle)'
 assert source.count(needle)==1
 source=source.replace(needle,'''    c=o.Shape.Edges[0].Curve
-    if getattr(o,'Recorded',False) and getattr(o,'OM9GeometryResult',''):
-        evidence=json.loads(o.OM9GeometryResult)
+    if getattr(o,'Recorded',False) and getattr(o,'LamynusGeometryResult',''):
+        evidence=json.loads(o.LamynusGeometryResult)
         if evidence['operation']=='ReplayCircleHistory':
             context=evidence['operation_context'];fractions=context['resolved_contact_fractions']
             check('Spatial owned contact count/indexing '+o.Name,len(fractions)==len(o.Points) and context['resolved_contact_indexing']=='current_constraint_points_zero_based')

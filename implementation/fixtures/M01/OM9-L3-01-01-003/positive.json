@@ -1,17 +1,17 @@
 {
-  "schema": "om9.m01.fixture.v1",
-  "oracle_schema": "om9.m01.oracle.v1.5",
-  "oracle_schema_note": "no local definition of om9.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
+  "schema": "lamynus.m01.fixture.v1",
+  "oracle_schema": "lamynus.m01.oracle.v1.5",
+  "oracle_schema_note": "no local definition of lamynus.m01.oracle.v1.5 exists in this repository; the string is carried as a field only",
   "l3": "OM9-L3-01-01-003",
   "l4": "OM9-L4-01-01-003-02",
   "case": "reorder-collapse-float-panels-positive",
   "contract": "implementation/design/M01/OM9-L3-01-01-003/api.md",
   "user_decisions": ".agents/tasks/m01-l3-003-panels/user-decisions.md",
-  "source": "authored for the OM9 standalone shell; every number is hand-computed from the documented constants (menu bar 21, command line 90, toolbar 67, status bar 20, left rail 300, view gap 2, FLOAT_MARGIN 8, FLOAT_MIN 180x120, float drop size 300x240 grabbed at 150,7, right drop strip 48) and NOT copied from program output",
+  "source": "authored for the Lamynus standalone shell; every number is hand-computed from the documented constants (menu bar 21, command line 90, toolbar 67, status bar 20, left rail 300, view gap 2, FLOAT_MARGIN 8, FLOAT_MIN 180x120, float drop size 300x240 grabbed at 150,7, right drop strip 48) and NOT copied from program output",
   "status": "RUNTIME_DRIVEN_BY_TEST",
   "positive_oracle": "Move, collapse, float permitted dock panel; restore without losing state",
   "rect_format": "[x, y, width, height] in logical window points, origin top-left",
-  "documented_left_order": ["icon-history", "main-menu", "display", "snaps", "info-settings", "layers", "projects", "builder-slot"],
+  "documented_left_order": ["main-menu", "icon-history", "display", "snaps", "info-settings", "layers", "projects", "builder-slot"],
   "window": [1600, 1000],
   "derived_geometry_1600x1000_no_right_dock": {
     "work_area": [8, 29, 1584, 943],
@@ -53,7 +53,7 @@
       "path": "mouse: press on the PROJECTS bar centre, move 10 px, move to (display_bar.center.x, display_bar.min.y + 3), release",
       "expect": {
         "preview_while_pressed": { "target": { "Place": { "side": "left", "index": 2 } }, "indicator_is_3px_line_at_display_bar_top": true },
-        "left_order": ["icon-history", "main-menu", "projects", "display", "snaps", "info-settings", "layers", "builder-slot"],
+        "left_order": ["main-menu", "icon-history", "projects", "display", "snaps", "info-settings", "layers", "builder-slot"],
         "projects.order": 2,
         "every_other_section_state_equal_except_order": true,
         "status": "Projects moved to menu position 3",
@@ -74,7 +74,7 @@
       "paths": ["api: move_menu_section(projects, -1)", "right column ▲ after docking right (same PanelOp::Move)"],
       "ops": [{ "op": "Move", "section": "projects", "delta": -1 }],
       "expect": {
-        "left_order": ["icon-history", "main-menu", "display", "snaps", "info-settings", "projects", "layers", "builder-slot"],
+        "left_order": ["main-menu", "icon-history", "display", "snaps", "info-settings", "projects", "layers", "builder-slot"],
         "outcome": { "Moved": { "section": "projects", "side": "left", "index": 5 } },
         "saturation": { "op": { "op": "Move", "section": "projects", "delta": -99 }, "index": 0 }
       }
@@ -87,7 +87,7 @@
         "after_drag": {
           "target": { "Place": { "side": "right", "index": 0 } },
           "right_order": ["snaps"],
-          "left_order": ["icon-history", "main-menu", "display", "info-settings", "layers", "projects", "builder-slot"],
+          "left_order": ["main-menu", "icon-history", "display", "info-settings", "layers", "projects", "builder-slot"],
           "snaps": { "dock": "right", "order": 0, "collapsed": true, "height": 120, "visible": true, "home": { "side": "left", "index": 3 } },
           "status": "Snaps docked to the right menu column"
         },
@@ -152,7 +152,7 @@
       },
       "real_window_matrix": {
         "cases": "the real-window cases of tools/validate_m01_l3_002_ui_matrix.py at run time + normal-1920x1080 + qhd-2560x1440 + SIMULATED dpi150-1920x1080",
-        "env": { "OM9_UI_AUDIT_RIGHT_DOCK": "unset", "OM9_UI_LAYOUT": "fresh temp path" },
+        "env": { "LAMYNUS_UI_AUDIT_RIGHT_DOCK": "unset", "LAMYNUS_UI_LAYOUT": "fresh temp path" },
         "receipt": "panels.layers_placement.{side == left, directly_below == true, layers_bar_visible == true}",
         "screenshot": "opened and the observation written down"
       }

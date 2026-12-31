@@ -43,22 +43,22 @@ def prepare(document,obj,reference,record,policy,definitions,rebuild,owner):
             if 'target' in policy:target=document.getObject(policy['target'])
             elif 'LinkedObject' in obj.PropertiesList and obj.LinkedObject is not None:target=obj.LinkedObject
             else:
-                identity=getattr(obj,'OM9DefinitionTargetUUID',record['instance_definition_uuid'])
-                candidates=[d for d in document.Objects if d.isDerivedFrom('App::Part') and getattr(d,'OM9NewDefinitionUUID','')==identity and getattr(d,'OM9ArchiveOwner',None) in (None,owner)]
+                identity=getattr(obj,'LamynusDefinitionTargetUUID',record['instance_definition_uuid'])
+                candidates=[d for d in document.Objects if d.isDerivedFrom('App::Part') and getattr(d,'LamynusNewDefinitionUUID','')==identity and getattr(d,'LamynusArchiveOwner',None) in (None,owner)]
                 if len(candidates)>1:raise RuntimeError('Legacy instance upgrade target identity is ambiguous')
                 target=definitions.get(identity) or (candidates[0] if candidates else None)
             if target is None:raise RuntimeError('Legacy instance upgrade has no verified definition target')
-            if target.Document!=document or not target.isDerivedFrom('App::Part') or getattr(target,'OM9ArchiveOwner',None) not in (None,owner):raise RuntimeError('Legacy instance upgrade target belongs to another archive or document')
-            if target not in definitions.values() and not (getattr(target,'OM9DefinitionUUID','') in definitions or 'OM9NewDefinitionUUID' in target.PropertiesList):raise RuntimeError('Legacy instance upgrade target has no verified definition provenance')
-            if 'OM9NewDefinitionUUID' in target.PropertiesList:
+            if target.Document!=document or not target.isDerivedFrom('App::Part') or getattr(target,'LamynusArchiveOwner',None) not in (None,owner):raise RuntimeError('Legacy instance upgrade target belongs to another archive or document')
+            if target not in definitions.values() and not (getattr(target,'LamynusDefinitionUUID','') in definitions or 'LamynusNewDefinitionUUID' in target.PropertiesList):raise RuntimeError('Legacy instance upgrade target has no verified definition provenance')
+            if 'LamynusNewDefinitionUUID' in target.PropertiesList:
                 import ThreeDmArchiveState as state
                 identity=state._new_identity(target,'Definition')
-                manifest=json.loads(reference.OM9ArchiveOwner.OM9ArchiveManifest)
-                if identity in {r['source_uuid'] for r in manifest['components']+manifest['records']} or len([d for d in document.Objects if getattr(d,'OM9NewDefinitionUUID','')==identity and getattr(d,'OM9ArchiveOwner',None) in (None,owner)])!=1:raise RuntimeError('Legacy upgrade target identity is colliding or ambiguous')
+                manifest=json.loads(reference.LamynusArchiveOwner.LamynusArchiveManifest)
+                if identity in {r['source_uuid'] for r in manifest['components']+manifest['records']} or len([d for d in document.Objects if getattr(d,'LamynusNewDefinitionUUID','')==identity and getattr(d,'LamynusArchiveOwner',None) in (None,owner)])!=1:raise RuntimeError('Legacy upgrade target identity is colliding or ambiguous')
             if policy['placement_mode']=='delta':placement=placement.multiply(reference.Placement)
         elif policy['placement_mode']=='instance':
-            native=list(reference.OM9InstanceMatrix)
-            scale=json.loads(reference.OM9ArchiveOwner.OM9ArchiveManifest)['scale_mm']
+            native=list(reference.LamynusInstanceMatrix)
+            scale=json.loads(reference.LamynusArchiveOwner.LamynusArchiveManifest)['scale_mm']
             for index in (3,7,11):native[index]*=scale
             delta=placement.toMatrix()*App.Matrix(*native).inverse()
             # Placement would silently discard scale/shear. Reject before conversion.
@@ -78,7 +78,7 @@ def prepare(document,obj,reference,record,policy,definitions,rebuild,owner):
         if field in ('Shape','Mesh','Placement','Proxy','ExpressionEngine','Group','LinkedObject'):continue
         status=obj.getPropertyStatus(field)
         # FreeCAD Property::PropDynamic is exposed as integer 21, not a name.
-        if not field.startswith('OM9') and 21 not in status:continue
+        if not field.startswith('Lamynus') and 21 not in status:continue
         kind=obj.getTypeIdOfProperty(field)
         if kind.startswith(('App::PropertyLink','App::PropertyXLink')):
             if kind not in LINK_TYPES:raise RuntimeError('Legacy upgrade has an unsupported reference property: '+field)
@@ -154,10 +154,10 @@ def replace(document,replacements,incoming):
         for field,value in saved['view'].items():
             if hasattr(obj.ViewObject,field):setattr(obj.ViewObject,field,value)
         if 'ShapeColor' in saved['view'] and not hasattr(obj.ViewObject,'ShapeColor'):
-            if 'OM9Color' not in obj.PropertiesList:obj.addProperty('App::PropertyColor','OM9Color','Rhino source')
-            kind=obj.getTypeIdOfProperty('OM9Color')
+            if 'LamynusColor' not in obj.PropertiesList:obj.addProperty('App::PropertyColor','LamynusColor','Rhino source')
+            kind=obj.getTypeIdOfProperty('LamynusColor')
             if kind not in ('App::PropertyColor','App::PropertyFloatList'):raise RuntimeError('Replacement color provenance has an incompatible type')
-            obj.OM9Color=list(saved['view']['ShapeColor'][:3]) if kind=='App::PropertyFloatList' else saved['view']['ShapeColor']
+            obj.LamynusColor=list(saved['view']['ShapeColor'][:3]) if kind=='App::PropertyFloatList' else saved['view']['ShapeColor']
             if hasattr(obj.ViewObject,'OverrideMaterial') and hasattr(obj.ViewObject,'ShapeAppearance'):
                 appearance=list(obj.ViewObject.ShapeAppearance)
                 if appearance:

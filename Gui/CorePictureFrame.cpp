@@ -46,7 +46,7 @@
 namespace {
 Gui::View3DInventor* view(){auto* doc=Gui::Application::Instance->activeDocument();return doc?dynamic_cast<Gui::View3DInventor*>(doc->getActiveView()):nullptr;}
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CorePictureFrame& CorePictureFrame::instance(){static auto* value=new CorePictureFrame;return *value;}
 CorePictureFrame::CorePictureFrame():QObject(qApp) {
     deletedConnection=App::GetApplication().signalDeleteDocument.connect([this](const App::Document& doc){if(document==&doc)cancel();});
@@ -57,10 +57,10 @@ CorePictureFrame::CorePictureFrame():QObject(qApp) {
     });timer->start();
     qApp->installEventFilter(this);
 }
-bool CorePictureFrame::handles(std::size_t index){const auto* name=om9_command_id(index);return name&&QString::fromUtf8(name)=="PictureFrame";}
+bool CorePictureFrame::handles(std::size_t index){const auto* name=lamynus_command_id(index);return name&&QString::fromUtf8(name)=="PictureFrame";}
 bool CorePictureFrame::available()const {
     auto* doc=App::GetApplication().getActiveDocument();auto* gui=Gui::Application::Instance->activeDocument();
-    return enabled&&doc&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&view()&&om9AlterDocument(doc);
+    return enabled&&doc&&gui&&!gui->isAboutToClose()&&!gui->getInEdit()&&view()&&lamynusAlterDocument(doc);
 }
 bool CorePictureFrame::valid()const{return running&&document==App::GetApplication().getActiveDocument()&&available();}
 bool CorePictureFrame::checkContext(){
@@ -90,7 +90,7 @@ void CorePictureFrame::preview(const double* p){
     previewOwner->ref();
     auto* wrapper=new SoSeparator;previewOwner->addChild(wrapper);previewNode=wrapper;
     auto* skip=new Gui::SoSkipBoundingGroup;skip->mode=Gui::SoSkipBoundingGroup::INCLUDE_BBOX;wrapper->addChild(skip);
-    auto* content=new SoSeparator;content->setName("OM9PictureFramePreview");skip->addChild(content);
+    auto* content=new SoSeparator;content->setName("LamynusPictureFramePreview");skip->addChild(content);
     auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;content->addChild(pick);
     auto* material=new SoMaterial;material->diffuseColor.setValue(1,1,1);content->addChild(material);
     auto* light=new SoLightModel;light->model=selfIllumination?SoLightModel::BASE_COLOR:SoLightModel::PHONG;content->addChild(light);
@@ -113,7 +113,7 @@ bool CorePictureFrame::start(std::size_t index) {
     catch(const Base::Exception& error){cancel();CoreSnaps::clearTransient();prompt(QString::fromUtf8(error.what()));return false;}
     catch(const std::exception& error){cancel();CoreSnaps::clearTransient();prompt(QString::fromUtf8(error.what()));return false;}
     catch(...){cancel();CoreSnaps::clearTransient();prompt("PictureFrame: Cannot capture coordinate context");return false;}
-    QFileDialog dialog(Gui::getMainWindow(),"PictureFrame: Select image");dialog.setObjectName("OM9PictureFrameImageDialog");dialog.setFileMode(QFileDialog::ExistingFile);
+    QFileDialog dialog(Gui::getMainWindow(),"PictureFrame: Select image");dialog.setObjectName("LamynusPictureFrameImageDialog");dialog.setFileMode(QFileDialog::ExistingFile);
     dialog.setNameFilter("Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff *.webp)");
     if(dialog.exec()!=QDialog::Accepted||dialog.selectedFiles().isEmpty())return false;
     if(identity!=App::GetApplication().getActiveDocument()||!available())return false;
@@ -129,7 +129,7 @@ bool CorePictureFrame::start(std::size_t index) {
 bool CorePictureFrame::plan(const Base::Vector3d* reference,double width,bool ortho,double* output)const {
     double axes[9];for(int i=0;i<3;++i){Base::Vector3d axis;axis[i]=1;axis=coordinateContext.plane.getRotation().multVec(axis);for(int j=0;j<3;++j)axes[i*3+j]=axis[j];}
     const double first[]={corner.x,corner.y,corner.z};double second[3]={};if(reference)for(int i=0;i<3;++i)second[i]=(*reference)[i];
-    return om9_picture_frame_plan(axes,first,reference?second:nullptr,width,double(image.width())/image.height(),(ortho?1U:0U)|(vertical?2U:0U)|(reference?0U:4U),output);
+    return lamynus_picture_frame_plan(axes,first,reference?second:nullptr,width,double(image.width())/image.height(),(ortho?1U:0U)|(vertical?2U:0U)|(reference?0U:4U),output);
 }
 void CorePictureFrame::point(const CoordinateInput& input,bool ortho) {
     if(!checkContext())return;
@@ -146,7 +146,7 @@ void CorePictureFrame::finish(const double* p,const CoordinateInput& input) {
         // Serialize the complete candidate before opening the native transaction.
         auto inputs=acceptedInputs;inputs.push_back(input);coordinateInputReport(inputs);
         if(!checkContext())return;
-        const auto transactionId=om9OpenTransaction(*doc,"PictureFrame");
+        const auto transactionId=lamynusOpenTransaction(*doc,"PictureFrame");
         if(!transactionId)throw Base::RuntimeError("PictureFrame: Cannot open transaction; retry when the document is ready");
         transactionOpen=true;
         auto* object=dynamic_cast<Image::ImagePlane*>(doc->addObject("Image::ImagePlane","PictureFrame"));
@@ -159,13 +159,13 @@ void CorePictureFrame::finish(const double* p,const CoordinateInput& input) {
         persistCoordinateProvenance(*object,inputs);
         addUnitContextProvenance(*object,coordinateContext.unitContext);
         doc->recompute();if(object->isError())throw Base::RuntimeError("PictureFrame recompute failed");
-        om9CommitTransaction(*doc);transactionOpen=false;
-        CoreSnaps::acceptedPoint(true);om9_sidebar_record_execution(command,true);cancel();
+        lamynusCommitTransaction(*doc);transactionOpen=false;
+        CoreSnaps::acceptedPoint(true);lamynus_sidebar_record_execution(command,true);cancel();
         CurveController::instance().setPrompt("PictureFrame created");
         CurveController::instance().logMessage("PictureFrame created");
-    }catch(const Base::Exception& error){if(transactionOpen)om9AbortTransaction(*doc);if(checkContext())prompt(QString::fromUtf8(error.what()));}
-    catch(const std::exception& error){if(transactionOpen)om9AbortTransaction(*doc);if(checkContext())prompt(QString::fromUtf8(error.what()));}
-    catch(...){if(transactionOpen)om9AbortTransaction(*doc);if(checkContext())prompt("PictureFrame: Creation failed");}
+    }catch(const Base::Exception& error){if(transactionOpen)lamynusAbortTransaction(*doc);if(checkContext())prompt(QString::fromUtf8(error.what()));}
+    catch(const std::exception& error){if(transactionOpen)lamynusAbortTransaction(*doc);if(checkContext())prompt(QString::fromUtf8(error.what()));}
+    catch(...){if(transactionOpen)lamynusAbortTransaction(*doc);if(checkContext())prompt("PictureFrame: Creation failed");}
 }
 void CorePictureFrame::submit(const QString& text) {
     if(!valid()){cancel();return;}const auto input=text.trimmed();
@@ -227,7 +227,7 @@ bool CorePictureFrame::eventFilter(QObject* watched,QEvent* event) {
         const auto parsed=worldCoordinateInput(coordinateContext,reference,
             snapped?CoordinateSource::WorldSnap:CoordinateSource::WorldPick,
             hasCorner?std::optional<Base::Vector3d>(corner):std::nullopt);
-        const bool ortho=om9_ortho_active(mouse->modifiers().testFlag(Qt::ShiftModifier));
+        const bool ortho=lamynus_ortho_active(mouse->modifiers().testFlag(Qt::ShiftModifier));
         if(moving){if(hasCorner){double placement[17];if(plan(&reference,0,ortho,placement))preview(placement);else clearPreview();}return false;}
         point(parsed,ortho);
     }catch(const Base::Exception& error){prompt(QString::fromUtf8(error.what()));}

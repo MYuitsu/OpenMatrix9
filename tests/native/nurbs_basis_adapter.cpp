@@ -15,8 +15,8 @@
 #include <stdexcept>
 #include <string>
 
-using namespace OpenMatrix9Gui::ThreeDm;
-namespace Basis = OpenMatrix9Gui::ThreeDm::BasisContract;
+using namespace LamynusGui::ThreeDm;
+namespace Basis = LamynusGui::ThreeDm::BasisContract;
 namespace {
 void require(bool condition, const char* message)
 {

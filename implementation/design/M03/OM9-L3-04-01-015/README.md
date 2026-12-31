@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-013`
 - Authored script: `! _OrientOnSrf`
 - Menu: Transform ▸ Orient on Surface (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
 
 ## What the row does
 
@@ -35,7 +35,7 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_015_orient_on_surface_stands_the_object_on_the_surface`
-- `cargo test -p om9-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_015_orient_on_surface_stands_the_object_on_the_surface`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_reference_rows_refuse_a_selection_without_their_reference`
 
 The golden case: tilted reference surface (10u, 10v, 10u), box 0..2, point (5,5,5) -> the object's reference point lands on (5,5,5) and its Z axis is the surface normal (-1,0,1)/sqrt 2, one Undo entry.

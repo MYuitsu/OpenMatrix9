@@ -1,7 +1,7 @@
 # Shared runtime object snapshots
 
 Scope: RCORE-01/04/06 P0, continuing the user's selected foundation work after
-the main merge. This is an OpenMatrix9 implementation of the written lifecycle
+the main merge. This is an Lamynus implementation of the written lifecycle
 contract, not a recovered Rhino API or a new command.
 
 ## Ownership and lifecycle

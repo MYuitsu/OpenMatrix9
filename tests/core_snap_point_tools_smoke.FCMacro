@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input,command_prompt
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore,QtGui,QtWidgets,QtTest
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,ok):
     result['checks'].append({'name':name,'passed':bool(ok)})
     if not ok:raise AssertionError(name)
@@ -17,11 +17,11 @@ def cmd(text):
 def run():
     global field
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('SnapPointTools');doc.UndoMode=1;settle()
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('SnapPointTools');doc.UndoMode=1;settle()
         guide=doc.addObject('Part::Feature','Guide');guide.Shape=Part.makeLine(App.Vector(-10,0,10),App.Vector(10,0,10));doc.recompute();settle()
         window=Gui.getMainWindow();window.show();window.resize(1500,1000);settle()
         field=command_input(window);prompt=command_prompt(window)
-        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('om9ViewSlot')==0);area.setActiveSubWindow(sub);settle()
+        area=window.findChild(QtWidgets.QMdiArea);sub=next(s for s in area.subWindowList() if s.widget().property('lamynusViewSlot')==0);area.setActiveSubWindow(sub);settle()
         target=next(w for w in sub.widget().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer').viewport();pixel=target.rect().center()+QtCore.QPoint(3,2)
         cmd('Osnap M');cmd('Osnap On')
         cmd('Angle');cmd('0,0,0');QtTest.QTest.mouseClick(target,QtCore.Qt.LeftButton,pos=pixel);settle();cmd('0,0,0');cmd('10,0,0')

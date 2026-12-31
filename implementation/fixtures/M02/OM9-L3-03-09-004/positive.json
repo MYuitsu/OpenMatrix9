@@ -6,7 +6,7 @@
   "oracle": "F6 Gem/Report đăng ký menu item có nhãn khi provider có mặt",
   "expected": "The documented F6 group/action with the command registry as the only dispatch source.",
   "evidence": [
-    "om9-app f6 unit: 7 passed"
+    "lamynus-app f6 unit: 7 passed"
   ],
   "status": "PASS"
 }

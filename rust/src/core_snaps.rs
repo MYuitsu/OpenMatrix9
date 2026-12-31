@@ -20,7 +20,7 @@ const ONE_SHOT: u32 = 14 << 4;
 const SUSPENDED: u32 = 1 << 8;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_effective_state() -> u32 {
+pub extern "C" fn lamynus_snap_effective_state() -> u32 {
     let value = STATE.load(Ordering::SeqCst);
     if value & SUSPENDED != 0 {
         0
@@ -33,7 +33,7 @@ pub extern "C" fn om9_snap_effective_state() -> u32 {
 /// Consume an override only after a point was accepted by its owning session.
 /// Hover, failed geometry and a pick while suspended leave it intact.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_accept_point(accepted: bool) {
+pub extern "C" fn lamynus_snap_accept_point(accepted: bool) {
     if accepted {
         let _ = STATE.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |value| {
             Some(if value & SUSPENDED == 0 { value & !ONE_SHOT } else { value })
@@ -41,7 +41,7 @@ pub extern "C" fn om9_snap_accept_point(accepted: bool) {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_transient_clear() {
+pub extern "C" fn lamynus_snap_transient_clear() {
     STATE.fetch_and(PERSISTENT, Ordering::SeqCst);
 }
 
@@ -89,7 +89,7 @@ fn request(text: &str) -> Result<Option<Request>, ()> {
 /// # Safety
 /// Text must be a readable null-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_snap_submit(text: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_snap_submit(text: *const c_char) -> u32 {
     if text.is_null() { return 3; }
     let Ok(text) = (unsafe { CStr::from_ptr(text) }).to_str() else { return 3; };
     let request = match request(text) {
@@ -114,11 +114,11 @@ pub unsafe extern "C" fn om9_snap_submit(text: *const c_char) -> u32 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_state() -> u32 {
+pub extern "C" fn lamynus_snap_state() -> u32 {
     STATE.load(Ordering::SeqCst) & PERSISTENT
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_load(value: u32) -> bool {
+pub extern "C" fn lamynus_snap_load(value: u32) -> bool {
     if State::decode(value).is_none() {
         return false;
     }
@@ -127,7 +127,7 @@ pub extern "C" fn om9_snap_load(value: u32) -> bool {
 }
 /// Bit 1 toggles master; bit 2 End; bit 4 Mid; bit 8 Point.
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_snap_toggle(bit: u32) -> bool {
+pub extern "C" fn lamynus_snap_toggle(bit: u32) -> bool {
     if bit != 1 && bit != 2 && bit != 4 && bit != 8 {
         return false;
     }
@@ -140,21 +140,21 @@ pub extern "C" fn om9_snap_toggle(bit: u32) -> bool {
 /// # Safety
 /// A non-null data pointer must provide count*5 readable doubles for the call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_snap_end_pick(
+pub unsafe extern "C" fn lamynus_snap_end_pick(
     data: *const f64,
     count: usize,
     x: f64,
     y: f64,
     radius: f64,
 ) -> usize {
-    unsafe { om9_snap_mode_pick(data, count, x, y, radius, 2) }
+    unsafe { lamynus_snap_mode_pick(data, count, x, y, radius, 2) }
 }
 
 /// Select packed candidates for End (2), Mid (4) or Point (8).
 /// # Safety
 /// A non-null data pointer must provide count*5 readable doubles for the call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_snap_mode_pick(
+pub unsafe extern "C" fn lamynus_snap_mode_pick(
     data: *const f64,
     count: usize,
     x: f64,
@@ -162,7 +162,7 @@ pub unsafe extern "C" fn om9_snap_mode_pick(
     radius: f64,
     mode: u32,
 ) -> usize {
-    let Some(mut state) = State::decode(om9_snap_effective_state()) else {
+    let Some(mut state) = State::decode(lamynus_snap_effective_state()) else {
         return usize::MAX;
     };
     state.end = match mode {

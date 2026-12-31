@@ -4,9 +4,9 @@
 #include <App/PropertyStandard.h>
 #include <Mod/Part/App/PartFeature.h>
 #include <fastsignals/signal.h>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CurveParameterPoint final:public Part::Feature {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::CurveParameterPoint);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::CurveParameterPoint);
 public:
     CurveParameterPoint();
     ~CurveParameterPoint() override;

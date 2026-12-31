@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-03-14-001-01",
   "l3_id": "OM9-L3-03-14-001",
   "l3_title": "Matrix Layer Category Palette",
@@ -11,7 +11,7 @@
   "positive_oracle": "Palette has Metals/Gems/User/Heads/Finger/Cutting/Creation semantic categories",
   "negative_oracle": "Duplicate display label must not cause ID collision",
   "behaviour_reference": {
-    "source": "OM9_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
+    "source": "Lamynus_Milestones/M01 - CAD Shell, Viewport/L2-03-14 - Febe Matrix Layers Objectinfo Superselect/reference/text/m8book1__p54-57__the-layers-menu.md",
     "quote": "grouping colors into four: \"Metals\", \"Gems\", \"User\" colors, and layer colors on which the parts are typically created by Matrix builders (\"Heads\", \"Finger\" or ring size, \"Cutting\", and \"Creation\")",
     "images": [
       "reference/images/m8book1_p54_img01.png",
@@ -35,7 +35,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "QymCAD has no layer palette and no colour category: it is consulted only for how a panel paints rows.",
-      "om9_owner": "crates/om9-core/src/layers/category.rs + crates/om9-app/src/ui/layers.rs"
+      "lamynus_owner": "crates/lamynus-core/src/layers/category.rs + crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -45,7 +45,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No palette surface.",
-      "om9_owner": "crates/om9-app/src/ui/layers.rs"
+      "lamynus_owner": "crates/lamynus-app/src/ui/layers.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -55,7 +55,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Interface state only.",
-      "om9_owner": "crates/om9-core/src/layers/category.rs"
+      "lamynus_owner": "crates/lamynus-core/src/layers/category.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -65,13 +65,13 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "crates/om9-core/Cargo.toml"
+      "lamynus_owner": "crates/lamynus-core/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
-    "om9-core/src/layers/preset.rs: PresetSlot 1..=33 with fixed names and colours (Metal 01-04, Gem 01-04, User 01-04, Heads, Finger, Cutting, Creation, 16 custom colours, Lights), label validation and serde as u8",
-    "om9-app/src/layer_command.rs: group(slot) returned the 4-row VISUAL block of a slot (13..=16 for the builder row) and CMD parsing by number/name with ambiguity refusal",
-    "om9-app/src/ui/layers.rs: the palette painted two columns of 4-row blocks with group toggles, name/swatch/lock/visibility controls and the current-layer highlight"
+    "lamynus-core/src/layers/preset.rs: PresetSlot 1..=33 with fixed names and colours (Metal 01-04, Gem 01-04, User 01-04, Heads, Finger, Cutting, Creation, 16 custom colours, Lights), label validation and serde as u8",
+    "lamynus-app/src/layer_command.rs: group(slot) returned the 4-row VISUAL block of a slot (13..=16 for the builder row) and CMD parsing by number/name with ambiguity refusal",
+    "lamynus-app/src/ui/layers.rs: the palette painted two columns of 4-row blocks with group toggles, name/swatch/lock/visibility controls and the current-layer highlight"
   ],
   "gap_found_by_this_task": [
     "There was no semantic category at all: the palette drew anonymous 4-row blocks, so the seven names the plan and the manual use (Metals/Gems/User/Heads/Finger/Cutting/Creation) existed nowhere in code or on screen.",
@@ -83,6 +83,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-03-14-001/positive.json",
     "implementation/fixtures/M01/OM9-L3-03-14-001/negative.json",
-    "crates/om9-app/tests/layer_category_palette.rs"
+    "crates/lamynus-app/tests/layer_category_palette.rs"
   ]
 }

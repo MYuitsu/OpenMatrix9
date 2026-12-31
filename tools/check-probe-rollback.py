@@ -1,7 +1,7 @@
 """Exercise actual before-image code against a constrained native child boundary."""
 from pathlib import Path
 import subprocess
-root=Path('H:/FreeCAD-src/build/om9-layer-edits')
+root=Path('H:/FreeCAD-src/build/lamynus-layer-edits')
 source=(root/'tests/Rhino5LayerCommandProbe.cs').read_text(encoding='utf-8-sig')
 start=source.index('    sealed class BeforeLayer {')
 end=source.index('    internal static Result Apply(',start)

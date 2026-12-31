@@ -12,13 +12,13 @@
 #include <Inventor/SbVec3f.h>
 class SoSeparator;class SoNode;class SoTransform;class SoBaseColor;class SoRotation;class QLineEdit;
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct GumballMeshComponentPick;
 struct HandlePick {unsigned handle;std::array<double,3> origin,direction;QPoint screen;};
 class GumballOverlay {
 public:
     ~GumballOverlay();void attach(Gui::View3DInventor*);void detach();
-    void render(const Om9GumballSnapshot&,std::uint64_t,const Om9GumballSettings&,const std::vector<std::array<double,3>>&);std::optional<HandlePick> hit(const QPoint&)const;
+    void render(const LamynusGumballSnapshot&,std::uint64_t,const LamynusGumballSettings&,const std::vector<std::array<double,3>>&);std::optional<HandlePick> hit(const QPoint&)const;
     HandlePick ray(const QPoint&)const;QJsonArray handlePositions()const;
     QJsonObject diagnostics()const;
     QJsonArray cameraState()const;
@@ -36,6 +36,6 @@ private:
     std::array<SoBaseColor*,13> colors{};
     std::array<SoRotation*,4> facing{};
     std::array<SbVec3f,14> centers{};
-    Om9GumballLayout layout{};Om9GumballSettings settings{};
+    LamynusGumballLayout layout{};LamynusGumballSettings settings{};
 };
 }

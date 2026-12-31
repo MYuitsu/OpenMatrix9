@@ -9,7 +9,7 @@ pub struct AliasSummary{pub status:u32,pub matched:u32,pub index:u32,pub reserve
 /// # Safety
 /// Both byte spans stay initialized, immutable and live for the call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_reference_array_index(owner:*const u8,owner_len:usize,token:*const u8,token_len:usize,allow_collapsed:u32)->AliasSummary{
+pub unsafe extern "C" fn lamynus_reference_array_index(owner:*const u8,owner_len:usize,token:*const u8,token_len:usize,allow_collapsed:u32)->AliasSummary{
  let error=|status|AliasSummary{status,..Default::default()};
  if allow_collapsed>1{return error(6201);}
  for (p,n) in [(owner,owner_len),(token,token_len)]{
@@ -26,7 +26,7 @@ pub unsafe extern "C" fn om9_reference_array_index(owner:*const u8,owner_len:usi
 /// Input stays initialized, immutable and live; output is live writable and
 /// nonoverlapping for this synchronous call. Neither pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_reference_path_parse(input:*const u8,len:usize,output:*mut Step,capacity:usize)->Summary{
+pub unsafe extern "C" fn lamynus_reference_path_parse(input:*const u8,len:usize,output:*mut Step,capacity:usize)->Summary{
  let error=|status|Summary{status,..Default::default()};
  if capacity>model::MAX_STEPS||(capacity>0&&(output.is_null()||(output as usize)%std::mem::align_of::<Step>()!=0||capacity.checked_mul(std::mem::size_of::<Step>()).is_none_or(|n|n>isize::MAX as usize||(output as usize).checked_add(n).is_none()))){return error(1002);}
  if len>model::MAX_BYTES||(len>0&&(input.is_null()||(input as usize).checked_add(len).is_none())){return error(6200);}

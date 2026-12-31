@@ -5,12 +5,12 @@
 Checks the chain the user asked about — code, icon, parameters/behavior, records —
 without trusting any single catalog:
 
-1. `crates/om9-app/src/surface_menu.rs` has 38 implemented rows with unique l3 ids,
+1. `crates/lamynus-app/src/surface_menu.rs` has 38 implemented rows with unique l3 ids,
    features, labels and Matrix script names.
 2. Every row icon is authored (`Resources/icons/surface-minimal/<icon>.svg`), listed by
    `menu_catalog::SURFACE` and embedded by `icons.rs`; all 40 authored menu icons reach a
    command, including the four menu-only owners (Revolve, Heightfield, Smash, RefitSrf).
-3. `crates/om9-app/tests/surface_menu.rs` names every row and verifies that the menu label
+3. `crates/lamynus-app/tests/surface_menu.rs` names every row and verifies that the menu label
    and the Matrix script resolve to the same command id (menu/command-line parity).
 4. The 38 `L3-*/l3.json` records and `L2.json` report the implemented state, the current
    test count and the new evidence file, with no stale "3 disabled rows" text.
@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-10-26"
-MILESTONE = ROOT / "OM9_Milestones/M03 - Geometry 3DM/L2-03-17 - 09-febe"
+MILESTONE = ROOT / "Lamynus_Milestones/M03 - Geometry 3DM/L2-03-17 - 09-febe"
 DESIGN = ROOT / "implementation/design/M03/OM9-L2-03-17"
 EVIDENCE = ROOT / "implementation/evidence/M03/2026-10-26-l2-03-17-checks.json"
 AFTER = ROOT / "implementation/evidence/AFTER/m03-l2-03-17-surface-menu-2026-10-26"
@@ -54,7 +54,7 @@ def sha256(path: Path) -> str:
 
 
 def rows() -> list[dict]:
-    body = text(ROOT / "crates/om9-app/src/surface_menu.rs")
+    body = text(ROOT / "crates/lamynus-app/src/surface_menu.rs")
     found = []
     for match in re.finditer(r"SurfaceMenuBinding \{(.*?)\n    \},", body, re.S):
         block = match.group(1)
@@ -94,8 +94,8 @@ def main() -> int:
         if not row["command_line"]:
             problem(f"{row['l3_id']} has no Matrix command-line name")
 
-    menu_catalog = text(ROOT / "crates/om9-app/src/menu_catalog.rs")
-    icons_rs = text(ROOT / "crates/om9-app/src/icons.rs")
+    menu_catalog = text(ROOT / "crates/lamynus-app/src/menu_catalog.rs")
+    icons_rs = text(ROOT / "crates/lamynus-app/src/icons.rs")
     for row in binding_rows:
         icon = row["icon"]
         svg = ROOT / "Resources/icons/surface-minimal" / f"{icon}.svg"
@@ -139,13 +139,13 @@ def main() -> int:
     if menu_wired != 40:
         problem(f"only {menu_wired} Surface menu icons are wired, expected 40")
 
-    surface_edit = text(ROOT / "crates/om9-app/src/session/surface_edit.rs")
+    surface_edit = text(ROOT / "crates/lamynus-app/src/session/surface_edit.rs")
     if f'SMASH: &str = "{menu_only_rows["SurfaceSmash"]}"' not in surface_edit:
         problem("surface_edit does not own the Smash command")
-    refit_srf = ROOT / "crates/om9-app/src/session/refit_srf.rs"
+    refit_srf = ROOT / "crates/lamynus-app/src/session/refit_srf.rs"
     if not refit_srf.is_file() or menu_only_rows["SurfaceSurfaceEditToolsRefittoTolerance"] not in text(refit_srf):
         problem("session/refit_srf.rs does not own the surface Refit to Tolerance command")
-    features = json.loads(text(ROOT / "crates/om9-app/assets/features.json"))
+    features = json.loads(text(ROOT / "crates/lamynus-app/assets/features.json"))
     known_features = {entry.get("id") for entry in features}
     for icon, feature in menu_only_rows.items():
         if feature not in known_features:
@@ -176,7 +176,7 @@ def main() -> int:
         else:
             problem(f"{row['l3_id']} has no authored script or label in its sheet")
 
-    tests = text(ROOT / "crates/om9-app/tests/surface_menu.rs")
+    tests = text(ROOT / "crates/lamynus-app/tests/surface_menu.rs")
     if "surface_menu::BINDINGS" not in tests:
         problem("surface_menu tests do not iterate the catalog")
     for needle in (
@@ -222,17 +222,17 @@ def main() -> int:
         problem("design README still lists missing interactive sessions")
 
     cited = [
-        ROOT / "crates/om9-app/src/surface_menu.rs",
-        ROOT / "crates/om9-app/src/menu_catalog.rs",
-        ROOT / "crates/om9-app/src/icons.rs",
-        ROOT / "crates/om9-app/src/session.rs",
-        ROOT / "crates/om9-app/src/session/surface_edit.rs",
-        ROOT / "crates/om9-app/src/session/refit_srf.rs",
-        ROOT / "crates/om9-app/src/session/command_options.rs",
-        ROOT / "crates/om9-app/assets/features.json",
-        ROOT / "crates/om9-app/tests/surface_menu.rs",
-        ROOT / "crates/om9-app/tests/smash.rs",
-        ROOT / "crates/om9-app/tests/refit_srf.rs",
+        ROOT / "crates/lamynus-app/src/surface_menu.rs",
+        ROOT / "crates/lamynus-app/src/menu_catalog.rs",
+        ROOT / "crates/lamynus-app/src/icons.rs",
+        ROOT / "crates/lamynus-app/src/session.rs",
+        ROOT / "crates/lamynus-app/src/session/surface_edit.rs",
+        ROOT / "crates/lamynus-app/src/session/refit_srf.rs",
+        ROOT / "crates/lamynus-app/src/session/command_options.rs",
+        ROOT / "crates/lamynus-app/assets/features.json",
+        ROOT / "crates/lamynus-app/tests/surface_menu.rs",
+        ROOT / "crates/lamynus-app/tests/smash.rs",
+        ROOT / "crates/lamynus-app/tests/refit_srf.rs",
         DESIGN / "README.md",
         EVIDENCE,
         MILESTONE / "L2.json",
@@ -240,7 +240,7 @@ def main() -> int:
 
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     receipt = {
-        "schema": "om9.m03.l2-03-17.audit.v1",
+        "schema": "lamynus.m03.l2-03-17.audit.v1",
         "date": DATE,
         "module": "OM9-L2-03-17",
         "rows": len(binding_rows),

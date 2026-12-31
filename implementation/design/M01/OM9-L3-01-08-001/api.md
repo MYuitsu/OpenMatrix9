@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-08` (units, tolerances, basic parameters; stage `E01`, gate **AUTO_ONLY**).
 Module contract: `implementation/design/M01/OM9-L2-01-08/api.md` §3.
-Implementation owner: `crates/om9-core/src/units.rs, crates/om9-core/src/geometry.rs`. Legacy decision: **ADAPT**.
+Implementation owner: `crates/lamynus-core/src/units.rs, crates/lamynus-core/src/geometry.rs`. Legacy decision: **ADAPT**.
 
 Oracle — positive: *Độ dài có kiểu trong milimét; số trần trong lệnh dùng đơn vị tài liệu, hậu tố tường minh thắng; token đơn vị không phân biệt hoa thường và chỉ có một bảng đơn vị.*
 Negative: *NaN/inf bị từ chối; đơn vị lạ là Unsupported; chữ số không parse được là Malformed.*
@@ -33,9 +33,9 @@ Legacy `units.rs` owns the same ideas through a C ABI (Context/Dimension/UnitCha
 
 ## 4. Tests that carry the oracle
 
-- `cargo test -p om9-core --test units_parameters l3_001`
-- `cargo test -p om9-app --test command_options_and_repeat a_bare_option_number`
-- `cargo test -p om9-core --test l2_01_08_precision`
+- `cargo test -p lamynus-core --test units_parameters l3_001`
+- `cargo test -p lamynus-app --test command_options_and_repeat a_bare_option_number`
+- `cargo test -p lamynus-core --test l2_01_08_precision`
 
 ## 5. Evidence
 

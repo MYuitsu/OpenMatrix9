@@ -7,7 +7,7 @@ Protocol step 1: `python tools/validate_m00_v013.py` must pass before a task may
 * every `children_l3` entry resolves to an `l3.json`, and every `children_l4` entry to an `l4.json`;
 * ids are unique and match the level pattern, and an L4's parent agrees with its L3;
 * the milestone DAG never depends on a later milestone;
-* every YAML-free evidence record that claims `om9.m00.evidence.v013` satisfies that schema;
+* every YAML-free evidence record that claims `lamynus.m00.evidence.v013` satisfies that schema;
 * the four human-approval L4 are present and labelled as such.
 
 Exit code 0 = clean, 1 = issues, 2 = a record cannot even be parsed.
@@ -72,7 +72,7 @@ def main() -> int:
     # DAG: a milestone may only depend on an earlier one.
     order = {f"M{index:02d}": index for index in range(10)}
     order["AFTER"] = 10
-    for folder in sorted(p for p in m00.ROOT.joinpath("OM9_Milestones").iterdir() if p.is_dir()):
+    for folder in sorted(p for p in m00.ROOT.joinpath("Lamynus_Milestones").iterdir() if p.is_dir()):
         path = folder / "L1.json"
         if not path.exists():
             continue

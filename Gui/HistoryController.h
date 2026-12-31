@@ -8,7 +8,7 @@
 #include <cstddef>
 class QDialog;
 class QLabel;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class HistoryController final:public QObject {
 public:
     static HistoryController& instance();

@@ -2,14 +2,14 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, Part, Mesh, OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, Part, Mesh, LamynusGui as native
         doc=App.newDocument('NewBlocks');cad=doc.addObject('Part::Feature','NewBlockCAD');cad.Shape=Part.makeBox(2,3,4);cad.Placement.Base=App.Vector(1,2,3)
         mesh=doc.addObject('Mesh::Feature','NewBlockMesh');mesh.Mesh=Mesh.Mesh([[(0,0,0),(2,0,0),(0,3,0)]]);mesh.Placement.Base=App.Vector(4,5,6)
         leaf=ThreeDm.create_definition(doc,[cad,mesh],'Leaf Nhẫn');leaf.Placement.Base=App.Vector(7,8,9)
@@ -30,9 +30,9 @@ def run():
         check('nested new link placements and reflected scale match live solid',all(abs(abs(s.Volume)-576)<1e-6 for s in boxes) and abs(min(s.BoundBox.XMin for s in boxes)-live.BoundBox.XMin)<1e-6 and abs(min(s.BoundBox.ZMin for s in boxes)-live.BoundBox.ZMin)<1e-6)
         firstMesh=next(i for i in items if i['class_name']=='ON_Mesh');check('new nested mesh placement composes once',any((App.Vector(*p)-App.Vector(128,309,450)).Length<1e-6 for p in firstMesh['vertices']))
         report=export([root,second]);check('created native UUID graph remains stable across export',ids=={r['source_uuid'] for r in report['records']} and {d['source_uuid'] for d in defs}=={d['source_uuid'] for d in report['components'] if d['class_name']=='ON_InstanceDefinition'})
-        nativeDefinitionIds={d['source_uuid'] for d in defs};result['roundtrip_identity_diagnostic']=dict(native_definitions=sorted(nativeDefinitionIds),created_definitions=sorted([leaf.OM9NewDefinitionUUID,outer.OM9NewDefinitionUUID]))
+        nativeDefinitionIds={d['source_uuid'] for d in defs};result['roundtrip_identity_diagnostic']=dict(native_definitions=sorted(nativeDefinitionIds),created_definitions=sorted([leaf.LamynusNewDefinitionUUID,outer.LamynusNewDefinitionUUID]))
         returned=ThreeDm.import_file(str(path),doc,mode='preserve');check('created native block graph reimports structurally',len(returned)==2 and all(o.isDerivedFrom('App::Link') for o in returned));report=export(returned);check('reimported new blocks preserve native graph on second export',len(report['records'])==5 and len(read())==4)
-        check('creation keeps new geometry separate from source provenance',not hasattr(cad,'OM9SourceUUID') and not hasattr(leaf,'OM9DefinitionUUID') and hasattr(cad,'OM9NewGeometryUUID'))
+        check('creation keeps new geometry separate from source provenance',not hasattr(cad,'LamynusSourceUUID') and not hasattr(leaf,'LamynusDefinitionUUID') and hasattr(cad,'LamynusNewGeometryUUID'))
         ThreeDm.export_file(str(path),[root]);defaultReport=json.loads(native.inspect3dm(str(path)))
         check('default exporter preserves selected new native block structure',len(defaultReport['records'])==4 and sum(r['class_name']=='ON_InstanceRef' for r in defaultReport['records'])==2 and len([r for r in defaultReport['components'] if r['class_name']=='ON_InstanceDefinition'])==2)
         report=export([root]);check('selection excludes the other new placement',len(report['records'])==4 and len(read())==2)
@@ -41,8 +41,8 @@ def run():
         doc.openTransaction('Edit new member');placement=cad.Placement;cad.Shape=Part.makeBox(3,4,5);cad.Placement=placement;doc.recompute();doc.commitTransaction();export([root]);shape=Part.Shape();shape.read(next(i['brep'] for i in read() if i['class_name']=='ON_Brep'));check('new member edit replaces current native payload',abs(abs(shape.Volume)-1440)<1e-6)
         doc.undo();doc.recompute();export([root]);shape.read(next(i['brep'] for i in read() if i['class_name']=='ON_Brep'));check('new member Undo restores native geometry',abs(abs(shape.Volume)-576)<1e-6)
         doc.redo();doc.recompute();export([root]);shape.read(next(i['brep'] for i in read() if i['class_name']=='ON_Brep'));check('new member Redo restores native geometry',abs(abs(shape.Volume)-1440)<1e-6)
-        fixture=Path(tempfile.gettempdir())/'om9-reference-edit.3dm';original=fixture.read_bytes();source=out/'included-source.3dm';source.write_bytes(original);imported=ThreeDm.import_file(str(source),doc,mode='preserve');importedRoot=next(o for o in imported if o.Label=='Rigid reference');sourceDefinition=importedRoot.LinkedObject
-        newSourceReference=ThreeDm.create_instance(sourceDefinition,App.Placement(App.Vector(30,40,50),App.Rotation()),'New source reference');doc.recompute();report=export([newSourceReference]);check('new instance can reuse imported native definition graph',len(report['records'])==2 and len(read())==1 and any(r['instance_definition_uuid']==sourceDefinition.OM9DefinitionUUID for r in report['records'] if r['class_name']=='ON_InstanceRef'))
+        fixture=Path(tempfile.gettempdir())/'lamynus-reference-edit.3dm';original=fixture.read_bytes();source=out/'included-source.3dm';source.write_bytes(original);imported=ThreeDm.import_file(str(source),doc,mode='preserve');importedRoot=next(o for o in imported if o.Label=='Rigid reference');sourceDefinition=importedRoot.LinkedObject
+        newSourceReference=ThreeDm.create_instance(sourceDefinition,App.Placement(App.Vector(30,40,50),App.Rotation()),'New source reference');doc.recompute();report=export([newSourceReference]);check('new instance can reuse imported native definition graph',len(report['records'])==2 and len(read())==1 and any(r['instance_definition_uuid']==sourceDefinition.LamynusDefinitionUUID for r in report['records'] if r['class_name']=='ON_InstanceRef'))
         point=Part.Shape();point.read(read()[0]['brep']);check('new source-backed target has current world placement',(point.Vertexes[0].Point-App.Vector(31,42,53)).Length<1e-7 and source.read_bytes()==original)
         sourceMember=sourceDefinition.Group[0];sourceMember.Shape=Part.Vertex(7,8,9);sourceDefinition.Placement.Base=App.Vector(3,4,5);doc.recompute();export([newSourceReference]);point.read(read()[0]['brep']);check('new reference follows current imported member and definition placement',(point.Vertexes[0].Point-App.Vector(40,52,64)).Length<1e-7 and source.read_bytes()==original)
         sourceWrapper=ThreeDm.create_definition(doc,[newSourceReference],'New wrapper of imported block');wrapperRoot=ThreeDm.create_instance(sourceWrapper,App.Placement(App.Vector(100,200,300),App.Rotation()),'Placed source wrapper');doc.recompute();report=export([wrapperRoot]);point.read(read()[0]['brep']);check('new nested graph can include verified imported definition dependencies',len(report['records'])==3 and (point.Vertexes[0].Point-App.Vector(140,252,364)).Length<1e-7)
@@ -56,7 +56,7 @@ def run():
         try:ThreeDm.create_definition(doc,[nullMember],'Invalid empty CAD member')
         except RuntimeError:failed=True
         check('invalid CAD creation preflight leaves document unchanged',failed and createdObjects=={o.Name for o in doc.Objects})
-        undoDefinition=ThreeDm.create_definition(doc,[],'Undo definition');undoName=undoDefinition.Name;undoId=undoDefinition.OM9NewDefinitionUUID;doc.undo();doc.recompute();check('new definition creation is one Undo transaction',doc.getObject(undoName) is None);doc.redo();doc.recompute();check('creation Redo restores original definition identity',doc.getObject(undoName).OM9NewDefinitionUUID==undoId)
+        undoDefinition=ThreeDm.create_definition(doc,[],'Undo definition');undoName=undoDefinition.Name;undoId=undoDefinition.LamynusNewDefinitionUUID;doc.undo();doc.recompute();check('new definition creation is one Undo transaction',doc.getObject(undoName) is None);doc.redo();doc.recompute();check('creation Redo restores original definition identity',doc.getObject(undoName).LamynusNewDefinitionUUID==undoId)
         parent=doc.addObject('App::Part','ExistingParent');parent.Placement.Base=App.Vector(1000,2000,3000);parentCAD=doc.addObject('Part::Feature','ParentCAD');parentCAD.Shape=Part.makeBox(2,3,4);parentCAD.Placement.Base=App.Vector(5,6,7);parent.addObject(parentCAD);doc.recompute();parentDefinition=ThreeDm.create_definition(doc,[parentCAD],'Preserved parent placement');parentRoot=ThreeDm.create_instance(parentDefinition);doc.recompute();export([parentRoot]);shape=Part.Shape();shape.read(read()[0]['brep']);check('definition creation preserves member world placement when regrouping',abs(shape.BoundBox.XMin-1005)<1e-6 and abs(shape.BoundBox.YMin-2006)<1e-6 and abs(shape.BoundBox.ZMin-3007)<1e-6)
         empty=ThreeDm.create_definition(doc,[],'Empty new block');emptyRoot=ThreeDm.create_instance(empty);doc.recompute();report=export([emptyRoot]);check('empty new definition remains a structural native instance',len(report['records'])==1 and len(read())==0)
         sentinel=path.read_bytes();root.ScaleVector=App.Vector(0,1,1);doc.recompute();failed=False

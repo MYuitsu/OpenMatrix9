@@ -1,5 +1,26 @@
 # Third-party notices
 
+## Lamynus standalone
+
+The workspace uses LGPL-2.1-or-later for its own code. Each third-party
+component retains its own terms. The Windows, Linux and macOS packaging
+scripts include `Resources/licenses/` with the following additional material.
+
+- `Lamynus-Rust-notices.txt` associates dependency versions, license expressions,
+  upstream texts and bundled font notices. The source inventory includes build
+  and test dependencies. The macOS-only dispatch 0.2.0 declares MIT. Its crate
+  lacks a separate license text. Confirm the upstream notice before shipping it.
+- Portions of this software are copyright © 2016 The FreeType Project
+  (www.freetype.org). All rights reserved. See `FreeType-2.6.3-FTL.txt`
+  for FreeType as bundled by openNURBS on applicable targets.
+- Open CASCADE Technology is distributed under LGPL 2.1 with the OCCT exception.
+  Keep both license documents, the offset patch and the source corresponding
+  to distributed binaries with their applicable installation information.
+
+Lamynus Gold is owner-supplied application artwork. See `Resources/branding/README.md`
+for provenance and the owner’s confirmation of redistribution rights.
+
+
 The standalone mesh Boolean path uses [golf_boolmesh 0.3.0](https://crates.io/crates/golf_boolmesh/0.3.0)
 by Saki Komikado (MPL-2.0). The crate source is available from the linked
 release. The CPU preview and mesh path use [glam 0.32.1](https://crates.io/crates/glam/0.32.1)
@@ -19,7 +40,9 @@ serde_json under their upstream MIT/Apache-2.0 declarations; it contains no
 Rhino SDK headers, commercial runtime or recovered plugin code. Cargo.lock
 records the resolved standalone dependency versions.
 
-OpenMatrix9 uses FreeCAD's public APIs and inherits the project's existing
+## Historical FreeCAD workbench
+
+The Lamynus workbench uses FreeCAD's public APIs and inherits the project's existing
 LGPL-2.1-or-later declaration. FreeCAD is maintained by the FreeCAD contributors:
 https://github.com/FreeCAD/FreeCAD. Preserve copyright and license notices when
 copying or modifying any upstream code.
@@ -29,10 +52,12 @@ Coin, Python and others. Release 0.0.1 provides a separate matching FreeCAD port
 licenses and package metadata are included in that archive; FreeCAD source is
 provided as a separate release asset. Their respective licenses apply.
 
-Release 0.0.2 distributes only the OM9 workbench for the separately installed
+Release 0.0.2 distributes only the FreeCAD workbench for the separately installed
 official FreeCAD 1.1.4 host. The host and its DLLs are not included in that
 plugin archive. The stock selection adapter derives from FreeCAD 1.1.4's
 LGPL-2.1-or-later CommandView implementation, with attribution retained in source.
+
+## Exchange, icons and references
 
 3DM exchange uses the open-source openNURBS toolkit from Robert McNeel &
 Associates, fetched at the pinned revision in `cmake/OpenNURBS.cmake`:
@@ -40,14 +65,13 @@ https://github.com/mcneel/opennurbs. Its license and bundled zlib notice are in
 `Resources/licenses/`. Do not remove those notices or confuse openNURBS with a
 commercial Rhino SDK.
 
-All distributed icon SVG geometry is authored for OpenMatrix9. Palette choices
-and functional cues were informed by historical product references. No
-extracted icon pixels, product logos, commercial binaries or private Matrix
-manuals are distributed in this snapshot. Matrix, Gemvision, Rhino, Stuller and other product
+The command SVG catalog is authored for the project. Its provenance is
+recorded in `Resources/menu/source-manifest.json`. Keep private reference
+directories out of distributed source and application packages. Matrix, Gemvision, Rhino, Stuller and other product
 names that remain as compatibility identifiers belong to their respective
 owners. Such identifiers do not grant rights in vendor code or artwork.
 
-The user-approved documentation exception in `ref/rhino5` contains the unchanged
+The user-approved documentation exception in `ref/rhino5` covers only the unchanged
 Rhino 5 User's Guide (Windows), publicly downloadable from Robert McNeel &
 Associates at
 https://docs.mcneel.com/rhino/5/usersguide/en-us/windows_pdf_user_s_guide.pdf.

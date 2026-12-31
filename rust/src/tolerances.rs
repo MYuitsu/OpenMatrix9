@@ -68,7 +68,7 @@ pub fn resolve(
         )
     };
     // Rhino 5's documented surface-Join threshold is 2 x document absolute.
-    // An explicit OM9 override is the actual cutoff; legacy defaults stay intact.
+    // An explicit Lamynus override is the actual cutoff; legacy defaults stay intact.
     let effective_mm = requested_mm
         * if operation == Operation::JoinSurfaces && source == Source::Document {
             2.0
@@ -135,7 +135,7 @@ impl Resolved {
 /// native host access and pointer validity are caller obligations. Error leaves
 /// output untouched. Panic containment applies to unwind builds, not panic=abort.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_tolerance_resolve(
+pub unsafe extern "C" fn lamynus_tolerance_resolve(
     raw: *const c_char,
     operation: u32,
     override_mm: f64,
@@ -188,7 +188,7 @@ pub unsafe extern "C" fn om9_tolerance_resolve(
 /// enum values). `out` is writable for capacity bytes or null for a size query.
 /// No pointers are retained; a short buffer is unchanged. Return includes NUL.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_tolerance_report(
+pub unsafe extern "C" fn lamynus_tolerance_report(
     value: *const Resolved,
     out: *mut c_char,
     capacity: usize,

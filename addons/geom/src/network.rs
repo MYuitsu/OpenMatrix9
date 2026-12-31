@@ -8,7 +8,7 @@
 //! all three with the same interpolation across each direction, passes through every curve.
 #![allow(clippy::needless_range_loop)]
 use crate::exact::{self, H, Nc, euclid};
-use om9_addon_abi::session::{Vec3, dist};
+use lamynus_addon_abi::session::{Vec3, dist};
 
 /// The nearest point of `c` to `p` near parameter `u` (Newton on (C − p)·C′).
 fn local(c: &Nc, p: Vec3, mut u: f64) -> f64 {
@@ -523,7 +523,7 @@ mod tests {
     fn a_closed_network_closes_smoothly() {
         use std::f64::consts::{FRAC_PI_2, TAU};
         let circle = |r: f64, z: f64, start: f64| exact::arc([0.0, 0.0, z], [start.cos(), start.sin(), 0.0], [-start.sin(), start.cos(), 0.0], r, TAU);
-        let line = |a: f64| Nc::from_geo(&om9_addon_abi::session::Geo::Line { start: [9.0 * a.cos(), 9.0 * a.sin(), -1.0], end: [10.0 * a.cos(), 10.0 * a.sin(), 1.0] }).unwrap();
+        let line = |a: f64| Nc::from_geo(&lamynus_addon_abi::session::Geo::Line { start: [9.0 * a.cos(), 9.0 * a.sin(), -1.0], end: [10.0 * a.cos(), 10.0 * a.sin(), 1.0] }).unwrap();
         // Circles seamed in different places; lines in a mixed order.
         let curves = vec![line(0.0), circle(9.0, -1.0, 0.3), line(2.0 * FRAC_PI_2), line(FRAC_PI_2), circle(10.0, 1.0, 2.0), line(3.0 * FRAC_PI_2)];
         let n = network(&curves, 1e-5, 0.01).unwrap();
@@ -547,8 +547,8 @@ mod tests {
         for k in 0..=8 {
             let t = k as f64 / 8.0;
             let at = |x: f64| if dir == 0 { s.at_st(x, t) } else { s.at_st(t, x) };
-            let d0 = om9_addon_abi::session::scale(om9_addon_abi::session::sub(at(h), at(0.0)), 1.0 / h);
-            let d1 = om9_addon_abi::session::scale(om9_addon_abi::session::sub(at(1.0), at(1.0 - h)), 1.0 / h);
+            let d0 = lamynus_addon_abi::session::scale(lamynus_addon_abi::session::sub(at(h), at(0.0)), 1.0 / h);
+            let d1 = lamynus_addon_abi::session::scale(lamynus_addon_abi::session::sub(at(1.0), at(1.0 - h)), 1.0 / h);
             assert!(dist(d0, d1) < 1e-3 * (1.0 + dist(d0, [0.0; 3])), "tangent across the seam {d0:?} {d1:?}");
         }
     }

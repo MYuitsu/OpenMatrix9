@@ -1,7 +1,7 @@
-use openmatrix9_rust::surface::{Kind, Phase, Session};
+use lamynus_rust::surface::{Kind, Phase, Session};
 
 #[test]
-fn om9_surface_001_rails_precede_profiles_and_cancel_discards_state() {
+fn lamynus_surface_001_rails_precede_profiles_and_cancel_discards_state() {
     let mut s = Session::new(Kind::Sweep1);
     assert_eq!(s.phase(), Phase::Rail1);
     assert!(s.finish().is_err());
@@ -19,7 +19,7 @@ fn om9_surface_001_rails_precede_profiles_and_cancel_discards_state() {
 }
 
 #[test]
-fn om9_surface_003_requires_two_distinct_rails_and_matching_profiles() {
+fn lamynus_surface_003_requires_two_distinct_rails_and_matching_profiles() {
     let mut s = Session::new(Kind::Sweep2);
     s.add("inner", true).unwrap();
     assert_eq!(s.phase(), Phase::Rail2);
@@ -32,7 +32,7 @@ fn om9_surface_003_requires_two_distinct_rails_and_matching_profiles() {
 }
 
 #[test]
-fn om9_surface_009_needs_two_sections_and_preserves_selection_order() {
+fn lamynus_surface_009_needs_two_sections_and_preserves_selection_order() {
     let mut s = Session::new(Kind::Loft);
     s.add("second-in-space", false).unwrap();
     assert!(s.finish().is_err());
@@ -49,7 +49,7 @@ fn om9_surface_009_needs_two_sections_and_preserves_selection_order() {
 fn surface_command_identity_and_options_are_explicit() {
     assert_eq!(Kind::from_name("Sweep1"), Some(Kind::Sweep1));
     assert_eq!(
-        Kind::from_name("OM9_SurfaceSweepSweep2Rails"),
+        Kind::from_name("LAMYNUS_SurfaceSweepSweep2Rails"),
         Some(Kind::Sweep2)
     );
     assert_eq!(Kind::from_name("loft"), Some(Kind::Loft));
@@ -63,7 +63,7 @@ fn surface_command_identity_and_options_are_explicit() {
 }
 
 #[test]
-fn om9_surface_additional_loft_styles_and_closed_sweeps_have_explicit_policies() {
+fn lamynus_surface_additional_loft_styles_and_closed_sweeps_have_explicit_policies() {
     for style in 0..=5 {
         assert!(Kind::Loft.options_valid(style, false), "Loft style {style}");
     }
@@ -76,15 +76,15 @@ fn om9_surface_additional_loft_styles_and_closed_sweeps_have_explicit_policies()
 }
 
 #[test]
-fn om9_surface_003_avoids_unsupported_occt_border_contact_with_multiple_sections() {
-    assert_eq!(openmatrix9_rust::surface::sweep2_contact(1), 0);
-    assert_eq!(openmatrix9_rust::surface::sweep2_contact(2), 1);
-    assert_eq!(openmatrix9_rust::surface::sweep2_contact(3), 1);
+fn lamynus_surface_003_avoids_unsupported_occt_border_contact_with_multiple_sections() {
+    assert_eq!(lamynus_rust::surface::sweep2_contact(1), 0);
+    assert_eq!(lamynus_rust::surface::sweep2_contact(2), 1);
+    assert_eq!(lamynus_rust::surface::sweep2_contact(3), 1);
 }
 
 #[test]
-fn om9_surface_003_transport_scales_a_section_to_the_two_rails() {
-    use openmatrix9_rust::surface::transport;
+fn lamynus_surface_003_transport_scales_a_section_to_the_two_rails() {
+    use lamynus_rust::surface::transport;
     let m = transport(
         [0., 0., 0.],
         [5., 0., 0.],
@@ -111,8 +111,8 @@ fn om9_surface_003_transport_scales_a_section_to_the_two_rails() {
 }
 
 #[test]
-fn om9_surface_003_height_and_width_are_independent_when_requested() {
-    use openmatrix9_rust::surface::transport_with_height;
+fn lamynus_surface_003_height_and_width_are_independent_when_requested() {
+    use lamynus_rust::surface::transport_with_height;
     for maintain in [false, true] {
         let m = transport_with_height(
             [0., 0., 0.],
@@ -131,7 +131,7 @@ fn om9_surface_003_height_and_width_are_independent_when_requested() {
 }
 
 #[test]
-fn om9_surface_001_003_chain_is_one_rail_and_undo_does_not_remove_other_inputs() {
+fn lamynus_surface_001_003_chain_is_one_rail_and_undo_does_not_remove_other_inputs() {
     let mut s = Session::new(Kind::Sweep2);
     s.begin_chain().unwrap();
     assert_eq!(s.phase(), Phase::Chain);
@@ -153,7 +153,7 @@ fn om9_surface_001_003_chain_is_one_rail_and_undo_does_not_remove_other_inputs()
 }
 #[test]
 fn uniform_loft_net_interpolates_constant_rows_and_uniform_knots() {
-    use openmatrix9_rust::spline::uniform_net_interpolate;
+    use lamynus_rust::spline::uniform_net_interpolate;
     for n in [2, 3, 6, 9] {
         let points = (0..n)
             .map(|i| [4., (i * i) as f64, (i % 3) as f64])
@@ -187,7 +187,7 @@ fn uniform_loft_net_interpolates_constant_rows_and_uniform_knots() {
 }
 #[test]
 fn slash_mapping_drives_correspondence_and_rejects_crossings() {
-    use openmatrix9_rust::surface::slash_parameter;
+    use lamynus_rust::surface::slash_parameter;
     assert_eq!(slash_parameter(&[], 0.3), Some(0.3));
     let pairs = [(0.25, 0.65), (0.75, 0.8)];
     assert!((slash_parameter(&pairs, 0.25).unwrap() - 0.65).abs() < 1e-12);

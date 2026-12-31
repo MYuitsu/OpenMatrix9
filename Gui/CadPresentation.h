@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 namespace Gui {class Document;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // View-local traversal state; shared providers never change mode per render.
 class CadPresentation : public SoDrawStyle {
     SO_NODE_HEADER(CadPresentation);

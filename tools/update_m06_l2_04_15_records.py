@@ -13,12 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M06 - Settings and Prongs"
     / "L2-04-15 - 02-febe-prong-channel-metal-and-bead"
 )
-MILESTONE = ROOT / "OM9_Milestones" / "M06 - Settings and Prongs"
-LEDGER = ROOT / "docs" / "openmatrix9-progress.json"
+MILESTONE = ROOT / "Lamynus_Milestones" / "M06 - Settings and Prongs"
+LEDGER = ROOT / "docs" / "lamynus-progress.json"
 DATE = "2026-10-27"
 
 FEATURES = {
@@ -41,7 +41,7 @@ LIMITATIONS = {
         "A selection without gem objects is refused: the builder consumes the shared gem row instead of guessing.",
     ],
     "OM9-L3-04-15-002": [
-        "The editor rebuilds from the om9.settings.prong payload; a body without it is refused rather than re-derived.",
+        "The editor rebuilds from the lamynus.settings.prong payload; a body without it is refused rather than re-derived.",
     ],
     "OM9-L3-04-15-003": ["Drop is negative-up per the sheet wording; the UI still has to confirm the sign on the preview."],
     "OM9-L3-04-15-004": [
@@ -53,7 +53,7 @@ LIMITATIONS = {
         "F4 direction falls back to world +Z at the world centre.",
         "Count and Spacing are alternatives: setting one clears the other, and the last bead sits on the end fraction.",
     ],
-    "OM9-L3-04-15-007": ["The base bead diameter is 1.0 mm (OM9 engineering default); the sheet only gives the scale."],
+    "OM9-L3-04-15-007": ["The base bead diameter is 1.0 mm (Lamynus engineering default); the sheet only gives the scale."],
     "OM9-L3-04-15-008": ["Only a selected circle rail is accepted; an arc or line rail returns a typed refusal."],
     "OM9-L3-04-15-009": ["These are command options, not a toolbar icon; the record says so instead of inventing an icon id."],
     "OM9-L3-04-15-010": [
@@ -70,7 +70,7 @@ RESOLVED_INPUTS = {
         "row: GemRow; params: ProngParams (mm, degrees)",
     ),
     "OM9-L3-04-15-002": (
-        "ProngSite from the om9.settings.prong payload + ProngEdit {diameter, height, drop, fillet, taper, rotate_deg, angle_deg, nudge}",
+        "ProngSite from the lamynus.settings.prong payload + ProngEdit {diameter, height, drop, fillet, taper, rotate_deg, angle_deg, nudge}",
         "selected: Vec<(ObjectId, ProngPayload)>; edit: ProngEdit (mm, degrees, 0..1)",
     ),
     "OM9-L3-04-15-003": (
@@ -146,7 +146,7 @@ def main() -> int:
         record["planning_state"] = "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN"
         record["l4_status"] = "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING"
         record["implementation"] = {
-            "schema": "om9.l3_implementation.v1",
+            "schema": "lamynus.l3_implementation.v1",
             "recorded_at": DATE,
             "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED",
             "feature": feature,
@@ -154,16 +154,16 @@ def main() -> int:
             "evidence": evidence,
             "automated_tests": {
                 "core": [
-                    f"cargo test -p om9-core --lib settings:: ({task_id})",
-                    "cargo test -p om9-core --test settings_family",
+                    f"cargo test -p lamynus-core --lib settings:: ({task_id})",
+                    "cargo test -p lamynus-core --test settings_family",
                 ],
-                "app": ["cargo test -p om9-app --test settings_commands"],
+                "app": ["cargo test -p lamynus-app --test settings_commands"],
             },
             "manual_gate": {
                 "required": True,
                 "gate": "M06-UI",
                 "signed": False,
-                "open": f"preview/commit/cancel of {title} on the OpenMatrix9 window",
+                "open": f"preview/commit/cancel of {title} on the Lamynus window",
             },
             "limitations": LIMITATIONS[task_id],
         }
@@ -192,20 +192,20 @@ def main() -> int:
     module["planning_state"] = "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN"
     module["l4_status"] = "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING"
     module["implementation"] = {
-        "schema": "om9.l2_implementation.v1",
+        "schema": "lamynus.l2_implementation.v1",
         "recorded_at": DATE,
         "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_OPEN",
         "scope": "10 L3 command adapters over one shared settings domain: prongs, prong editor, surface prong, metal piece, channel border, bead on curve, bead on surface, pull to rail, row end modes and the settings mass read-out.",
-        "shared_input": "settings::gems::GemRow built from the gem owner's om9.gem records",
-        "shared_output": "prong/bead/metal bodies with the om9.settings.prong payload; mass through metal_weight",
+        "shared_input": "settings::gems::GemRow built from the gem owner's lamynus.gem records",
+        "shared_output": "prong/bead/metal bodies with the lamynus.settings.prong payload; mass through metal_weight",
         "features": module_features,
         "automated_evidence": {
-            "cargo check -p om9-core -j 2": 0,
-            "cargo check -p om9-app -j 2": 0,
-            "cargo test -p om9-core --lib settings:: -j 2": "90 passed",
-            "cargo test -p om9-core --test settings_family -j 2": "14 passed",
-            "cargo test -p om9-app --test settings_commands -j 2": "24 passed",
-            "cargo test -p om9-core -j 2": "781 passed across 70 suites",
+            "cargo check -p lamynus-core -j 2": 0,
+            "cargo check -p lamynus-app -j 2": 0,
+            "cargo test -p lamynus-core --lib settings:: -j 2": "90 passed",
+            "cargo test -p lamynus-core --test settings_family -j 2": "14 passed",
+            "cargo test -p lamynus-app --test settings_commands -j 2": "24 passed",
+            "cargo test -p lamynus-core -j 2": "781 passed across 70 suites",
             "summary": "implementation/evidence/M06/OM9-L3-04-15-001/summary.json",
         },
         "manual_gate": {
@@ -235,7 +235,7 @@ def main() -> int:
             "implementation/design/M06/",
             "implementation/fixtures/M06/",
         ],
-        "next_action": "Open the OpenMatrix9 window and run each Builder icon: preview, change one option, Enter to commit and Cancel, then sign the M06-UI review for each L3.",
+        "next_action": "Open the Lamynus window and run each Builder icon: preview, change one option, Enter to commit and Cancel, then sign the M06-UI review for each L3.",
         "limitations": sorted({item for values in LIMITATIONS.values() for item in values}),
     }
     l1["execution_readiness"] = {
@@ -256,22 +256,22 @@ def main() -> int:
             "date": DATE,
             "stage": "feature-port",
             "status": "implemented_automated_evidence_recorded_manual_review_not_claimed",
-            "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target; -j 2",
+            "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=./cargo-target; -j 2",
             "feature_ids": [item["l3"] for item in module_features],
-            "scope": "M06 L2-04-15 (02-febe-prong-channel-metal-and-bead): eight Builder command adapters plus the row end options and the settings mass text command over one shared gem row; prong bodies carry om9.settings.prong so the editor rebuilds in place. All 22 documented prong styles build: 4 Prongs Close keeps the closer pair, and a tight row merges the facing prongs of two stones into one shared prong instead of refusing. Metal Piece follows a committed channel border (Border=On) or a picked curve (Mode=Curve), Bead On Curve accepts a count or a spacing, and cutters never enter the mass. 90 settings unit tests, 14 integration tests and 24 app tests pass (781 core tests overall). The dashboard keeps the 10 L3 at WIP because no human UI review is signed.",
+            "scope": "M06 L2-04-15 (02-febe-prong-channel-metal-and-bead): eight Builder command adapters plus the row end options and the settings mass text command over one shared gem row; prong bodies carry lamynus.settings.prong so the editor rebuilds in place. All 22 documented prong styles build: 4 Prongs Close keeps the closer pair, and a tight row merges the facing prongs of two stones into one shared prong instead of refusing. Metal Piece follows a committed channel border (Border=On) or a picked curve (Mode=Curve), Bead On Curve accepts a count or a spacing, and cutters never enter the mass. 90 settings unit tests, 14 integration tests and 24 app tests pass (781 core tests overall). The dashboard keeps the 10 L3 at WIP because no human UI review is signed.",
             "outputs": [
-                "crates/om9-core/src/settings/mod.rs",
-                "crates/om9-core/src/settings/gems.rs",
-                "crates/om9-core/src/settings/prong.rs",
-                "crates/om9-core/src/settings/metal_piece.rs",
-                "crates/om9-core/src/settings/channel_border.rs",
-                "crates/om9-core/src/settings/bead.rs",
-                "crates/om9-core/src/settings/rail.rs",
-                "crates/om9-core/src/settings/associative.rs",
-                "crates/om9-app/src/session/settings_commands.rs",
-                "crates/om9-app/src/session.rs",
-                "crates/om9-core/tests/settings_family.rs",
-                "crates/om9-app/tests/settings_commands.rs",
+                "crates/lamynus-core/src/settings/mod.rs",
+                "crates/lamynus-core/src/settings/gems.rs",
+                "crates/lamynus-core/src/settings/prong.rs",
+                "crates/lamynus-core/src/settings/metal_piece.rs",
+                "crates/lamynus-core/src/settings/channel_border.rs",
+                "crates/lamynus-core/src/settings/bead.rs",
+                "crates/lamynus-core/src/settings/rail.rs",
+                "crates/lamynus-core/src/settings/associative.rs",
+                "crates/lamynus-app/src/session/settings_commands.rs",
+                "crates/lamynus-app/src/session.rs",
+                "crates/lamynus-core/tests/settings_family.rs",
+                "crates/lamynus-app/tests/settings_commands.rs",
                 "tools/record_m06_l2_04_15_evidence.py",
                 "implementation/evidence/M06/OM9-L3-04-15-001/summary.json",
             ],

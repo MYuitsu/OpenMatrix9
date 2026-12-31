@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/model.rs (Document::layer_permissions, permissions_for_entity)`. Reuse decision: **REUSE the existing permission chain; prove it with the locked/hidden cases**.
+Implementation owner: `crates/lamynus-core/src/model.rs (Document::layer_permissions, permissions_for_entity)`. Reuse decision: **REUSE the existing permission chain; prove it with the locked/hidden cases**.
 
 Oracle — positive: *Layer ẩn thì không vẽ/không pick; layer khoá vẫn vẽ nhưng không sửa.*
 Negative: *Mọi ghi vào đối tượng thuộc layer khoá bị từ chối, tài liệu không đổi.*
@@ -21,7 +21,7 @@ impl Document { pub fn permissions(&self, id: ObjectId, snap_locked: bool) -> Re
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_006 -> 2 passed`
+- `cargo test -p lamynus-core --test document_graph l3_006 -> 2 passed`
 
 ## 4. Evidence
 

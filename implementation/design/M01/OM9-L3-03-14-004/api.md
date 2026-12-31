@@ -1,8 +1,8 @@
 # OM9-L3-03-14-004 — Select All Objects By Layer (typed API)
 
 Owner module `OM9-L2-03-14` (UI command adapter, stage E02, gate **M01-UI**).
-Implementation owner: `crates/om9-app/src/session/layers.rs` (the gesture) with
-`crates/om9-app/src/ui/layers.rs` (the palette row/group) and the core's
+Implementation owner: `crates/lamynus-app/src/session/layers.rs` (the gesture) with
+`crates/lamynus-app/src/ui/layers.rs` (the palette row/group) and the core's
 `permissions_for_entity` (the selectable policy).
 
 Oracle — positive: *Select all objects in active layer returns exactly its

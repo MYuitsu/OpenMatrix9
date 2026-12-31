@@ -41,20 +41,20 @@ MILESTONE_KEY = "M05"
 BATCH = ROOT / "implementation" / "evidence" / MILESTONE_KEY / "OM9-L2-04-09"
 L3_ROOT = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M05 - Gems and Layout"
     / "L2-04-09 - 01-febe-gem-asset-shapes-and-loader"
 )
-TARGET = f"Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
+TARGET = f"Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR={TARGET_DIR}; -j 2"
 
 CHECKS = [
     (
         "core-gem-assets.log",
-        ["cargo", "test", "-p", "om9-core", "--test", "gem_assets", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-core", "--test", "gem_assets", "-j", "2"],
     ),
     (
         "app-gem-panel.log",
-        ["cargo", "test", "-p", "om9-app", "--test", "gem_panel", "-j", "2"],
+        ["cargo", "test", "-p", "lamynus-app", "--test", "gem_panel", "-j", "2"],
     ),
     (
         "core-transaction-regression.log",
@@ -62,7 +62,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "--test",
             "atomic_transactions",
             "--test",
@@ -81,11 +81,11 @@ CHECKS = [
             "cargo",
             "clippy",
             "-p",
-            "om9-core",
+            "lamynus-core",
             "-p",
-            "om9-app",
+            "lamynus-app",
             "-p",
-            "om9-kernel",
+            "lamynus-kernel",
             "--all-targets",
             "-j",
             "2",
@@ -100,7 +100,7 @@ CHECKS = [
             "cargo",
             "test",
             "-p",
-            "om9-kernel",
+            "lamynus-kernel",
             "--features",
             "3dm-brep",
             "--test",
@@ -112,23 +112,23 @@ CHECKS = [
 ]
 
 CHANGED = [
-    "crates/om9-core/src/gem.rs",
-    "crates/om9-core/src/lib.rs",
-    "crates/om9-core/src/transaction.rs",
-    "crates/om9-core/tests/gem_assets.rs",
-    "crates/om9-kernel/src/brep.rs",
-    "crates/om9-kernel/src/gem.rs",
-    "crates/om9-kernel/src/lib.rs",
-    "crates/om9-kernel/src/brep_bridge.cpp",
-    "crates/om9-kernel/Cargo.toml",
-    "crates/om9-kernel/tests/gem_brep.rs",
-    "crates/om9-app/src/session/gem.rs",
-    "crates/om9-app/src/session.rs",
-    "crates/om9-app/src/ui/gem.rs",
-    "crates/om9-app/src/ui.rs",
-    "crates/om9-app/src/f6.rs",
-    "crates/om9-app/src/icons.rs",
-    "crates/om9-app/tests/gem_panel.rs",
+    "crates/lamynus-core/src/gem.rs",
+    "crates/lamynus-core/src/lib.rs",
+    "crates/lamynus-core/src/transaction.rs",
+    "crates/lamynus-core/tests/gem_assets.rs",
+    "crates/lamynus-kernel/src/brep.rs",
+    "crates/lamynus-kernel/src/gem.rs",
+    "crates/lamynus-kernel/src/lib.rs",
+    "crates/lamynus-kernel/src/brep_bridge.cpp",
+    "crates/lamynus-kernel/Cargo.toml",
+    "crates/lamynus-kernel/tests/gem_brep.rs",
+    "crates/lamynus-app/src/session/gem.rs",
+    "crates/lamynus-app/src/session.rs",
+    "crates/lamynus-app/src/ui/gem.rs",
+    "crates/lamynus-app/src/ui.rs",
+    "crates/lamynus-app/src/f6.rs",
+    "crates/lamynus-app/src/icons.rs",
+    "crates/lamynus-app/tests/gem_panel.rs",
     "tools/record_m05_l2_04_09_gem_assets.py",
 ]
 
@@ -142,7 +142,7 @@ L3_PACKAGES = {
         "gate": AUTO,
         "api": [
             (
-                "`om9_core::gem::GemSpec`",
+                "`lamynus_core::gem::GemSpec`",
                 "`shape`, `cut`, `length_mm`, `width_mm`, `girdle_mm`, `crown_height_mm`, "
                 "`pavilion_depth_mm`, `crown_angle_deg`, `facet_count`, `pavilion_rows`, "
                 "`bulge`, `corner_mm`, `profile`",
@@ -155,7 +155,7 @@ L3_PACKAGES = {
             ),
             (
                 "`GemSpec::{to_json,from_json}`",
-                "`om9.gem_spec.v1` / version 1 round-trip, `deny_unknown_fields`",
+                "`lamynus.gem_spec.v1` / version 1 round-trip, `deny_unknown_fields`",
             ),
             (
                 "`GemSize` / `from_outer_dimensions`",
@@ -182,7 +182,7 @@ L3_PACKAGES = {
                 "wrong payload version/schema -> Invalid(\"gem spec version\"/\"gem spec schema\")",
             ]
         },
-        "tests": ["crates/om9-core/tests/gem_assets.rs"],
+        "tests": ["crates/lamynus-core/tests/gem_assets.rs"],
         "positive_note": "every cut x shape validates and JSON round-trips; dimensions are exact",
         "negative_note": "every malformed spec is a typed refusal, never a clamp",
     },
@@ -190,21 +190,21 @@ L3_PACKAGES = {
         "title": "Gem Reference Mesh And B-Rep Assets",
         "folder": "L3-002 - Gem Reference Mesh And B-Rep Assets",
         "gate": AUTO,
-        "owner_crates": ["om9-core", "om9-kernel", "om9-app"],
+        "owner_crates": ["lamynus-core", "lamynus-kernel", "lamynus-app"],
         "sources": [
-            {"path": "crates/om9-core/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
-            {"path": "crates/om9-core/tests/gem_assets.rs", "state": "REGISTERED_TESTS"},
-            {"path": "crates/om9-kernel/src/brep.rs", "state": "MESH_TO_BREP_FROM_TRIANGLES"},
-            {"path": "crates/om9-kernel/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-core/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-core/tests/gem_assets.rs", "state": "REGISTERED_TESTS"},
+            {"path": "crates/lamynus-kernel/src/brep.rs", "state": "MESH_TO_BREP_FROM_TRIANGLES"},
+            {"path": "crates/lamynus-kernel/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
             {
-                "path": "crates/om9-kernel/src/brep_bridge.cpp",
+                "path": "crates/lamynus-kernel/src/brep_bridge.cpp",
                 "state": "NATIVE_OCCT_SEWING_ADAPTER",
             },
-            {"path": "crates/om9-kernel/tests/gem_brep.rs", "state": "REGISTERED_TESTS"},
-            {"path": "crates/om9-app/src/session/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
-            {"path": "crates/om9-app/src/ui/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
-            {"path": "crates/om9-app/tests/gem_panel.rs", "state": "REGISTERED_TESTS"},
-            {"path": "crates/om9-core/src/transaction.rs", "state": "FIELD-AWARE WRITE ADMISSION"},
+            {"path": "crates/lamynus-kernel/tests/gem_brep.rs", "state": "REGISTERED_TESTS"},
+            {"path": "crates/lamynus-app/src/session/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-app/src/ui/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-app/tests/gem_panel.rs", "state": "REGISTERED_TESTS"},
+            {"path": "crates/lamynus-core/src/transaction.rs", "state": "FIELD-AWARE WRITE ADMISSION"},
         ],
         "api": [
             (
@@ -222,12 +222,12 @@ L3_PACKAGES = {
                 "`ring_builder::inspect_solid`",
             ),
             (
-                "`om9_kernel::brep::{from_triangles,from_mesh}`",
+                "`lamynus_kernel::brep::{from_triangles,from_mesh}`",
                 "one closed OCCT solid from an indexed mesh; an open or non-manifold boundary is "
                 "refused instead of sealed",
             ),
             (
-                "`om9_kernel::gem::gem_brep`",
+                "`lamynus_kernel::gem::gem_brep`",
                 "the gem adapter: `GemMesh` -> `Brep` with the same volume and gem-sized display "
                 "deflection",
             ),
@@ -259,19 +259,19 @@ L3_PACKAGES = {
             "Property edits and positioner scale keep the body kind of the existing entity: a "
             "B-Rep gem is re-sewn, a mesh gem stays a mesh; a shared definition member is built in "
             "the target's kind.",
-            "Refusals are typed `om9_core::Error` values with stable messages (`Invalid`, "
+            "Refusals are typed `lamynus_core::Error` values with stable messages (`Invalid`, "
             "`Unsupported`, `Stale`, `Busy`); an open or non-manifold mesh is refused by the "
             "kernel instead of being sealed into a fake solid, and no silent mesh fallback hides a "
             "failed conversion.",
-            "The payload is `om9.gem` (`GemRecord`, schema `om9.gem_spec.v1`, version 1) and the "
+            "The payload is `lamynus.gem` (`GemRecord`, schema `lamynus.gem_spec.v1`, version 1) and the "
             "mesh owner remains the entity itself.",
         ],
         "native": (
-            "`crates/om9-kernel/src/brep_bridge.cpp:om9_occt_brep_from_triangles` is a selected "
+            "`crates/lamynus-kernel/src/brep_bridge.cpp:lamynus_occt_brep_from_triangles` is a selected "
             "OCCT adapter: it owns only `BRepBuilderAPI_MakePolygon/MakeFace/Sewing/MakeSolid`, "
-            "`ShapeFix_Shape`, the closed-shell/volume checks and `om9_emit_brep_snapshot`. All "
+            "`ShapeFix_Shape`, the closed-shell/volume checks and `lamynus_emit_brep_snapshot`. All "
             "validation, budgets, geometry input and error mapping stay in Rust "
-            "(`om9-kernel/src/brep.rs`, `om9-kernel/src/gem.rs`)."
+            "(`lamynus-kernel/src/brep.rs`, `lamynus-kernel/src/gem.rs`)."
         ),
         "positive": {
             "cases": [
@@ -303,10 +303,10 @@ L3_PACKAGES = {
             ]
         },
         "tests": [
-            "crates/om9-core/tests/gem_assets.rs",
-            "crates/om9-kernel/tests/gem_brep.rs",
-            "crates/om9-app/tests/gem_panel.rs",
-            "crates/om9-app/src/ui/gem.rs (preview_tests)",
+            "crates/lamynus-core/tests/gem_assets.rs",
+            "crates/lamynus-kernel/tests/gem_brep.rs",
+            "crates/lamynus-app/tests/gem_panel.rs",
+            "crates/lamynus-app/src/ui/gem.rs (preview_tests)",
         ],
         "positive_note": (
             "the canonical library is authored/procedural and every asset is a closed solid; "
@@ -575,7 +575,7 @@ L3_PACKAGES = {
                 "a degenerate facet (zero normal) is refused instead of returning NaN",
             ]
         },
-        "tests": ["crates/om9-core/tests/gem_assets.rs"],
+        "tests": ["crates/lamynus-core/tests/gem_assets.rs"],
         "positive_note": "named girdle/table/facet references with finite stable outward normals",
         "negative_note": "unknown names/indices and degenerate facets are typed refusals",
     },
@@ -667,21 +667,21 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
         gate = package["gate"]
         default_sources = [
-            {"path": "crates/om9-core/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
-            {"path": "crates/om9-core/tests/gem_assets.rs", "state": "REGISTERED_TESTS"},
-            {"path": "crates/om9-app/src/session/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
-            {"path": "crates/om9-app/src/ui/gem.rs", "state": "IMPLEMENTED_WINDOW"},
-            {"path": "crates/om9-app/tests/gem_panel.rs", "state": "REGISTERED_TESTS"},
-            {"path": "crates/om9-core/src/transaction.rs", "state": "FIELD-AWARE WRITE ADMISSION"},
+            {"path": "crates/lamynus-core/src/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-core/tests/gem_assets.rs", "state": "REGISTERED_TESTS"},
+            {"path": "crates/lamynus-app/src/session/gem.rs", "state": "IMPLEMENTED_AND_TESTED"},
+            {"path": "crates/lamynus-app/src/ui/gem.rs", "state": "IMPLEMENTED_WINDOW"},
+            {"path": "crates/lamynus-app/tests/gem_panel.rs", "state": "REGISTERED_TESTS"},
+            {"path": "crates/lamynus-core/src/transaction.rs", "state": "FIELD-AWARE WRITE ADMISSION"},
         ]
         crosswalk = {
-            "schema": "om9.m05.source_crosswalk.v1",
+            "schema": "lamynus.m05.source_crosswalk.v1",
             "l3_id": l3_id,
             "title": package["title"],
             "owner": (
-                "om9-core gem owner + om9-kernel B-Rep adapter + om9-app gem session/window"
-                if "om9-kernel" in package.get("owner_crates", [])
-                else "om9-core gem owner + om9-app gem session/window"
+                "lamynus-core gem owner + lamynus-kernel B-Rep adapter + lamynus-app gem session/window"
+                if "lamynus-kernel" in package.get("owner_crates", [])
+                else "lamynus-core gem owner + lamynus-app gem session/window"
             ),
             "source_revision": head,
             "checkout_dirty": dirty,
@@ -692,13 +692,13 @@ def main() -> int:
                 "detail": (
                     "No Matrix gemstone binary asset, catalogue bitmap or decompiled resource is "
                     "read or shipped. Every cut/shape outline and mesh is generated from the "
-                    "typed spec in crates/om9-core/src/gem.rs; the canonical library is authored "
+                    "typed spec in crates/lamynus-core/src/gem.rs; the canonical library is authored "
                     "sizes, not imported geometry."
                 ),
             },
             "planning_inputs": [
-                f"OM9_Milestones/M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/{package['folder']}/l3.json",
-                "OM9_Milestones/M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L2.json",
+                f"Lamynus_Milestones/M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/{package['folder']}/l3.json",
+                "Lamynus_Milestones/M05 - Gems and Layout/L2-04-09 - 01-febe-gem-asset-shapes-and-loader/L2.json",
             ],
             "planning_tree_touched": False,
             "notes": [
@@ -719,9 +719,9 @@ def main() -> int:
                 "inserts a document object.",
                 "Apply is exactly one document transaction; Undo restores the previous state and "
                 "Redo keeps the object identity.",
-                "Refusals are typed `om9_core::Error` values with stable messages (`Invalid`, "
+                "Refusals are typed `lamynus_core::Error` values with stable messages (`Invalid`, "
                 "`Unsupported`, `Stale`, `Busy`); no clamp and no silent fallback.",
-                "The payload is `om9.gem` (`GemRecord`, schema `om9.gem_spec.v1`, version 1) and "
+                "The payload is `lamynus.gem` (`GemRecord`, schema `lamynus.gem_spec.v1`, version 1) and "
                 "the mesh owner remains the entity itself.",
             ],
         )
@@ -756,7 +756,7 @@ def main() -> int:
         write_json(
             directory / "positive.json",
             {
-                "schema": "om9.m05.l3_positive.v1",
+                "schema": "lamynus.m05.l3_positive.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["positive"]["cases"],
@@ -766,7 +766,7 @@ def main() -> int:
         write_json(
             directory / "negative.json",
             {
-                "schema": "om9.m05.l3_negative.v1",
+                "schema": "lamynus.m05.l3_negative.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "cases": package["negative"]["cases"],
@@ -787,7 +787,7 @@ def main() -> int:
                     "cargo",
                     "test",
                     "-p",
-                    "om9-app",
+                    "lamynus-app",
                     "--test",
                     "gem_panel",
                     "-j",
@@ -806,7 +806,7 @@ def main() -> int:
                             if line.startswith(("test result:", "error", "FAILED"))
                         ][-3:],
                         "test": test,
-                        "package": "om9-app",
+                        "package": "lamynus-app",
                         "binary": "gem_panel",
                     }
                 )
@@ -817,7 +817,7 @@ def main() -> int:
             write_json(
                 directory / f"{l4_id}.json",
                 {
-                    "schema": "om9.m05.l4.receipt.v1",
+                    "schema": "lamynus.m05.l4.receipt.v1",
                     "l3_id": l3_id,
                     "l4_id": l4_id,
                     "title": package["title"],
@@ -857,7 +857,7 @@ def main() -> int:
             write_json(
                 directory / f"{l3_id}.ui-review.json",
                 {
-                    "schema": "om9.m05.ui_review.v1",
+                    "schema": "lamynus.m05.ui_review.v1",
                     "l3_id": l3_id,
                     "manual_test_gate": "AUTO_ONLY",
                     "reviewer": {
@@ -875,7 +875,7 @@ def main() -> int:
         write_json(
             directory / "observed.json",
             {
-                "schema": "om9.m05.l3_gem_evidence.v1",
+                "schema": "lamynus.m05.l3_gem_evidence.v1",
                 "l3_id": l3_id,
                 "title": package["title"],
                 "scope": "; ".join(api for api, _ in package["api"]),
@@ -908,7 +908,7 @@ def main() -> int:
     write_json(
         BATCH / "observed.json",
         {
-            "schema": "om9.m05.l2_gem_evidence.v1",
+            "schema": "lamynus.m05.l2_gem_evidence.v1",
             "l2_id": "OM9-L2-04-09",
             "title": "Gem Asset Shapes And Loader",
             "date": "2026-10-27",
@@ -960,7 +960,7 @@ M05-UI manual gate **open**.
         encoding="utf-8",
     )
 
-    ledger_path = ROOT / "docs" / "openmatrix9-progress.json"
+    ledger_path = ROOT / "docs" / "lamynus-progress.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     entry = {
         "key": KEY,
@@ -999,7 +999,7 @@ M05-UI manual gate **open**.
             "kernel_gem_brep": "2 passed (8 cut families -> one valid B-Rep with the mesh volume; open mesh refused)",
             "core_transaction_regression": "atomic_transactions + transaction_scopes passed",
             "workspace_check": "cargo check --workspace --all-targets exit 0",
-            "clippy": "cargo clippy -p om9-core -p om9-app -p om9-kernel --all-targets -- -D warnings exit 0",
+            "clippy": "cargo clippy -p lamynus-core -p lamynus-app -p lamynus-kernel --all-targets -- -D warnings exit 0",
         },
         "uncertainties": json.loads((BATCH / "observed.json").read_text(encoding="utf-8"))[
             "uncertainties"
@@ -1031,12 +1031,12 @@ M05-UI manual gate **open**.
             "overlay and the mesh->B-Rep adapter (`BRep=Yes` default, `BRep=No` keeps the mesh)"
         ),
         "owner": {
-            "crates": ["om9-core", "om9-kernel", "om9-app"],
+            "crates": ["lamynus-core", "lamynus-kernel", "lamynus-app"],
             "tests": [
-                "crates/om9-core/tests/gem_assets.rs",
-                "crates/om9-kernel/tests/gem_brep.rs",
-                "crates/om9-app/tests/gem_panel.rs",
-                "crates/om9-app/src/ui/gem.rs (preview_tests)",
+                "crates/lamynus-core/tests/gem_assets.rs",
+                "crates/lamynus-kernel/tests/gem_brep.rs",
+                "crates/lamynus-app/tests/gem_panel.rs",
+                "crates/lamynus-app/src/ui/gem.rs (preview_tests)",
             ],
         },
         "evidence": [
@@ -1092,7 +1092,7 @@ M05-UI manual gate **open**.
                 else "AUTOMATED_VERIFIED_MANUAL_UI_PENDING"
             ),
             "target": TARGET,
-            "owner": {"crates": package.get("owner_crates", ["om9-core", "om9-app"])},
+            "owner": {"crates": package.get("owner_crates", ["lamynus-core", "lamynus-app"])},
             "evidence": [
                 f"implementation/evidence/M05/{l3_id}/observed.json",
                 f"implementation/evidence/M05/{l3_id}/source_crosswalk.json",
@@ -1101,7 +1101,7 @@ M05-UI manual gate **open**.
                 f"implementation/evidence/M05/{l3_id}/negative.json",
             ],
             "manual_gate": "AUTO_ONLY" if package["gate"] == AUTO else "M05-UI",
-            "owner": {"crates": package.get("owner_crates", ["om9-core", "om9-app"])},
+            "owner": {"crates": package.get("owner_crates", ["lamynus-core", "lamynus-app"])},
             "evidence": [
                 f"implementation/evidence/M05/{l3_id}/observed.json",
                 f"implementation/evidence/M05/{l3_id}/source_crosswalk.json",

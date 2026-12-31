@@ -1,4 +1,4 @@
-use openmatrix9_rust::cage::*;
+use lamynus_rust::cage::*;
 
 fn box_cage() -> Cage {
     let mut points = Vec::new();
@@ -187,8 +187,8 @@ fn inverse_rejects_folded_and_singular_current_cage() {
             .is_err()
     );
 }
-fn descriptor(c: &Cage) -> Om9CageDescriptor {
-    Om9CageDescriptor {
+fn descriptor(c: &Cage) -> LamynusCageDescriptor {
+    LamynusCageDescriptor {
         counts: c.counts,
         degrees: c.degrees,
         knots: std::array::from_fn(|a| c.knots[a].as_ptr()),
@@ -210,26 +210,26 @@ fn ffi_copies_descriptor_and_batches_are_atomic() {
     let desc = descriptor(&c);
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+        assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
         c.points[7] = [100.; 3];
         drop(c);
         let input = [0.5, 0.5, 0.5, f64::NAN, 0., 0.];
         let mut output = [42.; 6];
-        assert!(om9_cage_deform(handle, input.as_ptr(), 2, output.as_mut_ptr(), 2) < 0);
+        assert!(lamynus_cage_deform(handle, input.as_ptr(), 2, output.as_mut_ptr(), 2) < 0);
         assert_eq!(output, [42.; 6]);
-        assert!(om9_cage_deform(handle, input.as_ptr(), 1, output.as_mut_ptr(), 0) < 0);
+        assert!(lamynus_cage_deform(handle, input.as_ptr(), 1, output.as_mut_ptr(), 0) < 0);
         assert_eq!(output, [42.; 6]);
         assert_eq!(
-            om9_cage_deform(handle, input.as_ptr(), 1, output.as_mut_ptr(), 2),
+            lamynus_cage_deform(handle, input.as_ptr(), 1, output.as_mut_ptr(), 2),
             0
         );
         close([output[0], output[1], output[2]], [0.5; 3]);
         assert_eq!(
-            om9_cage_inverse(handle, output.as_ptr(), 1, output.as_mut_ptr(), 2),
+            lamynus_cage_inverse(handle, output.as_ptr(), 1, output.as_mut_ptr(), 2),
             0
         );
         close([output[0], output[1], output[2]], [0.5; 3]);
-        om9_cage_destroy(handle);
+        lamynus_cage_destroy(handle);
     }
 }
 #[test]
@@ -238,28 +238,28 @@ fn ffi_checks_nulls_lengths_and_affine_output() {
     let mut desc = descriptor(&c);
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert!(om9_cage_create(std::ptr::null(), &mut handle) < 0);
+        assert!(lamynus_cage_create(std::ptr::null(), &mut handle) < 0);
         assert!(handle.is_null());
         desc.point_count = usize::MAX;
-        assert!(om9_cage_create(&desc, &mut handle) < 0);
+        assert!(lamynus_cage_create(&desc, &mut handle) < 0);
         assert!(handle.is_null());
         desc.point_count = 8;
-        assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+        assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
         let mut output = [77.; 16];
-        assert_eq!(om9_cage_affine(handle, output.as_mut_ptr()), 0);
+        assert_eq!(lamynus_cage_affine(handle, output.as_mut_ptr()), 0);
         assert_eq!(output, IDENTITY);
-        assert!(om9_cage_deform(handle, std::ptr::null(), 1, output.as_mut_ptr(), 1) < 0);
+        assert!(lamynus_cage_deform(handle, std::ptr::null(), 1, output.as_mut_ptr(), 1) < 0);
         assert_eq!(
-            om9_cage_deform(handle, std::ptr::null(), 0, std::ptr::null_mut(), 0),
+            lamynus_cage_deform(handle, std::ptr::null(), 0, std::ptr::null_mut(), 0),
             0
         );
         assert_eq!(
-            om9_cage_evaluate(handle, [0.2, 0.3, 0.4].as_ptr(), 1, output.as_mut_ptr(), 1),
+            lamynus_cage_evaluate(handle, [0.2, 0.3, 0.4].as_ptr(), 1, output.as_mut_ptr(), 1),
             0
         );
         close([output[0], output[1], output[2]], [0.2, 0.3, 0.4]);
-        om9_cage_destroy(handle);
-        om9_cage_destroy(std::ptr::null_mut());
+        lamynus_cage_destroy(handle);
+        lamynus_cage_destroy(std::ptr::null_mut());
     }
 }
 
@@ -313,12 +313,12 @@ fn ffi_inverse_failure_does_not_write_partial_output() {
     let desc = descriptor(&c);
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+        assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
         let input = [0.5, 0.5, 0.625, 3., 0., 0.];
         let mut out = [17.; 6];
-        assert!(om9_cage_inverse(handle, input.as_ptr(), 2, out.as_mut_ptr(), 2) < 0);
+        assert!(lamynus_cage_inverse(handle, input.as_ptr(), 2, out.as_mut_ptr(), 2) < 0);
         assert_eq!(out, [17.; 6]);
-        om9_cage_destroy(handle);
+        lamynus_cage_destroy(handle);
     }
 }
 #[test]
@@ -395,11 +395,11 @@ fn ffi_apply_uses_bound_parameters_and_local_source_distance() {
     desc.world_to_parameter[3] = 100.;
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+        assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
         let uvw = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
         let mut source = [2., 0.5, 0.5, 4., 0.5, 0.5];
         assert_eq!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 source.as_ptr(),
                 uvw.as_ptr(),
@@ -411,7 +411,7 @@ fn ffi_apply_uses_bound_parameters_and_local_source_distance() {
         );
         close([source[0], source[1], source[2]], [1.25, 0.5, 1.5]);
         close([source[3], source[4], source[5]], [4., 0.5, 0.5]);
-        om9_cage_destroy(handle);
+        lamynus_cage_destroy(handle);
     }
 }
 #[test]
@@ -420,12 +420,12 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
     let desc = descriptor(&c);
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+        assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
         let good = [0.5; 6];
         let bad = [0.5, 0.5, 0.5, f64::NAN, 0., 0.];
         let mut output = [19.; 6];
         assert!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 bad.as_ptr(),
                 good.as_ptr(),
@@ -436,7 +436,7 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
         );
         assert_eq!(output, [19.; 6]);
         assert!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 good.as_ptr(),
                 bad.as_ptr(),
@@ -447,7 +447,7 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
         );
         assert_eq!(output, [19.; 6]);
         assert!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 good.as_ptr(),
                 good.as_ptr(),
@@ -458,7 +458,7 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
         );
         assert_eq!(output, [19.; 6]);
         assert!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 std::ptr::null(),
                 good.as_ptr(),
@@ -469,7 +469,7 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
         );
         assert_eq!(output, [19.; 6]);
         assert_eq!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 std::ptr::null(),
                 std::ptr::null(),
@@ -479,7 +479,7 @@ fn ffi_apply_validates_both_inputs_and_stages_atomic_output() {
             ),
             0
         );
-        om9_cage_destroy(handle);
+        lamynus_cage_destroy(handle);
     }
 }
 #[test]
@@ -509,7 +509,7 @@ fn box_parameters_reject_unsafe_conversions_and_stage_outputs() {
             [128.; 3],
         ] {
             assert!(
-                om9_cage_box_parameters(
+                lamynus_cage_box_parameters(
                     bad.as_ptr(),
                     [1.; 3].as_ptr(),
                     counts.as_mut_ptr(),
@@ -520,7 +520,7 @@ fn box_parameters_reject_unsafe_conversions_and_stage_outputs() {
             assert_eq!(degrees, [99; 3]);
         }
         assert!(
-            om9_cage_box_parameters(
+            lamynus_cage_box_parameters(
                 [4.; 3].as_ptr(),
                 [4., 1., 1.].as_ptr(),
                 counts.as_mut_ptr(),
@@ -530,7 +530,7 @@ fn box_parameters_reject_unsafe_conversions_and_stage_outputs() {
         assert_eq!(counts, [99; 3]);
         assert_eq!(degrees, [99; 3]);
         assert_eq!(
-            om9_cage_box_parameters(
+            lamynus_cage_box_parameters(
                 [127., 127., 62.].as_ptr(),
                 [1.; 3].as_ptr(),
                 counts.as_mut_ptr(),
@@ -555,7 +555,7 @@ fn box_fill_checks_all_capacities_before_any_output_write() {
     let mut frame = [77.; 16];
     unsafe {
         assert!(
-            om9_cage_box_fill(
+            lamynus_cage_box_fill(
                 counts.as_ptr(),
                 degrees.as_ptr(),
                 lo.as_ptr(),
@@ -577,7 +577,7 @@ fn box_fill_checks_all_capacities_before_any_output_write() {
         assert_eq!(w, [77.; 4]);
         assert_eq!(frame, [77.; 16]);
         assert!(
-            om9_cage_box_fill(
+            lamynus_cage_box_fill(
                 counts.as_ptr(),
                 degrees.as_ptr(),
                 lo.as_ptr(),
@@ -596,7 +596,7 @@ fn box_fill_checks_all_capacities_before_any_output_write() {
         assert_eq!(points, [77.; 36]);
         assert_eq!(frame, [77.; 16]);
         assert_eq!(
-            om9_cage_box_fill(
+            lamynus_cage_box_fill(
                 counts.as_ptr(),
                 degrees.as_ptr(),
                 lo.as_ptr(),
@@ -674,15 +674,15 @@ fn ffi_affine_far_extrapolation_is_repeatable_for_deform_and_apply() {
         let mut handle = std::ptr::null_mut();
         let mut out = [0.; 3];
         unsafe {
-            assert_eq!(om9_cage_create(&desc, &mut handle), 0);
+            assert_eq!(lamynus_cage_create(&desc, &mut handle), 0);
             for _ in 0..2 {
                 assert_eq!(
-                    om9_cage_deform(handle, point.as_ptr(), 1, out.as_mut_ptr(), 1),
+                    lamynus_cage_deform(handle, point.as_ptr(), 1, out.as_mut_ptr(), 1),
                     0
                 );
                 close(out, [2. * point[0] + 3., 0., 0.]);
                 assert_eq!(
-                    om9_cage_apply(
+                    lamynus_cage_apply(
                         handle,
                         point.as_ptr(),
                         point.as_ptr(),
@@ -694,7 +694,7 @@ fn ffi_affine_far_extrapolation_is_repeatable_for_deform_and_apply() {
                 );
                 close(out, [2. * point[0] + 3., 0., 0.]);
             }
-            om9_cage_destroy(handle);
+            lamynus_cage_destroy(handle);
         }
     }
 }
@@ -821,25 +821,25 @@ fn ffi_placed_affine_cage_keeps_proof_and_applies_pose_once() {
     let pose = thirty_degree_pose();
     let mut handle = std::ptr::null_mut();
     unsafe {
-        assert_eq!(om9_cage_create_placed(&desc, pose.as_ptr(), &mut handle), 0);
+        assert_eq!(lamynus_cage_create_placed(&desc, pose.as_ptr(), &mut handle), 0);
         let mut affine = [0.; 16];
-        assert_eq!(om9_cage_affine(handle, affine.as_mut_ptr()), 0);
+        assert_eq!(lamynus_cage_affine(handle, affine.as_mut_ptr()), 0);
         assert_eq!(affine, pose);
         let parameters = [0.5; 3];
         let world = [10.183012701892219, -3.316987298107781, 3.5];
         let mut out = [0.; 3];
         assert_eq!(
-            om9_cage_evaluate(handle, parameters.as_ptr(), 1, out.as_mut_ptr(), 1),
+            lamynus_cage_evaluate(handle, parameters.as_ptr(), 1, out.as_mut_ptr(), 1),
             0
         );
         close(out, world);
         assert_eq!(
-            om9_cage_inverse(handle, world.as_ptr(), 1, out.as_mut_ptr(), 1),
+            lamynus_cage_inverse(handle, world.as_ptr(), 1, out.as_mut_ptr(), 1),
             0
         );
         close(out, parameters);
         assert_eq!(
-            om9_cage_apply(
+            lamynus_cage_apply(
                 handle,
                 world.as_ptr(),
                 parameters.as_ptr(),
@@ -851,15 +851,15 @@ fn ffi_placed_affine_cage_keeps_proof_and_applies_pose_once() {
         );
         close(out, world);
         assert_eq!(
-            om9_cage_deform(handle, parameters.as_ptr(), 1, out.as_mut_ptr(), 1),
+            lamynus_cage_deform(handle, parameters.as_ptr(), 1, out.as_mut_ptr(), 1),
             0
         );
         close(out, world);
-        om9_cage_destroy(handle);
+        lamynus_cage_destroy(handle);
         handle = std::ptr::null_mut();
-        assert!(om9_cage_create_placed(&desc, std::ptr::null(), &mut handle) < 0);
+        assert!(lamynus_cage_create_placed(&desc, std::ptr::null(), &mut handle) < 0);
         assert!(handle.is_null());
-        assert!(om9_cage_create_placed(&desc, [0.; 16].as_ptr(), &mut handle) < 0);
+        assert!(lamynus_cage_create_placed(&desc, [0.; 16].as_ptr(), &mut handle) < 0);
         assert!(handle.is_null());
     }
 }

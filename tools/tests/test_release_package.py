@@ -9,15 +9,15 @@ class ReleasePackageTests(unittest.TestCase):
         (ROOT/'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT/'build') as temporary:
             root=Path(temporary);plugin=root/'plugin';(plugin/'bin').mkdir(parents=True)
-            files={'InitGui.py':b'# fixture','bin/OpenMatrix9Gui.pyd':b'native fixture',
-                   'bin/OM9ThreeDmImportWorker.exe':b'worker fixture'}
+            files={'InitGui.py':b'# fixture','bin/LamynusGui.pyd':b'native fixture',
+                   'bin/LamynusThreeDmImportWorker.exe':b'worker fixture'}
             for name,data in files.items():(plugin/name).write_bytes(data)
             metadata=json.loads((ROOT/'release.json').read_text())
             validation={'ok':True,'version':metadata['version'],
                         'release_metadata_sha256':hashlib.sha256((ROOT/'release.json').read_bytes()).hexdigest(),
                         'host':'Official FreeCAD 1.1.4 Windows x64',
-                        'plugin_sha256':hashlib.sha256(files['bin/OpenMatrix9Gui.pyd']).hexdigest(),
-                        'worker_sha256':hashlib.sha256(files['bin/OM9ThreeDmImportWorker.exe']).hexdigest()}
+                        'plugin_sha256':hashlib.sha256(files['bin/LamynusGui.pyd']).hexdigest(),
+                        'worker_sha256':hashlib.sha256(files['bin/LamynusThreeDmImportWorker.exe']).hexdigest()}
             (plugin/'release-validation.json').write_text(json.dumps(validation))
             result=subprocess.run([sys.executable,str(ROOT/'tools/build-launcher-bundle.py'),
                                    '--plugin',str(plugin),'--output',str(root/'bundle')],capture_output=True,text=True)
@@ -27,13 +27,13 @@ class ReleasePackageTests(unittest.TestCase):
             self.assertEqual(manifest['version'],metadata['version'],'must package the selected source version')
             self.assertEqual(manifest['launcher_revision'],metadata['launcher_revision'])
             suffix=f"-r{metadata['launcher_revision']}" if metadata['launcher_revision']>1 else ''
-            archive=root/f"OpenMatrix9-{metadata['version']}-SetupLauncher{suffix}-Windows-x64.zip"
+            archive=root/f"Lamynus-{metadata['version']}-SetupLauncher{suffix}-Windows-x64.zip"
             self.assertTrue(archive.is_file(),'versioned name must be discoverable by the updater')
             with zipfile.ZipFile(archive) as package:
                 self.assertIsNone(package.testzip())
-                self.assertEqual(package.read('OpenMatrix9/bin/OpenMatrix9Gui.pyd'),files['bin/OpenMatrix9Gui.pyd'])
-                self.assertIn('Start-OM9.cmd',package.namelist())
-                evidence=json.loads(package.read('OpenMatrix9/release-validation.json'))
+                self.assertEqual(package.read('Lamynus/bin/LamynusGui.pyd'),files['bin/LamynusGui.pyd'])
+                self.assertIn('Start-Lamynus.cmd',package.namelist())
+                evidence=json.loads(package.read('Lamynus/release-validation.json'))
                 self.assertEqual(evidence['version'],metadata['version'])
                 self.assertEqual(evidence['release_metadata_sha256'],hashlib.sha256((ROOT/'release.json').read_bytes()).hexdigest())
 
@@ -49,15 +49,15 @@ class ReleasePackageTests(unittest.TestCase):
             shutil.copy2(ROOT/name,source/name)
         shutil.copytree(ROOT/'launcher',source/'launcher')
         plugin=root/'plugin';(plugin/'bin').mkdir(parents=True)
-        payload={'InitGui.py':b'# synthetic package fixture','bin/OpenMatrix9Gui.pyd':b'native fixture',
-                 'bin/OM9ThreeDmImportWorker.exe':b'worker fixture'}
+        payload={'InitGui.py':b'# synthetic package fixture','bin/LamynusGui.pyd':b'native fixture',
+                 'bin/LamynusThreeDmImportWorker.exe':b'worker fixture'}
         for name,data in payload.items():(plugin/name).write_bytes(data)
         release=json.loads((source/'release.json').read_text())
-        plugin_hash=hashlib.sha256(payload['bin/OpenMatrix9Gui.pyd']).hexdigest()
+        plugin_hash=hashlib.sha256(payload['bin/LamynusGui.pyd']).hexdigest()
         validation={'ok':True,'version':release['version'],
             'release_metadata_sha256':hashlib.sha256((source/'release.json').read_bytes()).hexdigest(),
             'host':'Official FreeCAD 1.1.4 Windows x64','plugin_sha256':plugin_hash,
-            'worker_sha256':hashlib.sha256(payload['bin/OM9ThreeDmImportWorker.exe']).hexdigest(),
+            'worker_sha256':hashlib.sha256(payload['bin/LamynusThreeDmImportWorker.exe']).hexdigest(),
             'gumball':{'ok':True,'plugin_sha256':plugin_hash,'runs':[{'name':'synthetic-'+str(i)} for i in range(30)]}}
         if validation_change:validation_change(validation)
         if metadata_change:
@@ -74,9 +74,9 @@ class ReleasePackageTests(unittest.TestCase):
         result,root,release=self.package_ci_fixture()
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(len(list((root/'packages').glob('*.zip'))),2)
-        manual=root/'packages'/f"OpenMatrix9-{release['version']}-FreeCAD-1.1.4-Windows-x64.zip"
+        manual=root/'packages'/f"Lamynus-{release['version']}-FreeCAD-1.1.4-Windows-x64.zip"
         with zipfile.ZipFile(manual) as package:
-            evidence=json.loads(package.read('OpenMatrix9/release-validation.json'))
+            evidence=json.loads(package.read('Lamynus/release-validation.json'))
             self.assertEqual(evidence['version'],release['version'])
             self.assertEqual(evidence['release_metadata_sha256'],hashlib.sha256((root/'source/release.json').read_bytes()).hexdigest())
 
@@ -96,8 +96,8 @@ class ReleasePackageTests(unittest.TestCase):
     def build_only_record(validation):
         validation.pop('gumball')
         validation.update(validation_kind='build_only',tests_executed=False,
-                          build={'ok':True,'target':'OpenMatrix9Gui'},
-                          source_commit='a'*40,build_url='https://github.com/MYuitsu/OpenMatrix9/actions/runs/123')
+                          build={'ok':True,'target':'LamynusGui'},
+                          source_commit='a'*40,build_url='https://github.com/MYuitsu/Lamynus/actions/runs/123')
 
     def test_explicit_build_only_packages_without_test_claims(self):
         result,root,_=self.package_ci_fixture(validation_change=self.build_only_record,build_only=True)
@@ -105,7 +105,7 @@ class ReleasePackageTests(unittest.TestCase):
         self.assertEqual(len(list((root/'packages').glob('*.zip'))),2)
         for path in (root/'packages').glob('*.zip'):
             with zipfile.ZipFile(path) as package:
-                record=json.loads(package.read('OpenMatrix9/release-validation.json'))
+                record=json.loads(package.read('Lamynus/release-validation.json'))
                 self.assertEqual(record['validation_kind'],'build_only')
                 self.assertIs(record['tests_executed'],False)
                 self.assertNotIn('gumball',record)

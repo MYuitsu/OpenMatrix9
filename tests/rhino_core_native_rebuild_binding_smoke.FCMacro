@@ -1,13 +1,13 @@
 """Actual native scalar Rebuild ABI and unchanged shared policies."""
 import json,os,traceback
 from pathlib import Path
-import FreeCADGui as Gui,OpenMatrix9Gui
+import FreeCADGui as Gui,LamynusGui
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'module':OpenMatrix9Gui.__file__}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'module':LamynusGui.__file__}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def run():
     try:
-        gate=lambda *args:json.loads(OpenMatrix9Gui.geometryRebuildCapability(*args))
+        gate=lambda *args:json.loads(LamynusGui.geometryRebuildCapability(*args))
         for kind in [2,3,7]:
             check('declaration '+str(kind),gate(kind,1,0,4,3,1)['allowed'])
             for flags in [0,1,4,5,8,9,12,13]:
@@ -23,7 +23,7 @@ def run():
         try:gate(2,3,-1,4,3,1)
         except ValueError:rejected=True
         check('negative envelope fails before unsigned conversion',rejected)
-        check('existing native Edit policy',json.loads(OpenMatrix9Gui.geometryEditCapability(1,2,4,0))['allowed'])
+        check('existing native Edit policy',json.loads(LamynusGui.geometryEditCapability(1,2,4,0))['allowed'])
         report['ok']=all(c['passed'] for c in report['checks'])
     except Exception:report['ok']=False;report['error']=traceback.format_exc()
     finally:

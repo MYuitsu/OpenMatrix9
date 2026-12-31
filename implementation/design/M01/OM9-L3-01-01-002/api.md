@@ -20,7 +20,7 @@ sections (L3-003), the Builder slot (L3-008), command dispatch / Undo (L2-01-02)
 Positive oracle: *Show left rail, four viewport center region and optional right properties dock.*
 Negative oracle: *Narrow window does not overlap/lose critical command input panel.*
 
-## 2. Typed API (`om9_app::workbench_regions`)
+## 2. Typed API (`lamynus_app::workbench_regions`)
 
 ```rust
 pub const MENU_BAR_HEIGHT: f32 = 21.;          // the egui "menu" panel in ui.rs
@@ -78,7 +78,7 @@ pub enum RegionError {
     CommandInputTooSmall { height: f32 },                            // validate()
     ViewSlotInvalid { view: ViewId },                                // validate()
 }
-// Display + std::error::Error; From<RegionError> for om9_core::Error (Invalid(label)).
+// Display + std::error::Error; From<RegionError> for lamynus_core::Error (Invalid(label)).
 
 pub fn compute_regions(layout: &DockLayout, window: WindowSize, views: &[ViewId])
     -> Result<RegionPlan, RegionError>;                // pure: &DockLayout, nothing is mutated
@@ -141,7 +141,7 @@ Widths `L` and `R` come from `DockLayout::resolve` (single source of truth for t
 | Region sizes, constants, dock/visibility state | `DockLayout` in `dock_layout.rs` (unchanged) |
 | Region geometry, notes, errors, four-view tiling | `workbench_regions.rs` (this task) |
 | egui panels, status line, audit receipt | `ui.rs` (reads the plan; no layout logic of its own) |
-| Document, transaction, Undo/Redo, scene, render cache | **not owned**: `om9-core` / `om9-scene` |
+| Document, transaction, Undo/Redo, scene, render cache | **not owned**: `lamynus-core` / `lamynus-scene` |
 
 The docking regions own layout state only. `compute_regions` takes `&DockLayout` and plain values; it
 holds no document, transaction, scene or render-cache reference, so an `Err` cannot change them by
@@ -160,10 +160,10 @@ workspace's `visible_views()` and the always-attached CMD frame (`Transcript`). 
 
 | Piece | Decision | Local path / evidence |
 | --- | --- | --- |
-| Constants, widths, dock state | REUSE_IN_PLACE | `standalone/crates/om9-app/src/dock_layout.rs:32-48,628` |
-| egui panel arrangement | EXTEND | `standalone/crates/om9-app/src/ui.rs:725-848` |
+| Constants, widths, dock state | REUSE_IN_PLACE | `standalone/crates/lamynus-app/src/dock_layout.rs:32-48,628` |
+| egui panel arrangement | EXTEND | `standalone/crates/lamynus-app/src/ui.rs:725-848` |
 | Place kinds (left/right/centre/top/bottom), host seam idea | ADAPT (idea only, nothing copied) | upstream `crates/qymcad-shell/src/lib.rs:21,92` @ `746a17f` |
-| Four-viewport tiling, narrow-window rule, command-input guarantee, typed errors | ADD | `standalone/crates/om9-app/src/workbench_regions.rs` |
+| Four-viewport tiling, narrow-window rule, command-input guarantee, typed errors | ADD | `standalone/crates/lamynus-app/src/workbench_regions.rs` |
 
 No QymCAD crate or path is a build dependency. Rust only, safe code (`#![forbid(unsafe_code)]`), no
 native exception. If upstream text is ever copied, the QymCAD `LICENSE` / `THIRD-PARTY-NOTICES.md`
@@ -171,7 +171,7 @@ notices must be carried into that file first.
 
 ## 5. Single-name rule
 
-`compute_regions` / `tile_views` exist once, in `om9-app`. The frame calls `tile_views` for the actual
+`compute_regions` / `tile_views` exist once, in `lamynus-app`. The frame calls `tile_views` for the actual
 central rectangle and `compute_regions` for validation; there is no second backend/UI function with the
 same meaning.
 
@@ -189,8 +189,8 @@ same meaning.
 
 - `tools/validate_m01_spec.py`, `validate_m00_execution.py`, `next_m01_task.py`, `m01_capture.py`,
   `m01_init_evidence.py`, `validate_m01_execution.py` do not exist in this workspace: **not run**.
-- `om9.m01.oracle.v1.5` has no local definition; the string is carried as a field in the fixtures only.
-- `OpenMatrix9_Codex_Spec_v2/` (including MATRIX9_UI_CONTRACT) is absent locally; the layout follows the
+- `lamynus.m01.oracle.v1.5` has no local definition; the string is carried as a field in the fixtures only.
+- `Lamynus_Codex_Spec_v2/` (including MATRIX9_UI_CONTRACT) is absent locally; the layout follows the
   root `AGENTS.md` summary, the manual-derived constants already in `dock_layout.rs` and the previous
   L2-01-01 pass. This is an unverified constraint.
 - The actual egui panels stay user-resizable and are not clamped by the plan; the plan validates the

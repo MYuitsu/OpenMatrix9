@@ -13,12 +13,12 @@ cmake -S . -B build-stock -G Ninja `
   -DFREECAD_SDK_BUILD="D:/sdk/freecad-1.1.4-generated" `
   -DFREECAD_DEPENDENCY_PREFIX="D:/sdk/matching-deps/Library" `
   -DCMAKE_PREFIX_PATH="D:/sdk/matching-deps/Library" `
-  -DOPENMATRIX9_STOCK_HOST="C:/Program Files/FreeCAD 1.1" `
-  -DOPENMATRIX9_RUNTIME_ROOT="D:/om9-runtime"
-$om9Workers = [Math]::Max(1, [int][Math]::Floor([Environment]::ProcessorCount * 0.6))
-cmake --build build-stock --target OpenMatrix9Gui --parallel $om9Workers
+  -DLAMYNUS_STOCK_HOST="C:/Program Files/FreeCAD 1.1" `
+  -DLAMYNUS_RUNTIME_ROOT="D:/lamynus-runtime"
+$lamynusWorkers = [Math]::Max(1, [int][Math]::Floor([Environment]::ProcessorCount * 0.6))
+cmake --build build-stock --target LamynusGui --parallel $lamynusWorkers
 ```
 
-The plugin target builds Rust, openNURBS, worker and resources. Place the resulting `OpenMatrix9Gui.pyd` and `OM9ThreeDmImportWorker.exe` in `Mod/OpenMatrix9/bin` beside the generated scripts/resources; retain licenses. Do not copy a complete host runtime or replace official FreeCAD DLLs. The independent `ThreeDmModelingBrepTests` target is excluded from default plugin builds and can be built explicitly for verification.
+The plugin target builds Rust, openNURBS, worker and resources. Place the resulting `LamynusGui.pyd` and `LamynusThreeDmImportWorker.exe` in `Mod/Lamynus/bin` beside the generated scripts/resources; retain licenses. Do not copy a complete host runtime or replace official FreeCAD DLLs. The independent `ThreeDmModelingBrepTests` target is excluded from default plugin builds and can be built explicitly for verification.
 
 The 0.0.2 source adapter is stock-specific; development-host source rebuilds of this tag are unsupported. Use the separate v0.0.1 source and matching 27.1 host for that development build. Never mix native binaries between host ABIs. openNURBS source is fetched at the revision defined in `cmake/OpenNURBS.cmake`; its compatibility source transformations and license notices are included in this repository.

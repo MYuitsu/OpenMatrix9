@@ -5,19 +5,19 @@ import FreeCAD as App,FreeCADGui as Gui,Part,Mesh
 from PySide6 import QtCore,QtWidgets,QtTest,QtGui
 sys.path.insert(0,str(Path(__file__).parent))
 from gumball_fixture import GumballUI
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'feature_ids':['OM9-INFO-020','OM9-INFO-021','OM9-INFO-022']}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
 def run():
     ui=None
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench');doc=App.newDocument('GumballLifecycle');doc.UndoMode=1
+        Gui.activateWorkbench('LamynusWorkbench');doc=App.newDocument('GumballLifecycle');doc.UndoMode=1
         box=doc.addObject('Part::Feature','Box');box.Shape=Part.makeBox(2,3,4);doc.recompute();Gui.activeDocument().activeView().viewAxonometric()
         ui=GumballUI(native);ui.select(box);ui.command('Gumball On')
-        for alias in ('OM9_InfoSettingsGumballON','OM9_InfoSettingsGumballAlignment','OM9_InfoSettingsRelocateGumball'):
+        for alias in ('LAMYNUS_InfoSettingsGumballON','LAMYNUS_InfoSettingsGumballAlignment','LAMYNUS_InfoSettingsRelocateGumball'):
             check('legacy command registered '+alias,alias in Gui.listCommands())
         count,undo=len(doc.Objects),doc.UndoCount
         ui.command('RelocateGumball');ui.command('w0,0,0');ui.command('w0,1,0');ui.command('w-1,0,0')
@@ -40,7 +40,7 @@ def run():
         for slot in range(4):native.setCPlane(doc.Name,slot,original[slot])
         ui.command('GumballAlignment World');ui.select(box)
         pos=ui.target('ScaleX');QtTest.QTest.mouseClick(ui.viewport,QtCore.Qt.LeftButton,QtCore.Qt.NoModifier,pos);ui.settle()
-        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'OM9GumballNumeric') if w.isVisible());undo=doc.UndoCount
+        field=next(w for w in Gui.getMainWindow().findChildren(QtWidgets.QLineEdit,'LamynusGumballNumeric') if w.isVisible());undo=doc.UndoCount
         QtTest.QTest.keyClicks(field,'0');QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return);ui.settle()
         check('invalid factor keeps native editor and model',field.isVisible() and native.gumballState()['phase']==2 and abs(box.Shape.Volume-24)<1e-8 and doc.UndoCount==undo)
         QtTest.QTest.keyClick(field,QtCore.Qt.Key_Escape);ui.escape()
@@ -71,8 +71,8 @@ def run():
         ui.select(box);end=ui.drag('MoveX');ui.command('2 mm');undo=doc.UndoCount
         Gui.activateWorkbench('PartWorkbench');ui.release(end)
         check('workbench switch releases gesture ownership',doc.UndoCount==undo and abs(box.Shape.BoundBox.XMin)<1e-8 and native.gumballState()['phase']==1)
-        Gui.activateWorkbench('OpenMatrix9Workbench');ui.select(box);end=ui.drag('MoveX');App.closeDocument(doc.Name);ui.settle()
-        check('document close clears native overlay and gesture',native.gumballState()['phase']==1 and not any(w.property('om9GumballViewport') for w in Gui.getMainWindow().findChildren(QtWidgets.QWidget)))
+        Gui.activateWorkbench('LamynusWorkbench');ui.select(box);end=ui.drag('MoveX');App.closeDocument(doc.Name);ui.settle()
+        check('document close clears native overlay and gesture',native.gumballState()['phase']==1 and not any(w.property('lamynusGumballViewport') for w in Gui.getMainWindow().findChildren(QtWidgets.QWidget)))
         report['ok']=True
     except Exception:report.update(ok=False,error=traceback.format_exc())
     finally:

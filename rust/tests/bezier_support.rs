@@ -1,7 +1,7 @@
-use openmatrix9_rust::nurbs_basis::{Axis, BasisError, CurveBasis, SurfaceBasis};
-use openmatrix9_rust::nurbs_basis_ffi::{NativeAxis, NativeCurve, NativeSurface};
-use openmatrix9_rust::support_snapshot::{BezierCurve, BezierSurface};
-use openmatrix9_rust::support_snapshot_ffi::{om9_support_bezier_curve_json, om9_support_bezier_surface_json};
+use lamynus_rust::nurbs_basis::{Axis, BasisError, CurveBasis, SurfaceBasis};
+use lamynus_rust::nurbs_basis_ffi::{NativeAxis, NativeCurve, NativeSurface};
+use lamynus_rust::support_snapshot::{BezierCurve, BezierSurface};
+use lamynus_rust::support_snapshot_ffi::{lamynus_support_bezier_curve_json, lamynus_support_bezier_surface_json};
 
 fn axis()->Axis<'static> { Axis {degree:1,knots:&[0.,1.],multiplicities:&[2,2],periodic:false,domain:[0.,1.]} }
 #[test]
@@ -53,7 +53,7 @@ fn curve_and_surface_abi_share_bounded_atomic_output_without_retaining_inputs() 
     let grid=[[0.,0.,0.],[0.,1.,0.],[1.,0.,0.],[1.,1.,1.]];let w=[1.,2.,3.,4.];
     let s=NativeSurface{poles:grid.as_ptr(),pole_count:4,weights:w.as_ptr(),weight_count:4,u_count:2,v_count:2,axes:[a,a]};
     for surface in [false,true] {
-        let call=|out,cap|unsafe{if surface {om9_support_bezier_surface_json(s,out,cap)}else{om9_support_bezier_curve_json(c,out,cap)}};
+        let call=|out,cap|unsafe{if surface {lamynus_support_bezier_surface_json(s,out,cap)}else{lamynus_support_bezier_curve_json(c,out,cap)}};
         let q=call(std::ptr::null_mut(),0);assert_eq!(q.status,0);
         let mut bytes=vec![0x5a;q.needed+1];let copied=call(bytes.as_mut_ptr(),q.needed);
         assert_eq!((copied.status,copied.needed),(0,q.needed));assert_eq!(bytes[q.needed],0x5a);
@@ -62,7 +62,7 @@ fn curve_and_surface_abi_share_bounded_atomic_output_without_retaining_inputs() 
         let before=bytes.clone();assert_eq!(call(bytes.as_mut_ptr(),q.needed-1).status,1001);assert_eq!(bytes,before);
         assert_eq!(call(std::ptr::null_mut(),1).status,1002);
         let mut bad_c=c;bad_c.axis.domain=[0.2,0.8];let mut bad_s=s;bad_s.axes[1].domain=[0.2,0.8];
-        let bad=unsafe{if surface {om9_support_bezier_surface_json(bad_s,bytes.as_mut_ptr(),q.needed)}else{om9_support_bezier_curve_json(bad_c,bytes.as_mut_ptr(),q.needed)}};
+        let bad=unsafe{if surface {lamynus_support_bezier_surface_json(bad_s,bytes.as_mut_ptr(),q.needed)}else{lamynus_support_bezier_curve_json(bad_c,bytes.as_mut_ptr(),q.needed)}};
         assert_ne!(bad.status,0);assert_eq!(bytes,before);
     }
 }

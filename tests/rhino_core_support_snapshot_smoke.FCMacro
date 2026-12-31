@@ -3,8 +3,8 @@ import json,os,sys,tempfile,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 temp_root=out/'temporary';temp_root.mkdir(exist_ok=True);tempfile.tempdir=str(temp_root)
 report={'checks':[],'descriptors':{}}
 def check(name,value):
@@ -13,9 +13,9 @@ def check(name,value):
 
 def run():
     try:
-        import OpenMatrix9Gui as native,ThreeDm
+        import LamynusGui as native,ThreeDm
         report['module']=native.__file__
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('SupportSnapshot');doc.UndoMode=1
         s=Part.BSplineSurface()
         s.buildFromPolesMultsKnots([[App.Vector(0,0,0),App.Vector(0,7,0)],
@@ -92,7 +92,7 @@ def run():
         check('over-budget face remains uninspected at common and root levels',limited_row['geometry_data'] is None and limited_row['geometry_data_status']=='basis_companion_limit' and limited_row['topology']['faces'][0]['geometry_data'] is None and limited_row['topology']['faces'][0]['geometry_data_status']=='basis_companion_limit')
         check('over-budget inspection preserves source BRep and history',limited_raw==limited.Shape.exportBrepToString() and limited_counts==(doc.UndoCount,doc.RedoCount))
         archive=out/'authored-support.3dm'
-        os.environ['OM9_3DM_WORKERS']='1'
+        os.environ['LAMYNUS_3DM_WORKERS']='1'
         ThreeDm.export_file(str(archive),[trim,cylinder])
         target=App.newDocument('ImportedSupport');target.UndoMode=1
         objects=ThreeDm.import_file(str(archive),target,mode='geometry');target.recompute()

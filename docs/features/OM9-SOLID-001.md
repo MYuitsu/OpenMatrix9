@@ -2,8 +2,8 @@
 
 Standalone checkpoint 2026-10-28: the BRep grouped-selection and `DeleteInput`
 slice and its limits are recorded in [the Solid audit](../validation/2026-10-28-solid-audit.md).
-The user approved saving its OM9 behavior in
-[`solid-prompt-contract.md`](../../skills/openmatrix9-feature-port/references/solid-prompt-contract.md).
+The user approved saving its Lamynus behavior in
+[`solid-prompt-contract.md`](../../skills/lamynus-feature-port/references/solid-prompt-contract.md).
 This does not promote the M03-UI gate or establish every source command mode.
 
 <!-- rhino-core-edit-result-20261011:start -->
@@ -15,13 +15,13 @@ Full Rust 808 đạt; bằng chứng native giữ riêng theo plugin, không suy
 [Bằng chứng, lỗi đang mở và bước tiếp](../validation/2026-10-11-rhino-core-edit-result.md).
 <!-- rhino-core-edit-result-20261011:end -->
 
-Source engineering contract: `specs/04-solid/om9-solid-001-boolean-difference.md`. Matrix 8 Book 1 PDF pp.223
+Source engineering contract: `specs/04-solid/lamynus-solid-001-boolean-difference.md`. Matrix 8 Book 1 PDF pp.223
 re-read through continuation to the next command heading on 2026-10-09.
 Original PDF remains an ignored reference, excluded from runtime resources.
 
 Implemented slice: Ordered target/cutter sets for solid BRep, surface-area BRep or closed Mesh via polyhedral OCCT; target replacement and cutter DeleteInput, cavities and persistence. Mixed categories and invalid/empty results reject.
 
-Invocation: stable menu/F6 `OM9_SolidDifference` and CMD `BooleanDifference`. The
+Invocation: stable menu/F6 `LAMYNUS_SolidDifference` and CMD `BooleanDifference`. The
 [shared native Edit contract](edit-native-contract.md) distinguishes manual
 facts from host options/defaults, geometry types, tolerance, lifecycle and limits.
 
@@ -29,7 +29,7 @@ Validation: options `build/edit_options_smoke-1/19b793add82d48de9e92ffcbf2c43343
 core `build/edit_commands_smoke-1/4ebfad5e7e844c999ca94dc0a4493dea/results.json` — 115/115. Fixtures use exact feature IDs.
 Both FreeCAD processes exited 0. Matching SDK build passed; Rust 140 tests
 and Python 23 tests passed. Current regression reports and audit limitations
-are in [implementation ledger](../openmatrix9-progress.json).
+are in [implementation ledger](../lamynus-progress.json).
 
 Status: `partially_implemented`, `validated_supported_slice`. Source edits do
 not recompute snapshot results. Live Matrix History, annotation/block/cage

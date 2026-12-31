@@ -3,7 +3,7 @@
 #include <functional>
 #include "CommandOptions.h"
 class QListWidget;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // One selectable document, with only its current input suffix editable.
 class CommandConsole final:public QPlainTextEdit {
 public:

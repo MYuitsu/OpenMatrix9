@@ -99,7 +99,7 @@ pub struct SurfaceCapabilityInput {
 /// immutable caller-owned f64 storage of at least 2*slash_count elements.
 /// Null/misaligned/excessive-count envelopes reject without pointer access.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_native_surface_capability(input:SurfaceCapabilityInput)->u32{
+pub unsafe extern "C" fn lamynus_native_surface_capability(input:SurfaceCapabilityInput)->u32{
     std::panic::catch_unwind(||{
         let kind=match input.kind{1=>Kind::Sweep1,2=>Kind::Sweep2,3=>Kind::Loft,_=>return 100};
         let representation=match input.representation{
@@ -136,10 +136,10 @@ pub unsafe extern "C" fn om9_native_surface_capability(input:SurfaceCapabilityIn
     }).unwrap_or(103)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_native_surface_declared(kind:u32)->bool{
+pub extern "C" fn lamynus_native_surface_declared(kind:u32)->bool{
     let input=SurfaceCapabilityInput{kind,representation:2,stage:1,flags:128,style:0,
         section_mode:0,point_count:16,continuity_a:0,continuity_b:0,rail_closed:0,
         input_count:0,tolerance:0.01,slash_pairs:std::ptr::null(),slash_count:0};
     // SAFETY: zero count carries no borrowed storage and reads no pointer.
-    (unsafe{om9_native_surface_capability(input)})<100
+    (unsafe{lamynus_native_surface_capability(input)})<100
 }

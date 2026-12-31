@@ -25,7 +25,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using ShapeMap = NCollection_IndexedMap<TopoDS_Shape,TopTools_ShapeMapHasher>;
 struct Face {std::uint64_t surface_id;std::uint32_t orientation,reserved;std::size_t first_loop,loop_count;};
@@ -43,13 +43,13 @@ static_assert(std::is_standard_layout_v<Face> && sizeof(Face)==32 && alignof(Fac
 static_assert(std::is_standard_layout_v<Loop> && sizeof(Loop)==24 && alignof(Loop)==8 && offsetof(Loop,first_use)==8);
 static_assert(std::is_standard_layout_v<Use> && sizeof(Use)==96 && alignof(Use)==8 && offsetof(Use,domain)==48);
 static_assert(sizeof(Summary)==52 && alignof(Summary)==4 && offsetof(Summary,vertex_manifold)==36);
-extern "C" std::uint32_t om9_topology_counts(std::size_t,std::size_t,std::size_t);
-extern "C" std::uint32_t om9_topology_domain(double,double);
-extern "C" std::uint32_t om9_edge_geometry_counts(std::size_t,std::size_t);
-extern "C" std::uint32_t om9_edge_tolerance(double);
-extern "C" Summary om9_topology_inspect(const Face*,std::size_t,const Loop*,std::size_t,const Use*,std::size_t,std::uint32_t*,std::size_t);
+extern "C" std::uint32_t lamynus_topology_counts(std::size_t,std::size_t,std::size_t);
+extern "C" std::uint32_t lamynus_topology_domain(double,double);
+extern "C" std::uint32_t lamynus_edge_geometry_counts(std::size_t,std::size_t);
+extern "C" std::uint32_t lamynus_edge_tolerance(double);
+extern "C" Summary lamynus_topology_inspect(const Face*,std::size_t,const Loop*,std::size_t,const Use*,std::size_t,std::uint32_t*,std::size_t);
 void budget(std::size_t f,std::size_t l,std::size_t u) {
-    if(om9_topology_counts(f,l,u)) throw std::runtime_error("Topology snapshot exceeds Rust record budget");
+    if(lamynus_topology_counts(f,l,u)) throw std::runtime_error("Topology snapshot exceeds Rust record budget");
 }
 std::uint32_t orientation(TopAbs_Orientation value) {
     if(value==TopAbs_FORWARD)return 1;
@@ -95,7 +95,7 @@ QJsonObject topologySnapshot(const TopoDS_Shape& shape) {
         // keeps loop orientation and seam pcurve side independent of it.
         const auto face=TopoDS::Face(original.Oriented(TopAbs_FORWARD));
         const double tolerance=BRep_Tool::Tolerance(face);
-        if(om9_edge_tolerance(tolerance))throw std::runtime_error("Invalid native face tolerance");
+        if(lamynus_edge_tolerance(tolerance))throw std::runtime_error("Invalid native face tolerance");
         faceTolerances.push_back(tolerance);
         faceSupports.push_back(faceSupportSnapshot(face,supportPayloadBytes));
         Face row{static_cast<std::uint64_t>(faceId),faceOrientation,0,loops.size(),0};
@@ -126,7 +126,7 @@ QJsonObject topologySnapshot(const TopoDS_Shape& shape) {
                 double first=0,last=0;
                 auto pc=BRep_Tool::CurveOnSurface(edge,face,first,last);
                 if(pc.IsNull())throw std::runtime_error("Missing face pcurve in topology snapshot");
-                if(om9_topology_domain(first,last))throw std::runtime_error("Invalid pcurve restriction domain in topology snapshot");
+                if(lamynus_topology_domain(first,last))throw std::runtime_error("Invalid pcurve restriction domain in topology snapshot");
                 ThreeDm::InputTree::validate(pc);
                 const auto a=pc->Value(side==1?first:last),b=pc->Value(side==1?last:first);
                 TopoDS_Vertex start,end;
@@ -156,12 +156,12 @@ QJsonObject topologySnapshot(const TopoDS_Shape& shape) {
     // Retain loose edges/vertices in mixed compounds and standalone Part roots,
     // without adding them to face incidence or altering existing use identities.
     for(TopExp_Explorer it(shape,TopAbs_EDGE);it.More();it.Next())if(!edges.Contains(it.Current())){
-        if(om9_edge_geometry_counts(edges.Extent()+1,vertices.Extent()))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record budget");edges.Add(it.Current());}
+        if(lamynus_edge_geometry_counts(edges.Extent()+1,vertices.Extent()))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record budget");edges.Add(it.Current());}
     for(TopExp_Explorer it(shape,TopAbs_VERTEX);it.More();it.Next())if(!vertices.Contains(it.Current())){
-        if(om9_edge_geometry_counts(edges.Extent(),vertices.Extent()+1))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record budget");vertices.Add(it.Current());}
+        if(lamynus_edge_geometry_counts(edges.Extent(),vertices.Extent()+1))throw std::runtime_error("Edge/vertex snapshot exceeds Rust record budget");vertices.Add(it.Current());}
     const auto geometry=edgeGeometrySnapshot(shape,edges,vertices,supportPayloadBytes);
     std::vector<std::uint32_t> componentIds(uses.size());
-    const auto summary=om9_topology_inspect(faces.data(),faces.size(),loops.data(),loops.size(),
+    const auto summary=lamynus_topology_inspect(faces.data(),faces.size(),loops.data(),loops.size(),
         uses.data(),uses.size(),componentIds.data(),componentIds.size());
     if(summary.status)throw std::runtime_error("Rust rejected topology snapshot (status "+std::to_string(summary.status)+")");
     QJsonArray jsonFaces;

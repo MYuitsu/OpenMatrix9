@@ -4,14 +4,14 @@ import json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(checks=[])
-sys.path.insert(0,os.environ['OM9_EXCEPTION_TRACE_PROBE'])
-import OM9ExceptionTrace as trace
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(checks=[])
+sys.path.insert(0,os.environ['LAMYNUS_EXCEPTION_TRACE_PROBE'])
+import LamynusExceptionTrace as trace
 assert trace.start()
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM
         report['module']=OM.__file__
         prefs=App.ParamGet('User parameter:BaseApp/Preferences/NotificationArea')
         prefs.SetBool('NonIntrusiveNotificationsEnabled',True)

@@ -1,5 +1,5 @@
 {
-  "schema": "om9.source_crosswalk.v1",
+  "schema": "lamynus.source_crosswalk.v1",
   "l3": "OM9-L3-04-16-005",
   "title": "Cutter Pavilion Clearance And Depth Controls",
   "recorded_at": "2026-10-28",
@@ -20,9 +20,9 @@
     "BuilderGemCutterLibrary"
   ],
   "rust_owner": [
-    "crates/om9-core/src/cutters/mod.rs",
-    "crates/om9-core/src/cutters/gem.rs",
-    "crates/om9-core/src/cutters/library.rs"
+    "crates/lamynus-core/src/cutters/mod.rs",
+    "crates/lamynus-core/src/cutters/gem.rs",
+    "crates/lamynus-core/src/cutters/library.rs"
   ],
   "symbols": [
     "cutters::GemCutterReference",
@@ -41,16 +41,16 @@
     ]
   },
   "previous_code_audit": [
-    "crates/om9-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
-    "crates/om9-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
-    "crates/om9-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
-    "crates/om9-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
+    "crates/lamynus-app/src/menu_catalog.rs CUTTERS already lists BuilderGemCutter and BuilderGemCutterLibrary, but session.rs did not resolve, dispatch or prompt for either id.",
+    "crates/lamynus-app/src/display.rs CutterRecord { kind, seat } and CUTTER_EXTENSION_SLOT already existed, so the display filter expected a payload nobody wrote.",
+    "crates/lamynus-app/src/icons.rs already maps cutters-minimal/BuilderGemCutter(.Library).svg.",
+    "crates/lamynus-core/src/settings/bezel.rs owned BuilderBezelCutter (Scallop Bezel) with a swept edge profile; the Cutters chapter's dimensional controls were absent."
   ],
   "tests": [
-    "cargo test -p om9-core --test cutters the_cutter_reference_is_measured_from_the_stone_profile",
-    "cargo test -p om9-core --lib cutters::gem",
-    "cargo test -p om9-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused",
-    "cargo test -p om9-core --test cutters every_edge_profile_stays_a_closed_cutter_and_changes_the_hole"
+    "cargo test -p lamynus-core --test cutters the_cutter_reference_is_measured_from_the_stone_profile",
+    "cargo test -p lamynus-core --lib cutters::gem",
+    "cargo test -p lamynus-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused",
+    "cargo test -p lamynus-core --test cutters every_edge_profile_stays_a_closed_cutter_and_changes_the_hole"
   ],
   "limitations": [
     "The clearance gate checks the ring radii against the linearly interpolated measured profile; it is a conservative radial test, not a full CSG interference test.",

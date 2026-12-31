@@ -7,10 +7,10 @@
 #include <QFile>
 #include <QDataStream>
 #include <cmath>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void validatePointCloud(const ON_PointCloud& cloud){
     InputTree::validate(cloud);
-    OM9_NATIVE_INPUT_ENTRY("cloud.values");
+    LAMYNUS_NATIVE_INPUT_ENTRY("cloud.values");
     auto count=cloud.m_P.Count();if(count<=0)throw ExchangeError("Native PointCloud requires nonempty points");
     if((cloud.m_N.Count()!=0&&cloud.m_N.Count()!=count)||(cloud.m_C.Count()!=0&&cloud.m_C.Count()!=count)||(cloud.m_V.Count()!=0&&cloud.m_V.Count()!=count))throw ExchangeError("Native PointCloud optional array count differs from points");
     for(int i=0;i<count;++i)if(!cloud.m_P[i].IsValid())throw ExchangeError("Invalid native PointCloud point");
@@ -56,7 +56,7 @@ void applyPointCloudFields(ON_Geometry& geometry,const std::filesystem::path& pa
     auto points=fields["points"].toArray(),normals=fields["normals"].toArray(),colors=fields["colors"].toArray(),values=fields["values"].toArray(),plane=fields["plane"].toArray();auto count=points.size();
     if(count<=0||count>2147483647||(normals.size()!=0&&normals.size()!=count)||(colors.size()!=0&&colors.size()!=4*count)||(values.size()!=0&&values.size()!=count)||plane.size()!=16)throw ExchangeError("Invalid PointCloud current array count");
     auto number=[](const QJsonValue& value){if(!value.isDouble()||!std::isfinite(value.toDouble()))throw ExchangeError("Invalid PointCloud current numeric field");return value.toDouble();};
-    InputTree::validate(*cloud,true);OM9_NATIVE_INPUT_ENTRY("pointcloud.apply.copy");ON_PointCloud edited=*cloud;edited.m_P.Empty();edited.m_N.Empty();edited.m_C.Empty();edited.m_V.Empty();
+    InputTree::validate(*cloud,true);LAMYNUS_NATIVE_INPUT_ENTRY("pointcloud.apply.copy");ON_PointCloud edited=*cloud;edited.m_P.Empty();edited.m_N.Empty();edited.m_C.Empty();edited.m_V.Empty();
     for(auto value:points){if(!value.isArray()||value.toArray().size()!=3)throw ExchangeError("PointCloud point requires3 doubles");auto row=value.toArray();edited.m_P.Append(ON_3dPoint(number(row[0]),number(row[1]),number(row[2])));}
     for(auto value:normals){if(!value.isArray()||value.toArray().size()!=3)throw ExchangeError("PointCloud normal requires3 doubles");auto row=value.toArray();edited.m_N.Append(ON_3dVector(number(row[0]),number(row[1]),number(row[2])));}
     for(qsizetype i=0;i<colors.size();i+=4){int rgba[4];for(int j=0;j<4;++j){auto value=number(colors[i+j]);if(value<0||value>255||value!=std::floor(value))throw ExchangeError("PointCloud color requires integer RGBA bytes");rgba[j]=static_cast<int>(value);}ON_Color color;color.SetRGBA(rgba[0],rgba[1],rgba[2],rgba[3]);edited.m_C.Append(color);}

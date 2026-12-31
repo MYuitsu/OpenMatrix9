@@ -1,6 +1,6 @@
 {
-  "schema": "om9.m05.gem-material.example.v1",
-  "slot": "om9.gem",
+  "schema": "lamynus.m05.gem-material.example.v1",
+  "slot": "lamynus.gem",
   "record": {
     "asset": "round_1",
     "material": "emerald",

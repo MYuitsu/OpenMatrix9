@@ -4,7 +4,7 @@
 #include <QJsonObject>
 #include <cstdint>
 #include <TopoDS_Wire.hxx>
-namespace OpenMatrix9Gui::ThreeDm::Polycurve {
+namespace LamynusGui::ThreeDm::Polycurve {
 struct Input {
  std::size_t count;
  std::uint32_t parent_known,closed,policy,reserved;
@@ -26,11 +26,11 @@ static_assert(sizeof(Source)==96 && alignof(Source)==8 && offsetof(Source,start)
 static_assert(sizeof(Native)==64 && alignof(Native)==8 && offsetof(Native,start)==16);
 static_assert(sizeof(Summary)==40 && alignof(Summary)==8 && offsetof(Summary,metrics)==8);
 extern "C" {
- std::size_t om9_polycurve_limit();
- std::uint32_t om9_polycurve_preflight(Input);
- Summary om9_polycurve_source(Input,Source,Source,std::uint32_t);
- Summary om9_polycurve_native(Input,Source,Native,Source,Native,std::uint32_t);
- Summary om9_polycurve_finish(Input,Source,Source,Native,Native,std::size_t,std::uint32_t,std::uint32_t);
+ std::size_t lamynus_polycurve_limit();
+ std::uint32_t lamynus_polycurve_preflight(Input);
+ Summary lamynus_polycurve_source(Input,Source,Source,std::uint32_t);
+ Summary lamynus_polycurve_native(Input,Source,Native,Source,Native,std::uint32_t);
+ Summary lamynus_polycurve_finish(Input,Source,Source,Native,Native,std::size_t,std::uint32_t,std::uint32_t);
 }
 struct Options {double lengthTolerance,parameterTolerance;};
 struct Report {

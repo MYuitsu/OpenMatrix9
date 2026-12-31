@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import os, json, traceback, hashlib
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report = {'checks': [], 'cases': [], 'ok': False,
           'scope': 'FreeCAD candidate and measurement preflight only. Actual Rhino application acceptance pending.'}
 
@@ -15,9 +15,9 @@ def check(name, value):
 
 def run():
     try:
-        import ThreeDm, OpenMatrix9Gui as native
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        helper_path = Path('H:/FreeCAD-src/build/om9-dev/tests/modeling_rhino5_saved_reimport.FCMacro')
+        import ThreeDm, LamynusGui as native
+        Gui.activateWorkbench('LamynusWorkbench')
+        helper_path = Path('H:/FreeCAD-src/build/lamynus-dev/tests/modeling_rhino5_saved_reimport.FCMacro')
         helper_source = helper_path.read_text().split('QtCore.QTimer.singleShot(1000, run)')[0]
         scope = {'__name__': 'measurement_helpers'}
         exec(compile(helper_source, str(helper_path), 'exec'), scope, scope)

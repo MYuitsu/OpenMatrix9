@@ -9,9 +9,9 @@ pub const ICONS: [&str; 3] = [
 ];
 pub fn command(icon: &str) -> Option<&'static str> {
     match icon {
-        "TransformCageEditingCreateCage" => Some("OM9_TransformCageEditingCreateCage"),
-        "TransformCageEditingCageEdit" => Some("OM9_TransformCageEditingCageEdit"),
-        "ReleaseFromCage" => Some("OM9_ReleaseFromCage"),
+        "TransformCageEditingCreateCage" => Some("LAMYNUS_TransformCageEditingCreateCage"),
+        "TransformCageEditingCageEdit" => Some("LAMYNUS_TransformCageEditingCageEdit"),
+        "ReleaseFromCage" => Some("LAMYNUS_ReleaseFromCage"),
         _ => None,
     }
 }
@@ -33,7 +33,7 @@ pub enum Kind {
 }
 pub fn kind(name: &str) -> Kind {
     let n = name.to_ascii_lowercase();
-    match n.strip_prefix("om9_").unwrap_or(&n) {
+    match n.strip_prefix("lamynus_").unwrap_or(&n) {
         "cage" | "om9-transform-041" | "transformcageeditingcreatecage" => Kind::Create,
         "cageedit" | "om9-transform-020" | "transformcageeditingcageedit" => Kind::Capture,
         "releasefromcage" | "om9-transform-022" => Kind::Release,
@@ -331,11 +331,11 @@ fn mutate(h: *mut Session, f: impl FnOnce(&mut Session) -> Result<(), &'static s
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_command_kind(p: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_cage_command_kind(p: *const c_char) -> u32 {
     kind(unsafe { string(p) }.unwrap_or("")) as u32
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cage_command_caption(k: u32) -> *const c_char {
+pub extern "C" fn lamynus_cage_command_caption(k: u32) -> *const c_char {
     match k {
         1 => c"Cage".as_ptr(),
         2 => c"CageEdit".as_ptr(),
@@ -344,11 +344,11 @@ pub extern "C" fn om9_cage_command_caption(k: u32) -> *const c_char {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cage_command_available(d: bool, g: bool, e: bool, a: bool) -> bool {
+pub extern "C" fn lamynus_cage_command_available(d: bool, g: bool, e: bool, a: bool) -> bool {
     available(d, g, e, a)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cage_session_new(k: u32) -> *mut Session {
+pub extern "C" fn lamynus_cage_session_new(k: u32) -> *mut Session {
     let kind = match k {
         1 => Kind::Create,
         2 => Kind::Capture,
@@ -358,13 +358,13 @@ pub extern "C" fn om9_cage_session_new(k: u32) -> *mut Session {
     Box::into_raw(Box::new(Session::new(kind).unwrap()))
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_free(h: *mut Session) {
+pub unsafe extern "C" fn lamynus_cage_session_free(h: *mut Session) {
     if !h.is_null() {
         drop(unsafe { Box::from_raw(h) });
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_add(
+pub unsafe extern "C" fn lamynus_cage_session_add(
     h: *mut Session,
     n: *const c_char,
     s: *const c_char,
@@ -391,15 +391,15 @@ pub unsafe extern "C" fn om9_cage_session_add(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cage_session_advance(h: *mut Session) -> i32 {
+pub extern "C" fn lamynus_cage_session_advance(h: *mut Session) -> i32 {
     mutate(h, Session::advance)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_cage_session_prepare(h: *mut Session) -> i32 {
+pub extern "C" fn lamynus_cage_session_prepare(h: *mut Session) -> i32 {
     mutate(h, |h| h.validate_commit())
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_option(
+pub unsafe extern "C" fn lamynus_cage_session_option(
     h: *mut Session,
     k: *const c_char,
     v: *const c_char,
@@ -409,7 +409,7 @@ pub unsafe extern "C" fn om9_cage_session_option(
     })
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_verify(
+pub unsafe extern "C" fn lamynus_cage_session_verify(
     h: *mut Session,
     n: *const c_char,
     s: *const c_char,
@@ -419,7 +419,7 @@ pub unsafe extern "C" fn om9_cage_session_verify(
     })
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_error(h: *const Session) -> *const c_char {
+pub unsafe extern "C" fn lamynus_cage_session_error(h: *const Session) -> *const c_char {
     if h.is_null() {
         c"Invalid Cage session".as_ptr()
     } else {
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn om9_cage_session_error(h: *const Session) -> *const c_c
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_phase(h: *const Session) -> u32 {
+pub unsafe extern "C" fn lamynus_cage_session_phase(h: *const Session) -> u32 {
     if h.is_null() {
         0
     } else {
@@ -435,7 +435,7 @@ pub unsafe extern "C" fn om9_cage_session_phase(h: *const Session) -> u32 {
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_count(h: *const Session) -> usize {
+pub unsafe extern "C" fn lamynus_cage_session_count(h: *const Session) -> usize {
     if h.is_null() {
         0
     } else {
@@ -443,7 +443,7 @@ pub unsafe extern "C" fn om9_cage_session_count(h: *const Session) -> usize {
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_name(h: *const Session, i: usize) -> *const c_char {
+pub unsafe extern "C" fn lamynus_cage_session_name(h: *const Session, i: usize) -> *const c_char {
     if h.is_null() {
         return std::ptr::null();
     }
@@ -455,7 +455,7 @@ pub unsafe extern "C" fn om9_cage_session_name(h: *const Session, i: usize) -> *
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_control(h: *const Session) -> *const c_char {
+pub unsafe extern "C" fn lamynus_cage_session_control(h: *const Session) -> *const c_char {
     if h.is_null() {
         return std::ptr::null();
     }
@@ -467,7 +467,7 @@ pub unsafe extern "C" fn om9_cage_session_control(h: *const Session) -> *const c
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_cage_session_values(h: *const Session, out: *mut f64) -> u32 {
+pub unsafe extern "C" fn lamynus_cage_session_values(h: *const Session, out: *mut f64) -> u32 {
     if h.is_null() || out.is_null() {
         return 0;
     }

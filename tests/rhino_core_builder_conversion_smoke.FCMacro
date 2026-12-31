@@ -2,24 +2,24 @@
 """Actual native affine correspondence; samples cannot certify a global map."""
 import json,os,math,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
 def check(name,v):report['checks'].append(dict(name=name,passed=bool(v)))
 def evidence(child):
-    try:return json.loads(child.OM9GeometryResult)
+    try:return json.loads(child.LamynusGeometryResult)
     except Exception:return {}
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');d=App.newDocument('BuilderConversion');d.UndoMode=1
+        Gui.activateWorkbench('LamynusWorkbench');d=App.newDocument('BuilderConversion');d.UndoMode=1
         gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,2,2);gem.Placement.Base=App.Vector(100,0,0)
-        gem.addProperty('App::PropertyString','OM9GemShape');gem.OM9GemShape='round'
+        gem.addProperty('App::PropertyString','LamynusGemShape');gem.LamynusGemShape='round'
         circle=d.addObject('Part::Feature','CircleSeed');circle.Shape=Part.makeCircle(3,App.Vector(103,0,0))
         outer=Part.makePolygon([App.Vector(110,0,0),App.Vector(120,0,0),App.Vector(120,10,0),App.Vector(110,10,0),App.Vector(110,0,0)])
         inner=Part.makePolygon([App.Vector(113,3,0),App.Vector(113,7,0),App.Vector(117,7,0),App.Vector(117,3,0),App.Vector(113,3,0)])
         hole=d.addObject('Part::Feature','HoleSeed');hole.Shape=Part.Face([outer,inner])
         cyl=d.addObject('Part::Feature','CylinderSeed');cyl.Shape=Part.makeCylinder(2,5,App.Vector(125,0,0)).Faces[0]
-        d.recompute();raw=json.dumps(dict(schema=1,evaluator='om9.affine-template',version=1,settings={},scale=[2,1,1]))
+        d.recompute();raw=json.dumps(dict(schema=1,evaluator='lamynus.affine-template',version=1,settings={},scale=[2,1,1]))
         record=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[circle,hole,cyl])
         children=[d.getObject(n) for n in record.OutputNames]
         for index,child in enumerate(children):
@@ -49,8 +49,8 @@ def run():
             evidence(child)['conversion_reports'][0]['parameter_map']['recorded_queries_complete'] is True
             and not evidence(child)['diagnostics'] for child in children))
         check('Hole and open periodic cylinder remain distinct',len(children[1].Shape.Wires)==2 and children[2].Shape.ShapeType=='Face' and not children[2].Shape.isClosed())
-        name=children[0].Name;before=children[0].OM9GeometryResult;file=out/'builder-conversion.FCStd';d.saveAs(str(file));App.closeDocument(d.Name);d=App.openDocument(str(file))
-        check('FCStd retains native conversion observations',d.getObject(name).OM9GeometryResult==before)
+        name=children[0].Name;before=children[0].LamynusGeometryResult;file=out/'builder-conversion.FCStd';d.saveAs(str(file));App.closeDocument(d.Name);d=App.openDocument(str(file))
+        check('FCStd retains native conversion observations',d.getObject(name).LamynusGeometryResult==before)
         report['ok']=all(c['passed'] for c in report['checks'])
     except Exception:report['ok']=False;report['error']=traceback.format_exc()
     finally:

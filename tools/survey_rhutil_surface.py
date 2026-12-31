@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 RUTIL = ROOT / "ref/rhino5/dnspy/Rhino_DotNet/Rhino_DotNet/RMA/Rhino/RhUtil.cs"
 ONUTIL = ROOT / "ref/rhino5/dnspy/Rhino_DotNet/Rhino_DotNet/RMA/OpenNURBS/OnUtil.cs"
 OUT = ROOT / "build" / "ref-rhutil-surface.json"
@@ -34,7 +34,7 @@ def families(names):
 
 
 def main():
-    payload = {"schema": "om9.ref_rhutil_surface.v1"}
+    payload = {"schema": "lamynus.ref_rhutil_surface.v1"}
     for label, path in (("RhUtil", RUTIL), ("OnUtil", ONUTIL)):
         if not path.is_file():
             payload[label] = {"missing": True}

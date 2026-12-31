@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate the M00 L2-01 blocked-status evidence records against the documented M00 schema.
 
-The M00 package (`OM9_Milestones/M00 .../L1.json`) declares an execution-evidence schema
-`om9.m00.evidence.v013` and its runbook references `tools/validate_m00_execution.py`. That tool is
+The M00 package (`Lamynus_Milestones/M00 .../L1.json`) declares an execution-evidence schema
+`lamynus.m00.evidence.v013` and its runbook references `tools/validate_m00_execution.py`. That tool is
 not present in this checkout, so this is a deliberately narrow substitute for one gate only
 (`OM9-M00-L2-01`, gate `G00-01`). It checks structure and honesty markers, not scientific truth.
 

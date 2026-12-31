@@ -301,7 +301,7 @@ fn boundary(f: impl FnOnce() -> Result<(), LayerError>) -> u32 {
         .map_or(0, |e| e as u32)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_collection_check_size(bytes: usize) -> u32 {
+pub extern "C" fn lamynus_layer_collection_check_size(bytes: usize) -> u32 {
     boundary(|| {
         if bytes <= MAX_METADATA_BYTES {
             Ok(())
@@ -315,7 +315,7 @@ pub extern "C" fn om9_layer_collection_check_size(bytes: usize) -> u32 {
 /// # Safety
 /// Node/child/selection spans are readable until return; out is writable u64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_collection_prepare(
+pub unsafe extern "C" fn lamynus_layer_collection_prepare(
     nodes: *const CollectionNodeView,
     count: usize,
     scope: u32,
@@ -392,7 +392,7 @@ pub unsafe extern "C" fn om9_layer_collection_prepare(
 /// # Safety
 /// needed is writable usize; output has capacity writable bytes until return.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_collection_json(
+pub unsafe extern "C" fn lamynus_layer_collection_json(
     handle: u64,
     output: *mut u8,
     capacity: usize,
@@ -414,7 +414,7 @@ pub unsafe extern "C" fn om9_layer_collection_json(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_collection_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_layer_collection_free(handle: u64) -> u32 {
     boundary(|| free(handle, HandleKind::Collection))
 }
 /// Decode native storage chunks into verified owned bytes. No document pointers
@@ -422,7 +422,7 @@ pub extern "C" fn om9_layer_collection_free(handle: u64) -> u32 {
 /// # Safety
 /// Chunks/text spans are readable until return; out is a writable aligned u64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_source_payload_prepare(
+pub unsafe extern "C" fn lamynus_layer_source_payload_prepare(
     chunks: *const ByteView,
     count: usize,
     digest: ByteView,
@@ -452,7 +452,7 @@ pub unsafe extern "C" fn om9_layer_source_payload_prepare(
 /// needed is writable aligned usize; output has capacity writable bytes. It must
 /// not alias needed. No caller pointers are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_source_payload_bytes(
+pub unsafe extern "C" fn lamynus_layer_source_payload_bytes(
     handle: u64,
     output: *mut u8,
     capacity: usize,
@@ -484,7 +484,7 @@ pub unsafe extern "C" fn om9_layer_source_payload_bytes(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_source_payload_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_layer_source_payload_free(handle: u64) -> u32 {
     boundary(|| free(handle, HandleKind::SourcePayload))
 }
 /// Bounded copying avoids allocating a second full archive in the native bridge.
@@ -492,7 +492,7 @@ pub extern "C" fn om9_layer_source_payload_free(handle: u64) -> u32 {
 /// output is writable for count bytes, written is writable usize and does not
 /// alias output. No pointers are retained; callers retain ownership of buffers.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_source_payload_range(
+pub unsafe extern "C" fn lamynus_layer_source_payload_range(
     handle: u64,
     offset: usize,
     output: *mut u8,
@@ -531,7 +531,7 @@ pub unsafe extern "C" fn om9_layer_source_payload_range(
 /// # Safety
 /// stored/native byte spans remain readable until return; no pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_source_manifest_verify(
+pub unsafe extern "C" fn lamynus_layer_source_manifest_verify(
     handle: u64,
     stored: ByteView,
     native: ByteView,
@@ -568,7 +568,7 @@ pub unsafe extern "C" fn om9_layer_source_manifest_verify(
 /// # Safety
 /// All three byte spans remain readable until return; no pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_source_manifest_verify_witness(
+pub unsafe extern "C" fn lamynus_layer_source_manifest_verify_witness(
     handle: u64,
     stored: ByteView,
     native: ByteView,
@@ -618,7 +618,7 @@ pub unsafe extern "C" fn om9_layer_source_manifest_verify_witness(
 /// # Safety
 /// Output span and needed pointer must be writable for this call. No pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_native_persistent_encode(
+pub unsafe extern "C" fn lamynus_layer_native_persistent_encode(
     child: u8,
     locked: u8,
     visible: u8,
@@ -646,7 +646,7 @@ pub unsafe extern "C" fn om9_layer_native_persistent_encode(
 /// # Safety
 /// Marker span is readable; result pointer is writable. No native pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_native_persistent_decode(
+pub unsafe extern "C" fn lamynus_layer_native_persistent_decode(
     child: u8,
     locked: u8,
     visible: u8,
@@ -688,7 +688,7 @@ fn binding(handle: u64) -> Result<Arc<Vec<u8>>, LayerError> {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_clipboard_check_size(kind: u32, length: usize) -> u32 {
+pub extern "C" fn lamynus_layer_clipboard_check_size(kind: u32, length: usize) -> u32 {
     boundary(|| match kind {
         1 => crate::layer_clipboard::check_geometry_size(length),
         2 if length <= MAX_METADATA_BYTES => Ok(()),
@@ -697,11 +697,11 @@ pub extern "C" fn om9_layer_clipboard_check_size(kind: u32, length: usize) -> u3
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_clipboard_check_backup(bytes: usize, formats: usize) -> u32 {
+pub extern "C" fn lamynus_layer_clipboard_check_backup(bytes: usize, formats: usize) -> u32 {
     boundary(|| crate::layer_clipboard::check_clipboard_backup(bytes, formats))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_clipboard_rollback_owned(
+pub extern "C" fn lamynus_layer_clipboard_rollback_owned(
     before: u32,
     published: u32,
     current: u32,
@@ -714,7 +714,7 @@ pub extern "C" fn om9_layer_clipboard_rollback_owned(
 /// # Safety
 /// Geometry span is readable until return; out is writable u64. No pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_clipboard_prepare(
+pub unsafe extern "C" fn lamynus_layer_clipboard_prepare(
     source: u64,
     scope: u32,
     geometry: ByteView,
@@ -744,7 +744,7 @@ pub unsafe extern "C" fn om9_layer_clipboard_prepare(
 /// # Safety
 /// needed is writable usize; output has capacity writable bytes until return.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_clipboard_bytes(
+pub unsafe extern "C" fn lamynus_layer_clipboard_bytes(
     handle: u64,
     output: *mut u8,
     capacity: usize,
@@ -758,7 +758,7 @@ pub unsafe extern "C" fn om9_layer_clipboard_bytes(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_clipboard_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_layer_clipboard_free(handle: u64) -> u32 {
     boundary(|| free(handle, HandleKind::Binding))
 }
 /// Build an owned detached layer overlay after exact native object-tag validation.
@@ -766,7 +766,7 @@ pub extern "C" fn om9_layer_clipboard_free(handle: u64) -> u32 {
 /// Binding array and UTF-8 spans are readable until return; out is writable u64.
 /// Caller extracted facts from the digest-verified native geometry archive.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_clipboard_bind_objects(
+pub unsafe extern "C" fn lamynus_layer_clipboard_bind_objects(
     source: u64,
     rows: *const GeometryBindingView,
     count: usize,
@@ -796,7 +796,7 @@ pub unsafe extern "C" fn om9_layer_clipboard_bind_objects(
 /// # Safety
 /// IDs are readable UTF-8 spans for this call, out is writable u64. No input retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_subset(
+pub unsafe extern "C" fn lamynus_layer_snapshot_subset(
     source: u64,
     ids: *const ByteView,
     count: usize,
@@ -817,7 +817,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_subset(
 /// Native caller verifies helper identity and no model payload. IDs are readable
 /// UTF-8 spans for this call; out is writable u64. No pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_filter_metadata(
+pub unsafe extern "C" fn lamynus_layer_snapshot_filter_metadata(
     source: u64,
     ids: *const ByteView,
     count: usize,
@@ -839,7 +839,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_filter_metadata(
 /// Binding array/UTF-8 spans are readable until return; out is writable u64.
 /// Caller must verify physical IDs against the detached native model before apply.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_retained_overlay(
+pub unsafe extern "C" fn lamynus_layer_retained_overlay(
     source: u64,
     destination: u64,
     rows: *const GeometryBindingView,
@@ -878,7 +878,7 @@ pub unsafe extern "C" fn om9_layer_retained_overlay(
 /// Input spans are readable and distinct output records writable until return.
 /// has_metadata is 0 or 1; absent metadata requires an empty span. No input retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_clipboard_receive(
+pub unsafe extern "C" fn lamynus_layer_clipboard_receive(
     geometry: ByteView,
     metadata: ByteView,
     has_metadata: u8,
@@ -1123,7 +1123,7 @@ unsafe fn copy_text(
 /// # Safety
 /// View/spans remain initialized/readable until return; out is writable u64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_create(
+pub unsafe extern "C" fn lamynus_layer_snapshot_create(
     view: *const SnapshotView,
     out: *mut u64,
 ) -> u32 {
@@ -1138,7 +1138,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_create(
 /// # Safety
 /// Same copied input-view and writable output contract as snapshot_create.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_create_native(
+pub unsafe extern "C" fn lamynus_layer_snapshot_create_native(
     view: *const SnapshotView,
     out: *mut u64,
 ) -> u32 {
@@ -1151,13 +1151,13 @@ pub unsafe extern "C" fn om9_layer_snapshot_create_native(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_snapshot_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_layer_snapshot_free(handle: u64) -> u32 {
     boundary(|| free(handle, HandleKind::Snapshot))
 }
 /// # Safety
 /// document is readable UTF-8 for this call, out writable u64. State is owned.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_default(document: ByteView, out: *mut u64) -> u32 {
+pub unsafe extern "C" fn lamynus_layer_document_default(document: ByteView, out: *mut u64) -> u32 {
     boundary(|| {
         unsafe { write(out, 0)? };
         let doc = unsafe { text(document, 1024)? };
@@ -1207,7 +1207,7 @@ unsafe fn legacy_facts(
 /// # Safety
 /// document and complete fact spans readable until return; out writable u64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_legacy(
+pub unsafe extern "C" fn lamynus_layer_document_legacy(
     document: ByteView,
     views: *const LegacyObjectView,
     count: usize,
@@ -1225,7 +1225,7 @@ pub unsafe extern "C" fn om9_layer_document_legacy(
 /// # Safety
 /// Complete native fact spans readable for this call; out writable u64 plan.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_reconcile(
+pub unsafe extern "C" fn lamynus_layer_document_reconcile(
     current: u64,
     views: *const LegacyObjectView,
     count: usize,
@@ -1251,7 +1251,7 @@ pub unsafe extern "C" fn om9_layer_document_reconcile(
 /// Complete witness/fact spans readable for this call; out writable u64 plan.
 /// Facts refresh own style/flags only; paths and unknown IDs are rejected.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_refresh_verified_legacy(
+pub unsafe extern "C" fn lamynus_layer_document_refresh_verified_legacy(
     current: u64,
     ids: *const ByteView,
     id_count: usize,
@@ -1283,7 +1283,7 @@ pub unsafe extern "C" fn om9_layer_document_refresh_verified_legacy(
 /// # Safety
 /// Complete live identity spans readable for this call; out writable u64 plan.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_observed(
+pub unsafe extern "C" fn lamynus_layer_document_observed(
     current: u64,
     ids: *const ByteView,
     count: usize,
@@ -1307,7 +1307,7 @@ pub unsafe extern "C" fn om9_layer_document_observed(
 /// # Safety
 /// output writable for capacity, needed writable usize. No partial JSON writes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_panel(
+pub unsafe extern "C" fn lamynus_layer_document_panel(
     handle: u64,
     output: *mut u8,
     capacity: usize,
@@ -1324,7 +1324,7 @@ pub unsafe extern "C" fn om9_layer_document_panel(
 /// # Safety
 /// text/selected ID spans readable for call; out writable aligned u64.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_text(
+pub unsafe extern "C" fn lamynus_layer_document_text(
     current: u64,
     command: ByteView,
     ids: *const ByteView,
@@ -1350,7 +1350,7 @@ pub unsafe extern "C" fn om9_layer_document_text(
 /// # Safety
 /// JSON bytes are readable for this call; out is writable u64. No input pointer retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_from_json(input: ByteView, out: *mut u64) -> u32 {
+pub unsafe extern "C" fn lamynus_layer_snapshot_from_json(input: ByteView, out: *mut u64) -> u32 {
     boundary(|| {
         unsafe { write(out, 0)? };
         let bytes = unsafe { array(input.data, input.len, MAX_METADATA_BYTES)? };
@@ -1364,7 +1364,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_from_json(input: ByteView, out: *mut
 /// needed is writable usize; output is writable for the returned byte count.
 /// BufferTooSmall writes no partial JSON. Caller owns all result bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_json(
+pub unsafe extern "C" fn lamynus_layer_snapshot_json(
     handle: u64,
     output: *mut u8,
     capacity: usize,
@@ -1381,7 +1381,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_json(
 /// # Safety
 /// Identity bytes readable until return; out writable EffectiveView. No pointers retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_effective(
+pub unsafe extern "C" fn lamynus_layer_snapshot_effective(
     handle: u64,
     identity: ByteView,
     out: *mut EffectiveView,
@@ -1395,7 +1395,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_effective(
 /// # Safety
 /// Selection views/bytes readable for call; destination is a bounded UTF-8 view.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_can_mutate(
+pub unsafe extern "C" fn lamynus_layer_snapshot_can_mutate(
     handle: u64,
     ids: *const ByteView,
     count: usize,
@@ -1423,7 +1423,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_can_mutate(
 /// # Safety
 /// out is writable SnapshotCounts until return.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_counts(handle: u64, out: *mut SnapshotCounts) -> u32 {
+pub unsafe extern "C" fn lamynus_layer_snapshot_counts(handle: u64, out: *mut SnapshotCounts) -> u32 {
     boundary(|| {
         let s = snapshot(handle)?;
         unsafe {
@@ -1448,7 +1448,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_counts(handle: u64, out: *mut Snapsh
 /// # Safety
 /// out is writable LayerInfo until return.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_layer(
+pub unsafe extern "C" fn lamynus_layer_snapshot_layer(
     handle: u64,
     index: usize,
     out: *mut LayerInfo,
@@ -1474,7 +1474,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_layer(
 /// # Safety
 /// out is writable ObjectInfo until return.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_object(
+pub unsafe extern "C" fn lamynus_layer_snapshot_object(
     handle: u64,
     index: usize,
     out: *mut ObjectInfo,
@@ -1505,7 +1505,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_object(
 /// # Safety
 /// output has capacity writable bytes, needed is writable usize; no retained pointers.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_snapshot_text(
+pub unsafe extern "C" fn lamynus_layer_snapshot_text(
     handle: u64,
     kind: u32,
     index: usize,
@@ -1558,7 +1558,7 @@ pub unsafe extern "C" fn om9_layer_snapshot_text(
 /// Selected IDs are readable UTF-8 views for call, out writable u64. Session scope2
 /// requires count0; selected scope1 allows count0 for palette-only transfers.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_plan_receive(
+pub unsafe extern "C" fn lamynus_layer_plan_receive(
     source: u64,
     destination: u64,
     scope: u32,
@@ -1591,7 +1591,7 @@ pub unsafe extern "C" fn om9_layer_plan_receive(
 /// command is readable bounded JSON for this call; out is writable aligned u64.
 /// Plan owns before/after metadata; no input pointer or host object is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_document_plan(
+pub unsafe extern "C" fn lamynus_layer_document_plan(
     current: u64,
     command: ByteView,
     out: *mut u64,
@@ -1614,17 +1614,17 @@ pub unsafe extern "C" fn om9_layer_document_plan(
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_plan_free(handle: u64) -> u32 {
+pub extern "C" fn lamynus_layer_plan_free(handle: u64) -> u32 {
     boundary(|| free(handle, HandleKind::Plan))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_plan_validate(handle: u64, current: u64) -> u32 {
+pub extern "C" fn lamynus_layer_plan_validate(handle: u64, current: u64) -> u32 {
     boundary(|| plan(handle)?.check_destination(&snapshot(current)?.state))
 }
 /// # Safety
 /// out is writable u64. New snapshot has independent lifetime from the plan.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_plan_after_snapshot(handle: u64, out: *mut u64) -> u32 {
+pub unsafe extern "C" fn lamynus_layer_plan_after_snapshot(handle: u64, out: *mut u64) -> u32 {
     boundary(|| {
         unsafe { write(out, 0)? };
         let record = SnapshotRecord::new(plan(handle)?.after.clone())?;
@@ -1635,7 +1635,7 @@ pub unsafe extern "C" fn om9_layer_plan_after_snapshot(handle: u64, out: *mut u6
 /// # Safety
 /// source is a readable bounded UTF-8 view, output/needed writable as documented.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_plan_map(
+pub unsafe extern "C" fn lamynus_layer_plan_map(
     handle: u64,
     kind: u32,
     source: ByteView,

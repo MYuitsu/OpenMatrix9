@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,'H:/FreeCAD-src/Mod/OpenMatrix9/tests')
+sys.path.insert(0,'H:/FreeCAD-src/Mod/Lamynus/tests')
 from command_options_fixture_support import *
 from pivy import coin
 
@@ -24,7 +24,7 @@ def run():
     def outlines():
         found=[]
         for view in Gui.activeDocument().mdiViewsOfType('Gui::View3DInventor'):
-            search=coin.SoSearchAction();search.setName('OM9SolidPreview');search.setInterest(coin.SoSearchAction.ALL);search.apply(view.getSceneGraph())
+            search=coin.SoSearchAction();search.setName('LamynusSolidPreview');search.setInterest(coin.SoSearchAction.ALL);search.apply(view.getSceneGraph())
             for i in range(search.getPaths().getLength()):
                 node=search.getPaths()[i].getTail();lines=coin.SoSearchAction();lines.setType(coin.SoLineSet.getClassTypeId());lines.apply(node)
                 path=lines.getPath();found.append(path.getTail().numVertices.getNum() if path else -1)

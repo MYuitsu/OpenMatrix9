@@ -5,7 +5,7 @@ Phân tích vùng treo, tự động cắm chân đỡ (BelSupport / Matrix RP) 
 - **Mã lệnh:** `Builder3dPrinting`
 - **Vị trí:** menu Tools, ô số 20
 - **Icon:** `Resources/icons/tools-minimal/Builder3dPrinting.svg`
-- **Gọi bằng dòng lệnh:** `Builder3dPrinting`, `3dPrinting`, `RingSupportSprue`, `gvRPSupportSprue`, `gvRPSupportCylinder`, `gvRPSupportLine`
+- **Gọi bằng dòng lệnh:** `Builder3dPrinting`, `3dPrinting`, `RingSupportSprue`, `gvRPSupportSprue`, `gvRPSupportCylinder`, `gvRPSupportLine`, `gvRPSupport`
 - **Cách chạy:** từng bước trên dòng lệnh, kèm bảng BUILDERS; Enter để tạo, Esc để huỷ
 
 ## Cách dùng
@@ -19,7 +19,11 @@ Phân tích vùng treo, tự động cắm chân đỡ (BelSupport / Matrix RP) 
 
 | Dòng lệnh | Ý nghĩa | Mặc định | Khoảng |
 |---|---|---|---|
-| `SupportType=` | Kiểu chân đỡ | tapered | tapered, cylinder, tree, ring_sprue, tapered_line |
+| `SupportType=` | Kiểu chân đỡ | tapered | tapered, cylinder, tree, ring_sprue, tapered_line, blend |
+| `ChainSupports=` | Nối tiếp từ điểm cuối | Yes |  |
+| `ArmLength=` | Chiều dài đoạn thẳng | 0.75 | 0.25 … 3 |
+| `BlendTension=` | Độ căng đoạn nối | 1 | 0.1 … 3 |
+| `BlendContinuity=` | Độ liên tục đoạn nối | continuity | continuity, position, tangency |
 | `StartDiameter=` | Đường kính đầu chạm | 0.55 | 0.05 … 10 |
 | `EndDiameter=` | Đường kính chân | 1.2 | 0.05 … 10 |
 | `AutoProject=` | Chiếu điểm cuối xuống đế | Yes |  |

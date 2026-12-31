@@ -11,8 +11,8 @@
 #include <iostream>
 #include <limits>
 
-using namespace OpenMatrix9Gui::ThreeDm;
-using namespace OpenMatrix9Gui::ThreeDm::CurveConversion;
+using namespace LamynusGui::ThreeDm;
+using namespace LamynusGui::ThreeDm::CurveConversion;
 namespace {
 constexpr double pi = 3.141592653589793238462643383279502884;
 constexpr Options bounds{0., 1e-7, 1e-10};
@@ -117,7 +117,7 @@ void failures() {
         rejected([&]{importCurveObserved(source,bounds,invalid);},std::isfinite(bad)?106:107,"invalid source parameter rejected before mapping");
     }
     check(source.forwardCalls==0,"invalid requests never call native mapping");
-    std::vector<double> tooMany(om9_curve_conversion_query_limit()+1,pi/6);
+    std::vector<double> tooMany(lamynus_curve_conversion_query_limit()+1,pi/6);
     rejected([&]{importCurveObserved(source,bounds,tooMany);},105,"query budget rejects before conversion/query results");
     rejected([&]{importCurveObserved(source,{0.,0.,1e-10},request);},102,"undeclared length bound rejected");
     rejected([&]{importCurveObserved(source,{-1.,1e-7,1e-10},request);},102,"negative native conversion tolerance rejected");

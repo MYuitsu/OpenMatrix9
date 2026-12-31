@@ -13,7 +13,7 @@ class QString;
 namespace App { class Document; class DocumentObject; }
 namespace Gui { class View3DInventor; }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 enum class CoordinateExpected : std::uint32_t { Point = 0, PointOrLength = 1 };
 enum class CoordinateSource : std::uint32_t {
     Typed = 0, WorldPick = 1, WorldSnap = 2, OriginShortcut = 3
@@ -66,7 +66,7 @@ CoordinateInput worldCoordinateInput(
 // Rust serializes the complete versioned JSON inputs array (maximum 64 inputs).
 std::string coordinateInputReport(const std::vector<CoordinateInput>&);
 
-// Property-only write of OM9CoordinateReport. Caller owns the transaction and
+// Property-only write of LamynusCoordinateReport. Caller owns the transaction and
 // rollback; this helper neither opens/commits a transaction nor recomputes geometry.
 void persistCoordinateProvenance(App::DocumentObject&, const std::vector<CoordinateInput>&);
 }

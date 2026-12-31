@@ -6,7 +6,7 @@
   "oracle": "Negative scale hoặc flip surface không đảo cue sai; không phá face IDs",
   "expected": "No document mutation, no invented gem material, no disabled category hiding model geometry, and a safe schema fallback.",
   "evidence": [
-    "om9-app display cues: 6 passed"
+    "lamynus-app display cues: 6 passed"
   ],
   "status": "PASS"
 }

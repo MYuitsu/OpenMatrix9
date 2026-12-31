@@ -1,8 +1,8 @@
 # OM9-L3-01-01-005 — Docking Layout Persistence (typed API)
 
 Owner module `OM9-L2-01-01`. Implementation owner:
-`standalone/crates/om9-app/src/dock_layout.rs` (the store) and
-`standalone/crates/om9-app/src/ui.rs` (the session commands). Reuse decision:
+`standalone/crates/lamynus-app/src/dock_layout.rs` (the store) and
+`standalone/crates/lamynus-app/src/ui.rs` (the session commands). Reuse decision:
 **ADAPT** `qymcad-shell`'s stable keys and container sizes plus `gui.rs`'s
 store idea; **ADD** the bounded layout file and its repair diagnostics (see
 `source_crosswalk.json`).

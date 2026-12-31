@@ -5,7 +5,7 @@
 #include <TopoDS_Shape.hxx>
 #include <QJsonObject>
 #include <cstddef>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 using TopologyShapeMap=NCollection_IndexedMap<TopoDS_Shape,TopTools_ShapeMapHasher>;
 // Caller guards live immutable source on GUI thread. No native handles escape.
 QJsonObject edgeGeometrySnapshot(const TopoDS_Shape&,const TopologyShapeMap&,const TopologyShapeMap&,std::size_t&);

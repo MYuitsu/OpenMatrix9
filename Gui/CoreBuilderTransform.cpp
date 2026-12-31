@@ -22,12 +22,12 @@
 #include <QJsonArray>
 #include <array>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using ShapeMap=NCollection_IndexedMap<TopoDS_Shape,TopTools_ShapeMapHasher>;
-extern "C" bool om9_builder_trace_counts(std::size_t,std::size_t,std::size_t,std::size_t);
+extern "C" bool lamynus_builder_trace_counts(std::size_t,std::size_t,std::size_t,std::size_t);
 void budget(std::size_t v,std::size_t e,std::size_t f,std::size_t s=0){
-    if(!om9_builder_trace_counts(v,e,f,s))throw std::runtime_error("Builder native observation budget exceeded");
+    if(!lamynus_builder_trace_counts(v,e,f,s))throw std::runtime_error("Builder native observation budget exceeded");
 }
 gp_GTrsf generalized(const Base::Matrix4D& m){gp_GTrsf t;for(int r=1;r<=3;++r)for(int c=1;c<=4;++c)t.SetValue(r,c,m[r-1][c-1]);return t;}
 template<class Operator> void apply(BuilderTrace& trace,Operator& op){

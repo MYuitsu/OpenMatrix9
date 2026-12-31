@@ -32,18 +32,18 @@ class MatrixWitnessContract {
  static void Main(){
   var doc=new Rhino.RhinoDoc();var layer=doc.Layers.Live;
   var id=layer.Id;
-  OM9LayerTransfer.NativeLayerWitness.Restore(doc,id,null);
+  LamynusLayerTransfer.NativeLayerWitness.Restore(doc,id,null);
   Require(layer.Witness==null,"Absent witness restored");
   Require(doc.Layers.UndoWitness=="new","Native table sees old value before mutation for Undo");
   Require(doc.Layers.Writes==1,"One table commit");
-  OM9LayerTransfer.NativeLayerWitness.Restore(doc,id,null);
+  LamynusLayerTransfer.NativeLayerWitness.Restore(doc,id,null);
   Require(doc.Layers.Writes==1,"Unchanged absent witness has no write");
-  OM9LayerTransfer.NativeLayerWitness.Restore(doc,id,"");
+  LamynusLayerTransfer.NativeLayerWitness.Restore(doc,id,"");
   Require(layer.Witness==""&&doc.Layers.Writes==2,"Empty witness distinct from absence");
   doc.Layers.Reject=true;bool failed=false;
-  try{OM9LayerTransfer.NativeLayerWitness.Restore(doc,id,"rejected");}catch(InvalidOperationException){failed=true;}
+  try{LamynusLayerTransfer.NativeLayerWitness.Restore(doc,id,"rejected");}catch(InvalidOperationException){failed=true;}
   Require(failed&&layer.Witness=="","Failed commit leaves live witness intact");
-  failed=false;try{OM9LayerTransfer.NativeLayerWitness.Restore(doc,Guid.NewGuid(),"x");}catch(InvalidOperationException){failed=true;}
+  failed=false;try{LamynusLayerTransfer.NativeLayerWitness.Restore(doc,Guid.NewGuid(),"x");}catch(InvalidOperationException){failed=true;}
   Require(failed&&layer.Witness=="","Missing layer refuses before write");
   Console.WriteLine("Native witness contract: PASS; five cases; installed SDK native application still pending.");
  }

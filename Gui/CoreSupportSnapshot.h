@@ -5,7 +5,7 @@
 #include <TopoDS_Face.hxx>
 #include <QJsonObject>
 #include <cstddef>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace ThreeDm::BasisContract { struct CurveBasisData; }
 // Live immutable OCCT input; synchronous GUI-thread adapter. Rust owns the
 // portable support copy and serialization. `used` accounts support JSON payloads

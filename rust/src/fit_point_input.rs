@@ -4,11 +4,11 @@ pub fn admit_count(used:usize,added:usize)->bool {
     used.checked_add(added).is_some_and(|total|total<=MAX_POINTS)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_fit_point_count(used:usize,added:usize)->u32 {
+pub extern "C" fn lamynus_fit_point_count(used:usize,added:usize)->u32 {
     std::panic::catch_unwind(|| if admit_count(used,added) {0} else {2}).unwrap_or(5)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_fit_point_valid(kind:u32,x:f64,y:f64,z:f64)->u32 {
+pub extern "C" fn lamynus_fit_point_valid(kind:u32,x:f64,y:f64,z:f64)->u32 {
     std::panic::catch_unwind(|| valid_point(kind,x,y,z)).unwrap_or(5)
 }
 fn valid_point(kind:u32,x:f64,y:f64,z:f64)->u32 {

@@ -1,7 +1,7 @@
 # OM9-L3-01-02-004 — Interactive Command State Machine (typed API)
 
 Owner module `OM9-L2-01-02` (backend framework, stage E01, gate **AUTO_ONLY**).
-Implementation owner: `standalone/crates/om9-app/src/session.rs`. Reuse decision:
+Implementation owner: `standalone/crates/lamynus-app/src/session.rs`. Reuse decision:
 **ADAPT** the bar state machine of `gui.rs` behind one doorway; **ADD** the
 explicit phase (see `source_crosswalk.json`).
 

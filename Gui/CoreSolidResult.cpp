@@ -20,10 +20,10 @@
 #include <stdexcept>
 #include <cmath>
 #include <cstdint>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" std::size_t om9_prepared_result_limit();
-extern "C" std::uint32_t om9_solid_source_budget_json(const std::uint8_t*,std::size_t);
+extern "C" std::size_t lamynus_prepared_result_limit();
+extern "C" std::uint32_t lamynus_solid_source_budget_json(const std::uint8_t*,std::size_t);
 const TopoDS_Shape& shape(PyObject* p){
     auto* wrapper=static_cast<Part::TopoShapePy*>(p);
     if(!p||!PyObject_TypeCheck(p,&Part::TopoShapePy::Type)||!wrapper->Base::PyObjectBase::isValid()||!wrapper->getTopoShapePtr())
@@ -52,7 +52,7 @@ QJsonObject cad(App::Document& doc,PyObject* owner,const ObjectSnapshot& source)
 }
 void budget(std::size_t& bytes,const QJsonObject& value){
     const auto added=static_cast<std::size_t>(QJsonDocument(value).toJson(QJsonDocument::Compact).size());
-    if(added>om9_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Solid aggregate source snapshot byte budget");bytes+=added;
+    if(added>lamynus_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Solid aggregate source snapshot byte budget");bytes+=added;
 }
 void appendOwnedSource(QJsonArray& refs,QJsonArray& snapshots,std::size_t& bytes,const SolidSourceEvidence& input){
     auto ref=reference(input);int slot=0;
@@ -100,14 +100,14 @@ void validateSolidFitBudget(const std::vector<SolidSourceEvidence>& existing,con
     const auto account=[&](const auto& inputs){for(const auto& input:inputs){
         budget(bytes,reference(input));budget(bytes,input.snapshot);
         const auto retained=sizeof(SolidSourceEvidence)+input.points.size()*sizeof(SolidPoint)+static_cast<std::size_t>(input.contentDigest.size());
-        if(retained>om9_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Solid aggregate retained FitPoints byte budget");
+        if(retained>lamynus_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Solid aggregate retained FitPoints byte budget");
         bytes+=retained;
     }};
     account(existing);account(incoming);
     QJsonArray refs,snapshots;std::size_t packetBytes=0;
     for(const auto& inputs:{&existing,&incoming})for(const auto& input:*inputs)appendOwnedSource(refs,snapshots,packetBytes,input);
     const auto raw=QJsonDocument(QJsonObject{{"source_refs",refs},{"source_snapshots",snapshots}}).toJson(QJsonDocument::Compact);
-    const auto status=om9_solid_source_budget_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size());
+    const auto status=lamynus_solid_source_budget_json(reinterpret_cast<const std::uint8_t*>(raw.constData()),raw.size());
     if(status)throw std::runtime_error(std::string(status==7?"KernelFailure: ":"InvalidBasis: ")+"Solid aggregate source JSON node/depth/byte budget");
     }catch(const std::exception& error){
         std::string identity;const auto& inputs=incoming.empty()?existing:incoming;

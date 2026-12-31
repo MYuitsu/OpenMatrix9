@@ -16,7 +16,7 @@ def bind(manifest,report,macro,exe,pid,exit_code):
     verify(manifest);report=Path(report);r=json.loads(report.read_text());runtime=Path(manifest).parent
     if not r.get('ok') or exit_code!=0 or pid<=0:raise RuntimeError('Cannot bind unowned or failed host evidence')
     if Path(exe).resolve()!= (runtime/'bin/FreeCAD.exe').resolve():raise RuntimeError('Wrong host executable')
-    if r.get('module') and Path(r['module']).resolve()!=(runtime/'bin/OpenMatrix9Gui.pyd').resolve():raise RuntimeError('Wrong loaded module')
+    if r.get('module') and Path(r['module']).resolve()!=(runtime/'bin/LamynusGui.pyd').resolve():raise RuntimeError('Wrong loaded module')
     if r.get('module'):r['module_sha256']=sha(r['module'])
     r['phase3_binding']=dict(manifest=str(Path(manifest).resolve()),manifest_sha256=sha(manifest),source_and_runtime_verified=True,owned_pid=pid,process_exit_code=exit_code,executable=str(Path(exe).resolve()),executable_sha256=sha(exe),macro=str(Path(macro).resolve()),macro_sha256=sha(macro))
     report.write_text(json.dumps(r,indent=2))

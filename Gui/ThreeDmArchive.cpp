@@ -18,16 +18,16 @@
 #include <chrono>
 #include <set>
 #include <cstdlib>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void applyExtendedLayerOverlay(ExchangeModel& model,std::uint64_t sourceSnapshot){
-    auto view=[](const std::string& value)->Om9LayerByteView{return {reinterpret_cast<const unsigned char*>(value.data()),value.size()};};
-    std::vector<Om9LayerGeometryBindingView> facts;facts.reserve(model.items.size());
+    auto view=[](const std::string& value)->LamynusLayerByteView{return {reinterpret_cast<const unsigned char*>(value.data()),value.size()};};
+    std::vector<LamynusLayerGeometryBindingView> facts;facts.reserve(model.items.size());
     for(const auto& item:model.items){
         if(!item.ownState)throw ExchangeError("Prepared geometry has no physical layer identity");
         facts.push_back({view(item.ownState->id),view(item.transferObjectId)});
     }
     std::uint64_t handle=0;
-    const auto status=om9_layer_clipboard_bind_objects(sourceSnapshot,facts.data(),facts.size(),&handle);
+    const auto status=lamynus_layer_clipboard_bind_objects(sourceSnapshot,facts.data(),facts.size(),&handle);
     if(status)throw ExchangeError("Extended geometry-to-layer binding rejected: Rust code "+std::to_string(status));
     NativeLayerSnapshot bound(handle);
     auto table=nativeLayerTableFromSnapshot(bound.get());
@@ -37,12 +37,12 @@ void applyExtendedLayerOverlay(ExchangeModel& model,std::uint64_t sourceSnapshot
     std::map<std::string,std::string> layerPaths;
     for(std::size_t i=0;i<objects.size();++i)objectIndex.emplace(objects[i].id,i);
     for(const auto& layer:table.rows)layerPaths.emplace(layer.id,layer.path);
-    struct Projection {NativeObjectLayerRow own;std::string path;Om9LayerEffective effective;};
+    struct Projection {NativeObjectLayerRow own;std::string path;LamynusLayerEffective effective;};
     std::vector<Projection> projections;projections.reserve(model.items.size());
     for(const auto& item:model.items){
         auto own=std::move(objects.at(objectIndex.at(item.ownState->id)));
-        Om9LayerEffective effective{};
-        const auto error=om9_layer_snapshot_effective(bound.get(),view(own.id),&effective);
+        LamynusLayerEffective effective{};
+        const auto error=lamynus_layer_snapshot_effective(bound.get(),view(own.id),&effective);
         if(error)throw ExchangeError("Extended layer projection rejected: Rust code "+std::to_string(error));
         auto path=layerPaths.at(own.layerId);
         projections.push_back({std::move(own),std::move(path),effective});
@@ -84,8 +84,8 @@ bool writeModelRhino5(const ONX_Model& model,const std::filesystem::path& path,O
 }
 static void initialize(){static const bool initialized=[](){ON::Begin();return true;}();(void)initialized;}
 static std::string utf8(const ON_wString& s){ON_String value(s);return value.IsEmpty()?std::string{}:std::string(value.Array());}
-static constexpr const wchar_t* signedSolidTag=L"OpenMatrix9.InwardSolidInstance";
-static constexpr const wchar_t* transferObjectTag=L"OpenMatrix9.LayerObjectId";
+static constexpr const wchar_t* signedSolidTag=L"Lamynus.InwardSolidInstance";
+static constexpr const wchar_t* transferObjectTag=L"Lamynus.LayerObjectId";
 static void addGeometryForRhinoDocument(ONX_Model& model,ON_Geometry& geometry,const ON_3dmObjectAttributes& attributes){
     auto brep=ON_Brep::Cast(&geometry);
     if(!brep||brep->SolidOrientation()!=-1){if(model.AddModelGeometryComponent(&geometry,&attributes).IsEmpty())throw ExchangeError("Cannot add exported object");return;}
@@ -95,10 +95,10 @@ static void addGeometryForRhinoDocument(ONX_Model& model,ON_Geometry& geometry,c
     ON_Xform reflection=ON_Xform::IdentityTransformation;reflection[0][0]=-1;
     auto worldBounds=brep->BoundingBox();transformNativeGeometry(*brep,reflection);
     if(brep->SolidOrientation()!=1)throw ExchangeError("Cannot prepare outward signed-solid member");
-    auto memberAttributes=attributes;memberAttributes.m_uuid=ON_nil_uuid;memberAttributes.SetMode(ON::idef_object);memberAttributes.SetVisible(true);memberAttributes.SetColorSource(ON::color_from_parent);memberAttributes.SetUserString(L"OpenMatrix9.Locked",nullptr);
+    auto memberAttributes=attributes;memberAttributes.m_uuid=ON_nil_uuid;memberAttributes.SetMode(ON::idef_object);memberAttributes.SetVisible(true);memberAttributes.SetColorSource(ON::color_from_parent);memberAttributes.SetUserString(L"Lamynus.Locked",nullptr);
     memberAttributes.SetUserString(transferObjectTag,nullptr);
     auto member=model.AddModelGeometryComponent(brep,&memberAttributes);if(member.IsEmpty())throw ExchangeError("Cannot add signed-solid member");
-    ON_InstanceDefinition definition;ON_UUID definitionId;ON_CreateUuid(definitionId);definition.SetId(definitionId);char name[37]{};ON_UuidToString(definitionId,name);definition.SetName(ON_wString((std::string("OM9_Inward_")+name).c_str()));definition.SetInstanceDefinitionType(ON_InstanceDefinition::IDEF_UPDATE_TYPE::Static);definition.SetUnitSystem(ON::LengthUnitSystem::Millimeters);definition.SetBoundingBox(brep->BoundingBox());definition.AddInstanceGeometryId(member.ModelComponent()->Id());
+    ON_InstanceDefinition definition;ON_UUID definitionId;ON_CreateUuid(definitionId);definition.SetId(definitionId);char name[37]{};ON_UuidToString(definitionId,name);definition.SetName(ON_wString((std::string("LAMYNUS_Inward_")+name).c_str()));definition.SetInstanceDefinitionType(ON_InstanceDefinition::IDEF_UPDATE_TYPE::Static);definition.SetUnitSystem(ON::LengthUnitSystem::Millimeters);definition.SetBoundingBox(brep->BoundingBox());definition.AddInstanceGeometryId(member.ModelComponent()->Id());
     auto added=model.AddModelComponent(definition);if(added.IsEmpty())throw ExchangeError("Cannot add signed-solid definition");
     ON_InstanceRef instance;instance.m_instance_definition_uuid=added.ModelComponent()->Id();instance.m_xform=reflection;instance.m_bbox=worldBounds;
     auto placementAttributes=attributes;placementAttributes.SetUserString(signedSolidTag,L"1");if(model.AddModelGeometryComponent(&instance,&placementAttributes).IsEmpty())throw ExchangeError("Cannot add signed-solid placement");
@@ -137,7 +137,7 @@ static ExchangeModel readArchiveImpl(const std::filesystem::path& path,double cu
         const std::string geometryType=g->ClassId()->ClassName();
         ExchangeItem item;item.wireDensity=a->m_wire_density;item.name=utf8(a->m_name);auto found=layers.find(a->m_layer_index);const ON_Layer* layer=found==layers.end()?nullptr:found->second;item.layer=layerPath(layer);item.visible=a->IsVisible()&&(!layer||layer->IsVisible());item.locked=a->Mode()==ON::locked_object|| (layer&&layer->IsLocked());auto color=a->ColorSource()==ON::color_from_layer&&layer?layer->Color():a->m_color;item.color={color.Red(),color.Green(),color.Blue()};
         for(const ON_Layer* ancestor=layer;ancestor;){item.visible=item.visible&&ancestor->IsVisible();item.locked=item.locked||ancestor->IsLocked();const auto parent=ancestor->ParentId();ancestor=nullptr;if(parent!=ON_nil_uuid)for(auto [i,p]:layers)if(p->Id()==parent){ancestor=p;break;}}
-        ON_wString lockedMetadata; if(a->GetUserString(L"OpenMatrix9.Locked",lockedMetadata)&&lockedMetadata==L"1")item.locked=true;
+        ON_wString lockedMetadata; if(a->GetUserString(L"Lamynus.Locked",lockedMetadata)&&lockedMetadata==L"1")item.locked=true;
         ON_wString transferMetadata;if(a->GetUserString(transferObjectTag,transferMetadata))item.transferObjectId=utf8(transferMetadata);
 
         char sourceId[37]{};ON_UuidToString(component->Id(),sourceId);item.sourceUuid=sourceId;item.sourceClass=geometryType;item.sourceRootUuid=rootUuid;
@@ -195,7 +195,7 @@ static ExchangeModel readArchiveImpl(const std::filesystem::path& path,double cu
                 ON_wString signedTag;bool signedPlacement=false;
                 if(members.Count()==1&&a->GetUserString(signedSolidTag,signedTag)&&signedTag==L"1"){
                     auto child=findObject(members[0]);auto solid=child?ON_Brep::Cast(child->Geometry(nullptr)):nullptr;
-                    if(solid){InputTree::validate(*solid);OM9_NATIVE_INPUT_ENTRY("archive.brep.SignedPlacementOrientation");signedPlacement=solid->IsSolid()&&solid->SolidOrientation()==1;}
+                    if(solid){InputTree::validate(*solid);LAMYNUS_NATIVE_INPUT_ENTRY("archive.brep.SignedPlacementOrientation");signedPlacement=solid->IsSolid()&&solid->SolidOrientation()==1;}
                 }
                 if(item.name.empty()&&!signedPlacement)item.name=utf8(definition->Name());
                 ancestry.push_back(id);
@@ -217,7 +217,7 @@ static ExchangeModel readArchiveImpl(const std::filesystem::path& path,double cu
             else if(auto cloud=ON_PointCloud::Cast(g))InputTree::validate(*cloud);
             std::unique_ptr<ON_Geometry> transformed;
             if(!transform.IsIdentity()){
-                OM9_NATIVE_INPUT_ENTRY("archive.geometry.Duplicate");
+                LAMYNUS_NATIVE_INPUT_ENTRY("archive.geometry.Duplicate");
                 transformed.reset(ON_Geometry::Cast(g->Duplicate()));
                 if(!transformed)throw ExchangeError("Cannot clone block geometry for transform");
                 transformNativeGeometry(*transformed,transform);
@@ -240,8 +240,8 @@ static ExchangeModel readArchiveImpl(const std::filesystem::path& path,double cu
                 else item.geometry=importBrep(*brep,result.tolerance/factor);
             }
             else if(auto mesh=ON_Mesh::Cast(g))item.geometry=importMesh(*mesh);
-            else if(auto cloud=ON_PointCloud::Cast(g)){validatePointCloud(*cloud);OM9_NATIVE_INPUT_ENTRY("archive.pointcloud.Copy");item.geometry=*cloud;}
-            else if(auto surface=ON_Surface::Cast(g)){OM9_NATIVE_INPUT_ENTRY("archive.surface.BrepForm");std::unique_ptr<ON_Brep> brep(surface->BrepForm());if(!brep)throw ExchangeError("Cannot convert surface/extrusion to BRep");if(deferred)result.pendingBreps.push_back({result.items.size(),prepareBrepAssembly(*brep,result.tolerance/factor)});else item.geometry=importBrep(*brep,result.tolerance/factor);}
+            else if(auto cloud=ON_PointCloud::Cast(g)){validatePointCloud(*cloud);LAMYNUS_NATIVE_INPUT_ENTRY("archive.pointcloud.Copy");item.geometry=*cloud;}
+            else if(auto surface=ON_Surface::Cast(g)){LAMYNUS_NATIVE_INPUT_ENTRY("archive.surface.BrepForm");std::unique_ptr<ON_Brep> brep(surface->BrepForm());if(!brep)throw ExchangeError("Cannot convert surface/extrusion to BRep");if(deferred)result.pendingBreps.push_back({result.items.size(),prepareBrepAssembly(*brep,result.tolerance/factor)});else item.geometry=importBrep(*brep,result.tolerance/factor);}
             else throw ExchangeError("Unsupported 3DM object type (annotations and plugin objects are not converted)");
             if(auto s=std::get_if<TopoDS_Shape>(&item.geometry)){if(!s->IsNull()&&factor!=1.0){gp_Trsf transform;transform.SetScale(gp_Pnt(0,0,0),factor);*s=BRepBuilderAPI_Transform(*s,transform,true).Shape();}}
             else if(auto mesh=std::get_if<MeshData>(&item.geometry)){for(auto& p:mesh->vertices)for(auto& v:p)v*=factor;}
@@ -308,7 +308,7 @@ void writeArchive5(const ExchangeModel& source,const std::filesystem::path& path
         for(TopExp_Explorer it(*shape,TopAbs_EDGE);it.More();it.Next())input.tolerance=std::max(input.tolerance,BRep_Tool::Tolerance(TopoDS::Edge(it.Current())));
         for(TopExp_Explorer it(*shape,TopAbs_FACE);it.More();it.Next())input.tolerance=std::max(input.tolerance,BRep_Tool::Tolerance(TopoDS::Face(it.Current())));
     }
-    initialize();if(input.items.empty()&&!canonical)throw ExchangeError("No geometry or palette to export");ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance=input.tolerance;model.m_properties.m_Application.m_application_name=L"OpenMatrix9";
+    initialize();if(input.items.empty()&&!canonical)throw ExchangeError("No geometry or palette to export");ONX_Model model;model.m_settings.m_ModelUnitsAndTolerances.m_unit_system=ON_UnitSystem(ON::LengthUnitSystem::Millimeters);model.m_settings.m_ModelUnitsAndTolerances.m_absolute_tolerance=input.tolerance;model.m_properties.m_Application.m_application_name=L"Lamynus";
     std::map<std::string,int> layers;
     if(canonical){
         try{layers=writeNativeLayerTable(model,input.layerTable);}
@@ -328,7 +328,7 @@ void writeArchive5(const ExchangeModel& source,const std::filesystem::path& path
         ON_3dmObjectAttributes attributes;attributes.m_name=ON_wString(item.name.c_str());attributes.m_layer_index=li;
         const auto color=canonical?std::array<int,3>{item.ownState->rgb[0],item.ownState->rgb[1],item.ownState->rgb[2]}:item.color;
         const bool ownLocked=canonical?item.ownState->locked:item.locked,ownVisible=canonical?item.ownState->visible:item.visible;
-        attributes.m_color=ON_Color(color[0],color[1],color[2]);attributes.SetColorSource(canonical&&item.ownState->colorSource==1?ON::color_from_layer:ON::color_from_object);attributes.SetMode(ownLocked?ON::locked_object:ON::normal_object);attributes.SetVisible(ownVisible);if(ownLocked)attributes.SetUserString(L"OpenMatrix9.Locked",L"1");
+        attributes.m_color=ON_Color(color[0],color[1],color[2]);attributes.SetColorSource(canonical&&item.ownState->colorSource==1?ON::color_from_layer:ON::color_from_object);attributes.SetMode(ownLocked?ON::locked_object:ON::normal_object);attributes.SetVisible(ownVisible);if(ownLocked)attributes.SetUserString(L"Lamynus.Locked",L"1");
         if(canonical)attributes.SetUserString(transferObjectTag,ON_wString(item.ownState->id.c_str()));
         std::unique_ptr<ON_Geometry> geometry;
         if(auto s=std::get_if<TopoDS_Shape>(&item.geometry)){

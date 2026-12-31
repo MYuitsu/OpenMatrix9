@@ -83,8 +83,8 @@ def close(actual, expected):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/om9-exchange-native.exe")
-    parser.add_argument("--runner", type=Path, default=ROOT / "target/release/om9-native-runner.exe")
+    parser.add_argument("--binary", type=Path, default=ROOT / "build/standalone-native/Release/lamynus-exchange-native.exe")
+    parser.add_argument("--runner", type=Path, default=ROOT / "target/release/lamynus-native-runner.exe")
     parser.add_argument("--receipt", type=Path, default=ROOT / "build/standalone-native/native-conversion-validation.json")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
@@ -105,7 +105,7 @@ def main():
         assert not report.get("stdout"), report
         return report
 
-    with tempfile.TemporaryDirectory(prefix="om9-native-conversion-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="lamynus-native-conversion-") as tmp:
         packet = fixture()
         path = Path(tmp) / "packet.json"
         model = Path(tmp) / "private.3dm"

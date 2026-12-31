@@ -1,5 +1,5 @@
-use openmatrix9_rust::tolerances::{Error, Operation, Source, resolve};
-use openmatrix9_rust::units::Context;
+use lamynus_rust::tolerances::{Error, Operation, Source, resolve};
+use lamynus_rust::units::Context;
 
 fn context() -> Context {
     Context {
@@ -93,56 +93,56 @@ fn report_preserves_actual_rule_and_does_not_depend_on_display_precision() {
 
 #[test]
 fn abi_fails_closed_and_leaves_output_untouched() {
-    use openmatrix9_rust::tolerances::{om9_tolerance_report, om9_tolerance_resolve};
+    use lamynus_rust::tolerances::{lamynus_tolerance_report, lamynus_tolerance_resolve};
     use std::ffi::CString;
     let c = CString::new(context().encode().unwrap()).unwrap();
     let before = resolve(Operation::JoinCurves, None, None, 1.0).unwrap();
     let mut out = before;
     unsafe {
         assert_eq!(
-            om9_tolerance_resolve(c.as_ptr(), 99, 0.0, false, 1.0, &mut out),
+            lamynus_tolerance_resolve(c.as_ptr(), 99, 0.0, false, 1.0, &mut out),
             Error::UnsupportedOperation as u32
         );
         assert_eq!(out, before);
         assert_eq!(
-            om9_tolerance_resolve(c.as_ptr(), 1, 1e-3, true, 1e12, &mut out),
+            lamynus_tolerance_resolve(c.as_ptr(), 1, 1e-3, true, 1e12, &mut out),
             Error::BelowResolution as u32
         );
         assert_eq!(out, before);
         let future = CString::new("2|1|1|1|0.01|0.01|0.01").unwrap();
         assert_eq!(
-            om9_tolerance_resolve(future.as_ptr(), 1, 0.1, true, 1.0, &mut out),
+            lamynus_tolerance_resolve(future.as_ptr(), 1, 0.1, true, 1.0, &mut out),
             Error::InvalidContext as u32
         );
         assert_eq!(out, before);
         assert_eq!(
-            om9_tolerance_resolve(c.as_ptr(), 1, 0.0, false, 1.0, std::ptr::null_mut()),
+            lamynus_tolerance_resolve(c.as_ptr(), 1, 0.0, false, 1.0, std::ptr::null_mut()),
             Error::InvalidPointer as u32
         );
         assert_eq!(
-            om9_tolerance_resolve(c.as_ptr(), 2, 0.0, false, 1.0, &mut out),
+            lamynus_tolerance_resolve(c.as_ptr(), 2, 0.0, false, 1.0, &mut out),
             0
         );
         assert_eq!(
             out,
             resolve(Operation::JoinSurfaces, Some(&context()), None, 1.0).unwrap()
         );
-        let count = om9_tolerance_report(&out, std::ptr::null_mut(), 0);
+        let count = lamynus_tolerance_report(&out, std::ptr::null_mut(), 0);
         assert_eq!(count, out.report().len() + 1);
         let mut buffer = vec![77_u8; count];
         assert_eq!(
-            om9_tolerance_report(&out, buffer.as_mut_ptr().cast(), count - 1),
+            lamynus_tolerance_report(&out, buffer.as_mut_ptr().cast(), count - 1),
             count
         );
         assert!(buffer.iter().all(|b| *b == 77));
         assert_eq!(
-            om9_tolerance_report(&out, buffer.as_mut_ptr().cast(), count),
+            lamynus_tolerance_report(&out, buffer.as_mut_ptr().cast(), count),
             count
         );
         assert_eq!(buffer[count - 1], 0);
         assert_eq!(&buffer[..count - 1], out.report().as_bytes());
         assert_eq!(
-            om9_tolerance_report(std::ptr::null(), buffer.as_mut_ptr().cast(), count),
+            lamynus_tolerance_report(std::ptr::null(), buffer.as_mut_ptr().cast(), count),
             0
         );
     }

@@ -9,14 +9,14 @@ use std::{
 };
 #[repr(C)]
 #[derive(Default, Clone, Copy)]
-pub struct Om9OptionValue {
+pub struct LamynusOptionValue {
     pub kind: u32,
     pub choice: u32,
     pub number: f64,
 }
 #[repr(C)]
 #[derive(Default, Clone, Copy)]
-pub struct Om9OptionItem {
+pub struct LamynusOptionItem {
     pub start: u32,
     pub length: u32,
     pub enabled: u32,
@@ -68,7 +68,7 @@ unsafe fn copy(s: &str, out: *mut u8, cap: usize) -> usize {
     s.len() + 1
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_open(family: u32, mm_per_unit: f64) -> u64 {
+pub extern "C" fn lamynus_options_open(family: u32, mm_per_unit: f64) -> u64 {
     open_named(
         family,
         mm_per_unit,
@@ -78,7 +78,7 @@ pub extern "C" fn om9_options_open(family: u32, mm_per_unit: f64) -> u64 {
 /// # Safety
 /// id is readable for len bytes; the feature identity is copied into ownership.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_open_named(
+pub unsafe extern "C" fn lamynus_options_open_named(
     family: u32,
     scale: f64,
     id: *const u8,
@@ -137,7 +137,7 @@ fn open_named(family: u32, mm_per_unit: f64, id: &str) -> u64 {
 /// # Safety
 /// id is readable for len bytes. All schema text is copied into Rust ownership.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_begin(id: *const u8, len: usize, scale: f64) -> u64 {
+pub unsafe extern "C" fn lamynus_options_begin(id: *const u8, len: usize, scale: f64) -> u64 {
     let Ok(id) = (unsafe { text(id, len) }) else {
         return 0;
     };
@@ -180,7 +180,7 @@ pub unsafe extern "C" fn om9_options_begin(id: *const u8, len: usize, scale: f64
 /// # Safety
 /// Each string pointer is readable for its length. No pointers are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_define(
+pub unsafe extern "C" fn lamynus_options_define(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -239,7 +239,7 @@ pub unsafe extern "C" fn om9_options_define(
 /// # Safety
 /// key and value are readable for their supplied lengths.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_initial(
+pub unsafe extern "C" fn lamynus_options_initial(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -275,7 +275,7 @@ pub unsafe extern "C" fn om9_options_initial(
 /// # Safety
 /// The string inputs are readable for their lengths, bounded and copied.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_choice(
+pub unsafe extern "C" fn lamynus_options_choice(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -332,7 +332,7 @@ pub unsafe extern "C" fn om9_options_choice(
 /// # Safety
 /// key and alias buffers are readable for their lengths.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_alias(
+pub unsafe extern "C" fn lamynus_options_alias(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -379,7 +379,7 @@ pub unsafe extern "C" fn om9_options_alias(
 /// # Safety
 /// All strings are readable for the supplied lengths.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_greater(
+pub unsafe extern "C" fn lamynus_options_greater(
     handle: u64,
     higher: *const u8,
     higher_len: usize,
@@ -415,7 +415,7 @@ pub unsafe extern "C" fn om9_options_greater(
         .is_ok()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_seal(handle: u64) -> bool {
+pub extern "C" fn lamynus_options_seal(handle: u64) -> bool {
     let Ok(mut r) = registry().lock() else {
         return false;
     };
@@ -437,7 +437,7 @@ pub extern "C" fn om9_options_seal(handle: u64) -> bool {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_close(handle: u64) {
+pub extern "C" fn lamynus_options_close(handle: u64) {
     if let Ok(mut r) = registry().lock() {
         r.remove(&handle);
     }
@@ -445,7 +445,7 @@ pub extern "C" fn om9_options_close(handle: u64) {
 /// # Safety
 /// `input` is readable for `len` bytes (unless zero); non-null token is writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_event(
+pub unsafe extern "C" fn lamynus_options_event(
     handle: u64,
     kind: u32,
     input: *const u8,
@@ -537,7 +537,7 @@ pub unsafe extern "C" fn om9_options_event(
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_accept(handle: u64, token: u64, accept: bool) -> bool {
+pub extern "C" fn lamynus_options_accept(handle: u64, token: u64, accept: bool) -> bool {
     let Ok(mut r) = registry().lock() else {
         return false;
     };
@@ -564,13 +564,13 @@ pub extern "C" fn om9_options_accept(handle: u64, token: u64, accept: bool) -> b
 /// # Safety
 /// Non-null out is writable for cap bytes. Returns required bytes including NUL.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_snapshot(handle: u64, out: *mut u8, cap: usize) -> usize {
+pub unsafe extern "C" fn lamynus_options_snapshot(handle: u64, out: *mut u8, cap: usize) -> usize {
     let Ok(r) = registry().lock() else { return 0 };
     let Some(e) = r.get(&handle) else { return 0 };
     unsafe { copy(&e.session.snapshot().text, out, cap) }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_item_count(handle: u64) -> usize {
+pub extern "C" fn lamynus_options_item_count(handle: u64) -> usize {
     registry()
         .lock()
         .ok()
@@ -578,7 +578,7 @@ pub extern "C" fn om9_options_item_count(handle: u64) -> usize {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_revision(handle: u64) -> u64 {
+pub extern "C" fn lamynus_options_revision(handle: u64) -> u64 {
     registry()
         .lock()
         .ok()
@@ -586,7 +586,7 @@ pub extern "C" fn om9_options_revision(handle: u64) -> u64 {
         .unwrap_or(0)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_change_count(handle: u64, token: u64) -> usize {
+pub extern "C" fn lamynus_options_change_count(handle: u64, token: u64) -> usize {
     registry()
         .lock()
         .ok()
@@ -603,7 +603,7 @@ pub extern "C" fn om9_options_change_count(handle: u64, token: u64) -> usize {
 /// # Safety
 /// key and out obey the same buffer contract as value/snapshot.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_choice_name(
+pub unsafe extern "C" fn lamynus_options_choice_name(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -630,7 +630,7 @@ pub unsafe extern "C" fn om9_options_choice_name(
 /// # Safety
 /// out is writable for cap bytes; returns canonical typed assignment, not code.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_change_text(
+pub unsafe extern "C" fn lamynus_options_change_text(
     handle: u64,
     token: u64,
     index: usize,
@@ -661,12 +661,12 @@ pub unsafe extern "C" fn om9_options_change_text(
     unsafe { copy(&format!("{}={}{}", key, value.text(), suffix), out, cap) }
 }
 /// # Safety
-/// Non-null out points to a writable Om9OptionItem.
+/// Non-null out points to a writable LamynusOptionItem.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_item(
+pub unsafe extern "C" fn lamynus_options_item(
     handle: u64,
     index: usize,
-    out: *mut Om9OptionItem,
+    out: *mut LamynusOptionItem,
 ) -> bool {
     if out.is_null() {
         return false;
@@ -682,7 +682,7 @@ pub unsafe extern "C" fn om9_options_item(
         return false;
     };
     unsafe {
-        *out = Om9OptionItem {
+        *out = LamynusOptionItem {
             start: item.start as u32,
             length: item.length as u32,
             enabled: u32::from(item.enabled),
@@ -695,7 +695,7 @@ pub unsafe extern "C" fn om9_options_item(
 /// Non-null out is writable for cap bytes. field: 0 identity, 1 input, 2 reason,
 /// 3 the single declared, unambiguous shortcut character (empty if absent).
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_item_text(
+pub unsafe extern "C" fn lamynus_options_item_text(
     handle: u64,
     index: usize,
     field: u32,
@@ -720,7 +720,7 @@ pub unsafe extern "C" fn om9_options_item_text(
 /// # Safety
 /// out is writable for cap bytes. field: 0 error,1 action,2 pending identity.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_message(
+pub unsafe extern "C" fn lamynus_options_message(
     handle: u64,
     field: u32,
     out: *mut u8,
@@ -738,15 +738,15 @@ pub unsafe extern "C" fn om9_options_message(
     unsafe { copy(value, out, cap) }
 }
 /// # Safety
-/// key is readable for len bytes; non-null out is a writable Om9OptionValue.
+/// key is readable for len bytes; non-null out is a writable LamynusOptionValue.
 /// token=0 reads accepted values; nonzero reads only the current candidate.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_value(
+pub unsafe extern "C" fn lamynus_options_value(
     handle: u64,
     key: *const u8,
     len: usize,
     token: u64,
-    out: *mut Om9OptionValue,
+    out: *mut LamynusOptionValue,
 ) -> bool {
     if out.is_null() {
         return false;
@@ -775,12 +775,12 @@ pub unsafe extern "C" fn om9_options_value(
         return false;
     };
     let v = match value {
-        OptionValue::Toggle(b) => Om9OptionValue {
+        OptionValue::Toggle(b) => LamynusOptionValue {
             kind: 1,
             choice: 0,
             number: if *b { 1. } else { 0. },
         },
-        OptionValue::Number(n) => Om9OptionValue {
+        OptionValue::Number(n) => LamynusOptionValue {
             kind: 3,
             choice: 0,
             number: *n,
@@ -792,7 +792,7 @@ pub unsafe extern "C" fn om9_options_value(
             let Some(i) = s.choices.iter().position(|c| c.value == *value) else {
                 return false;
             };
-            Om9OptionValue {
+            LamynusOptionValue {
                 kind: 2,
                 choice: i as u32,
                 number: 0.,
@@ -807,7 +807,7 @@ pub unsafe extern "C" fn om9_options_value(
 /// # Safety
 /// key/reason are readable for the supplied lengths.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_gate(
+pub unsafe extern "C" fn lamynus_options_gate(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -832,7 +832,7 @@ pub unsafe extern "C" fn om9_options_gate(
 /// # Safety
 /// key is readable for len bytes; no pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_visible(handle: u64, key: *const u8, len: usize) -> bool {
+pub unsafe extern "C" fn lamynus_options_visible(handle: u64, key: *const u8, len: usize) -> bool {
     let Ok(key) = (unsafe { text(key, len) }) else {
         return false;
     };
@@ -849,7 +849,7 @@ pub unsafe extern "C" fn om9_options_visible(handle: u64, key: *const u8, len: u
         .is_some_and(|s| s.enabled && e.session.visible(s))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_sync_curve(handle: u64) -> bool {
+pub extern "C" fn lamynus_options_sync_curve(handle: u64) -> bool {
     let Some((id, values, gates, generation, revision)) = crate::curve_ffi::command_option_state()
     else {
         return false;
@@ -883,7 +883,7 @@ pub extern "C" fn om9_options_sync_curve(handle: u64) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_sync_solid(handle: u64) -> bool {
+pub extern "C" fn lamynus_options_sync_solid(handle: u64) -> bool {
     let scale = {
         let Ok(r) = registry().lock() else {
             return false;
@@ -921,7 +921,7 @@ pub extern "C" fn om9_options_sync_solid(handle: u64) -> bool {
     true
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_question_length(handle: u64) -> usize {
+pub extern "C" fn lamynus_options_question_length(handle: u64) -> usize {
     registry()
         .lock()
         .ok()
@@ -931,7 +931,7 @@ pub extern "C" fn om9_options_question_length(handle: u64) -> usize {
 /// # Safety
 /// name is readable for len bytes; non-null out is writable for cap bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_invocation_line(
+pub unsafe extern "C" fn lamynus_options_invocation_line(
     name: *const u8,
     len: usize,
     out: *mut u8,
@@ -948,7 +948,7 @@ pub unsafe extern "C" fn om9_options_invocation_line(
 /// # Safety
 /// question is readable for len bytes and is copied into owned state.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_question(
+pub unsafe extern "C" fn lamynus_options_question(
     handle: u64,
     question: *const u8,
     len: usize,
@@ -965,7 +965,7 @@ pub unsafe extern "C" fn om9_options_question(
 /// # Safety
 /// key is readable for len bytes and no pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_options_shown(
+pub unsafe extern "C" fn lamynus_options_shown(
     handle: u64,
     key: *const u8,
     len: usize,
@@ -981,7 +981,7 @@ pub unsafe extern "C" fn om9_options_shown(
         .is_some_and(|e| e.session.set_shown(&key, shown).is_ok())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_options_accept_curve(handle: u64, token: u64) -> u32 {
+pub extern "C" fn lamynus_options_accept_curve(handle: u64, token: u64) -> u32 {
     let Ok(mut r) = registry().lock() else {
         return 0;
     };

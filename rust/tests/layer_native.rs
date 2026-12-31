@@ -1,4 +1,4 @@
-use openmatrix9_rust::layer_native::{
+use lamynus_rust::layer_native::{
     PersistentFields, decode_native_persistent, encode_native_persistent,
 };
 
@@ -107,14 +107,14 @@ fn contradictory_child_desired_fields_fail_before_native_write() {
 
 #[test]
 fn ffi_copies_into_caller_buffers_and_roundtrips_fields() {
-    use openmatrix9_rust::layer_ffi::{
-        ByteView, LayerInfo, om9_layer_native_persistent_decode, om9_layer_native_persistent_encode,
+    use lamynus_rust::layer_ffi::{
+        ByteView, LayerInfo, lamynus_layer_native_persistent_decode, lamynus_layer_native_persistent_encode,
     };
     let mut needed = 0;
     // All spans and outputs below belong to this synchronous call.
     unsafe {
         assert_eq!(
-            om9_layer_native_persistent_encode(
+            lamynus_layer_native_persistent_encode(
                 1,
                 1,
                 0,
@@ -129,7 +129,7 @@ fn ffi_copies_into_caller_buffers_and_roundtrips_fields() {
         assert!(needed > 0 && needed <= 256);
         let mut bytes = vec![0; needed];
         assert_eq!(
-            om9_layer_native_persistent_encode(
+            lamynus_layer_native_persistent_encode(
                 1,
                 1,
                 0,
@@ -143,7 +143,7 @@ fn ffi_copies_into_caller_buffers_and_roundtrips_fields() {
         );
         let mut result = LayerInfo::default();
         assert_eq!(
-            om9_layer_native_persistent_decode(
+            lamynus_layer_native_persistent_decode(
                 1,
                 1,
                 0,
@@ -169,13 +169,13 @@ fn ffi_copies_into_caller_buffers_and_roundtrips_fields() {
 
 #[test]
 fn ffi_rejects_bad_flags_spans_and_clears_error_outputs() {
-    use openmatrix9_rust::layer_ffi::{
-        ByteView, LayerInfo, om9_layer_native_persistent_decode, om9_layer_native_persistent_encode,
+    use lamynus_rust::layer_ffi::{
+        ByteView, LayerInfo, lamynus_layer_native_persistent_decode, lamynus_layer_native_persistent_encode,
     };
     let mut needed = 99;
     unsafe {
         assert_ne!(
-            om9_layer_native_persistent_encode(
+            lamynus_layer_native_persistent_encode(
                 2,
                 1,
                 0,
@@ -193,7 +193,7 @@ fn ffi_rejects_bad_flags_spans_and_clears_error_outputs() {
             ..LayerInfo::default()
         };
         assert_ne!(
-            om9_layer_native_persistent_decode(
+            lamynus_layer_native_persistent_decode(
                 1,
                 1,
                 0,
@@ -208,7 +208,7 @@ fn ffi_rejects_bad_flags_spans_and_clears_error_outputs() {
         assert_eq!(result.locked, 0);
         let bytes = [b'x'; 257];
         assert_ne!(
-            om9_layer_native_persistent_decode(
+            lamynus_layer_native_persistent_decode(
                 1,
                 1,
                 0,

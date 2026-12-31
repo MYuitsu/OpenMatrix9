@@ -2,8 +2,8 @@
 //!
 //! M00 is a gate: `planning_state` stays `NOT_STARTED` and no CAD code lives here. What the gate needs
 //! is a *minimal* Rust application that calls the pinned OCCT, which is why this crate sits under
-//! `native/` as its own workspace and is not a member of the OM9 workspace. The product bridge
-//! (`crates/om9-kernel`) is created in **M01-L2-01-05** from this proof.
+//! `native/` as its own workspace and is not a member of the Lamynus workspace. The product bridge
+//! (`crates/lamynus-kernel`) is created in **M01-L2-01-05** from this proof.
 //!
 //! The ABI is a C ABI of complete operations: no `TopoDS_Shape` or OCCT `Handle` crosses into Rust, so
 //! no kernel lifetime escapes. A kernel exception is caught inside `bridge.cpp` and returned as a status
@@ -36,8 +36,8 @@ const OK: c_int = 0;
 const INVALID_INPUT: c_int = 1;
 
 unsafe extern "C" {
-    fn om9_occt_version() -> *const c_char;
-    fn om9_occt_box_volume(
+    fn lamynus_occt_version() -> *const c_char;
+    fn lamynus_occt_box_volume(
         width: c_double,
         height: c_double,
         depth: c_double,
@@ -45,7 +45,7 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_drilled_volume(
+    fn lamynus_occt_drilled_volume(
         width: c_double,
         height: c_double,
         depth: c_double,
@@ -54,16 +54,16 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_invalid_cylinder(radius: c_double, message: *mut c_char, capacity: c_int) -> c_int;
-    fn om9_occt_working_set(bytes: *mut c_double) -> c_int;
-    fn om9_occt_handle_refcount(
+    fn lamynus_occt_invalid_cylinder(radius: c_double, message: *mut c_char, capacity: c_int) -> c_int;
+    fn lamynus_occt_working_set(bytes: *mut c_double) -> c_int;
+    fn lamynus_occt_handle_refcount(
         before: *mut c_int,
         copied: *mut c_int,
         after: *mut c_int,
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_box_measures(
+    fn lamynus_occt_box_measures(
         width: c_double,
         height: c_double,
         depth: c_double,
@@ -72,14 +72,14 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_sphere_measures(
+    fn lamynus_occt_sphere_measures(
         radius: c_double,
         volume: *mut c_double,
         area: *mut c_double,
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_cylinder_measures(
+    fn lamynus_occt_cylinder_measures(
         radius: c_double,
         height: c_double,
         volume: *mut c_double,
@@ -87,7 +87,7 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_fillet_volume(
+    fn lamynus_occt_fillet_volume(
         width: c_double,
         height: c_double,
         depth: c_double,
@@ -97,7 +97,7 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_offset_volume(
+    fn lamynus_occt_offset_volume(
         width: c_double,
         height: c_double,
         depth: c_double,
@@ -107,7 +107,7 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_sphere_mesh(
+    fn lamynus_occt_sphere_mesh(
         radius: c_double,
         tolerance: c_double,
         max_deviation: *mut c_double,
@@ -117,7 +117,7 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_sphere_mesh_dump(
+    fn lamynus_occt_sphere_mesh_dump(
         radius: c_double,
         tolerance: c_double,
         path: *const c_char,
@@ -126,14 +126,14 @@ unsafe extern "C" {
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_degenerate(
+    fn lamynus_occt_degenerate(
         kind: c_int,
         valid: *mut c_int,
         volume: *mut c_double,
         message: *mut c_char,
         capacity: c_int,
     ) -> c_int;
-    fn om9_occt_create_destroy(
+    fn lamynus_occt_create_destroy(
         count: i64,
         elapsed_seconds: *mut c_double,
         message: *mut c_char,
@@ -145,7 +145,7 @@ unsafe extern "C" {
 pub fn version() -> &'static str {
     // The bridge returns a static string literal, valid for the program lifetime.
     unsafe {
-        let pointer = om9_occt_version();
+        let pointer = lamynus_occt_version();
         CStr::from_ptr(pointer).to_str().unwrap_or("unknown")
     }
 }
@@ -166,7 +166,7 @@ pub fn box_volume(width: f64, height: f64, depth: f64) -> Result<f64, KernelErro
     let mut volume = 0.0f64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_box_volume(
+        lamynus_occt_box_volume(
             width,
             height,
             depth,
@@ -192,7 +192,7 @@ pub fn drilled_volume(
     let mut volume = 0.0f64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_drilled_volume(
+        lamynus_occt_drilled_volume(
             width,
             height,
             depth,
@@ -214,7 +214,7 @@ pub fn drilled_volume(
 pub fn reject_invalid_cylinder(radius: f64) -> Result<(), KernelError> {
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_invalid_cylinder(radius, message.as_mut_ptr(), message.len() as c_int)
+        lamynus_occt_invalid_cylinder(radius, message.as_mut_ptr(), message.len() as c_int)
     };
     if code == OK {
         Ok(())
@@ -226,7 +226,7 @@ pub fn reject_invalid_cylinder(radius: f64) -> Result<(), KernelError> {
 /// Working set of the process in bytes.
 pub fn working_set_bytes() -> Result<f64, KernelError> {
     let mut bytes = 0.0f64;
-    let code = unsafe { om9_occt_working_set(&mut bytes) };
+    let code = unsafe { lamynus_occt_working_set(&mut bytes) };
     if code == OK {
         Ok(bytes)
     } else {
@@ -239,7 +239,7 @@ pub fn handle_refcount() -> Result<(i32, i32, i32), KernelError> {
     let (mut before, mut copied, mut after) = (0i32, 0i32, 0i32);
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_handle_refcount(
+        lamynus_occt_handle_refcount(
             &mut before,
             &mut copied,
             &mut after,
@@ -259,7 +259,7 @@ pub fn create_destroy(count: i64) -> Result<f64, KernelError> {
     let mut elapsed = 0.0f64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_create_destroy(count, &mut elapsed, message.as_mut_ptr(), message.len() as c_int)
+        lamynus_occt_create_destroy(count, &mut elapsed, message.as_mut_ptr(), message.len() as c_int)
     };
     if code == OK {
         Ok(elapsed)
@@ -273,7 +273,7 @@ pub fn box_measures(width: f64, height: f64, depth: f64) -> Result<(f64, f64), K
     let (mut volume, mut area) = (0.0f64, 0.0f64);
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_box_measures(
+        lamynus_occt_box_measures(
             width,
             height,
             depth,
@@ -295,7 +295,7 @@ pub fn sphere_measures(radius: f64) -> Result<(f64, f64), KernelError> {
     let (mut volume, mut area) = (0.0f64, 0.0f64);
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_sphere_measures(
+        lamynus_occt_sphere_measures(
             radius,
             &mut volume,
             &mut area,
@@ -315,7 +315,7 @@ pub fn cylinder_measures(radius: f64, height: f64) -> Result<(f64, f64), KernelE
     let (mut volume, mut area) = (0.0f64, 0.0f64);
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_cylinder_measures(
+        lamynus_occt_cylinder_measures(
             radius,
             height,
             &mut volume,
@@ -337,7 +337,7 @@ pub fn fillet_volume(width: f64, height: f64, depth: f64, radius: f64) -> Result
     let mut valid = 0i32;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_fillet_volume(
+        lamynus_occt_fillet_volume(
             width,
             height,
             depth,
@@ -363,7 +363,7 @@ pub fn offset_volume(width: f64, height: f64, depth: f64, distance: f64) -> Resu
     let mut valid = 0i32;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_offset_volume(
+        lamynus_occt_offset_volume(
             width,
             height,
             depth,
@@ -409,7 +409,7 @@ pub fn sphere_mesh(radius: f64, tolerance: f64) -> Result<MeshReport, KernelErro
     let mut non_manifold_edges = 0i64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_sphere_mesh(
+        lamynus_occt_sphere_mesh(
             radius,
             tolerance,
             &mut max_deviation,
@@ -444,7 +444,7 @@ pub fn degenerate(kind: i32) -> Result<DegenerateReport, KernelError> {
     let mut volume = 0.0f64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_degenerate(
+        lamynus_occt_degenerate(
             kind,
             &mut valid,
             &mut volume,
@@ -472,7 +472,7 @@ pub fn sphere_mesh_dump(radius: f64, tolerance: f64, path: &str) -> Result<(i64,
     let mut triangles = 0i64;
     let mut message = [0 as c_char; 512];
     let code = unsafe {
-        om9_occt_sphere_mesh_dump(
+        lamynus_occt_sphere_mesh_dump(
             radius,
             tolerance,
             c_path.as_ptr(),

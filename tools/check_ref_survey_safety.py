@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 
 CREDENTIAL_PATTERNS = [
     (r"\bdata source\s*=", "connection string 'Data Source='"),
@@ -33,7 +33,7 @@ CREDENTIAL_PATTERNS = [
     (r"\buid\s*=", "connection string 'UID='"),
 ]
 OUTSIDE_WORKSPACE = [
-    (r"(?i)[A-Z]:[\\/]OpenMatrix9-private-references", "private archive root"),
+    (r"(?i)[A-Z]:[\\/][^\\/]+-private-references", "private archive root"),
     (r"(?i)[A-Z]:[\\/]FreeCAD-src", "legacy host checkout"),
     (r"(?i)[A-Z]:[\\/]dnSpy", "tool install outside the workspace"),
     (r"(?i)[A-Z]:[\\/]Program Files", "installed vendor path"),
@@ -52,7 +52,7 @@ TARGETS = [
     ROOT / "docs/private-reference-index.md",
     ROOT / "docs/analysis/matrix9-geometry-signature-inventory.md",
     ROOT / "docs/private-algorithm-notes.json",
-    ROOT / "docs/openmatrix9-reference-locations.json",
+    ROOT / "docs/lamynus-reference-locations.json",
 ]
 
 
@@ -108,7 +108,7 @@ def main():
 
 def probe_pattern():
     """Prove the private-ref regex actually fires before trusting a clean result."""
-    samples = ["H:/OpenMatrix9/ref/matrix/x", r"H:\OpenMatrix9\ref\rhino5\y",
+    samples = ["./ref/matrix/x", r"H:\Lamynus\ref\rhino5\y",
                "ref/matrix/x"]
     return {s: bool(PRIVATE_REF_PATH.search(s)) for s in samples}
 

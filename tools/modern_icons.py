@@ -1,4 +1,4 @@
-"""OpenMatrix9-authored vector symbols; no Matrix bitmap data is embedded."""
+"""Lamynus-authored vector symbols; no Matrix bitmap data is embedded."""
 
 BLUE='#2678c9'; GOLD='#f5b400'
 SHAPES={

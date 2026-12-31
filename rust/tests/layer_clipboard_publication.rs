@@ -1,4 +1,4 @@
-use openmatrix9_rust::{layer_clipboard::*, layer_ffi::*};
+use lamynus_rust::{layer_clipboard::*, layer_ffi::*};
 #[test]
 fn rollback_only_restores_this_publication_and_never_a_newer_owner() {
     for (before, published, current, wanted) in [
@@ -14,7 +14,7 @@ fn rollback_only_restores_this_publication_and_never_a_newer_owner() {
             wanted
         );
         assert_eq!(
-            om9_layer_clipboard_rollback_owned(before, published, current),
+            lamynus_layer_clipboard_rollback_owned(before, published, current),
             u8::from(wanted)
         );
     }
@@ -25,8 +25,8 @@ fn backup_budget_checks_cumulative_bytes_and_format_count() {
     assert!(check_clipboard_backup(512 * 1024 * 1024 + 1, 1).is_err());
     assert!(check_clipboard_backup(0, 257).is_err());
     assert_eq!(
-        om9_layer_clipboard_check_backup(512 * 1024 * 1024 + 1, 1),
+        lamynus_layer_clipboard_check_backup(512 * 1024 * 1024 + 1, 1),
         8
     );
-    assert_eq!(om9_layer_clipboard_check_backup(0, 257), 8);
+    assert_eq!(lamynus_layer_clipboard_check_backup(0, 257), 8);
 }

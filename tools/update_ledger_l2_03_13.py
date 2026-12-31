@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-path = Path("docs/openmatrix9-progress.json")
+path = Path("docs/lamynus-progress.json")
 data = json.loads(path.read_text(encoding="utf-8"))
 key = "m04-history-associative-ui-2026-10-27"
 ids = [f"OM9-L3-03-13-{n:03d}" for n in range(1, 7)]
@@ -12,12 +12,12 @@ item = {
     "date": "2026-10-27",
     "stage": "feature-port",
     "status": "l4_automated_evidence_ready_manual_gate_open",
-    "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=L:/om9-target; -j 2",
+    "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=L:/lamynus-target; -j 2",
     "feature_ids": ids,
     "scope": (
         "L2-03-13 (04-febe-matrix-history-associative-updates): record/update toggles, "
         "broken-link report, clear single-object history, edit existing builder by history, "
-        "history command line + rebuild status. Re-uses om9-core HistoryGraph/builder/producers; "
+        "history command line + rebuild status. Re-uses lamynus-core HistoryGraph/builder/producers; "
         "6 L3 co du L4 evidence, khong co chu ky, gate M04-UI van mo."
     ),
     "outputs": [f"{out_dir}/{i}/" for i in ids]

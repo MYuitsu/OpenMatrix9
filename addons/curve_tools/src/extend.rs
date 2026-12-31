@@ -10,12 +10,12 @@
 //!
 //! `Type`: Natural (lines stay lines, arcs arcs, other curves continue their last span),
 //! Line, Arc (tangent arc with the end's curvature), Smooth (the arc merged into one curve).
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, OptionToken, Replacement, Reply, Vec3, Want, cross, dist, dot,
 };
-use om9_addon_geom::cmd::{load, save};
-use om9_addon_geom::join::{self, Extension};
-use om9_addon_geom::pick::CurveRef;
+use lamynus_addon_geom::cmd::{load, save};
+use lamynus_addon_geom::join::{self, Extension};
+use lamynus_addon_geom::pick::CurveRef;
 use serde::{Deserialize, Serialize};
 
 const TYPES: [&str; 4] = ["Natural", "Line", "Arc", "Smooth"];
@@ -87,7 +87,7 @@ fn to_boundary(
     let (from, to) = if at_end { (t0, 1.0) } else { (t0, 0.0) };
     let side = |b: &CurveRef, p: Vec3| -> f64 {
         let (s, q) = b.closest(p);
-        dot(cross(b.tangent(s), om9_addon_abi::session::sub(p, q)), n)
+        dot(cross(b.tangent(s), lamynus_addon_abi::session::sub(p, q)), n)
     };
     let mut best: Option<f64> = None;
     for b in boundaries {
@@ -207,7 +207,7 @@ pub(crate) fn extend(e: &Event) -> Reply {
         Input::Option { name, value } if name.eq_ignore_ascii_case("ExtensionLength") => {
             match value
                 .as_deref()
-                .and_then(om9_addon_abi::session::parse_number)
+                .and_then(lamynus_addon_abi::session::parse_number)
             {
                 Some(v) if v > 0.0 => st.length = Some(v),
                 _ => return ask(&st).refuse("ExtensionLength: type a length more than 0"),
@@ -215,7 +215,7 @@ pub(crate) fn extend(e: &Event) -> Reply {
             return ask(&st);
         }
         Input::Text { text } if st.stage <= 1 => {
-            return match om9_addon_abi::session::parse_number(text) {
+            return match lamynus_addon_abi::session::parse_number(text) {
                 Some(v) if v > 0.0 => {
                     st.length = Some(v);
                     st.boundaries.clear();
@@ -358,8 +358,8 @@ fn to_point(
     center: Option<Vec3>,
     p: Vec3,
 ) -> Option<Geo> {
-    use om9_addon_abi::session::{add, norm, scale, sub};
-    use om9_addon_geom::blend::{self, Continuity};
+    use lamynus_addon_abi::session::{add, norm, scale, sub};
+    use lamynus_addon_geom::blend::{self, Continuity};
     let t = if at_end { 1.0 } else { 0.0 };
     let end = blend::end_of(c, t, true);
     let e = end.point;

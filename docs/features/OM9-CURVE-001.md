@@ -1,4 +1,4 @@
-> **Current target:** standalone Rust OM9; [M03 geometry owner](<../../OM9_Milestones/M03 - Geometry 3DM/L2-02-04 - 04/L3-001 - Line Polyline Point Creation/l3.json>) and [menu adapter](<../../OM9_Milestones/M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/l3.json>). Legacy FreeCAD evidence below remains historical.
+> **Current target:** standalone Rust Lamynus; [M03 geometry owner](<../../Lamynus_Milestones/M03 - Geometry 3DM/L2-02-04 - 04/L3-001 - Line Polyline Point Creation/l3.json>) and [menu adapter](<../../Lamynus_Milestones/M03 - Geometry 3DM/L2-03-16 - 08/L3-001 - Curve · PolyLine - menu binding/l3.json>). Legacy FreeCAD evidence below remains historical.
 
 ## Standalone update — 2026-10-25
 
@@ -18,7 +18,7 @@ Standalone parameter-interface follow-up (2026-10-25): `PolylineOptionInterface`
 
 Status: PARTIAL. Original public command: `Polyline`.
 
-Reference: `ref/matrix9/OpenMatrix9_Codex_Spec_v1/specs/02-curve/om9-curve-001-polyline.md`. The user selected these specs as sufficient implementation references; no PDF reread is required.
+Reference: `ref/matrix9/Lamynus_Codex_Spec_v1/specs/02-curve/lamynus-curve-001-polyline.md`. The user selected these specs as sufficient implementation references; no PDF reread is required.
 
 ## Spec-derived behavior
 
@@ -42,6 +42,6 @@ Arc mode, Direction/Center arc constraints, Helpers and AutoClose/Alt are not im
 
 `rust/tests/curve_session.rs` and `tests/curve_smoke.FCMacro` cover semantic state, actual Qt mouse/keyboard events, open/closed wire topology, Length, invalid input, Esc, native Undo/Redo and FCStd reload. Current runtime results and limitations are recorded in the Curve validation report.
 
-Latest user correction (2026-10-05): successive mouse clicks must display the picked chain before Enter, as shown in the three packaged `skills/openmatrix9-ui/assets/matrix9-polyline-*.png` references. Command uses a single selectable history/prompt/input document; only the input suffix is editable. Native evidence and limits are in `docs/validation/2026-10-05-polyline-console.md`. No PDF reread was required. Reinstall the Curve application event filter when starting, then prioritize CoreMouse, matching the existing native point-tool precedence.
+Latest user correction (2026-10-05): successive mouse clicks must display the picked chain before Enter, as shown in the three packaged `skills/lamynus-ui/assets/matrix9-polyline-*.png` references. Command uses a single selectable history/prompt/input document; only the input suffix is editable. Native evidence and limits are in `docs/validation/2026-10-05-polyline-console.md`. No PDF reread was required. Reinstall the Curve application event filter when starting, then prioritize CoreMouse, matching the existing native point-tool precedence.
 
 2026-10-05 runtime update: parenthesized supported-option prompts, initial-letter CMD inputs and native option clicks use the shared handler. U/Undo removes the last accepted point before commit without a document Undo entry. See `docs/validation/2026-10-05-grid-command-options.md` for native geometry/input evidence, final module and remaining Arc/Helpers gaps. Skill persistence of this contract is pending user consent.

@@ -6,7 +6,7 @@ from PySide6 import QtCore, QtWidgets, QtTest
 sys.path.insert(0,str(Path(__file__).parent))
 from command_console_support import command_input
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 report={'checks':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
@@ -21,25 +21,25 @@ def cmd(text):
     QtTest.QTest.keyClick(field,QtCore.Qt.Key_Return)
     settle()
 import sys
-if os.environ.get('OM9_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'): sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
 
 def run():
     try:
-        import OpenMatrix9Gui as OM
+        import LamynusGui as OM
         report['native_module']=str(OM.__file__)
         report['native_sha256']=hashlib.sha256(Path(OM.__file__).read_bytes()).hexdigest()
-        expected=os.environ.get('OM9_TEST_NATIVE_DIR')
+        expected=os.environ.get('LAMYNUS_TEST_NATIVE_DIR')
         if expected: check('matching native module',Path(OM.__file__).resolve().parent==Path(expected).resolve())
-        restore=os.environ.get('OM9_RCORE_UNITS_RESTORE_FILE')
+        restore=os.environ.get('LAMYNUS_RCORE_UNITS_RESTORE_FILE')
         if restore:
             doc=App.openDocument(restore)
             context=OM.unitContext(doc.Name)
             check('cold context loads before workbench activation',context['model_mm']==25.4 and context['absolute_mm']==0.001)
             line=doc.getObject('Line')
-            check('cold native geometry and provenance retained',abs(line.Shape.Length-25.4)<1e-8 and line.OM9UnitContext==context['snapshot'])
+            check('cold native geometry and provenance retained',abs(line.Shape.Length-25.4)<1e-8 and line.LamynusUnitContext==context['snapshot'])
             report['ok']=True
             return
-        Gui.activateWorkbench('OpenMatrix9Workbench')
+        Gui.activateWorkbench('LamynusWorkbench')
         doc=App.newDocument('RCoreUnits')
         doc.UndoMode=1
         settle()
@@ -59,7 +59,7 @@ def run():
         cmd('Line');cmd('0,0,0');cmd('1,0,0')
         line=doc.getObject('Line')
         check('unitless point input uses captured inch context',line is not None and abs(line.Shape.Length-25.4)<1e-8)
-        check('geometry stores exact context provenance',line.OM9UnitContext==initial['snapshot'])
+        check('geometry stores exact context provenance',line.LamynusUnitContext==initial['snapshot'])
         native_length=line.Shape.Length
         next_context=OM.setUnitContext(doc.Name,1.0,1.0,0.001,0.01,0.01)
         check('physical-size unit change keeps native geometry',line.Shape.Length==native_length and next_context['revision']==2)
@@ -81,7 +81,7 @@ def run():
         check('Circle radius uses inch context',circle is not None and abs(circle.Shape.Edges[0].Curve.Radius-25.4)<1e-8)
         cmd('Circle');cmd('0mm,0mm,0mm');cmd('25.4mm')
         circle_mm=doc.getObject('Circle001')
-        check('Explicit mm radius equals one inch',circle_mm is not None and abs(circle_mm.Shape.Length-circle.Shape.Length)<1e-8 and circle_mm.OM9UnitContext==initial['snapshot'])
+        check('Explicit mm radius equals one inch',circle_mm is not None and abs(circle_mm.Shape.Length-circle.Shape.Length)<1e-8 and circle_mm.LamynusUnitContext==initial['snapshot'])
         extreme=OM.setUnitContext(doc.Name,1e-300,1e300,1e-300,1e300,math.pi)
         check('Extreme finite unit context roundtrips in bounded schema',OM.unitContext(doc.Name)==extreme and len(extreme['snapshot'])<=512)
         doc.undo()

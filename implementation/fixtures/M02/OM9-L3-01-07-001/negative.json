@@ -6,10 +6,10 @@
   "oracle": "Ray không giao đối tượng trả danh sách rỗng, không chọn",
   "expected": "An explicit miss/error or unchanged state; no stale selection and no nearby-geometry rematch.",
   "evidence": [
-    "om9-scene acceptance_l2_01_07: 9 passed",
-    "om9-scene world_picking: 7 passed",
-    "om9-scene navigation_snapshot: 2 passed",
-    "om9-app brep_selection (gpu-sphere): 5 passed"
+    "lamynus-scene acceptance_l2_01_07: 9 passed",
+    "lamynus-scene world_picking: 7 passed",
+    "lamynus-scene navigation_snapshot: 2 passed",
+    "lamynus-app brep_selection (gpu-sphere): 5 passed"
   ],
   "status": "PASS"
 }

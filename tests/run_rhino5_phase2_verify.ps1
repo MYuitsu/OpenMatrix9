@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$runtime='H:/FreeCAD-src/build/om9-phase2-rust-sdk'
+$runtime='H:/FreeCAD-src/build/lamynus-phase2-rust-sdk'
 $manifest=Join-Path $runtime 'phase2-build.json'
 $launcher='H:/FreeCAD-src/build/run-rhino5-phase2-rust.ps1'
 $summaryPath=Join-Path $OutputDirectory 'phase2-verification.json'
@@ -18,8 +18,8 @@ function Set-Stage([string]$stage) {
 function Assert-Report($data,[string]$label) {
     if(-not $data.ok -or $data.checks.Count -eq 0 -or @($data.checks | Where-Object {-not $_.passed}).Count){throw "$label contains failed or missing checks"}
 }
-$oldManifest=$env:OM9_PHASE2_MANIFEST
-$oldReport=$env:OM9_RHINO_PHASE2_RESULT
+$oldManifest=$env:LAMYNUS_PHASE2_MANIFEST
+$oldReport=$env:LAMYNUS_RHINO_PHASE2_RESULT
 try {
     Set-Stage 'Verifying Rust runtime and starting isolated Rhino 5'
     foreach($path in @($manifest,$launcher,(Join-Path $runtime 'bin/FreeCAD.exe'),(Join-Path $PSScriptRoot 'run_menu_smoke.ps1'))){
@@ -45,14 +45,14 @@ try {
     $summary.host_checks=0
     foreach($case in $rhino.cases){
         $hostResult=Get-Content -LiteralPath $case.host_report -Raw | ConvertFrom-Json
-        Assert-Report $hostResult ('OM9 '+$case.name)
-        if($hostResult.phase2_binding.manifest_sha256 -ne $manifestSha){throw 'OM9 host report runtime mismatch'}
+        Assert-Report $hostResult ('Lamynus '+$case.name)
+        if($hostResult.phase2_binding.manifest_sha256 -ne $manifestSha){throw 'Lamynus host report runtime mismatch'}
         $summary.host_checks += $hostResult.checks.Count
         $summary.module_sha256=$hostResult.module_sha256
     }
-    Set-Stage 'Rhino roundtrip passed; rereading this run''s SaveAs files in OM9'
-    $env:OM9_PHASE2_MANIFEST=$manifest
-    $env:OM9_RHINO_PHASE2_RESULT=$rhinoReport
+    Set-Stage 'Rhino roundtrip passed; rereading this run''s SaveAs files in Lamynus'
+    $env:LAMYNUS_PHASE2_MANIFEST=$manifest
+    $env:LAMYNUS_RHINO_PHASE2_RESULT=$rhinoReport
     $rereadLog=Join-Path $OutputDirectory 'saved-reread.log'
     & (Join-Path $PSScriptRoot 'run_menu_smoke.ps1') -FreeCADExe (Join-Path $runtime 'bin/FreeCAD.exe') -DependencyPrefix 'H:/FreeCAD-src/.pixi/envs/default/Library' -Macro modeling_phase2_saved_reimport.FCMacro -TimeoutSeconds 180 *> $rereadLog
     $match=[regex]::Match((Get-Content -LiteralPath $rereadLog -Raw),'Artifacts: ([^\r\n]+)')
@@ -72,8 +72,8 @@ try {
     $summary.error=($_ | Out-String)
     Set-Stage 'FAIL - see phase2-verification.json and launch logs'
 } finally {
-    $env:OM9_PHASE2_MANIFEST=$oldManifest
-    $env:OM9_RHINO_PHASE2_RESULT=$oldReport
+    $env:LAMYNUS_PHASE2_MANIFEST=$oldManifest
+    $env:LAMYNUS_RHINO_PHASE2_RESULT=$oldReport
     $summary.finished_utc=[DateTime]::UtcNow.ToString('o')
     $summary | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $summaryPath -Encoding utf8
 }

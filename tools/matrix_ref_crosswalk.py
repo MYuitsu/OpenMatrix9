@@ -22,7 +22,7 @@ Verification states used for Matrix9 sources:
   inspection manifest, not from the binary itself.
 
 A third family, ``MX_MANUAL``, points at the authored reference sheets shipped
-inside ``OM9_Milestones`` (``reference/text/*.md``) that transcribe one Matrix
+inside ``Lamynus_Milestones`` (``reference/text/*.md``) that transcribe one Matrix
 manual section each: command path, option list and stated defaults. Those sheets
 are in-repository and are the right place to resolve Matrix command/option
 questions; they are still documentation, not runtime evidence.
@@ -41,7 +41,7 @@ except ImportError:  # pragma: no cover
 
 SCHEMA_VERSION = 1
 CROSSWALK_DATE = "2026-10-15"
-REFERENCE_POLICY_ID = "om9.reference_supplement.matrix9_rhino5.v1"
+REFERENCE_POLICY_ID = "lamynus.reference_supplement.matrix9_rhino5.v1"
 PROVENANCE_KIND = "reference_anchor"
 REQUIREMENTS_ONLY = "requirements_only_not_runtime_evidence"
 
@@ -67,7 +67,7 @@ RCORE = {
                           "RCORE-02.C05", "RCORE-02.C06"],
         "fixtures": ["RCORE-02.T01", "RCORE-02.T02", "RCORE-02.T03", "RCORE-02.T04", "RCORE-02.T13"],
         "help": [("Units properties", "https://docs.mcneel.com/rhino/5/help/en-us/documentproperties/units.htm")],
-        "gap": "Guide/layout tutorial không định nghĩa shared tolerance context; default Help, template, setting hiện tại và ngưỡng solver OM9 phải ghi riêng.",
+        "gap": "Guide/layout tutorial không định nghĩa shared tolerance context; default Help, template, setting hiện tại và ngưỡng solver Lamynus phải ghi riêng.",
     },
     "RCORE-03": {
         "title": "Tọa độ, parser điểm và CPlane",
@@ -154,7 +154,7 @@ RCORE = {
         "help": [("History / HistoryUpdate / HistoryPurge",
                   "https://docs.mcneel.com/rhino/5/help/en-us/commands/history.htm"),
                  ("Loft (history-enabled example)", "https://docs.mcneel.com/rhino/5/help/en-us/commands/loft.htm")],
-        "gap": "Guide không đặc tả graph/schema/migration/identity; OM9 Detach/Undo hoặc dirty-state policy là quyết định OM9.",
+        "gap": "Guide không đặc tả graph/schema/migration/identity; Lamynus Detach/Undo hoặc dirty-state policy là quyết định Lamynus.",
     },
     "RCORE-10": {
         "title": "Persistence, 3DM và clipboard",
@@ -1134,7 +1134,7 @@ MX = {
         project="Matrix90 (VB6 EXE)", path="Matrix90/MKey.cls", unit="MKey",
         role="licence/entitlement gate",
         detail="VB6 key class (113 KB) with SentinelKey/SentinelKeysLicense in the managed export - "
-               "the entitlement path that OM9 must not reproduce.",
+               "the entitlement path that Lamynus must not reproduce.",
         observed=["MKey", "SentinelKey", "SentinelKeysLicense", "CheckKeyValid"],
         state="IDENTIFIER_INDEXED"),
 }
@@ -1316,7 +1316,7 @@ RHINO5 = {
         project="Rhino 5 RhinoCommon",
         path="RhinoCommon/Geometry/Brep.cs",
         unit="source file",
-        role="bề mặt B-rep managed mà OM9 phải khớp tên/hình dạng",
+        role="bề mặt B-rep managed mà Lamynus phải khớp tên/hình dạng",
         detail="2305 dòng. Dùng để đối chiếu API, không phải để lấy thuật toán.",
         observed=["Brep"],
         state="IDENTIFIER_INDEXED"),
@@ -1355,7 +1355,7 @@ RHINO5 = {
         unit="source file",
         role="BẢNG P/INVOKE: 3332 khai báo DllImport, 1166 tên ON_* phân biệt, "
              "tên method managed chính là symbol native (không có EntryPoint=)",
-        detail="14868 dòng / 792889 byte. Đây là C ABI mà lớp FFI openNURBS của OM9 phải khớp. "
+        detail="14868 dòng / 792889 byte. Đây là C ABI mà lớp FFI openNURBS của Lamynus phải khớp. "
                "Đếm theo họ: ON_Brep 129, ON_Mesh 103, ONX_Model 90, ON_Viewport 71, "
                "ON_BinaryArchive 62, ON_Curve 41, ON_Surface 41, ON_3dmObjectAttributes 26, "
                "ON_NurbsCurve 23, ON_NurbsSurface 19, ON_Layer 16, ON_InstanceDefinition 6. "
@@ -1417,7 +1417,7 @@ L3_ANCHORS = {
         focus="Dùng quan hệ .NET-Matrix / COMInterface / clsMInterface / modVBCoreReplacement làm ví dụ cho quyết định REUSE/ADAPT/ADD và cho phần glue phải viết lại."),
     "OM9-M00-L3-02-01": dict(
         rcore=["RCORE-10"],
-        mx={"mx-mod-rhino-controls": "native host-call layer that OM9 replaces with an OCCT FFI bridge"},
+        mx={"mx-mod-rhino-controls": "native host-call layer that Lamynus replaces with an OCCT FFI bridge"},
         focus="Chốt ABI/ownership cho bridge OCCT; ghi rõ lớp host-call kiểu modRhinoControls không được tái tạo."),
     "OM9-M00-L3-02-02": dict(
         rcore=["RCORE-07"],
@@ -1453,10 +1453,10 @@ L3_ANCHORS = {
         rcore=["RCORE-10"],
         mx={"mx-mod-file-system": "file/project I-O surface precedent",
             "mx-frm-dialog-save": "save dialog with format choices"},
-        focus="Chứng minh khoảng trống 3DM/openNURBS; ghi rõ Matrix9 dùng host Rhino cho 3DM, không phải bằng chứng OM9 có codec."),
+        focus="Chứng minh khoảng trống 3DM/openNURBS; ghi rõ Matrix9 dùng host Rhino cho 3DM, không phải bằng chứng Lamynus có codec."),
     "OM9-M00-L3-04-02": dict(
         rcore=["RCORE-01", "RCORE-02", "RCORE-10"],
-        mx={"mx-matrixdata": "typed object wrappers to map onto OM9 typed entities"},
+        mx={"mx-matrixdata": "typed object wrappers to map onto Lamynus typed entities"},
         focus="Proof NURBS/trimmed BRep/units phải đo bằng fixture; wrapper kiểu MatrixData chỉ là hợp đồng kiểu."),
     "OM9-M00-L3-04-03": dict(
         rcore=["RCORE-10"],
@@ -1514,7 +1514,7 @@ L3_ANCHORS = {
     "OM9-L3-01-01-004": dict(
         mx={"mx-frm-master": "original window composition to compare the default layout against",
             "mx-frm-cpanel": "default panel placement"},
-        focus="Default layout phải là quyết định OM9 có thể tái lập; thứ tự section lấy từ danh sách form sidebar đã đọc."),
+        focus="Default layout phải là quyết định Lamynus có thể tái lập; thứ tự section lấy từ danh sách form sidebar đã đọc."),
     "OM9-L3-01-01-005": dict(
         mx={"mx-config": "persisted user configuration precedent",
             "mx-frm-master": "window geometry/state owner"},
@@ -2120,7 +2120,7 @@ L3_ANCHORS = {
         rcore=["RCORE-09", "RCORE-06"],
         mx={"mx-manual-history": "delete/clear history entry behaviour",
             "mx-manual-matrix-clear-history": "Matrix Clear Object History command"},
-        focus="Chính sách khi parent bị xoá/đổi input topology; đối chiếu Clear Object History nhưng policy OM9 ghi riêng."),
+        focus="Chính sách khi parent bị xoá/đổi input topology; đối chiếu Clear Object History nhưng policy Lamynus ghi riêng."),
     "OM9-L3-01-04-009": dict(
         rcore=["RCORE-09", "RCORE-01", "RCORE-08"],
         mx={"mx-manual-history": "reference regression cases",
@@ -2652,7 +2652,7 @@ M00_FALLBACK = {}
 DEFAULT_MX_ROLE = "Matrix9 reference surface for this capability"
 
 # --------------------------------------------------------------------------
-# MX_MANUAL: authored reference sheets shipped inside OM9_Milestones
+# MX_MANUAL: authored reference sheets shipped inside Lamynus_Milestones
 # (reference/text/*.md). Each sheet transcribes one Matrix manual section with
 # its command path, option list and stated defaults. Anchors are resolved to a
 # concrete file by sheet id through tools/matrix_ref_sources.py, so a missing

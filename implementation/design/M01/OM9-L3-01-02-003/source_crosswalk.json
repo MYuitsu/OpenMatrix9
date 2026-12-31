@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-02-003-01",
   "l3_id": "OM9-L3-01-02-003",
   "l3_title": "Command Context And Active Document",
@@ -15,7 +15,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -25,8 +25,8 @@
         "gui.rs:354 comment: THE ONE DOORWAY OF THE FEATURE TREE"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "QymCAD threads &mut self.project and &mut self.status through one doorway, so a command always reads the live project. OM9 keeps the single doorway but must also be able to say WHICH document and view a run started against, because OM9 can replace the document while a command is alive. QymCAD has no such snapshot.",
-      "om9_owner": "standalone/crates/om9-app/src/session.rs (CommandContext, Controller::context, validate_context)"
+      "what_is_missing": "QymCAD threads &mut self.project and &mut self.status through one doorway, so a command always reads the live project. Lamynus keeps the single doorway but must also be able to say WHICH document and view a run started against, because Lamynus can replace the document while a command is alive. QymCAD has no such snapshot.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session.rs (CommandContext, Controller::context, validate_context)"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -36,7 +36,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No document/view identity and no notion of a stale interface state.",
-      "om9_owner": "standalone/crates/om9-app/src/session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session.rs"
     },
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -46,7 +46,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Interface state per command; not session identity.",
-      "om9_owner": "standalone/crates/om9-app/src/session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/session.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -56,7 +56,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -74,6 +74,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-02-003/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-02-003/negative.json",
-    "standalone/crates/om9-app/tests/command_context.rs"
+    "standalone/crates/lamynus-app/tests/command_context.rs"
   ]
 }

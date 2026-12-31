@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::layer_state::*;
+use lamynus_rust::layer_state::*;
 
 #[test]
 fn unlock_parent_keeps_child_and_object_own_locks() {

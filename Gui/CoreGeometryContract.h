@@ -3,7 +3,7 @@
 #include <Python.h>
 #include <string>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Read-only GUI-thread companion. Python receives copied Unicode JSON values;
 // no native handle/pointer, document property or transaction is created.
 void addGeometryContractMethods(PyObject* module);

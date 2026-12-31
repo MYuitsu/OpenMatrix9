@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Rhino 5 Slab, MakeHole and Rib (as closed meshes, like the rest of this menu's own
-//! commands; OM9's exact solids stand in for the ones it has).
+//! commands; Lamynus's exact solids stand in for the ones it has).
 //!
 //! - **Slab**: Select curve, Side to offset (Distance, ThroughPoint, BothSides), Height: the
 //!   curve offset in the CPlane (mitered corners), the band between the curve and its offset
@@ -11,7 +11,7 @@
 //!   Distance, Mode Straight / Tapered with DraftAngle: the curve thickened and run on to the
 //!   boundary.
 use super::*;
-use om9_addon_abi::session::{cross, norm, unit};
+use lamynus_addon_abi::session::{cross, norm, unit};
 
 /// The CPlane as a 2D frame: to (x, y, height) and back.
 struct Flat {
@@ -167,8 +167,8 @@ pub(crate) fn slab(e: &Event) -> Reply {
     };
     let height_of = |c: &Collected, k: usize| -> Option<f64> {
         match c.answers.get(k)? {
-            om9_addon_geom::cmd::Answer::Number(v) => Some(*v),
-            om9_addon_geom::cmd::Answer::Point(q) => {
+            lamynus_addon_geom::cmd::Answer::Number(v) => Some(*v),
+            lamynus_addon_geom::cmd::Answer::Point(q) => {
                 let base = curve().ok()?.2;
                 Some(f.h(*q) - base)
             }
@@ -182,8 +182,8 @@ pub(crate) fn slab(e: &Event) -> Reply {
                 (None, Some(side)) => offset(c, side).ok().and_then(|d| {
                     let (s, p, base) = curve().ok()?;
                     let (outline, holes) = slab_region(&p, s.closed, d, c.yes(&flow, "BothSides"));
-                    let mut g = vec![om9_addon_geom::cmd::closed_polyline(outline.iter().map(|q| f.to3(*q, base)).collect())];
-                    g.extend(holes.iter().map(|h| om9_addon_geom::cmd::closed_polyline(h.iter().map(|q| f.to3(*q, base)).collect())));
+                    let mut g = vec![lamynus_addon_geom::cmd::closed_polyline(outline.iter().map(|q| f.to3(*q, base)).collect())];
+                    g.extend(holes.iter().map(|h| lamynus_addon_geom::cmd::closed_polyline(h.iter().map(|q| f.to3(*q, base)).collect())));
                     Some(g)
                 }),
                 (Some(side), Some(h)) => {
@@ -295,8 +295,8 @@ pub(crate) fn make_hole(e: &Event) -> Reply {
         &|_, _| Show::default(),
         &|c| {
             let (q, typed) = match c.answers.first() {
-                Some(om9_addon_geom::cmd::Answer::Point(q)) => (Some(*q), None),
-                Some(om9_addon_geom::cmd::Answer::Number(v)) => (None, Some(*v)),
+                Some(lamynus_addon_geom::cmd::Answer::Point(q)) => (Some(*q), None),
+                Some(lamynus_addon_geom::cmd::Answer::Number(v)) => (None, Some(*v)),
                 _ => (None, None),
             };
             let (id, m, del, msg) = make(c, q, typed)?;

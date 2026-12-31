@@ -1,6 +1,6 @@
 {
-  "id": "org.openmatrix9.hello",
-  "name": "OM9 SDK example",
+  "id": "org.lamynus.hello",
+  "name": "Lamynus SDK example",
   "version": "0.1.0",
   "sdk_version": 1,
   "commands": [

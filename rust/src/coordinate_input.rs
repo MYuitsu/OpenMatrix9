@@ -461,7 +461,7 @@ unsafe fn write_report(output: *mut u8, capacity: usize, value: &str) -> Result<
 /// at most min(error_capacity,512) bytes are written, always terminated. Allocation
 /// failure follows Rust's process allocation policy. No pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_coordinate_resolve(
+pub unsafe extern "C" fn lamynus_coordinate_resolve(
     input: *const CoordinateRequest,
     value: *mut CoordinateValue,
     output: *mut u8,
@@ -512,13 +512,13 @@ pub unsafe extern "C" fn om9_coordinate_resolve(
 
 /// Re-resolve native request values and serialize a combined report in Rust.
 /// Maximum 64 requests, all from one command context; native JSON is not trusted.
-/// Size probe and output/error atomicity match om9_coordinate_resolve.
+/// Size probe and output/error atomicity match lamynus_coordinate_resolve.
 ///
 /// # Safety
 /// Inputs is an aligned initialized array of count requests (null only for zero).
 /// All nested buffers and disjoint output/error ranges remain valid for the call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_coordinate_report(
+pub unsafe extern "C" fn lamynus_coordinate_report(
     inputs: *const CoordinateRequest,
     count: usize,
     output: *mut u8,
@@ -563,7 +563,7 @@ pub unsafe extern "C" fn om9_coordinate_report(
 /// Input and borrowed UTF-8 slices follow CoordinateRequest's bounds; current UID
 /// <=256 and units <=512 bytes. Error output follows resolve's contract.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_coordinate_verify_context(
+pub unsafe extern "C" fn lamynus_coordinate_verify_context(
     input: *const CoordinateRequest,
     current_owner: u64,
     current_uid: *const u8,

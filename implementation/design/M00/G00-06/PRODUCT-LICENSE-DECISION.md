@@ -1,4 +1,4 @@
-# Quyết định license sản phẩm OpenMatrix9
+# Quyết định license sản phẩm Lamynus
 
 Ngày: 2026-10-18 · Người ký: chủ dự án · L4: `OM9-M00-L4-06-01-04`
 

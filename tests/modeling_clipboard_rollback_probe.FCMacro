@@ -4,7 +4,7 @@ from pathlib import Path
 import json,os,traceback,ctypes,types,sys
 sys.path.insert(0,str(Path(__file__).parent))
 from clipboard_text_support import windows_text
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'probes':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'probes':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     if not value:raise AssertionError(name)
@@ -12,11 +12,11 @@ def settle():
     loop=QtCore.QEventLoop();QtCore.QTimer.singleShot(200,loop.quit);loop.exec()
 def run():
     try:
-        import ThreeDmClipboard as clip,OpenMatrix9Gui as native
+        import ThreeDmClipboard as clip,LamynusGui as native
         payload=Path('H:/FreeCAD-src/build/3dm-preserve-native/modeling-fixtures/mm-current.3dm').read_bytes()
         _,user,kernel,_=clip._win32()
         for n in range(20):
-            expected='OM9 rollback probe '+str(n);QtWidgets.QApplication.clipboard().setText(expected);ctypes.WinDLL('ole32').OleFlushClipboard();settle()
+            expected='Lamynus rollback probe '+str(n);QtWidgets.QApplication.clipboard().setText(expected);ctypes.WinDLL('ole32').OleFlushClipboard();settle()
             diagnostic={'iteration':n,'before_sequence':int(user.GetClipboardSequenceNumber()),'initial_text_matches':QtWidgets.QApplication.clipboard().text()==expected}
             old_ole=ctypes.OleDLL;old_verify=clip._capture_published
             def captured():

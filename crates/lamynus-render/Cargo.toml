@@ -1,0 +1,18 @@
+[package]
+name = "lamynus-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Headless wgpu render loop for the Lamynus viewport (colour + depth target, mesh upload, readback)"
+
+[dependencies]
+wgpu = "=30.0.1"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+lamynus-kernel = { path = "../lamynus-kernel" }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::solid::{Session,Kind,Effect,om9_solid_construction_json,
-    om9_solid_start,om9_solid_input,om9_solid_generation,om9_solid_cancel};
+use lamynus_rust::solid::{Session,Kind,Effect,lamynus_solid_construction_json,
+    lamynus_solid_start,lamynus_solid_input,lamynus_solid_generation,lamynus_solid_cancel};
 
 #[test]
 fn accepted_box_capture_owns_normalized_output_and_exact_generation() {
@@ -67,28 +67,28 @@ fn four_point_and_curve_pick_evidence_keeps_points_reduced_by_the_solver() {
 #[test]
 fn construction_copy_rejects_stale_generations_without_writing_caller_memory() {
     unsafe {
-        assert!(om9_solid_start(c"Box".as_ptr()));let generation=om9_solid_generation();
+        assert!(lamynus_solid_start(c"Box".as_ptr()));let generation=lamynus_solid_generation();
         let mut output=vec![0xA5;4096];
-        let waiting=om9_solid_construction_json(generation,output.as_mut_ptr(),output.len());
+        let waiting=lamynus_solid_construction_json(generation,output.as_mut_ptr(),output.len());
         assert_ne!(waiting.status,0);assert!(output.iter().all(|&b|b==0xA5));
-        for input in [c"Diagonal",c"0,0,0",c"2,3,0"] {assert_eq!(om9_solid_input(input.as_ptr()),1);}
-        assert_eq!(om9_solid_input(c"4".as_ptr()),2);
-        let query=om9_solid_construction_json(generation,std::ptr::null_mut(),0);
+        for input in [c"Diagonal",c"0,0,0",c"2,3,0"] {assert_eq!(lamynus_solid_input(input.as_ptr()),1);}
+        assert_eq!(lamynus_solid_input(c"4".as_ptr()),2);
+        let query=lamynus_solid_construction_json(generation,std::ptr::null_mut(),0);
         assert_eq!(query.status,0);assert_eq!(query.reserved,0);assert!(query.needed>100);
-        let small=om9_solid_construction_json(generation,output.as_mut_ptr(),1);
+        let small=lamynus_solid_construction_json(generation,output.as_mut_ptr(),1);
         assert_eq!(small.status,2);assert_eq!(small.needed,query.needed);assert!(output.iter().all(|&b|b==0xA5));
-        let invalid=om9_solid_construction_json(generation,std::ptr::null_mut(),1);
+        let invalid=lamynus_solid_construction_json(generation,std::ptr::null_mut(),1);
         assert_eq!(invalid.status,1);
         output.resize(query.needed+16,0xA5);
-        let copied=om9_solid_construction_json(generation,output.as_mut_ptr(),query.needed);
+        let copied=lamynus_solid_construction_json(generation,output.as_mut_ptr(),query.needed);
         assert_eq!(copied.status,0);assert_eq!(copied.needed,query.needed);
         assert!(output[query.needed..].iter().all(|&b|b==0xA5));
         let owned=output[..query.needed].to_vec();
-        assert!(om9_solid_start(c"Sphere".as_ptr()));
+        assert!(lamynus_solid_start(c"Sphere".as_ptr()));
         output.fill(0xA5);
-        assert_eq!(om9_solid_construction_json(generation,output.as_mut_ptr(),output.len()).status,5);
-        assert!(output.iter().all(|&b|b==0xA5));om9_solid_cancel();
+        assert_eq!(lamynus_solid_construction_json(generation,output.as_mut_ptr(),output.len()).status,5);
+        assert!(output.iter().all(|&b|b==0xA5));lamynus_solid_cancel();
         assert!(std::str::from_utf8(&owned).unwrap().contains(r#""output":[0,0,0,1,0,0,0,1,0,0,0,1,2,3,4]"#));
-        assert_eq!(om9_solid_construction_json(om9_solid_generation(),output.as_mut_ptr(),output.len()).status,5);
+        assert_eq!(lamynus_solid_construction_json(lamynus_solid_generation(),output.as_mut_ptr(),output.len()).status,5);
     }
 }

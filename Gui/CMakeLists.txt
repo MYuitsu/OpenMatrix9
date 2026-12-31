@@ -13,12 +13,12 @@ include(../cmake/OpenNURBS.cmake)
 # ============================================================
 
 set(
-    OPENMATRIX9_RUST_DIR
+    LAMYNUS_RUST_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/../rust"
 )
 
 set(
-    OPENMATRIX9_RUST_TARGET_DIR
+    LAMYNUS_RUST_TARGET_DIR
     "${CMAKE_CURRENT_BINARY_DIR}/rust-target"
     CACHE PATH "Rust archive cache for this standalone plugin checkout"
 )
@@ -27,15 +27,15 @@ set(
 if(WIN32)
 
     set(
-        OPENMATRIX9_RUST_LIB
-        "${OPENMATRIX9_RUST_TARGET_DIR}/release/openmatrix9_rust.lib"
+        LAMYNUS_RUST_LIB
+        "${LAMYNUS_RUST_TARGET_DIR}/release/lamynus_rust.lib"
     )
 
 else()
 
     set(
-        OPENMATRIX9_RUST_LIB
-        "${OPENMATRIX9_RUST_TARGET_DIR}/release/libopenmatrix9_rust.a"
+        LAMYNUS_RUST_LIB
+        "${LAMYNUS_RUST_TARGET_DIR}/release/liblamynus_rust.a"
     )
 
 endif()
@@ -43,55 +43,55 @@ endif()
 
 file(
     GLOB_RECURSE
-    OPENMATRIX9_RUST_SOURCES
+    LAMYNUS_RUST_SOURCES
     CONFIGURE_DEPENDS
-    "${OPENMATRIX9_RUST_DIR}/src/*.rs"
+    "${LAMYNUS_RUST_DIR}/src/*.rs"
 )
 
 
 add_custom_command(
 
     OUTPUT
-        "${OPENMATRIX9_RUST_LIB}"
+        "${LAMYNUS_RUST_LIB}"
 
     COMMAND
         ${CMAKE_COMMAND}
         -E
         env
-        "CARGO_TARGET_DIR=${OPENMATRIX9_RUST_TARGET_DIR}"
+        "CARGO_TARGET_DIR=${LAMYNUS_RUST_TARGET_DIR}"
         ${CARGO_EXECUTABLE}
         build
         --locked
         --release
         --manifest-path
-        "${OPENMATRIX9_RUST_DIR}/Cargo.toml"
+        "${LAMYNUS_RUST_DIR}/Cargo.toml"
 
     DEPENDS
-        "${OPENMATRIX9_RUST_DIR}/Cargo.toml"
-        "${OPENMATRIX9_RUST_DIR}/Cargo.lock"
+        "${LAMYNUS_RUST_DIR}/Cargo.toml"
+        "${LAMYNUS_RUST_DIR}/Cargo.lock"
         "${CMAKE_CURRENT_SOURCE_DIR}/../Resources/menu/layout.json"
         "${CMAKE_CURRENT_SOURCE_DIR}/../Resources/menu/CommandNames.txt"
-        ${OPENMATRIX9_RUST_SOURCES}
+        ${LAMYNUS_RUST_SOURCES}
 
     WORKING_DIRECTORY
-        "${OPENMATRIX9_RUST_DIR}"
+        "${LAMYNUS_RUST_DIR}"
 
     COMMENT
-        "Building OpenMatrix9 Rust core"
+        "Building Lamynus Rust core"
 
     VERBATIM
 )
 
 
 add_custom_target(
-    OpenMatrix9Rust
+    LamynusRust
     DEPENDS
-        "${OPENMATRIX9_RUST_LIB}"
+        "${LAMYNUS_RUST_LIB}"
 )
 
 
 add_library(
-    OpenMatrix9RustLib
+    LamynusRustLib
     STATIC
     IMPORTED
     GLOBAL
@@ -100,24 +100,24 @@ add_library(
 
 
 set_target_properties(
-    OpenMatrix9RustLib
+    LamynusRustLib
     PROPERTIES
 
     IMPORTED_LOCATION
-        "${OPENMATRIX9_RUST_LIB}"
+        "${LAMYNUS_RUST_LIB}"
 )
 
 
 add_dependencies(
-    OpenMatrix9RustLib
-    OpenMatrix9Rust
+    LamynusRustLib
+    LamynusRust
 )
 
 # The native import adapter calls the Rust worker-count policy. Propagate it to
 # the import helper and standalone consumers as well as the GUI module.
-target_link_libraries(OM9ThreeDm PUBLIC OpenMatrix9RustLib)
+target_link_libraries(LamynusThreeDm PUBLIC LamynusRustLib)
 if(WIN32)
-    target_link_libraries(OM9ThreeDm PUBLIC ws2_32 userenv ntdll bcrypt ole32 user32)
+    target_link_libraries(LamynusThreeDm PUBLIC ws2_32 userenv ntdll bcrypt ole32 user32)
 endif()
 
 
@@ -127,7 +127,7 @@ endif()
 # ============================================================
 
 set(
-    OpenMatrix9Gui_SRCS
+    LamynusGui_SRCS
     GumballGeometry.cpp
     GumballGeometry.h
     GumballFrameObjects.cpp
@@ -217,7 +217,7 @@ set(
     SnapObjectInfo.h
     SnapQueryIndex.cpp
     SnapQueryIndex.h
-    AppOpenMatrix9Gui.cpp
+    AppLamynusGui.cpp
     ThreeDmPython.cpp
     ThreeDmModeling.h
     ThreeDmHatchDialog.cpp
@@ -329,25 +329,25 @@ set(
 
 
 add_library(
-    OpenMatrix9Gui
+    LamynusGui
     SHARED
 
-    ${OpenMatrix9Gui_SRCS}
+    ${LamynusGui_SRCS}
 )
 
 
 add_dependencies(
-    OpenMatrix9Gui
-    OpenMatrix9Rust
+    LamynusGui
+    LamynusRust
 )
 
 if(WIN32)
-    target_compile_definitions(OpenMatrix9Gui PRIVATE NOMINMAX)
+    target_compile_definitions(LamynusGui PRIVATE NOMINMAX)
 endif()
 
 
 target_include_directories(
-    OpenMatrix9Gui
+    LamynusGui
 
     PRIVATE
 
@@ -363,87 +363,87 @@ target_include_directories(
 
 
 target_link_libraries(
-    OpenMatrix9Gui
+    LamynusGui
 
     PRIVATE
 
     FreeCADGui
-    OM9ThreeDm
+    LamynusThreeDm
     libfastsignals
 
-    OpenMatrix9RustLib
+    LamynusRustLib
     Qt6::Widgets
     TKOffset
 )
 if(TARGET Part)
-    target_link_libraries(OpenMatrix9Gui PRIVATE Part)
+    target_link_libraries(LamynusGui PRIVATE Part)
 else()
-    find_library(OM9_PART_LIBRARY NAMES Part
+    find_library(LAMYNUS_PART_LIBRARY NAMES Part
         HINTS "${FREECAD_SDK_BUILD}/src/Mod/Part/App" REQUIRED)
-    target_link_libraries(OpenMatrix9Gui PRIVATE "${OM9_PART_LIBRARY}")
+    target_link_libraries(LamynusGui PRIVATE "${LAMYNUS_PART_LIBRARY}")
 endif()
 
 if(TARGET Points)
-    target_link_libraries(OpenMatrix9Gui PRIVATE Points)
+    target_link_libraries(LamynusGui PRIVATE Points)
 else()
-    find_library(OM9_POINTS_LIBRARY NAMES Points
+    find_library(LAMYNUS_POINTS_LIBRARY NAMES Points
         HINTS "${FREECAD_SDK_BUILD}/src/Mod/Points/App" REQUIRED)
-    target_link_libraries(OpenMatrix9Gui PRIVATE "${OM9_POINTS_LIBRARY}")
+    target_link_libraries(LamynusGui PRIVATE "${LAMYNUS_POINTS_LIBRARY}")
 endif()
 if(MSVC)
-    target_link_options(OpenMatrix9Gui PRIVATE "/DELAYLOAD:Points.pyd")
-    target_link_libraries(OpenMatrix9Gui PRIVATE delayimp)
+    target_link_options(LamynusGui PRIVATE "/DELAYLOAD:Points.pyd")
+    target_link_libraries(LamynusGui PRIVATE delayimp)
 endif()
 if(TARGET Mesh)
-    target_link_libraries(OpenMatrix9Gui PRIVATE Mesh)
+    target_link_libraries(LamynusGui PRIVATE Mesh)
 else()
-    find_library(OM9_MESH_LIBRARY NAMES Mesh
+    find_library(LAMYNUS_MESH_LIBRARY NAMES Mesh
         HINTS "${FREECAD_SDK_BUILD}/src/Mod/Mesh/App" REQUIRED)
-    target_link_libraries(OpenMatrix9Gui PRIVATE "${OM9_MESH_LIBRARY}")
+    target_link_libraries(LamynusGui PRIVATE "${LAMYNUS_MESH_LIBRARY}")
 endif()
 if(MSVC)
-    target_link_options(OpenMatrix9Gui PRIVATE "/DELAYLOAD:Mesh.pyd")
+    target_link_options(LamynusGui PRIVATE "/DELAYLOAD:Mesh.pyd")
 endif()
 if(WIN32)
-    target_link_libraries(OpenMatrix9Gui PRIVATE ws2_32 userenv ntdll bcrypt ole32 user32)
+    target_link_libraries(LamynusGui PRIVATE ws2_32 userenv ntdll bcrypt ole32 user32)
 endif()
 # Mesh exports its STL storage readers on MSVC. Reuse the matching SDK module;
 # delay loading keeps the plugin usable before any Mesh module is selected.
 if(TARGET Mesh)
-    target_link_libraries(OpenMatrix9Gui PRIVATE Mesh)
+    target_link_libraries(LamynusGui PRIVATE Mesh)
 else()
-    find_library(OM9_MESH_LIBRARY NAMES Mesh
+    find_library(LAMYNUS_MESH_LIBRARY NAMES Mesh
         HINTS "${FREECAD_SDK_BUILD}/src/Mod/Mesh/App" REQUIRED)
-    target_link_libraries(OpenMatrix9Gui PRIVATE "${OM9_MESH_LIBRARY}")
+    target_link_libraries(LamynusGui PRIVATE "${LAMYNUS_MESH_LIBRARY}")
 endif()
 if(MSVC)
-    target_link_options(OpenMatrix9Gui PRIVATE "/DELAYLOAD:Mesh.pyd")
-    target_link_libraries(OpenMatrix9Gui PRIVATE delayimp)
+    target_link_options(LamynusGui PRIVATE "/DELAYLOAD:Mesh.pyd")
+    target_link_libraries(LamynusGui PRIVATE delayimp)
 endif()
-target_compile_features(OpenMatrix9Gui PRIVATE cxx_std_23)
-foreach(om9_occ_lib TKGeomAlgo TKGeomBase TKG2d TKG3d TKMath TKernel)
-    find_library(OM9_${om9_occ_lib}_LIBRARY NAMES ${om9_occ_lib}
+target_compile_features(LamynusGui PRIVATE cxx_std_23)
+foreach(lamynus_occ_lib TKGeomAlgo TKGeomBase TKG2d TKG3d TKMath TKernel)
+    find_library(LAMYNUS_${lamynus_occ_lib}_LIBRARY NAMES ${lamynus_occ_lib}
         HINTS "${FREECAD_DEPENDENCY_PREFIX}/lib" "${OpenCASCADE_LIBRARY_DIR}" ${OpenCASCADE_LIBRARY_DIRS} REQUIRED)
-    target_link_libraries(OpenMatrix9Gui PRIVATE "${OM9_${om9_occ_lib}_LIBRARY}")
+    target_link_libraries(LamynusGui PRIVATE "${LAMYNUS_${lamynus_occ_lib}_LIBRARY}")
 endforeach()
 if(MSVC)
-    target_compile_options(OpenMatrix9Gui PRIVATE /utf-8 /FIFCGlobal.h /FIFCConfig.h /FIHostCompatibility.h)
+    target_compile_options(LamynusGui PRIVATE /utf-8 /FIFCGlobal.h /FIFCConfig.h /FIHostCompatibility.h)
     # Rust static archives and the native adapters are linked together. A full
     # link avoids retaining obsolete type records in the incremental PDB.
-    target_link_options(OpenMatrix9Gui PRIVATE /INCREMENTAL:NO)
+    target_link_options(LamynusGui PRIVATE /INCREMENTAL:NO)
 else()
-    target_compile_options(OpenMatrix9Gui PRIVATE -include HostCompatibility.h)
+    target_compile_options(LamynusGui PRIVATE -include HostCompatibility.h)
 endif()
-target_include_directories(OpenMatrix9Gui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../compat")
-if(OPENMATRIX9_STOCK_HOST)
-    target_compile_definitions(OpenMatrix9Gui PRIVATE OM9_STOCK_FREECAD=1)
+target_include_directories(LamynusGui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../compat")
+if(LAMYNUS_STOCK_HOST)
+    target_compile_definitions(LamynusGui PRIVATE LAMYNUS_STOCK_FREECAD=1)
 endif()
 
 
 if(MSVC)
 
     target_compile_options(
-        OpenMatrix9Gui
+        LamynusGui
         PRIVATE
 
         /wd4251
@@ -454,38 +454,38 @@ endif()
 
 
 SET_BIN_DIR(
-    OpenMatrix9Gui
+    LamynusGui
 )
 
-add_executable(OM9ThreeDmImportWorker ThreeDmImportWorker.cpp)
-target_link_libraries(OM9ThreeDmImportWorker PRIVATE OM9ThreeDm)
-SET_BIN_DIR(OM9ThreeDmImportWorker)
-set_target_properties(OM9ThreeDmImportWorker PROPERTIES DEBUG_OUTPUT_NAME OM9ThreeDmImportWorker)
-add_dependencies(OpenMatrix9Gui OM9ThreeDmImportWorker)
-install(TARGETS OM9ThreeDmImportWorker RUNTIME DESTINATION bin)
+add_executable(LamynusThreeDmImportWorker ThreeDmImportWorker.cpp)
+target_link_libraries(LamynusThreeDmImportWorker PRIVATE LamynusThreeDm)
+SET_BIN_DIR(LamynusThreeDmImportWorker)
+set_target_properties(LamynusThreeDmImportWorker PROPERTIES DEBUG_OUTPUT_NAME LamynusThreeDmImportWorker)
+add_dependencies(LamynusGui LamynusThreeDmImportWorker)
+install(TARGETS LamynusThreeDmImportWorker RUNTIME DESTINATION bin)
 # Optional isolated native output for validation while an SDK instance is open.
-set(OPENMATRIX9_RUNTIME_OUTPUT_DIR "" CACHE PATH "Isolated OpenMatrix9Gui runtime output directory")
-if(OPENMATRIX9_RUNTIME_OUTPUT_DIR)
-    set_target_properties(OpenMatrix9Gui PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OPENMATRIX9_RUNTIME_OUTPUT_DIR}")
-    set_target_properties(OM9ThreeDmImportWorker PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OPENMATRIX9_RUNTIME_OUTPUT_DIR}")
+set(LAMYNUS_RUNTIME_OUTPUT_DIR "" CACHE PATH "Isolated LamynusGui runtime output directory")
+if(LAMYNUS_RUNTIME_OUTPUT_DIR)
+    set_target_properties(LamynusGui PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${LAMYNUS_RUNTIME_OUTPUT_DIR}")
+    set_target_properties(LamynusThreeDmImportWorker PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${LAMYNUS_RUNTIME_OUTPUT_DIR}")
 endif()
 
 
 SET_PYTHON_PREFIX_SUFFIX(
-    OpenMatrix9Gui
+    LamynusGui
 )
 
 
 install(
     TARGETS
-        OpenMatrix9Gui
+        LamynusGui
 
     DESTINATION
         ${CMAKE_INSTALL_LIBDIR}
 )
 
 # Exchange worker shares the one Rust layer and geometry policy core.
-target_link_libraries(OM9ThreeDm PUBLIC OpenMatrix9RustLib)
+target_link_libraries(LamynusThreeDm PUBLIC LamynusRustLib)
 if(WIN32)
-    target_link_libraries(OM9ThreeDm PUBLIC ws2_32 userenv ntdll bcrypt)
+    target_link_libraries(LamynusThreeDm PUBLIC ws2_32 userenv ntdll bcrypt)
 endif()

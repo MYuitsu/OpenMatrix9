@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ref/matrix/decompiled-ui"
 OUT = ROOT / "build" / "ref-ui-subdir-census.json"
 
@@ -81,7 +81,7 @@ def measure_folder(folder: Path, project_root: Path):
 
 
 def main():
-    payload = {"schema": "om9.ref_ui_subdir_census.v1", "projects": {}}
+    payload = {"schema": "lamynus.ref_ui_subdir_census.v1", "projects": {}}
     for name, label in PROJECTS:
         base = UI / name
         if not base.is_dir():

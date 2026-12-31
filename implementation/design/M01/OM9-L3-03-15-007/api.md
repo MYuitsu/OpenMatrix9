@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/project_manager.rs`
+- Sources: `crates/lamynus-app/src/project_manager.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: deep whole-document Master snapshot including layers/instances
 - Negative oracle: later edits do not mutate the captured Master

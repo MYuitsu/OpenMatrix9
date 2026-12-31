@@ -5,7 +5,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 from PySide6 import QtCore, QtGui, QtWidgets, QtTest
-out = Path(os.environ['OM9_SMOKE_OUTPUT'])
+out = Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result = {'checks': []}
 def check(name, ok, fatal=True):
     result['checks'].append({'name': name, 'passed': bool(ok)})
@@ -23,13 +23,13 @@ def start(doc, command, inputs):
     Gui.Selection.clearSelection()
     for o in inputs: Gui.Selection.addSelection(o)
     enter(command)
-def outputs(doc, fid): return [o for o in doc.Objects if getattr(o,'OM9FeatureId','') == fid]
-def dialog(): return next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'OM9EditOptions') if d.isVisible()), None)
+def outputs(doc, fid): return [o for o in doc.Objects if getattr(o,'LamynusFeatureId','') == fid]
+def dialog(): return next((d for d in Gui.getMainWindow().findChildren(QtWidgets.QDialog, 'LamynusEditOptions') if d.isVisible()), None)
 def accept():
     d = dialog()
     check('native edit preview opens', d is not None)
     button = d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok)
-    check('native edit preview valid: '+d.findChild(QtWidgets.QLabel,'OM9EditStatus').text(), button.isEnabled())
+    check('native edit preview valid: '+d.findChild(QtWidgets.QLabel,'LamynusEditStatus').text(), button.isEnabled())
     button.click(); events()
     check('edit commit closes preview',dialog() is None)
 def viewer(): return next(w for w in Gui.getMainWindow().findChild(QtWidgets.QMdiArea).activeSubWindow().findChildren(QtWidgets.QWidget) if w.metaObject().className()=='Gui::View3DInventorViewer' and w.isVisible())
@@ -49,23 +49,23 @@ def persist(doc, fid, count):
 def run():
     global console
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench'); events()
-        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+        Gui.activateWorkbench('LamynusWorkbench'); events()
+        console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
         doc=App.newDocument('JoinCurves'); doc.UndoMode=1
         a=feature(doc,'A',Part.makeLine(App.Vector(0,0,0),App.Vector(5,0,0)))
         b=feature(doc,'B',Part.makeLine(App.Vector(10,0,0),App.Vector(5,0,0)))
         Gui.Selection.clearSelection();Gui.Selection.addSelection(a);Gui.Selection.addSelection(b);enter('F6')
-        menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'OM9F6Menu')
-        check('F6 Edit mappings are enabled',menu is not None and all(any(action.property('om9OriginalCommand')==command and action.isEnabled() for sub in menu.findChildren(QtWidgets.QMenu) for action in sub.actions()) for command in ['OM9_TopIconJoin','OM9_TopIconExplode','OM9_TopIconTrim','OM9_SolidUnion','OM9_SolidDifference','OM9_SolidIntersection','OM9_SolidBooleanTwoObjects']))
-        action=next(action for sub in menu.findChildren(QtWidgets.QMenu) for action in sub.actions() if action.property('om9OriginalCommand')=='OM9_TopIconJoin');action.trigger();menu.close();events();enter()
-        check('OM9-TOP11-008: Join enters native workflow', 'Join' in str(console.property('om9Prompt')))
+        menu=Gui.getMainWindow().findChild(QtWidgets.QMenu,'LAMYNUSF6Menu')
+        check('F6 Edit mappings are enabled',menu is not None and all(any(action.property('lamynusOriginalCommand')==command and action.isEnabled() for sub in menu.findChildren(QtWidgets.QMenu) for action in sub.actions()) for command in ['LAMYNUS_TopIconJoin','LAMYNUS_TopIconExplode','LAMYNUS_TopIconTrim','LAMYNUS_SolidUnion','LAMYNUS_SolidDifference','LAMYNUS_SolidIntersection','LAMYNUS_SolidBooleanTwoObjects']))
+        action=next(action for sub in menu.findChildren(QtWidgets.QMenu) for action in sub.actions() if action.property('lamynusOriginalCommand')=='LAMYNUS_TopIconJoin');action.trigger();menu.close();events();enter()
+        check('OM9-TOP11-008: Join enters native workflow', 'Join' in str(console.property('lamynusPrompt')))
         accept(); joined=outputs(doc,'OM9-TOP11-008')
         check('OM9-TOP11-008: connected reversed edges form wire', len(joined)==1 and joined[0].Shape.ShapeType=='Wire' and abs(joined[0].Shape.Length-10)<1e-7)
         check('Join consumes inputs', doc.getObject('A') is None and doc.getObject('B') is None)
         persist(doc,'OM9-TOP11-008',2)
         doc=App.newDocument('ExplodeWire'); doc.UndoMode=1
         wire=feature(doc,'W',Part.makePolygon([App.Vector(0,0,0),App.Vector(4,0,0),App.Vector(4,3,0)]))
-        Gui.Selection.clearSelection();Gui.Selection.addSelection(wire);Gui.runCommand('OM9_TopIconExplode');events();enter();accept();pieces=outputs(doc,'OM9-TOP11-005')
+        Gui.Selection.clearSelection();Gui.Selection.addSelection(wire);Gui.runCommand('LAMYNUS_TopIconExplode');events();enter();accept();pieces=outputs(doc,'OM9-TOP11-005')
         check('OM9-TOP11-005: polyline components', len(pieces)==2 and sorted(round(o.Shape.Length,6) for o in pieces)==[3,4])
         persist(doc,'OM9-TOP11-005',1)
         for name,fid,volume in [('BooleanUnion','OM9-SOLID-003',1500),('BooleanDifference','OM9-SOLID-001',500),('BooleanIntersection','OM9-SOLID-002',500)]:
@@ -99,12 +99,12 @@ def run():
         App.closeDocument(doc.Name)
         doc=App.newDocument('TwoObjects'); doc.UndoMode=1
         a=feature(doc,'A',Part.makeBox(10,10,10)); b=feature(doc,'B',Part.makeBox(10,10,10,App.Vector(5,0,0)))
-        start(doc,'Boolean2Objects',[a,b]); enter(); check('Boolean2Objects Union preview',dialog() is not None and dialog().findChild(QtWidgets.QLabel,'OM9EditStatus').text().startswith('Union'))
+        start(doc,'Boolean2Objects',[a,b]); enter(); check('Boolean2Objects Union preview',dialog() is not None and dialog().findChild(QtWidgets.QLabel,'LamynusEditStatus').text().startswith('Union'))
         for mode in ['A minus B','B minus A','Intersection','Inversion Intersection','Union']:
             QtTest.QTest.mouseClick(viewer().viewport(),QtCore.Qt.LeftButton,pos=viewer().viewport().rect().center()); events()
-            check('OM9-SOLID-004 mouse cycles '+mode,dialog().findChild(QtWidgets.QLabel,'OM9EditStatus').text().startswith(mode))
+            check('OM9-SOLID-004 mouse cycles '+mode,dialog().findChild(QtWidgets.QLabel,'LamynusEditStatus').text().startswith(mode))
             check('Boolean2Objects cycles without document edits',len(doc.Objects)==2 and a.ViewObject.Visibility and b.ViewObject.Visibility)
-        enter('Next'); dialog().findChild(QtWidgets.QCheckBox,'OM9EditDeleteInput').setChecked(True); accept()
+        enter('Next'); dialog().findChild(QtWidgets.QCheckBox,'LamynusEditDeleteInput').setChecked(True); accept()
         check('Boolean2Objects commits selected difference',abs(outputs(doc,'OM9-SOLID-004')[0].Shape.Volume-500)<1e-6 and doc.getObject('A') is None and doc.getObject('B') is None)
         persist(doc,'OM9-SOLID-004',2)
         doc=App.newDocument('BooleanXor');doc.UndoMode=1
@@ -132,9 +132,9 @@ def run():
         doc=App.newDocument('DependentInputs');doc.UndoMode=1
         a=feature(doc,'A',Part.makeBox(4,4,4));b=feature(doc,'B',Part.makeBox(4,4,4,App.Vector(2,0,0)))
         link=doc.addObject('App::Link','Reference');link.setLink(a)
-        start(doc,'BooleanUnion',[a,b]);enter();dialog().findChild(QtWidgets.QCheckBox,'OM9EditDeleteInput').setChecked(True);enter()
+        start(doc,'BooleanUnion',[a,b]);enter();dialog().findChild(QtWidgets.QCheckBox,'LamynusEditDeleteInput').setChecked(True);enter()
         check('DeleteInput rejects unrelated dependent model',len(doc.Objects)==3 and link.LinkedObject==a and not outputs(doc,'OM9-SOLID-003'));enter('Cancel')
-        start(doc,'BooleanUnion',[a,b]);enter();d=dialog();d.findChild(QtWidgets.QCheckBox,'OM9EditDeleteInput').setChecked(True);enter();d.findChild(QtWidgets.QCheckBox,'OM9EditDeleteInput').setChecked(False);events()
+        start(doc,'BooleanUnion',[a,b]);enter();d=dialog();d.findChild(QtWidgets.QCheckBox,'LamynusEditDeleteInput').setChecked(True);enter();d.findChild(QtWidgets.QCheckBox,'LamynusEditDeleteInput').setChecked(False);events()
         enabled=d.findChild(QtWidgets.QDialogButtonBox).button(QtWidgets.QDialogButtonBox.Ok).isEnabled()
         check('DeleteInput correction re-enables valid commit',enabled,False)
         if enabled:
@@ -186,14 +186,14 @@ def run():
         a=feature(doc,'A',Part.makePlane(10,10,App.Vector(-5,-5,0)))
         b=feature(doc,'B',Part.Face(Part.makePolygon([App.Vector(0,-5,-5),App.Vector(0,5,-5),App.Vector(0,5,5),App.Vector(0,-5,5),App.Vector(0,-5,-5)])))
         start(doc,'Trim',[a,b]);enter();enter('A@3,0,0');enter()
-        result['surface_trim_probe']={'a_bbox':str(a.Shape.BoundBox) if doc.getObject('A') else None,'b_bbox':str(b.Shape.BoundBox) if doc.getObject('B') else None,'prompt':str(console.property('om9Prompt')),'areas':[o.Shape.Area for o in outputs(doc,'OM9-TOP11-010')]}
+        result['surface_trim_probe']={'a_bbox':str(a.Shape.BoundBox) if doc.getObject('A') else None,'b_bbox':str(b.Shape.BoundBox) if doc.getObject('B') else None,'prompt':str(console.property('lamynusPrompt')),'areas':[o.Shape.Area for o in outputs(doc,'OM9-TOP11-010')]}
         check('Trim intersecting surfaces retains unpicked regions',abs(sum(o.Shape.Area for o in outputs(doc,'OM9-TOP11-010'))-150)<1e-6)
         App.closeDocument(doc.Name)
         doc=App.newDocument('TrimCircle');doc.UndoMode=1
         a=feature(doc,'A',Part.makeCircle(5));b=feature(doc,'B',Part.makeLine(App.Vector(-7,0,0),App.Vector(7,0,0)))
         doc.recompute();Gui.activeDocument().activeView().viewTop();Gui.activeDocument().activeView().fitAll();events()
         start(doc,'Trim',[a,b]);enter();click_world(App.Vector(3,4,0));enter()
-        result['circle_trim_prompt']=str(console.property('om9Prompt'))
+        result['circle_trim_prompt']=str(console.property('lamynusPrompt'))
         check('Trim circle by mouse preserves analytic arc geometry',abs(sum(o.Shape.Length for o in outputs(doc,'OM9-TOP11-010'))-(5*math.pi+14))<1e-6)
         App.closeDocument(doc.Name)
         doc=App.newDocument('ApparentTrim')
@@ -208,5 +208,5 @@ def run():
     finally:
         for name in list(App.listDocuments()): App.closeDocument(name)
         out.mkdir(parents=True,exist_ok=True);(out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
-        if os.environ.get('OM9_SMOKE_KEEP_OPEN')!='1': Gui.getMainWindow().close()
+        if os.environ.get('LAMYNUS_SMOKE_KEEP_OPEN')!='1': Gui.getMainWindow().close()
 QtCore.QTimer.singleShot(1200,run)

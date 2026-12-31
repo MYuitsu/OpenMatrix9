@@ -2,8 +2,8 @@
 
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Owner:** `OM9-L2-02-03` (M02)
-- **Sources:** `crates/om9-app/src/ui.rs`, `crates/om9-scene/src/osnap.rs`
+- **Sources:** `crates/lamynus-app/src/ui.rs`, `crates/lamynus-scene/src/osnap.rs`
 - **Positive oracle:** Marker END hiện đúng khi candidate END thắng và tooltip mô tả chính xác
 - **Negative oracle:** Không có candidate thì không còn marker cũ; disabled snap không hiển thị
-- **Verification:** om9-app osnap UI: 3 passed; om9-scene osnap: 11 passed
+- **Verification:** lamynus-app osnap UI: 3 passed; lamynus-scene osnap: 11 passed
 - **Manual gate:** M02-UI review pending; no human sign-off is claimed.

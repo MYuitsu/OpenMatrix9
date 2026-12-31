@@ -2,7 +2,7 @@
 #include "CurveConversionContract.h"
 #include <QJsonArray>
 #include <limits>
-namespace OpenMatrix9Gui::ThreeDm::CurveConversion {
+namespace LamynusGui::ThreeDm::CurveConversion {
 QueryError::QueryError(std::uint32_t code)
     : ExchangeError("Curve parameter query rejected (status " + std::to_string(code) + ")"), status(code) {}
 namespace {
@@ -23,9 +23,9 @@ void Detail::preflight(const ON_Curve& source,Options options,std::span<const do
     // Provisional full-domain header validates options/count before conversion.
     // The actual native form/domain is validated again before any query results.
     auto provisional=input(source,{d.Min(),d.Max()},1,options);
-    require(om9_curve_conversion_preflight(provisional,parameters.size()));
+    require(lamynus_curve_conversion_preflight(provisional,parameters.size()));
     for(double parameter:parameters) {
-        auto action=om9_curve_conversion_request(provisional,parameter);
+        auto action=lamynus_curve_conversion_request(provisional,parameter);
         if(action!=1&&action!=2)throw QueryError(action);
     }
 }
@@ -34,29 +34,29 @@ Report Detail::observe(const ON_Curve& source,const ON_NurbsCurve& prepared,
     bool beforeClampPeriodic,Options options,std::span<const double> parameters) {
     Report result;
     result.input=input(source,{target->FirstParameter(),target->LastParameter()},nativeForm,options);
-    require(om9_curve_conversion_preflight(result.input,parameters.size()));
+    require(lamynus_curve_conversion_preflight(result.input,parameters.size()));
     result.getNurbFormDomain=originalDomain;
     result.beforeClampPeriodic=beforeClampPeriodic;
     result.afterClampPeriodic=prepared.IsPeriodic();
     result.targetBasis=BasisContract::checkedBasis(prepared);
     result.queries.reserve(parameters.size());
     for(double parameter:parameters) {
-        auto action=om9_curve_conversion_request(result.input,parameter);
+        auto action=lamynus_curve_conversion_request(result.input,parameter);
         if(action!=1&&action!=2)throw QueryError(action);
         double mapped=std::numeric_limits<double>::quiet_NaN();
         const bool forward=source.GetNurbFormParameterFromCurveParameter(parameter,&mapped);
         // False outputs are discarded even if the native API wrote finite data.
-        require(om9_curve_conversion_mapped_parameter(result.input,forward?mapped:0.,forward,1));
+        require(lamynus_curve_conversion_mapped_parameter(result.input,forward?mapped:0.,forward,1));
         double inverse=std::numeric_limits<double>::quiet_NaN();
         const bool backward=source.GetCurveParameterFromNurbFormParameter(mapped,&inverse);
-        require(om9_curve_conversion_mapped_parameter(result.input,backward?inverse:0.,backward,2));
+        require(lamynus_curve_conversion_mapped_parameter(result.input,backward?inverse:0.,backward,2));
         // This full-domain slice requires an in-domain raw diagnostic. It does
         // not extrapolate or pretend to support a different/subdomain lineage.
-        require(om9_curve_conversion_mapped_parameter(result.input,parameter,1,1));
+        require(lamynus_curve_conversion_mapped_parameter(result.input,parameter,1,1));
         Observation row{parameter,mapped,inverse,1,1,
             point(source.PointAt(parameter)),point(prepared.PointAt(mapped)),
             point(target->Value(mapped)),point(target->Value(parameter))};
-        auto validated=om9_curve_conversion_observation(result.input,row);
+        auto validated=lamynus_curve_conversion_observation(result.input,row);
         require(validated.status);
         result.queries.push_back(validated);
     }

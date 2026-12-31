@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Matrix-style **Cutters** menu commands for OM9 (besides Gem Cutter, in `gem_cutter`):
+//! Matrix-style **Cutters** menu commands for Lamynus (besides Gem Cutter, in `gem_cutter`):
 //!
 //! - **Gem Cutter Library**: the gem cutter in ready styles (setting, azure, straight, brite);
 //! - **Bezel Cutter**: scallop cutters around a stone's bezel;
@@ -12,15 +12,15 @@
 //!
 //! Cutters are closed meshes on the `Cutting` layer; the stones and metal are not changed.
 use gem_cutter::Params as CutterParams;
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, Input, Interactive, OptionToken, Reply, TransformOp, Vec3, Want, add, cross, dist,
     fmt, mirror, norm, scale, sub, unit,
 };
-use om9_addon_geom::cmd::{
+use lamynus_addon_geom::cmd::{
     Built, ignored, load, save, selected_curves, selected_gems, selection_command,
 };
-use om9_addon_geom::gems::{PlacedGem, chain};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::gems::{PlacedGem, chain};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -423,7 +423,7 @@ fn quad_flip(e: &Event) -> Reply {
     // Mirror across the plane through o with normal x (left/right), y (front/back), and both.
     let mx = mirror(o, x);
     let my = mirror(o, y);
-    let mxy = om9_addon_abi::session::compose(&mx, &my);
+    let mxy = lamynus_addon_abi::session::compose(&mx, &my);
     Reply::finish_transform(TransformOp {
         matrices: vec![mx, my, mxy],
         keep_original: true,

@@ -3,7 +3,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 from PySide6 import QtCore
 from pathlib import Path
 import os,json,copy,traceback
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 def check(name,value):
     report['checks'].append({'name':name,'passed':bool(value)})
     (out/'progress.json').write_text(json.dumps(report,indent=2))
@@ -11,7 +11,7 @@ def check(name,value):
 def run():
     doc=None
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as native
         doc=App.newDocument('HatchInputGate');doc.UndoMode=1
         member=doc.addObject('Part::Feature','Sentinel');member.Shape=Part.makeBox(2,3,4);doc.recompute()
         before=(len(doc.Objects),doc.UndoCount,member.Shape.exportBrepToString())

@@ -32,7 +32,7 @@ Transform row), and the rest of the availability chain decides its fate.
 
 ## Verification
 
-`cargo test -p om9-app --test transform_menu m03_04_01_042`
+`cargo test -p lamynus-app --test transform_menu m03_04_01_042`
 
 The test walks all 41 ids, compares each answer with the catalog row, and asserts that an
 enabled row has a body in `transform::FEATURES` and a disabled row has a reason the error

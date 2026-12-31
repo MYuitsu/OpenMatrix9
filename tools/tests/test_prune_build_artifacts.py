@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 
-SPEC = importlib.util.spec_from_file_location("om9_prune", Path(__file__).resolve().parents[1] / "prune_build_artifacts.py")
+SPEC = importlib.util.spec_from_file_location("lamynus_prune", Path(__file__).resolve().parents[1] / "prune_build_artifacts.py")
 PRUNE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRUNE)
 

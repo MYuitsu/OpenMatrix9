@@ -1,5 +1,5 @@
 // OM9-SOLID-012 / OM9-SOLID-014: fixtures have independent analytic answers.
-use openmatrix9_rust::solid::{Effect, Kind, Session};
+use lamynus_rust::solid::{Effect, Kind, Session};
 
 fn step(s: &mut Session, text: &str) {
     assert_eq!(s.input(text).unwrap(), Effect::Waiting);

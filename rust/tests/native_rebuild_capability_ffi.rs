@@ -1,7 +1,7 @@
-use openmatrix9_rust::native_rebuild_capability::{om9_native_rebuild_capability as gate,om9_native_rebuild_declared};
+use lamynus_rust::native_rebuild_capability::{lamynus_native_rebuild_capability as gate,lamynus_native_rebuild_declared};
 #[test]
 fn scalar_bridge_matches_current_types_options_and_stages(){
-    assert!(om9_native_rebuild_declared());
+    assert!(lamynus_native_rebuild_declared());
     assert_eq!(gate(2,1,0,4,3,1),4);
     for kind in [2,3,7]{for flags in [0,1,4,5,8,9,12,13]{
         assert_eq!(gate(kind,2,1,4,3,flags),4);

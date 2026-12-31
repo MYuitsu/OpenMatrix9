@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! Bounded OM9 layer policy. Native owns durable document/view properties;
+//! Bounded Lamynus layer policy. Native owns durable document/view properties;
 //! this module owns identifiers, defaults, typed selection and output validation.
 //! No process-global active layer or native pointers are retained.
 use std::ffi::c_char;
@@ -82,7 +82,7 @@ pub fn valid_color(color: [f64; 3]) -> bool {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LayerSnapshot {
-    /// 0 means legacy root output; 1..=32 are explicit stable OM9 indexes.
+    /// 0 means legacy root output; 1..=32 are explicit stable Lamynus indexes.
     pub index: i32,
     pub exists: bool,
     pub locked: bool,
@@ -172,7 +172,7 @@ pub fn parse_selection(text: &str) -> Selection {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_name(index: i32) -> *const c_char {
+pub extern "C" fn lamynus_layer_name(index: i32) -> *const c_char {
     if index == 33 {
         return c"Lights".as_ptr();
     }
@@ -232,11 +232,11 @@ pub fn group_target_visible(visible: u32, members: u32) -> Option<bool> {
     (members != 0).then_some(visible & members != members)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_effective_visible(layer: bool, explicit: bool, hidden: bool) -> bool {
+pub extern "C" fn lamynus_layer_effective_visible(layer: bool, explicit: bool, hidden: bool) -> bool {
     effective_visible(layer, explicit, hidden)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_effective_selectable(
+pub extern "C" fn lamynus_layer_effective_selectable(
     visible: bool,
     explicit: bool,
     hidden: bool,
@@ -245,11 +245,11 @@ pub extern "C" fn om9_layer_effective_selectable(
     effective_selectable(visible, explicit, hidden, locked)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_selectable_permission(explicit: bool, locked: bool) -> bool {
+pub extern "C" fn lamynus_layer_selectable_permission(explicit: bool, locked: bool) -> bool {
     selectable_permission(explicit, locked)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_allows_action(
+pub extern "C" fn lamynus_layer_allows_action(
     action: i32,
     visible: bool,
     locked: bool,
@@ -266,7 +266,7 @@ pub extern "C" fn om9_layer_allows_action(
 /// # Safety
 /// Caller supplies readable UTF-8 bytes for this call; length is bounded before borrowing.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_valid_name(index: i32, text: *const u8, len: usize) -> bool {
+pub unsafe extern "C" fn lamynus_layer_valid_name(index: i32, text: *const u8, len: usize) -> bool {
     if text.is_null() || len > 128 {
         return false;
     }
@@ -276,22 +276,22 @@ pub unsafe extern "C" fn om9_layer_valid_name(index: i32, text: *const u8, len: 
     valid_name(index, name)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_group_target(visible: u32, members: u32) -> i32 {
+pub extern "C" fn lamynus_layer_group_target(visible: u32, members: u32) -> i32 {
     group_target_visible(visible, members).map_or(-1, i32::from)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_default_color(index: i32, channel: usize) -> f64 {
+pub extern "C" fn lamynus_layer_default_color(index: i32, channel: usize) -> f64 {
     default_color(index)
         .and_then(|v| v.get(channel).copied())
         .unwrap_or(f64::NAN)
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_root_color(channel: usize) -> f64 {
+pub extern "C" fn lamynus_layer_root_color(channel: usize) -> f64 {
     ROOT_COLOR.get(channel).copied().unwrap_or(f64::NAN)
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_layer_output_status(
+pub extern "C" fn lamynus_layer_output_status(
     index: i32,
     exists: bool,
     locked: bool,
@@ -314,7 +314,7 @@ pub extern "C" fn om9_layer_output_status(
 /// Caller supplies readable `len` UTF-8 bytes valid for this call. Bounded to
 /// 256 bytes before constructing the borrowed slice; nothing crosses ownership.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_layer_parse_selection(text: *const u8, len: usize) -> i32 {
+pub unsafe extern "C" fn lamynus_layer_parse_selection(text: *const u8, len: usize) -> i32 {
     if text.is_null() {
         return -1;
     }

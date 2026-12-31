@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Knot builders: Freeform Knot (multi-curve intersection weaving) and Knot Builder (Celtic grid).
 use super::{built_with, curves};
-use om9_addon_abi::session::{Event, Geo, Input, Reply, Vec3, fmt};
-use om9_addon_geom::mesh::{self, Mesh};
-use om9_addon_geom::path::Path;
+use lamynus_addon_abi::session::{Event, Geo, Input, Reply, Vec3, fmt};
+use lamynus_addon_geom::mesh::{self, Mesh};
+use lamynus_addon_geom::path::Path;
 use serde_json::json;
 use std::collections::{BTreeMap, VecDeque};
 use std::f64::consts::{PI, TAU};
@@ -262,11 +262,11 @@ fn sweep_modulated_knot(
                 .map(|(b, c)| {
                     let q0 = b[0] + (c[0] - b[0]) * t;
                     let q1 = b[1] + (c[1] - b[1]) * t;
-                    om9_addon_abi::session::add(
+                    lamynus_addon_abi::session::add(
                         path[i],
-                        om9_addon_abi::session::add(
-                            om9_addon_abi::session::scale(side, q0),
-                            om9_addon_abi::session::scale(u, q1),
+                        lamynus_addon_abi::session::add(
+                            lamynus_addon_abi::session::scale(side, q0),
+                            lamynus_addon_abi::session::scale(u, q1),
                         ),
                     )
                 })
@@ -1029,7 +1029,7 @@ pub(super) fn grid_knot(e: &Event) -> Reply {
                 format!("Knot Builder: {why}"),
                 json!({ "center": center, "can_accept": false }),
             )
-            .want(om9_addon_abi::session::Want::Point)
+            .want(lamynus_addon_abi::session::Want::Point)
             .refuse(format!("Knot Builder: {why}")),
         },
         _ => match build(center) {
@@ -1041,13 +1041,13 @@ pub(super) fn grid_knot(e: &Event) -> Reply {
                 ),
                 json!({ "center": center, "can_accept": true }),
             )
-            .want(om9_addon_abi::session::Want::Point)
+            .want(lamynus_addon_abi::session::Want::Point)
             .preview(geo),
             Err(why) => Reply::ask(
                 format!("Knot Builder: {why}"),
                 json!({ "center": center, "can_accept": false }),
             )
-            .want(om9_addon_abi::session::Want::Point),
+            .want(lamynus_addon_abi::session::Want::Point),
         },
     }
 }

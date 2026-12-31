@@ -1,9 +1,9 @@
 """RCORE-01 Task3: six existing constructors publish common owned CAD results."""
 import json,math,os,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report=dict(module=OM.__file__,checks=[],observations=[])
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def enter(console,text):
  console.setFocus();QtWidgets.QApplication.sendEvent(console,QtGui.QKeyEvent(QtCore.QEvent.KeyPress,QtCore.Qt.Key_End,QtCore.Qt.ControlModifier))
@@ -16,7 +16,7 @@ def physical(shape,command,length):
  return isinstance(curve,Part.Ellipse) and abs(curve.MajorRadius-5)<1e-7 and abs(curve.MinorRadius-3)<1e-7 and (curve.Center-App.Vector(1,2,3)).Length<1e-7
 def run():
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');QtWidgets.QApplication.processEvents();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   cases=[('Line',['BothSides=Yes','0,0,0','10,0,0'],[[0,0,0],[10,0,0]],20.,'OM9-CURVE-002'),
    ('Polyline',['0,0,0','3,0,0','3,4,0','Close'],[[0,0,0],[3,0,0],[3,4,0]],12.,'OM9-CURVE-001'),
    ('Rectangle',['0,0,0','4,3,0'],[[0,0,0],[4,3,0]],14.,'OM9-CURVE-004'),
@@ -27,7 +27,7 @@ def run():
    doc=App.newDocument('CurveResult'+command);doc.UndoMode=1;OM.setUnitContext(doc.Name,1.,1.,.01,.001,.01);before=doc.UndoCount
    enter(console,command)
    for text in texts:enter(console,text)
-   obj=doc.getObject(command);raw=getattr(obj,'OM9GeometryResult','') if obj else '';result=json.loads(raw) if raw else {};construction=json.loads(getattr(obj,'OM9CurveConstruction','{}')) if obj else {}
+   obj=doc.getObject(command);raw=getattr(obj,'LamynusGeometryResult','') if obj else '';result=json.loads(raw) if raw else {};construction=json.loads(getattr(obj,'LamynusCurveConstruction','{}')) if obj else {}
    check(command+' existing solver has independent physical dimensions',obj is not None and physical(obj.Shape,command,length))
    context=result.get('operation_context') or {};inputs=result.get('input_snapshots',[]);outputs=result.get('output_snapshots',[])
    check(command+' common accepted result has actual constructor identity',result.get('operation')=='ConstructCurve' and result.get('status')=='accepted' and context.get('construction')==construction and construction.get('feature_id')==fid)
@@ -38,12 +38,12 @@ def run():
    check(command+' independent CAD master preserves physical output and topology',bool(payload) and physical(rebuilt,command,length) and len(rebuilt.Edges)==len(obj.Shape.Edges) and len(rebuilt.Vertexes)==len(obj.Shape.Vertexes))
    reports=result.get('conversion_reports',[])
    check(command+' conversion gaps are explicit without fabricated maps',bool(reports) and all(r.get('exactness')=='uninspected' and r.get('parameter_map') is None and r.get('deviation_report') is None for r in reports) and result.get('topology_map') is None and 'upstream_archive_conversion' not in raw and 'NativeBuilder' not in raw)
-   check(command+' numeric constructor has no invented native source',len(inputs)==1 and context.get('source_refs')==[] and bool(outputs) and all(s.get('unit_context_snapshot')==obj.OM9UnitContext for s in inputs+outputs))
+   check(command+' numeric constructor has no invented native source',len(inputs)==1 and context.get('source_refs')==[] and bool(outputs) and all(s.get('unit_context_snapshot')==obj.LamynusUnitContext for s in inputs+outputs))
    check(command+' Shape and paired evidence publish in one Undo',doc.UndoCount==before+1)
    doc.undo();missing=doc.getObject(command) is None;doc.redo();obj=doc.getObject(command)
-   check(command+' one Undo Redo restores exact result and Shape',missing and obj is not None and bool(raw) and getattr(obj,'OM9GeometryResult','')==raw and physical(obj.Shape,command,length))
+   check(command+' one Undo Redo restores exact result and Shape',missing and obj is not None and bool(raw) and getattr(obj,'LamynusGeometryResult','')==raw and physical(obj.Shape,command,length))
    path=out/(command+'.FCStd');doc.saveAs(str(path));enter(console,'Cancel');App.closeDocument(doc.Name);doc=App.openDocument(str(path));obj=doc.getObject(command)
-   check(command+' FCStd preserves independently owned result bytes',obj is not None and bool(raw) and getattr(obj,'OM9GeometryResult','')==raw)
+   check(command+' FCStd preserves independently owned result bytes',obj is not None and bool(raw) and getattr(obj,'LamynusGeometryResult','')==raw)
    report['observations'].append(dict(command=command,feature_id=fid,raw=raw,result=result,construction=construction));App.closeDocument(doc.Name)
   report['ok']=all(c['passed'] for c in report['checks'])
  except Exception:report['ok']=False;report['error']=traceback.format_exc()

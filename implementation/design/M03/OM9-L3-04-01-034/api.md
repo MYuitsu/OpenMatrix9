@@ -1,12 +1,12 @@
 # OM9-L3-04-01-034 API
 
-- `om9_app::session::transform::ROW_034` — the row constant
-- `om9_app::session::transform::fields("OM9-TRANSFORM-034") -> &'static [Field]`
-- `om9_app::session::transform::handled_rows() -> Vec<&'static str>`
+- `lamynus_app::session::transform::ROW_034` — the row constant
+- `lamynus_app::session::transform::fields("OM9-TRANSFORM-034") -> &'static [Field]`
+- `lamynus_app::session::transform::handled_rows() -> Vec<&'static str>`
 - `Controller::begin_transform(feature: &str) -> Result<()>`
 - `Controller::submit_transform_text(text: &str) -> Option<Result<()>>`
-- `om9_core::deform::Deform` / `om9_core::deform::apply(deform, geometry, limits)`
-- `om9_core::deform::apply_placed(deform, geometry, placement, limits)`
+- `lamynus_core::deform::Deform` / `lamynus_core::deform::apply(deform, geometry, limits)`
+- `lamynus_core::deform::apply_placed(deform, geometry, placement, limits)`
 
 Kernel owners used by this row: `deform.rs`.
 

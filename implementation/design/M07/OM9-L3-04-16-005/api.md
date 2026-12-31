@@ -4,9 +4,9 @@ Feature: `BuilderGemCutter` · commands: `BuilderGemCutter`, `BuilderGemCutterLi
 
 ## Owner
 
-- `crates/om9-core/src/cutters/mod.rs`
-- `crates/om9-core/src/cutters/gem.rs`
-- `crates/om9-core/src/cutters/library.rs`
+- `crates/lamynus-core/src/cutters/mod.rs`
+- `crates/lamynus-core/src/cutters/gem.rs`
+- `crates/lamynus-core/src/cutters/library.rs`
 
 ## Symbols
 
@@ -28,11 +28,11 @@ Feature: `BuilderGemCutter` · commands: `BuilderGemCutter`, `BuilderGemCutterLi
 
 ## Input contract
 
-The builder reads the gem owner's `om9.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
+The builder reads the gem owner's `lamynus.gem` record for each selected stone and the document placement of that entity; a metal mesh selected with the stones becomes the Interactive Boolean surface. Nothing else is read and no state is written before Enter.
 
 ## Output contract
 
-One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `om9.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
+One `lamynus.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_cutter_library`, `seat` = mode or preset, volume, clearance, boolean/preserve answers, the typed parameters) and, for a cut, one `lamynus.cutter.cut` record on the metal body with the removed volume. Enter commits exactly one host transaction, so Undo restores the whole command.
 
 ## Refusals
 
@@ -43,10 +43,10 @@ One `om9.cutter` record per committed cutter body (`kind` = `gem_cutter` | `gem_
 
 ## Tests
 
-- `cargo test -p om9-core --test cutters the_cutter_reference_is_measured_from_the_stone_profile`
-- `cargo test -p om9-core --lib cutters::gem`
-- `cargo test -p om9-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused`
-- `cargo test -p om9-core --test cutters every_edge_profile_stays_a_closed_cutter_and_changes_the_hole`
+- `cargo test -p lamynus-core --test cutters the_cutter_reference_is_measured_from_the_stone_profile`
+- `cargo test -p lamynus-core --lib cutters::gem`
+- `cargo test -p lamynus-core --test cutters a_cutter_that_would_cut_into_the_stone_is_refused`
+- `cargo test -p lamynus-core --test cutters every_edge_profile_stays_a_closed_cutter_and_changes_the_hole`
 
 ## Limitations
 

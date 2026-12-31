@@ -1,9 +1,9 @@
 {
-  "schema": "om9.m01.fixture.v1",
-  "oracle_schema": "om9.m01.oracle.v1.5",
-  "oracle_schema_note": "No local definition of om9.m01.oracle.v1.5 exists; the string is carried as a compatibility field.",
+  "schema": "lamynus.m01.fixture.v1",
+  "oracle_schema": "lamynus.m01.oracle.v1.5",
+  "oracle_schema_note": "No local definition of lamynus.m01.oracle.v1.5 exists; the string is carried as a compatibility field.",
   "l2": "OM9-L2-02-01",
-  "target": "standalone Rust OM9",
+  "target": "standalone Rust Lamynus",
   "source": "Expected values are authored structural/analytic facts (kinds, counts, domains, loop areas, 10x20x30 box extents), not copied from program output.",
   "status": "RUNTIME_DRIVEN_BY_TEST",
   "l3": {
@@ -19,8 +19,8 @@
         { "id": "below-tolerance-line", "call": "classify_curve(0.0005 mm line, tolerance 0.001)", "expect": { "error": "Invalid(degenerate curve within tolerance)", "not inferred as": ["Point", "Polygon"] } }
       ],
       "proven_by": [
-        "crates/om9-core/tests/rhino_semantics.rs:83",
-        "crates/om9-core/tests/rhino_semantics.rs:134"
+        "crates/lamynus-core/tests/rhino_semantics.rs:83",
+        "crates/lamynus-core/tests/rhino_semantics.rs:134"
       ]
     },
     "OM9-L3-02-01-002": {
@@ -32,7 +32,7 @@
         { "id": "short-knot-vector", "call": "drop one knot", "expect": { "error": "Invalid(NURBS knots)" } },
         { "id": "zero-weight", "call": "weights[1] = 0", "expect": { "error": "Invalid(supported positive rational weights)" } }
       ],
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:156"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:156"]
     },
     "OM9-L3-02-01-003": {
       "positive": [
@@ -44,7 +44,7 @@
         { "id": "near-closed-outside", "call": "0.0005 gap, tolerance 0.0001", "expect": { "closed": false } }
       ],
       "policy": "closed iff distance(sampled start, sampled end) <= stated tolerance; never raw equality",
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:191"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:191"]
     },
     "OM9-L3-02-01-004": {
       "positive": [
@@ -57,12 +57,12 @@
         { "id": "periodic-flag-mismatch", "call": "clamped knots + periodic true", "expect": { "error": "Invalid(surface periodic flag mismatch)" } },
         { "id": "u-v-swapped", "call": "require_orientation expected [false,true]", "expect": { "error": "Invalid(surface U/V orientation)" } }
       ],
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:242"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:242"]
     },
     "OM9-L3-02-01-005": {
       "positive": [
         { "id": "trim-record", "call": "TrimmedSurface(plane, outer 4 pts, inner 3 pts)", "expect": { "is_trimmed": true, "underlying.domain": [[0,1],[0,1]] } },
-        { "id": "entity-kind", "call": "entity with Geometry::Surface + om9.trim.surface", "expect": { "kind": "TrimmedSurface" } },
+        { "id": "entity-kind", "call": "entity with Geometry::Surface + lamynus.trim.surface", "expect": { "kind": "TrimmedSurface" } },
         { "id": "save-open", "call": "Archive::save/open", "expect": { "trim record equal": true, "kind": "TrimmedSurface" } }
       ],
       "negative": [
@@ -72,9 +72,9 @@
         { "id": "damaged-payload", "call": "archive metadata with 2-point outer loop", "expect": { "error": "Invalid(trim outer loop)", "publication": false } }
       ],
       "proven_by": [
-        "crates/om9-core/tests/rhino_semantics.rs:328",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:62",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:139"
+        "crates/lamynus-core/tests/rhino_semantics.rs:328",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:62",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:139"
       ]
     },
     "OM9-L3-02-01-006": {
@@ -86,7 +86,7 @@
         { "id": "isocurve-as-geometry", "call": "to_geometry()", "expect": { "error": "Unsupported(isocurve is display-only)" } },
         { "id": "nil-edge", "call": "BoundaryEdge::new with nil UUID", "expect": { "error": "Invalid(boundary edge identity)" } }
       ],
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:391"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:391"]
     },
     "OM9-L3-02-01-007": {
       "positive": [
@@ -98,13 +98,13 @@
         { "id": "open-claims-solid", "call": "kind Solid with shell.closed = false", "expect": { "error": "Invalid(open shell is not a solid)" } },
         { "id": "self-overlap", "call": "two distinct-index faces over the same four corners", "expect": { "error": "Invalid(self-overlapping shell)" } }
       ],
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:523"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:523"]
     },
     "OM9-L3-02-01-008": {
       "positive": [
         { "id": "convert", "call": "Extrusion(10x20 rectangle, +Z, 30, capped).convert()", "expect": { "class": "Solid", "vertices": 8, "faces": 6, "extents": [[0,0,0],[10,20,30]] } },
         { "id": "provenance", "call": "ExtrusionConversion.source", "expect": { "equals original": true } },
-        { "id": "save-open", "call": "entity with om9.extrusion roundtrip", "expect": { "kind": "Extrusion", "convert after reload": true } }
+        { "id": "save-open", "call": "entity with lamynus.extrusion roundtrip", "expect": { "kind": "Extrusion", "convert after reload": true } }
       ],
       "negative": [
         { "id": "open-profile", "call": "open polyline profile", "expect": { "error": "Invalid(extrusion profile must be closed)" } },
@@ -112,8 +112,8 @@
         { "id": "zero-direction", "call": "direction = [0,0,0]", "expect": { "error": "Invalid(extrusion direction)" } }
       ],
       "proven_by": [
-        "crates/om9-core/tests/rhino_semantics.rs:611",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:101"
+        "crates/lamynus-core/tests/rhino_semantics.rs:611",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:101"
       ]
     },
     "OM9-L3-02-01-009": {
@@ -126,8 +126,8 @@
         { "id": "after-codec", "call": "mesh entity save/open", "expect": { "kind still Mesh": true, "exact": false } }
       ],
       "proven_by": [
-        "crates/om9-core/tests/rhino_semantics.rs:756",
-        "crates/om9-archive/tests/rhino_semantics_persistence.rs:165"
+        "crates/lamynus-core/tests/rhino_semantics.rs:756",
+        "crates/lamynus-archive/tests/rhino_semantics_persistence.rs:165"
       ]
     },
     "OM9-L3-02-01-010": {
@@ -138,7 +138,7 @@
       "negative": [
         { "id": "unknown-definition", "call": "block_instances(random DefinitionId)", "expect": { "error": "Missing(instance definition)" } }
       ],
-      "proven_by": ["crates/om9-core/tests/rhino_semantics.rs:774"]
+      "proven_by": ["crates/lamynus-core/tests/rhino_semantics.rs:774"]
     }
   }
 }

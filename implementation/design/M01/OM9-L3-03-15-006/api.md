@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/session/jobbag.rs, crates/om9-app/src/project_manager.rs`
+- Sources: `crates/lamynus-app/src/session/jobbag.rs, crates/lamynus-app/src/project_manager.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: restore into one transaction with new IDs
 - Negative oracle: repeated restore never collides

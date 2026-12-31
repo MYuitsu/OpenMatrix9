@@ -2,25 +2,25 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, ThreeDmArchiveState as state, Part, OpenMatrix9Gui as native
-        source=Path(tempfile.gettempdir())/'om9-merge-source.3dm';original=source.read_bytes()
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, ThreeDmArchiveState as state, Part, LamynusGui as native
+        source=Path(tempfile.gettempdir())/'lamynus-merge-source.3dm';original=source.read_bytes()
         doc=App.newDocument('LegacyHostUpgrade');doc.UndoMode=1
-        roots=ThreeDm.import_file(str(source),doc,mode='preserve');owner=roots[0].OM9ArchiveOwner
+        roots=ThreeDm.import_file(str(source),doc,mode='preserve');owner=roots[0].LamynusArchiveOwner
         root=next(o for o in roots if o.isDerivedFrom('App::Link'));definition=root.LinkedObject
-        point=next(o for o in roots if o.OM9SourceClass=='ON_Point')
-        baseline=root.OM9SourceSignature;uuid=root.OM9SourceUUID;matrix=list(root.OM9InstanceMatrix)
+        point=next(o for o in roots if o.LamynusSourceClass=='ON_Point')
+        baseline=root.LamynusSourceSignature;uuid=root.LamynusSourceUUID;matrix=list(root.LamynusInstanceMatrix)
         rootName=root.Name;pointName=point.Name;definitionName=definition.Name
         # Synthesize the old flattened CAD holder while keeping verified provenance.
         def legacy(obj,kind,geometry=None):
             name=obj.Name;label=obj.Label
-            props=[(p,obj.getTypeIdOfProperty(p),getattr(obj,p)) for p in obj.PropertiesList if p.startswith('OM9')]
+            props=[(p,obj.getTypeIdOfProperty(p),getattr(obj,p)) for p in obj.PropertiesList if p.startswith('Lamynus')]
             doc.removeObject(name);new=doc.addObject(kind,name);new.Label=label
             for p,t,v in props:new.addProperty(t,p,'Rhino source');setattr(new,p,v)
             if geometry is not None:
@@ -38,7 +38,7 @@ def run():
         holder=doc.addObject('App::FeaturePython','DependencyHolder');holder.addProperty('App::PropertyLink','Target');holder.Target=root
         holder.addProperty('App::PropertyLinkList','Targets');holder.Targets=[point,root]
         doc.recompute();doc.commitTransaction();count=len(doc.Objects);names=set(App.listDocuments())
-        result['alias_properties']=dict(source_own='OM9SourceUUID' in alias.PropertiesList,source_forwarded=getattr(alias,'OM9SourceUUID',''))
+        result['alias_properties']=dict(source_own='LamynusSourceUUID' in alias.PropertiesList,source_forwarded=getattr(alias,'LamynusSourceUUID',''))
         result['active_transaction_before']=str(App.getActiveTransaction())
         doc.openTransaction('Finish legacy fixture');doc.commitTransaction();App.closeActiveTransaction();result['pending_before']=doc.HasPendingTransaction
         opts={rootName:{'type':'App::Link','placement_mode':'delta'},pointName:{'type':'Part::Feature'}}
@@ -49,7 +49,7 @@ def run():
         upgraded=ThreeDm.migrate_archive(owner,rebuild_previews=True,upgrades=opts)
         root=doc.getObject(rootName);point=doc.getObject(pointName)
         check('explicit upgrade restores native host types with stable internal names',root.TypeId=='App::Link' and point.TypeId=='Part::Feature' and upgraded['upgrades']==2)
-        check('upgrade retains UUID native baseline immutable matrix and definition target',root.OM9SourceUUID==uuid and root.OM9SourceSignature==baseline and list(root.OM9InstanceMatrix)==matrix and root.LinkedObject.Name==definitionName)
+        check('upgrade retains UUID native baseline immutable matrix and definition target',root.LamynusSourceUUID==uuid and root.LamynusSourceSignature==baseline and list(root.LamynusInstanceMatrix)==matrix and root.LinkedObject.Name==definitionName)
         check('delta policy composes native placement exactly once',(root.Placement.Base-App.Vector(15,26,37)).Length<1e-7)
         check('current editable geometry and custom properties survive replacement',(point.Shape.Vertexes[0].Point-App.Vector(100,200,300)).Length<1e-7 and point.UserNote=='Keep custom note')
         check('custom property documentation group and editor policy survive replacement',point.getGroupOfProperty('UserNote')=='Custom data' and point.getDocumentationOfProperty('UserNote')=='Preserve user documentation' and point.getEditorMode('UserNote')==['ReadOnly'])
@@ -78,7 +78,7 @@ def run():
         check('FCStd reopen retains upgraded graph geometry provenance and export',near(output(),[(17,29,41),(100,200,300)]) and doc.getObject('IncomingAlias').LinkedObject==doc.getObject(rootName))
         # A late error must undo physical replacement and every rewritten dependency.
         doc2=App.newDocument('UpgradeRollback');doc2.UndoMode=1
-        oldDoc=doc;doc=doc2;roots2=ThreeDm.import_file(str(source),doc,mode='preserve');owner2=roots2[0].OM9ArchiveOwner
+        oldDoc=doc;doc=doc2;roots2=ThreeDm.import_file(str(source),doc,mode='preserve');owner2=roots2[0].LamynusArchiveOwner
         root2=next(o for o in roots2 if o.isDerivedFrom('App::Link'));name2=root2.Name
         root2=legacy(root2,'Part::Feature',Part.Vertex(9,8,7));root2.Placement.Base=App.Vector(3,4,5)
         link2=doc.addObject('App::Link','RollbackLink');link2.setLink(root2);doc.recompute();doc.openTransaction('Finish rollback fixture');doc.commitTransaction();App.closeActiveTransaction()
@@ -123,7 +123,7 @@ def run():
         try:ThreeDm.migrate_archive(owner2,rebuild_previews=True,upgrades={name2:{'type':'App::Link','placement_mode':'delta'}})
         except RuntimeError as e:rejected='unsupported custom property' in str(e)
         check('unknown custom payload refuses instead of being silently discarded',rejected and resource.CustomPayload=={'unsupported':'preserve rather than drop'} and resource.TypeId=='Part::Feature');resource.removeProperty('CustomPayload')
-        point2=next(o for o in roots2 if o.Name!=name2 and getattr(o,'OM9SourceClass','')=='ON_Point');point2Name=point2.Name
+        point2=next(o for o in roots2 if o.Name!=name2 and getattr(o,'LamynusSourceClass','')=='ON_Point');point2Name=point2.Name
         point2=legacy(point2,'App::FeaturePython');doc2.recompute();owner2Name=owner2.Name
         doc2.saveAs(str(out/'empty-legacy-fixture.FCStd'));App.closeDocument(doc2.Name);doc2=App.openDocument(str(out/'empty-legacy-fixture.FCStd'));doc=doc2;doc2.UndoMode=1
         owner2=doc2.getObject(owner2Name);point2=doc2.getObject(point2Name);rejected=False
@@ -141,18 +141,18 @@ def run():
         doc2.openTransaction('Finish instance fixture');doc2.commitTransaction()
         ThreeDm.migrate_archive(owner2,rebuild_previews=True,upgrades={name2:{'type':'App::Link','placement_mode':'instance','target':target2.Name},point2Name:{'type':'Part::Feature'}})
         check('instance placement policy retains complete current physical placement',(doc2.getObject(name2).Placement.Base-App.Vector(15,26,37)).Length<1e-7)
-        check('explicit physical upgrade target keeps new definition ownership and identity',doc2.getObject(name2).LinkedObject==target2 and state._new_identity(target2,'Definition')==target2.OM9NewDefinitionUUID)
+        check('explicit physical upgrade target keeps new definition ownership and identity',doc2.getObject(name2).LinkedObject==target2 and state._new_identity(target2,'Definition')==target2.LamynusNewDefinitionUUID)
         ThreeDm.export_preserved(str(target),[doc2.getObject(name2)]);retargeted=json.loads(native.read3dm(str(target),str(out)));targetShape=Part.Shape();targetShape.read(retargeted['items'][0]['brep'])
         check('upgraded retargeted graph exports actual new geometry and world coordinates',len(retargeted['items'])==1 and abs(targetShape.Volume-24)<1e-7 and all(abs(a-b)<1e-7 for a,b in zip((targetShape.BoundBox.XMin,targetShape.BoundBox.YMin,targetShape.BoundBox.ZMin),(15,26,37))))
-        mixed=Path(tempfile.gettempdir())/'om9-mixed-shear-block.3dm';mixedBytes=mixed.read_bytes()
+        mixed=Path(tempfile.gettempdir())/'lamynus-mixed-shear-block.3dm';mixedBytes=mixed.read_bytes()
         doc=App.newDocument('AffineHostUpgrade');doc.UndoMode=1
-        affine=ThreeDm.import_file(str(mixed),doc,mode='preserve')[0];affineOwner=affine.OM9ArchiveOwner;affineName=affine.Name
+        affine=ThreeDm.import_file(str(mixed),doc,mode='preserve')[0];affineOwner=affine.LamynusArchiveOwner;affineName=affine.Name
         state._preview_observer.busy=True
-        definition=state._instance_definition(affine,json.loads(affine.OM9SourceRecord));cad=next(o for o in definition.Group if o.isDerivedFrom('Part::Feature'));cad.Shape=Part.makeBox(4,5,6)
+        definition=state._instance_definition(affine,json.loads(affine.LamynusSourceRecord));cad=next(o for o in definition.Group if o.isDerivedFrom('Part::Feature'));cad.Shape=Part.makeBox(4,5,6)
         mesh=next(o for o in definition.Group if o.isDerivedFrom('Mesh::Feature'));meshName=mesh.Name;meshPayload=mesh.Mesh.copy();meshPayload.transform(App.Placement(App.Vector(5,0,0),App.Rotation()).toMatrix())
         mesh=legacy(mesh,'App::FeaturePython');mesh.addProperty('Mesh::PropertyMeshKernel','Mesh');mesh.Mesh=meshPayload;definition.Group=[cad,mesh]
         # Remove the previous derived cache before synthesizing the historical holder.
-        previous=list(affine.Group);nativeMatrix=list(affine.OM9InstanceMatrix)
+        previous=list(affine.Group);nativeMatrix=list(affine.LamynusInstanceMatrix)
         affine=legacy(affine,'Part::Feature',Part.Vertex(0,0,0))
         for child in previous:
             if not child.InList:doc.removeObject(child.Name)
@@ -166,8 +166,8 @@ def run():
         check('ambiguous affine whole-instance placement refuses before replacement',rejected and doc.getObject(affineName).TypeId=='Part::Feature' and doc.getObject(meshName).TypeId=='App::FeaturePython' and len(doc.Objects)==affineCount)
         ThreeDm.migrate_archive(affineOwner,rebuild_previews=True,upgrades={affineName:{'type':'App::Part','placement_mode':'delta'},meshName:{'type':'Mesh::Feature'}})
         affine=doc.getObject(affineName)
-        check('mixed affine upgrade rebuilds native CAD and mesh previews from current canonical graph',affine.TypeId=='App::Part' and len(affine.Group)==2 and affine.OM9PreviewStatus=='Current canonical members' and state._preview_matches(affine) and alias3.LinkedObject==affine)
-        check('mixed affine upgrade keeps native shear immutable and current rigid delta',list(affine.OM9InstanceMatrix)==nativeMatrix and (affine.Placement.Base-App.Vector(6,7,8)).Length<1e-7 and abs(cad.Shape.Volume-120)<1e-7)
+        check('mixed affine upgrade rebuilds native CAD and mesh previews from current canonical graph',affine.TypeId=='App::Part' and len(affine.Group)==2 and affine.LamynusPreviewStatus=='Current canonical members' and state._preview_matches(affine) and alias3.LinkedObject==affine)
+        check('mixed affine upgrade keeps native shear immutable and current rigid delta',list(affine.LamynusInstanceMatrix)==nativeMatrix and (affine.Placement.Base-App.Vector(6,7,8)).Length<1e-7 and abs(cad.Shape.Volume-120)<1e-7)
         ThreeDm.export_preserved(str(target),[affine]);read=json.loads(native.read3dm(str(target),str(out)));shape=Part.Shape();shape.read(next(row['brep'] for row in read['items'] if 'brep' in row))
         check('upgraded affine export has independently checked world bounds and volume',abs(abs(shape.Volume)-120)<1e-7 and all(abs(a-b)<1e-7 for a,b in zip((shape.BoundBox.XMin,shape.BoundBox.XMax,shape.BoundBox.YMin,shape.BoundBox.YMax,shape.BoundBox.ZMin,shape.BoundBox.ZMax),(16,22.5,27,32,38,44))))
         vertices=next(row['vertices'] for row in read['items'] if 'vertices' in row)

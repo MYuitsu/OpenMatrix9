@@ -24,10 +24,10 @@
 #include <stdexcept>
 #include <charconv>
 #include <limits>
-namespace OpenMatrix9Gui {
-PROPERTY_SOURCE(OpenMatrix9Gui::GumballCamera,App::GeoFeature)
-PROPERTY_SOURCE(OpenMatrix9Gui::GumballLight,App::GeoFeature)
-PROPERTY_SOURCE(OpenMatrix9Gui::ViewProviderGumballFrameObject,Gui::ViewProviderGeometryObject)
+namespace LamynusGui {
+PROPERTY_SOURCE(LamynusGui::GumballCamera,App::GeoFeature)
+PROPERTY_SOURCE(LamynusGui::GumballLight,App::GeoFeature)
+PROPERTY_SOURCE(LamynusGui::ViewProviderGumballFrameObject,Gui::ViewProviderGeometryObject)
 GumballCamera::GumballCamera(){ADD_PROPERTY(FocalDistance,(10.0));ADD_PROPERTY(HeightAngle,(45.0));ADD_PROPERTY(Height,(10.0));ADD_PROPERTY(Perspective,(true));ADD_PROPERTY(AspectRatio,(1.0));}
 GumballLight::GumballLight(){ADD_PROPERTY(SizeU,(4.0));ADD_PROPERTY(SizeV,(4.0));ADD_PROPERTY(Reach,(5.0));ADD_PROPERTY(Power,(1.0));}
 bool isGumballFrameObject(const App::DocumentObject& o){return dynamic_cast<const GumballCamera*>(&o)||dynamic_cast<const GumballLight*>(&o);}
@@ -51,7 +51,7 @@ GumballFramePayload gumballFramePayload(const App::DocumentObject& object){Gumba
 std::optional<GumballParametricScale> planGumballFrameScale(App::DocumentObject& object,const double* affine,const double* world){
     if(!isGumballFrameObject(object))return {};
     if(!object.ExpressionEngine.getExpressions().empty())throw std::runtime_error("UnsupportedOwner: bound camera/light dimensions require explicit parameter editing");
-    GumballParametricScale plan;const double previous[3]={1,1,1};if(om9_gumball_owner_scale(affine,world,previous,1,&plan.owner))throw std::runtime_error("UnsupportedOwner: camera/light Scale must preserve orthogonal positive axes");
+    GumballParametricScale plan;const double previous[3]={1,1,1};if(lamynus_gumball_owner_scale(affine,world,previous,1,&plan.owner))throw std::runtime_error("UnsupportedOwner: camera/light Scale must preserve orthogonal positive axes");
     auto edit=[&](const char* key,double value){auto* property=object.getPropertyByName<App::PropertyFloat>(key);if(!property||!std::isfinite(value)||std::abs(value)>1e12)throw std::runtime_error("Invalid native frame dimension");if(property->getValue()==value)return;
         if(property->isReadOnly()||(property->getType()&(App::Prop_ReadOnly|App::Prop_Output))
             ||property->testStatus(App::Property::Immutable)||property->testStatus(App::Property::Output))
@@ -77,17 +77,17 @@ void ViewProviderGumballFrameObject::updateData(const App::Property* property){
     try{int offset=0,index=0;for(const auto& line:localLines(*getObject())){lines->numVertices.set1Value(index++,int(line.size()));for(auto p:line)coordinates->point.set1Value(offset++,float(p.x),float(p.y),float(p.z));}}catch(...){coordinates->point.setNum(0);lines->numVertices.setNum(0);}
 }
 std::string createGumballFrameObject(const std::string& kind){
-    auto* doc=App::GetApplication().getActiveDocument();if(!doc||!Gui::Application::Instance||!om9AlterDocument(doc))throw std::runtime_error("Open an editable document before creating a camera/light");
+    auto* doc=App::GetApplication().getActiveDocument();if(!doc||!Gui::Application::Instance||!lamynusAlterDocument(doc))throw std::runtime_error("Open an editable document before creating a camera/light");
     if(kind!="Camera"&&kind!="Light")throw std::runtime_error("Frame object kind must be Camera or Light");
-    om9OpenTransaction(*doc,("Create gumball "+kind).c_str());try{
-        auto* object=doc->addObject(("OpenMatrix9Gui::Gumball"+kind).c_str(),("Gumball"+kind).c_str());
+    lamynusOpenTransaction(*doc,("Create gumball "+kind).c_str());try{
+        auto* object=doc->addObject(("LamynusGui::Gumball"+kind).c_str(),("Gumball"+kind).c_str());
         if(auto* camera=dynamic_cast<GumballCamera*>(object))if(auto* gui=Gui::Application::Instance->getDocument(doc))if(auto* view=dynamic_cast<Gui::View3DInventor*>(gui->getActiveView())){
             auto* node=view->getViewer()?view->getViewer()->getCamera():nullptr;if(!node)throw std::runtime_error("Active viewport has no native camera");auto p=node->position.getValue();auto q=node->orientation.getValue();const float* values=q.getValue();camera->Placement.setValue(Base::Placement(Base::Vector3d(p[0],p[1],p[2]),Base::Rotation(values[0],values[1],values[2],values[3])));camera->FocalDistance.setValue(node->focalDistance.getValue());
             if(auto* perspective=dynamic_cast<SoPerspectiveCamera*>(node))camera->HeightAngle.setValue(perspective->heightAngle.getValue()*180/pi);
             else if(auto* ortho=dynamic_cast<SoOrthographicCamera*>(node)){camera->Perspective.setValue(false);camera->Height.setValue(ortho->height.getValue());}
         }
-        doc->recompute();std::string name=object->getNameInDocument();om9CommitTransaction(*doc);return name;
-    }catch(...){om9AbortTransaction(*doc);throw;}
+        doc->recompute();std::string name=object->getNameInDocument();lamynusCommitTransaction(*doc);return name;
+    }catch(...){lamynusAbortTransaction(*doc);throw;}
 }
 void initializeGumballFrameTypes(){GumballCamera::init();GumballLight::init();ViewProviderGumballFrameObject::init();}
 void addGumballFrameObjectMethods(PyObject* module){static PyMethodDef methods[]={{"createGumballFrameObject",createAPI,METH_VARARGS,"Create a selectable native document Camera or Light from the viewport."},{nullptr,nullptr,0,nullptr}};PyModule_AddFunctions(module,methods);}

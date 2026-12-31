@@ -1,5 +1,5 @@
-> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-005](../../OpenMatrix9_Codex_Spec_v2/specs/02-curve/om9-curve-005-circle.md)
-> Use standalone OM9 and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
+> **Current target: specs v2 (2026-10-13).** [OM9-CURVE-005](../../Lamynus_Codex_Spec_v2/specs/02-curve/lamynus-curve-005-circle.md)
+> Use standalone Lamynus and Matrix9 UI contract for new work. The record below is legacy FreeCAD/source evidence; its v1 links, native passes and host limitations do not certify the new runtime.
 
 # OM9-CURVE-005 — Circle
 
@@ -25,7 +25,7 @@ Original command: `Circle`; icon: `CurveCircleCenterRadius`.
 
 ## Source evidence
 
-Read `OpenMatrix9_Codex_Spec_v1/matrix8_book_1.pdf`, PDF pages 138–140
+Read `Lamynus_Codex_Spec_v1/matrix8_book_1.pdf`, PDF pages 138–140
 (printed 128–130), from Circle through its continuation before Ellipse.
 The source covers center/Radius/Diameter, Orientation, Circumference, Area,
 Vertical, 2Point, 3Point, Tangent, AroundCurve, FitPoints and Deformable.
@@ -36,7 +36,7 @@ This implementation does not make the remaining branches complete.
 
 Menu, sidebar, F6 and CMD `Circle` enter the same native capability gate.
 An editable document and a 3D view are required. Center mode and Radius are
-the displayed OM9 defaults; the source does not establish numeric defaults.
+the displayed Lamynus defaults; the source does not establish numeric defaults.
 
 - Center: pick/enter center, then a radius point or positive scalar.
 - `Radius`, `Diameter`, `Circumference`, `Area` select the measure. A named
@@ -66,7 +66,7 @@ the displayed OM9 defaults; the source does not establish numeric defaults.
   reselecting a constraint. Hover shows an unpickable white contact cue.
   Curves may be noncoplanar; `Vertical=Yes` requires the solved Circle plane to be
   perpendicular to CPlane, and `Vertical=No` removes that restriction.
-- All Circle branches accept `History=Yes/No` (OM9 default No), including
+- All Circle branches accept `History=Yes/No` (Lamynus default No), including
   Deformable. `Point=Object.VertexN` supplies a live point; after `Orientation`,
   `Direction=Object.VertexN` supplies a live direction endpoint. Typed/mouse
   coordinates without explicit source references remain constants. AroundCurve
@@ -76,12 +76,12 @@ the displayed OM9 defaults; the source does not establish numeric defaults.
   arrows, swatches, locks and visibility buttons use the same persistent state.
   The selected layer owns normal, History and Deformable Circle output.
 - `Deformable=Yes` outputs a periodic nonrational B-spline approximation;
-  `Degree=1..11`, `PointCount=Degree+1..256`. OM9 defaults are Degree 3 and
+  `Degree=1..11`, `PointCount=Degree+1..256`. Lamynus defaults are Degree 3 and
   PointCount 8, displayed in the prompt; these are not Matrix defaults.
 - Session `Undo` removes the last construction point, or backs out/reopens
   the Orientation step. Esc/Cancel clears the transient session.
 
-## OM9 host decisions and tolerances
+## Lamynus host decisions and tolerances
 
 These choices specify this host slice; they are not inferred Matrix defaults.
 CPlane axes latch at the first construction point. Typed two-axis coordinates
@@ -92,7 +92,7 @@ picking its CPlane origin, including a viewport switch before the first pick.
 Center point sizing projects the displacement into the Circle plane. Diameter
 and Circumference point picks measure that projected length and convert the
 selected measure to radius. An Area location uses the projected radius under
-the cursor; numeric Area remains a square-unit measure. This mapping is an OM9
+the cursor; numeric Area remains a square-unit measure. This mapping is an Lamynus
 decision for the source's "show area value" interaction.
 Analytic hover displays Radius/Diameter/Circumference/Area in mm/mm² without
 mutating the session or document; an invalid hover restores the session prompt.
@@ -173,13 +173,13 @@ not a claim that the FFI or OCCT dependencies are memory-safe.
 
 Rust produces an analytic center/normal/radius plan. The typed C++ adapter calls
 `Part.makeCircle` and wraps its edge in a closed `Part.Wire`, then creates one
-root `Part::Feature` with `OM9FeatureId=OM9-CURVE-005` in one transaction.
+root `Part::Feature` with `LamynusFeatureId=OM9-CURVE-005` in one transaction.
 Normal output has one exact `Part.Circle` edge, not a polygon. Deformable output
 has one closed periodic `Part.BSplineCurve` edge with unit weights, requested
 degree/count, and the same feature ID. `CircleDeformable`, `CircleFitDeviation`
 and `CircleApproxDeviation` survive save/reload.
 No source object is replaced. Default output is a snapshot. `History=Yes`
-creates native `OpenMatrix9Gui::CircleHistory` with a versioned owned recipe,
+creates native `LamynusGui::CircleHistory` with a versioned owned recipe,
 construction points, source roles and links. Numeric size is a fixed converted
 radius; picked size is recomputed from current points. AroundCurve stores an
 EdgeN link and normalized parameter fraction (not arclength); Tangent stores
@@ -198,13 +198,13 @@ restore it. Undo/Redo refresh parent notifications and FCStd cold restore loads
 the native type without activating the workbench. Source links are immutable
 while recorded; detach before replacing them. Shape failures do not change any
 source. Automatic topology correspondence beyond the stored EdgeN is unaccepted.
-Without an active layer the output remains a root feature with OM9 green wire
+Without an active layer the output remains a root feature with Lamynus green wire
 color. Explicit layers are tagged root `App::DocumentObjectGroup` objects with
 per-document active selection and native color/visibility/lock properties.
 Locked layers reject before opening the Circle transaction. Group membership,
 style and output creation share one Undo step. Hidden layers create hidden
-Circles; color changes update tagged OM9 members. Selection/styles persist in
-FCStd; imported 3DM layer metadata is not reassigned. These are OM9 host policies,
+Circles; color changes update tagged Lamynus members. Selection/styles persist in
+FCStd; imported 3DM layer metadata is not reassigned. These are Lamynus host policies,
 not a claim of full Rhino layer inheritance or imported layer mapping.
 
 Radius/direction hover preview samples 128 segments, with a repeated closing point, under an
@@ -237,5 +237,5 @@ The [remaining-branches validation](../validation/2026-10-09-circle-complete-bra
 records noncoplanar NURBS contacts, all-mode History replay and layer integration.
 The [prompt-stage validation](../validation/2026-11-02-circle-prompt-stages.md) records the
 Matrix-matching option stages (`Center of circle ( Deformable … )`, then the measure words
-plus Orientation) and the Orientation normal/size flow in the standalone OM9 runtime; the
+plus Orientation) and the Orientation normal/size flow in the standalone Lamynus runtime; the
 live measure value in the prompt remains open.

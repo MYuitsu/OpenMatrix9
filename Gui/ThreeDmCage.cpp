@@ -6,7 +6,7 @@
 #include <set>
 #include <fstream>
 
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 namespace {
 struct UuidLess { bool operator()(const ON_UUID& a,const ON_UUID& b) const { return ON_UuidCompare(a,b)<0; } };
 std::string uuid(const ON_UUID& id) { char s[37]{}; ON_UuidToString(id,s); return s; }

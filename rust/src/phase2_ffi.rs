@@ -20,7 +20,7 @@ pub(crate) fn allocate_handle() -> Result<u64, String> {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9BasisInput {
+pub struct LamynusBasisInput {
     pub degree: f64,
     pub periodic: u32,
     pub poles: *const f64,
@@ -36,7 +36,7 @@ pub struct Om9BasisInput {
 }
 #[repr(C)]
 #[derive(Default)]
-pub struct Om9BasisOutput {
+pub struct LamynusBasisOutput {
     pub degree: f64,
     pub periodic: u32,
     pub poles: *mut f64,
@@ -52,7 +52,7 @@ pub struct Om9BasisOutput {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9WitnessInput {
+pub struct LamynusWitnessInput {
     pub document: u64,
     pub object: u64,
     pub generation: u64,
@@ -61,7 +61,7 @@ pub struct Om9WitnessInput {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9WireInput {
+pub struct LamynusWireInput {
     pub vertex_degrees: *const u64,
     pub vertex_degrees_len: usize,
     pub ordered_edges: *const u64,
@@ -70,15 +70,15 @@ pub struct Om9WireInput {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9RebuildOptions {
+pub struct LamynusRebuildOptions {
     pub degree: usize,
     pub point_count: usize,
     pub delete_input: u32,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct Om9RebuildInput {
-    pub witness: Om9WitnessInput,
+pub struct LamynusRebuildInput {
+    pub witness: LamynusWitnessInput,
     pub has_dependents: u32,
 }
 #[derive(Default)]
@@ -148,7 +148,7 @@ fn integer(value: f64, lo: usize, hi: usize) -> Result<usize, String> {
     }
     Ok(value as usize)
 }
-unsafe fn basis(p: *const Om9BasisInput) -> Result<Basis, String> {
+unsafe fn basis(p: *const LamynusBasisInput) -> Result<Basis, String> {
     let b = unsafe { record(p) }?;
     let degree = integer(b.degree, 1, 25)?;
     if b.periodic > 1
@@ -184,7 +184,7 @@ unsafe fn basis(p: *const Om9BasisInput) -> Result<Basis, String> {
     result.validate()?;
     Ok(result)
 }
-unsafe fn witness(p: *const Om9WitnessInput) -> Result<Witness, String> {
+unsafe fn witness(p: *const LamynusWitnessInput) -> Result<Witness, String> {
     let w = unsafe { record(p) }?;
     let bytes = unsafe { buffer(w.signature, w.signature_len, 512) }?;
     let signature = std::str::from_utf8(bytes)
@@ -203,14 +203,14 @@ unsafe fn witness(p: *const Om9WitnessInput) -> Result<Witness, String> {
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_basis_validate(p: *const Om9BasisInput) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_basis_validate(p: *const LamynusBasisInput) -> bool {
     report(0, unsafe { basis(p) }).is_some()
 }
 /// # Safety
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_wire_validate(p: *const Om9WireInput) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_wire_validate(p: *const LamynusWireInput) -> bool {
     report(
         0,
         (|| {
@@ -226,14 +226,14 @@ pub unsafe extern "C" fn om9_phase2_wire_validate(p: *const Om9WireInput) -> boo
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_join_options(inputs: usize, edges: usize) -> bool {
+pub extern "C" fn lamynus_phase2_join_options(inputs: usize, edges: usize) -> bool {
     report(0, join_options(inputs, edges)).is_some()
 }
 /// # Safety
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_join_selection(p: *const u64, n: usize, edges: usize) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_join_selection(p: *const u64, n: usize, edges: usize) -> bool {
     report(
         0,
         (|| {
@@ -258,9 +258,9 @@ pub unsafe extern "C" fn om9_phase2_join_selection(p: *const u64, n: usize, edge
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_session_create(
-    w: *const Om9WitnessInput,
-    b: *const Om9BasisInput,
+pub unsafe extern "C" fn lamynus_phase2_session_create(
+    w: *const LamynusWitnessInput,
+    b: *const LamynusBasisInput,
 ) -> u64 {
     report(
         0,
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn om9_phase2_session_create(
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_session_replace(h: u64, b: *const Om9BasisInput) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_session_replace(h: u64, b: *const LamynusBasisInput) -> bool {
     report(
         h,
         (|| {
@@ -296,7 +296,7 @@ pub unsafe extern "C" fn om9_phase2_session_replace(h: u64, b: *const Om9BasisIn
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_session_check(h: u64, w: *const Om9WitnessInput) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_session_check(h: u64, w: *const LamynusWitnessInput) -> bool {
     report(
         h,
         (|| {
@@ -312,7 +312,7 @@ pub unsafe extern "C" fn om9_phase2_session_check(h: u64, w: *const Om9WitnessIn
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_session_drop(h: u64) {
+pub extern "C" fn lamynus_phase2_session_drop(h: u64) {
     registry().curves.remove(&h);
     ERRORS.with(|e| {
         e.borrow_mut().remove(&h);
@@ -322,7 +322,7 @@ pub extern "C" fn om9_phase2_session_drop(h: u64) {
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_session_copy(h: u64, p: *mut Om9BasisOutput) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_session_copy(h: u64, p: *mut LamynusBasisOutput) -> bool {
     report(
         h,
         (|| {
@@ -373,7 +373,7 @@ pub unsafe extern "C" fn om9_phase2_session_copy(h: u64, p: *mut Om9BasisOutput)
     )
     .is_some()
 }
-unsafe fn options(p: *const Om9RebuildOptions) -> Result<RebuildOptions, String> {
+unsafe fn options(p: *const LamynusRebuildOptions) -> Result<RebuildOptions, String> {
     let o = unsafe { record(p) }?;
     if o.delete_input > 1 {
         return Err("Invalid DeleteInput flag".into());
@@ -386,7 +386,7 @@ unsafe fn options(p: *const Om9RebuildOptions) -> Result<RebuildOptions, String>
     result.validate()?;
     Ok(result)
 }
-unsafe fn inputs(p: *const Om9RebuildInput, n: usize) -> Result<Vec<RebuildInput>, String> {
+unsafe fn inputs(p: *const LamynusRebuildInput, n: usize) -> Result<Vec<RebuildInput>, String> {
     unsafe { buffer(p, n, 16) }?
         .iter()
         .map(|x| {
@@ -404,10 +404,10 @@ unsafe fn inputs(p: *const Om9RebuildInput, n: usize) -> Result<Vec<RebuildInput
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_rebuild_create(
-    p: *const Om9RebuildInput,
+pub unsafe extern "C" fn lamynus_phase2_rebuild_create(
+    p: *const LamynusRebuildInput,
     n: usize,
-    o: *const Om9RebuildOptions,
+    o: *const LamynusRebuildOptions,
 ) -> u64 {
     report(
         0,
@@ -425,7 +425,7 @@ pub unsafe extern "C" fn om9_phase2_rebuild_create(
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_rebuild_replace(h: u64, o: *const Om9RebuildOptions) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_rebuild_replace(h: u64, o: *const LamynusRebuildOptions) -> bool {
     report(
         h,
         (|| {
@@ -443,9 +443,9 @@ pub unsafe extern "C" fn om9_phase2_rebuild_replace(h: u64, o: *const Om9Rebuild
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_rebuild_check(
+pub unsafe extern "C" fn lamynus_phase2_rebuild_check(
     h: u64,
-    p: *const Om9RebuildInput,
+    p: *const LamynusRebuildInput,
     n: usize,
 ) -> bool {
     report(
@@ -463,21 +463,21 @@ pub unsafe extern "C" fn om9_phase2_rebuild_check(
     .is_some()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_rebuild_drop(h: u64) {
+pub extern "C" fn lamynus_phase2_rebuild_drop(h: u64) {
     registry().rebuilds.remove(&h);
     ERRORS.with(|e| {
         e.borrow_mut().remove(&h);
     });
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_phase2_rebuild_input_count(n: usize) -> bool {
+pub extern "C" fn lamynus_phase2_rebuild_input_count(n: usize) -> bool {
     report(0, crate::phase2_session::validate_rebuild_count(n)).is_some()
 }
 /// # Safety
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_rebuild_get(h: u64, p: *mut Om9RebuildOptions) -> bool {
+pub unsafe extern "C" fn lamynus_phase2_rebuild_get(h: u64, p: *mut LamynusRebuildOptions) -> bool {
     report(
         h,
         (|| {
@@ -491,7 +491,7 @@ pub unsafe extern "C" fn om9_phase2_rebuild_get(h: u64, p: *mut Om9RebuildOption
                 .ok_or("Unknown Rebuild session")?
                 .options()?;
             unsafe {
-                p.write(Om9RebuildOptions {
+                p.write(LamynusRebuildOptions {
                     degree: o.degree,
                     point_count: o.point_count,
                     delete_input: u32::from(o.delete_input),
@@ -506,7 +506,7 @@ pub unsafe extern "C" fn om9_phase2_rebuild_get(h: u64, p: *mut Om9RebuildOption
 /// Caller retains valid aligned input buffers for the call and disjoint writable
 /// output buffers of the declared capacity. No native pointer is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_phase2_error(h: u64, p: *mut u8, capacity: usize) -> usize {
+pub unsafe extern "C" fn lamynus_phase2_error(h: u64, p: *mut u8, capacity: usize) -> usize {
     ERRORS.with(|errors| {
         let e = errors.borrow();
         let text = e.get(&h).map(String::as_bytes).unwrap_or(&[]);

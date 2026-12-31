@@ -3,8 +3,8 @@ import copy,json,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Mesh,Part
 from PySide6 import QtCore
-sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
+sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def meta(name):return dict(name=name,tolerance=1e-6,layer='Fixture',locked=False,visible=True,color=[20,40,60],source_uuid=name)
 def meshrow():
@@ -15,8 +15,8 @@ def cloudrow():
  return dict(meta('Cloud'),point_cloud_fields='prepared',point_cloud_sha256='0'*64),data
 def run():
  try:
-  import OpenMatrix9Gui as native,ThreeDmPointCloud
-  report['module']=native.__file__;Gui.activateWorkbench('OpenMatrix9Workbench')
+  import LamynusGui as native,ThreeDmPointCloud
+  report['module']=native.__file__;Gui.activateWorkbench('LamynusWorkbench')
   doc=App.newDocument('PreparedDiscrete');doc.UndoMode=1
   mesh_meta,source_mesh=meshrow();cloud_meta,source_cloud=cloudrow();expected_mesh=source_mesh.Topology;expected_cloud=copy.deepcopy(source_cloud)
   class Observer:
@@ -32,20 +32,20 @@ def run():
   check('prepared cloud has private preobserver float64 fields',ThreeDmPointCloud.fields(objects[1])==expected_cloud)
   saved={};saved_bytes={}
   for kind,obj in zip(('mesh','point_cloud'),objects):
-   raw=getattr(obj,'OM9GeometryResult','{}');result=json.loads(raw);snapshot=result.get('output_snapshots',[{}])[0]
+   raw=getattr(obj,'LamynusGeometryResult','{}');result=json.loads(raw);snapshot=result.get('output_snapshots',[{}])[0]
    saved[obj.Name]=result;saved_bytes[obj.Name]=raw
    check(kind+' snapshot has complete original fields',all(k in snapshot for k in ('schema_version','unit_context_revision','geometry_data','topology_data','source_attributes')))
    check(kind+' has its own representation and owned data',snapshot.get('geometry_data',{}).get('representation')==kind and snapshot.get('ownership') in ('private_native_copy','private_plain_copy'))
    check(kind+' result is native-generated immutable evidence',result.get('status')=='accepted' and result.get('lifetime')=='immutable_import_evidence_not_current_validity')
   names=[o.Name for o in objects];doc.undo();check('single Undo removes both discrete rows',all(doc.getObject(n) is None for n in names));doc.redo()
-  check('single Redo restores exact report bytes',all(getattr(doc.getObject(n),'OM9GeometryResult','{}')==saved_bytes[n] for n in names))
+  check('single Redo restores exact report bytes',all(getattr(doc.getObject(n),'LamynusGeometryResult','{}')==saved_bytes[n] for n in names))
   file=out/'prepared-discrete.FCStd';doc.recompute();doc.saveAs(str(file));report.update(saved_file=str(file),saved_reports=saved,saved_report_bytes=saved_bytes,expected_cloud=expected_cloud)
   App.closeDocument(doc.Name)
   doc=App.newDocument('PreparedActiveCloud')
   active_meta,active=cloudrow();active['has_plane']=True;active['plane']=[0.,0.,0.,1.,0.,0.,0.,1.,0.,0.,0.,1.,0.,0.,1.,0.]
   active_object=native.commit3dm(doc.Name,[(active_meta,active)])[0]
   check('existing ON_Plane validation accepts canonical active plane',ThreeDmPointCloud.fields(active_object)==active)
-  check('active plane native validity observation is retained',json.loads(active_object.OM9GeometryResult)['validation']['native_plane_valid'] is True)
+  check('active plane native validity observation is retained',json.loads(active_object.LamynusGeometryResult)['validation']['native_plane_valid'] is True)
   App.closeDocument(doc.Name)
   doc=App.newDocument('PreparedArchiveCorrespondence')
   quad_item=meta('Quad');quad_item.update(vertices=[[0.,0.,0.],[2.00000001,0.,0.],[2.,3.,0.],[0.,3.,0.],[99.,99.,99.]],faces=[[0,1,2,3]])

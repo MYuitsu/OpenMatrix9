@@ -1,8 +1,8 @@
 # Public plugin SDK, first developer slice
 
-User direction, 2026-10-21: independently authored OM9 SDK and AI-assisted Rhino
+User direction, 2026-10-21: independently authored Lamynus SDK and AI-assisted Rhino
 plugin ports; Rust source shared across Windows/macOS, separately compiled
-native libraries collected in one `.om9p`. No Rhino runtime or bridge.
+native libraries collected in one `.lamplugin`. No Rhino runtime or bridge.
 
 ## Ownership and reusable APIs
 
@@ -13,7 +13,7 @@ point/line/polyline/circle geometry, add/delete and affine object transforms.
 It also exports the units owner's services: display unit and millimetres per
 unit, the document's own tolerance policy (`None` when it states none), typed
 length/angle parsing and the command prompt's coordinate grammar. Those calls
-dispatch to `om9_core::units` and `om9_core::coords::parse_local`; the plugin
+dispatch to `lamynus_core::units` and `lamynus_core::coords::parse_local`; the plugin
 host adds no second parser, unit table or default tolerance. Advanced
 NURBS/surface/BRep/UI algorithms are not implicitly exposed.
 
@@ -56,7 +56,7 @@ and an assignment off such a source layer, are refused rather than evaluated on
 stale permissions. Groups, blocks/instances, change notification and
 snapshot/restore are still not exposed.
 
-`om9-sdk` is a separate crate with only serde dependencies. Its public DTOs do
+`lamynus-sdk` is a separate crate with only serde dependencies. Its public DTOs do
 not contain core model, egui, wgpu, OCCT or openNURBS types. The library exports
 one versioned C entry point. A copied UTF-8 JSON request/reply protocol crosses
 that boundary; allocations are freed on their originating side. Invocation
@@ -79,7 +79,7 @@ the acceptance owner. Geometry and translation coordinates are mm;
 ## Native exception and lifetime
 
 Dynamic library loading and C callback marshalling require a small unsafe Rust
-boundary in `om9-plugin-host` and `om9-sdk::abi`. No new C++ adapter or Python
+boundary in `lamynus-plugin-host` and `lamynus-sdk::abi`. No new C++ adapter or Python
 production logic is introduced. `LoadedPlugin` is thread-bound; its library
 outlives all calls and is unloaded before its unique extraction directory is
 removed. Native plugins execute with application privileges. C ABI checks,

@@ -1,4 +1,4 @@
-function Initialize-OM9CISoftwareRenderer([string]$HostRoot,[string]$OwnedHostRoot) {
+function Initialize-LAMYNUSCISoftwareRenderer([string]$HostRoot,[string]$OwnedHostRoot) {
  $hostPath=[IO.Path]::GetFullPath($HostRoot)
  $ownedPath=[IO.Path]::GetFullPath($OwnedHostRoot).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)
  if(-not $hostPath.StartsWith($ownedPath+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){
@@ -23,7 +23,7 @@ function Initialize-OM9CISoftwareRenderer([string]$HostRoot,[string]$OwnedHostRo
  return $alias
 }
 
-function Initialize-OM9CIGuiProfile([string]$HostRoot,[string]$Output) {
+function Initialize-LAMYNUSCIGuiProfile([string]$HostRoot,[string]$Output) {
  $bundled=Join-Path $HostRoot 'bin/opengl32sw.dll';$renderer=Join-Path $HostRoot 'bin/opengl32.dll'
  foreach($file in @($bundled,$renderer)){
   if(-not(Test-Path -LiteralPath $file -PathType Leaf)){throw 'Official host software OpenGL renderer missing'}

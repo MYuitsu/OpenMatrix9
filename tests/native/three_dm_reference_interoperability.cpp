@@ -6,7 +6,7 @@
 #include <QProcess>
 #include <QUuid>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool value,const char* message){if(!value)throw std::runtime_error(message);}
 static QJsonValue projection(QJsonValue value){
     if(value.isArray()){QJsonArray out;for(auto c:value.toArray())out.append(projection(c));return out;}
@@ -14,7 +14,7 @@ static QJsonValue projection(QJsonValue value){
     return value;
 }
 static std::map<QString,QJsonObject> fields(const ArchiveInventory& archive){std::map<QString,QJsonObject> out;for(auto v:archive.document["records"].toArray()){auto row=v.toObject();if(row["class_name"]=="ON_CurveOnSurface")out[row["source_uuid"].toString()]=row["curve_on_surface_native"].toObject();}return out;}
-int main(int argc,char** argv){try{require(argc==1||argc==2,"Optional independent reader path");const auto executable=argc==2?QString::fromLocal8Bit(argv[1]):QStringLiteral(OM9_REFERENCE_LEGACY_READER_EXE);QDir base(QStringLiteral(OM9_INTEROPERABILITY_BASE)),evidence(base.filePath("native-reference-interoperability-evidence"));require(QDir().mkpath(evidence.path()),"Evidence directory");QStringList inputs;
+int main(int argc,char** argv){try{require(argc==1||argc==2,"Optional independent reader path");const auto executable=argc==2?QString::fromLocal8Bit(argv[1]):QStringLiteral(LAMYNUS_REFERENCE_LEGACY_READER_EXE);QDir base(QStringLiteral(LAMYNUS_INTEROPERABILITY_BASE)),evidence(base.filePath("native-reference-interoperability-evidence"));require(QDir().mkpath(evidence.path()),"Evidence directory");QStringList inputs;
     // The reversed path first is a regression for the original2013 Read defect.
     inputs<<"native-reference-resolution-evidence/curve-child-1-reversed-1.3dm";
     for(int child=0;child<2;++child)for(int reverse=0;reverse<2;++reverse){auto p=QString("native-reference-resolution-evidence/curve-child-%1-reversed-%2.3dm").arg(child).arg(reverse);if(!inputs.contains(p))inputs<<p;}

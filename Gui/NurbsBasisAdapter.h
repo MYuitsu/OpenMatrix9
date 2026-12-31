@@ -12,7 +12,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace OpenMatrix9Gui::ThreeDm::BasisContract {
+namespace LamynusGui::ThreeDm::BasisContract {
 struct Axis {
     std::size_t degree = 0;
     std::vector<double> knots;
@@ -39,7 +39,7 @@ struct SurfaceBasisData {
 // checks and basis extraction live here; shared numerical/cardinality/budget
 // validation is Rust-owned. Sources must be live and not concurrently modified.
 // These functions never mutate, copy, clamp or normalize the native source.
-// The explicit OM9 native policy is degree <=25, total poles <=1e6, distinct
+// The explicit Lamynus native policy is degree <=25, total poles <=1e6, distinct
 // knots per axis <=1e6, logical input bytes <=64MiB and |coordinate| <=1e150.
 // It excludes native copies, container overhead and aggregate worker budgets.
 //

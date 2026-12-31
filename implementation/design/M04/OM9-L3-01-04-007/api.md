@@ -6,7 +6,7 @@ keep the last valid result and report the failed feature.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: RebuildRequest, RebuiltOutput, RecomputeOutcome, FeatureSnapshot, recompute_feature`
+- `crates/lamynus-core/src/associative.rs: RebuildRequest, RebuiltOutput, RecomputeOutcome, FeatureSnapshot, recompute_feature`
 
 ## Positive oracle
 
@@ -18,7 +18,7 @@ keep the last valid result and report the failed feature.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `a_successful_rebuild_updates_geometry_published_result_and_cache`
 - `a_failed_rebuild_keeps_the_last_good_geometry_result_and_cache_entry`

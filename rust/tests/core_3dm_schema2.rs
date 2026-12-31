@@ -1,4 +1,4 @@
-use openmatrix9_rust::core_3dm_archive::validate_export_manifest;
+use lamynus_rust::core_3dm_archive::validate_export_manifest;
 use serde_json::{Value, json};
 
 fn canonical() -> Value {

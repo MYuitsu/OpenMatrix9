@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Ornament & finishing builders: Pattern Builder (1..40), Nautilus Builder, Mill Work, Mill Area.
 use super::{HandleSpec, built_with, curves};
-use om9_addon_abi::session::{
+use lamynus_addon_abi::session::{
     Event, Geo, IDENTITY, Input, ObjectMatrix, Reply, TransformOp, Vec3, add, compose, fmt,
     mirror, scale, sub, translation, unit,
 };
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::Path;
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::Path;
 use serde_json::json;
 use std::f64::consts::{PI, TAU};
 
@@ -24,7 +24,7 @@ fn rot_plane(e: &Event, angle: f64) -> [f64; 16] {
     let from = Frame::new(o, n, e.plane.x);
     let to = Frame::new(o, n, rx);
     let _ = ry;
-    om9_addon_geom::path::frame_matrix(&from, &to, 1.0)
+    lamynus_addon_geom::path::frame_matrix(&from, &to, 1.0)
 }
 
 fn scale_plane(e: &Event, sx: f64, sy: f64) -> [f64; 16] {
@@ -199,7 +199,7 @@ fn transform_selection(
             format!("{label}: select the objects (around the CPlane origin), Enter"),
             json!({ "builder_handles": handles, "can_accept": false }),
         )
-        .want(om9_addon_abi::session::Want::Objects);
+        .want(lamynus_addon_abi::session::Want::Objects);
         if !extra_preview.is_empty() {
             r = r.preview(extra_preview);
         }
@@ -224,7 +224,7 @@ fn transform_selection(
         format!("{label}: {n} copies. Adjust in the builder, Enter"),
         json!({ "builder_handles": handles, "can_accept": true }),
     )
-    .want(om9_addon_abi::session::Want::Objects);
+    .want(lamynus_addon_abi::session::Want::Objects);
     r.preview_transforms = mats;
     if !extra_preview.is_empty() {
         r = r.preview(extra_preview);
@@ -407,7 +407,7 @@ pub(super) fn pattern(e: &Event) -> Reply {
         let r = Reply::ask(
             "Pattern Builder: assign different objects to both triangles",
             json!({"can_accept": false, "pat_set1_count": set1_ids.len(), "pat_set2_count": set2_ids.len()}),
-        ).want(om9_addon_abi::session::Want::Objects).preview(guides);
+        ).want(lamynus_addon_abi::session::Want::Objects).preview(guides);
         return if matches!(e.input, Input::Enter) { r.refuse("Assign both triangles") } else { r };
     }
 
@@ -462,7 +462,7 @@ pub(super) fn pattern(e: &Event) -> Reply {
                     "pattern_groups": [&set1_ids, &set2_ids, &mats2],
                 }),
             )
-            .want(om9_addon_abi::session::Want::Objects);
+            .want(lamynus_addon_abi::session::Want::Objects);
             r.preview_transforms = mats1;
             if !guides.is_empty() {
                 r = r.preview(guides);
@@ -532,7 +532,7 @@ pub fn nautilus_matrices(
                 e.plane.normal(),
                 add(scale(e.plane.x, a.cos()), scale(e.plane.y, a.sin())),
             );
-            om9_addon_geom::path::frame_matrix(&from, &to, s)
+            lamynus_addon_geom::path::frame_matrix(&from, &to, s)
         })
         .collect()
 }
@@ -562,7 +562,7 @@ pub(super) fn nautilus(e: &Event) -> Reply {
                 // Prefer the source circle over display tessellation. Its axes also
                 // determine the plane of the ribs, spiral and viewport handles.
                 let (plane, cx, cy, z0, base_r) = if let Some(Geo::Circle { center, x, y, radius: source }) = &c.exact {
-                    let plane = om9_addon_abi::session::Plane { origin: *center, x: *x, y: *y };
+                    let plane = lamynus_addon_abi::session::Plane { origin: *center, x: *x, y: *y };
                     (plane, 0., 0., 0., if nau_mode == "auto" { *source } else { radius })
                 } else {
                     let plane = e.plane;

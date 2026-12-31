@@ -33,18 +33,18 @@ def main():
         ["rtk", "proxy", "cargo", "clippy", "--manifest-path", "Cargo.toml", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
     ]
     focused = [
-        ["-p", "om9-core", "--test", "lazy_layer_assignment"],
-        ["-p", "om9-app", "--test", "layer_controller"],
-        ["-p", "om9-app", "--test", "layer_widgets"],
-        ["-p", "om9-scene", "--test", "metadata_cache"],
-        ["-p", "om9-scene", "--test", "instance_admission"],
-        ["-p", "om9-app", "--test", "scene_allocation_peak"],
-        ["-p", "om9-app", "--test", "viewport_title_menu"],
+        ["-p", "lamynus-core", "--test", "lazy_layer_assignment"],
+        ["-p", "lamynus-app", "--test", "layer_controller"],
+        ["-p", "lamynus-app", "--test", "layer_widgets"],
+        ["-p", "lamynus-scene", "--test", "metadata_cache"],
+        ["-p", "lamynus-scene", "--test", "instance_admission"],
+        ["-p", "lamynus-app", "--test", "scene_allocation_peak"],
+        ["-p", "lamynus-app", "--test", "viewport_title_menu"],
     ]
     commands += [["rtk", "proxy", "cargo", "test", "--locked", "--manifest-path", "Cargo.toml", *args, "--", "--nocapture"]
                  for args in focused + [["--workspace"]]]
     commands += [
-        ["rtk", "proxy", "cargo", "build", "--release", "--locked", "--manifest-path", "Cargo.toml", "-p", "om9-app", "--bin", "om9"],
+        ["rtk", "proxy", "cargo", "build", "--release", "--locked", "--manifest-path", "Cargo.toml", "-p", "lamynus-app", "--bin", "lamynus"],
         ["rtk", "proxy", "python", "tools/validate_standalone_ui.py", "--layers", "--output", "docs/validation/2026-10-14-owned-layers-ui"],
         ["rtk", "proxy", "python", "tools/validate_standalone_ui.py", "--viewport-menu", "--output", "docs/validation/2026-10-14-owned-layers-viewport-regression"],
     ]
@@ -64,7 +64,7 @@ def main():
                "ignored": sum(int(i) for _, _, i in counts), "suites": len(counts),
                "log": {"path": log.relative_to(ROOT).as_posix(), "sha256": digest(log)}}
         runs.append(row)
-        for match in re.finditer(r"OM9_SCENE_PEAK nested_leaves=(\d+) nested_peak=(\d+) nested_limit=(\d+) cloud_points=(\d+) cloud_peak=(\d+) cloud_limit=(\d+)", output):
+        for match in re.finditer(r"LAMYNUS_SCENE_PEAK nested_leaves=(\d+) nested_peak=(\d+) nested_limit=(\d+) cloud_points=(\d+) cloud_peak=(\d+) cloud_limit=(\d+)", output):
             leaves, nested_peak, nested_limit, points, cloud_peak, cloud_limit = map(int, match.groups())
             assert leaves == 4096 and points == 65537
             assert nested_peak <= nested_limit and cloud_peak <= cloud_limit
@@ -74,8 +74,8 @@ def main():
                           "allocator": "test_only_forced_moving_System_realloc"})
         if index == 9:
             for line in output.splitlines():
-                if "OM9_LAYER_RECEIPT " in line:
-                    cold.append(json.loads(line.split("OM9_LAYER_RECEIPT ", 1)[1]))
+                if "LAMYNUS_LAYER_RECEIPT " in line:
+                    cold.append(json.loads(line.split("LAMYNUS_LAYER_RECEIPT ", 1)[1]))
         print(json.dumps({"step": index, "passed": row["passed"], "ignored": row["ignored"]}), flush=True)
     assert [row["passed"] for row in runs[2:9]] == [1, 9, 6, 2, 1, 1, 17], runs
     assert len(peaks) == 2 and {row["run"] for row in peaks} == {7, 9}, peaks
@@ -98,7 +98,7 @@ def main():
                "runs": runs, "workspace_passed": runs[9]["passed"], "workspace_ignored": runs[9]["ignored"],
                "focused_tests": sum(row["passed"] for row in runs[2:9]), "focused_checks_are_workspace_subset": True,
                "scene_allocation_peaks": peaks,
-               "cold_fixtures": cold, "cold_om9_processes": len(cold), "native_ui": ui_receipts,
+               "cold_fixtures": cold, "cold_lamynus_processes": len(cold), "native_ui": ui_receipts,
                "source_sha256": {p.relative_to(ROOT).as_posix(): sha for p, sha in sorted(before.items())},
                "limitations": [
                    "Advanced rename/color and selective-Show delayed dialogs are visible but unavailable; their cancellation/stale lifecycle remains open.",
@@ -109,7 +109,7 @@ def main():
     RECEIPT.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": receipt["status"], "workspace_passed": receipt["workspace_passed"],
                       "workspace_ignored": receipt["workspace_ignored"], "focused_subset": receipt["focused_tests"],
-                      "cold_om9_processes": len(cold), "native_ui_checks": [r["checks"] for r in ui_receipts],
+                      "cold_lamynus_processes": len(cold), "native_ui_checks": [r["checks"] for r in ui_receipts],
                       "goal_complete": False}))
 
 

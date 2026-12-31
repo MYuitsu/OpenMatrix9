@@ -4,9 +4,9 @@ Reviewer: fresh design-review step, workflow `wf_9fe91738fb13ff99`, 2026-10-16.
 Reviewed: `implementation/design/M01/OM9-L3-01-01-003/design.md` (77,412 bytes, written 14:12).
 Binding sources checked: `.agents/tasks/m01-l3-003-panels/user-decisions.md` (all sections),
 `docs/analysis/matrix9-main-window-layout.md`, steering `matrix9-main-window-layout`, the L3-003 `l3.json`,
-`requirements.md` (headings and FR/D sections). Code read in `standalone/crates/om9-app` (`dock_layout.rs`, `ui.rs`,
-`ui/chrome.rs`, `ui/command.rs`, `startup.rs`, `transcript.rs`, `workbench_regions.rs`), `om9-core` (`model.rs`,
-`transaction.rs`), `om9-scene/src/workspace.rs`, the L3-002 left-dock task (`task.json`, FEAT-001..003,
+`requirements.md` (headings and FR/D sections). Code read in `standalone/crates/lamynus-app` (`dock_layout.rs`, `ui.rs`,
+`ui/chrome.rs`, `ui/command.rs`, `startup.rs`, `transcript.rs`, `workbench_regions.rs`), `lamynus-core` (`model.rs`,
+`transaction.rs`), `lamynus-scene/src/workspace.rs`, the L3-002 left-dock task (`task.json`, FEAT-001..003,
 `left-dock-measurements.md`) and the L3-003 fixtures. No build or test was run.
 
 ## Verdict
@@ -74,7 +74,7 @@ Where: §10.1 re-grep, §12 `positive.json` / `negative.json`, S28.
 Problem:
 - `positive.json` holds `derived_geometry_1600x1000_no_right_dock` with `center [300,178,1300,802]`, `toolbar
   [300,111,1300,67]` and view rects. All of these move with `C`.
-- `positive.json` also has `real_window_matrix.env.OM9_UI_AUDIT_RIGHT_DOCK: "unset"` and receipt keys
+- `positive.json` also has `real_window_matrix.env.LAMYNUS_UI_AUDIT_RIGHT_DOCK: "unset"` and receipt keys
   `panels.layers_placement.{side, directly_below, layers_bar_visible}`. These conflict with the §5.6 keys
   (`below_info_settings_block`, `bar_between`, …) and with the renamed env var.
 - `negative.json` N5 names `SideView [951, 580, 649, 400]`, which moves to y about 563 with C = 56. §12 lists only the
@@ -87,10 +87,10 @@ Problem:
 Fix:
 - §12 `positive.json`: recompute `derived_geometry_1600x1000_no_right_dock` with Δ = C − 90 (center y `88 + C`,
   height `892 − C`; toolbar y `21 + C`; view rows per S23); rename `layers_placement` keys to the §5.6 names; replace
-  the env entry with `OM9_UI_AUDIT_LAYOUT_MODE: "default"`.
+  the env entry with `LAMYNUS_UI_AUDIT_LAYOUT_MODE: "default"`.
 - §12 `negative.json`: N5 SideView rect per S23. Keep the pointer only if it stays inside after recomputation.
 - Extend the re-grep paths to
-  `implementation/fixtures/M01/OM9-L3-01-01-003 standalone/crates/om9-app/src tools/validate_m01_l3_002_ui_matrix.py`,
+  `implementation/fixtures/M01/OM9-L3-01-01-003 standalone/crates/lamynus-app/src tools/validate_m01_l3_002_ui_matrix.py`,
   with the same rule (every hit is command/rail-independent or gets an S-row).
 
 ### 4. MEDIUM: the source-scan test ("no UI code outside `apply_panel_op` mutates sections") has no defined banned set or allowlist
@@ -165,7 +165,7 @@ since the slot is not a menu.
 
 ### 8. NIT: `DocSnapshot.workspace` type is a placeholder
 
-Where: §10.3 item 9. Write `workspace: om9_scene::Workspace` (cloned from `app.controller.workspace`; it derives
+Where: §10.3 item 9. Write `workspace: lamynus_scene::Workspace` (cloned from `app.controller.workspace`; it derives
 `Clone, PartialEq`).
 
 ### 9. NIT: the narrow band and the drop zone cover different y-ranges
@@ -212,7 +212,7 @@ current host (observed 1440x900)" so a different session does not read it as a c
 - `SectionId::ALL` = IconHistory, MainMenu, Display, Snaps, InfoSettings, Layers, Projects, BuilderSlot
   (`dock_layout.rs` ~198). Layers index 5 = InfoSettings + 1, so no panel is missing.
 - `SUPPORTED_MIN_WINDOW` 1280x720 and `PLAN_FLOOR_WINDOW` 800x400 (`workbench_regions.rs`). `effective_min_size`
-  gives 1280x688, 1076.8x534.4 and 894.67x432 (`startup.rs` tests). No `560` / `286` remains in `om9-app`, the M01
+  gives 1280x688, 1076.8x534.4 and 894.67x432 (`startup.rs` tests). No `560` / `286` remains in `lamynus-app`, the M01
   fixtures or the L3-002 validator.
 - `LEFT_RAIL_MIN` 240, `LEFT_RAIL_MAX` 460, `LEFT_RAIL_DEFAULT` 300, `LEFT_RAIL_CHROME_PX` 5, `ICON_*_EDGE` 22/18/34,
   `RIGHT_DOCK_FIXTURE = Snaps`, `RIGHT_DROP_ZONE_WIDTH` 28, `COMMAND_MIN` 58, `COMMAND_DEFAULT` 90, `NARROW_WINDOW_WIDTH`
@@ -231,10 +231,10 @@ current host (observed 1440x900)" so a different session does not read it as a c
 - The command font is `TextStyle::Monospace` = `FontId::monospace(12.)` (`chrome.rs` style). `command.rs` uses
   `row = row_height + 2`, `history = area − row − 2`, frame inner margin 3. The §4.3 formula for C matches this code.
 - The approved rule "two history rows plus one live input row, based on font metrics" exists in
-  `skills/openmatrix9-workspace-contract/references/command-and-curve.md`.
+  `skills/lamynus-workspace-contract/references/command-and-curve.md`.
 - `Document` derives `Serialize`. `TransactionCoordinator::undo_len()` / `redo_len()` exist, and
   `Controller::document()` / `coordinator()` are public. The §10.3 item 9 snapshot can be built without editing
-  om9-core.
+  lamynus-core.
 - The Escape chain exists at the top of `MatrixApp::show` (file op, layer dialog, popups, then CMD cancel). A new first
   branch for an active drag is feasible.
 - The L3-002 task's FEAT-001 is completed with the names the design consumes (`parse_audit_rail_width` 240..=460,

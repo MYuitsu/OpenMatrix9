@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 //! Curves taken from meshes: plane sections, mesh–mesh intersections, feature edges, naked
 //! borders, silhouettes; closest points on a mesh; chaining loose segments into polylines.
-use om9_addon_abi::session::{SelectedMesh, Vec3, add, cross, dist, dot, norm, scale, sub};
+use lamynus_addon_abi::session::{SelectedMesh, Vec3, add, cross, dist, dot, norm, scale, sub};
 
 /// Join segments that share end points (within `tol`) into polylines; closed chains repeat
 /// no point and are flagged.

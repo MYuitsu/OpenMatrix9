@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{layer_clipboard::*, layer_state::*};
+use lamynus_rust::{layer_clipboard::*, layer_state::*};
 
 fn geometry() -> Vec<u8> {
     let mut value = b"3D Geometry File Format       50".to_vec();

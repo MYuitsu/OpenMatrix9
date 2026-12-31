@@ -110,7 +110,7 @@ pub fn unchanged_instance_snapshot(
 /// `raw` is readable for `length` bytes. Remaining inputs are readable,
 /// NUL-terminated UTF-8 strings throughout this call. No pointers are retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_retained_instance_snapshot_unchanged(
+pub unsafe extern "C" fn lamynus_retained_instance_snapshot_unchanged(
     raw: *const u8,
     length: usize,
     source_uuid: *const c_char,
@@ -202,7 +202,7 @@ pub fn canonical_uuid(value: &str) -> Option<String> {
 /// must reject embedded NULs. Output must be writable for `capacity` bytes and
 /// not alias input. No pointers are retained; output is unchanged on failure.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_retained_uuid_normalize(
+pub unsafe extern "C" fn lamynus_retained_uuid_normalize(
     value: *const c_char,
     output: *mut c_char,
     capacity: usize,
@@ -231,7 +231,7 @@ pub unsafe extern "C" fn om9_retained_uuid_normalize(
 /// this ABI cannot distinguish them from terminators. No pointers are retained;
 /// native pointer provenance remains the caller's obligation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_retained_record_identity_valid(
+pub unsafe extern "C" fn lamynus_retained_record_identity_valid(
     source_uuid: *const c_char,
     namespace: *const c_char,
 ) -> bool {
@@ -326,7 +326,7 @@ fn validate_dependencies(manifest: &BTreeMap<String, Json>) -> Result<(), Manife
 /// `raw` must remain readable for `length` bytes during this call. Oversized
 /// lengths reject before borrowing. No memory or native object is retained.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_retained_dependencies_valid(raw: *const u8, length: usize) -> bool {
+pub unsafe extern "C" fn lamynus_retained_dependencies_valid(raw: *const u8, length: usize) -> bool {
     if raw.is_null() || length == 0 || length > MAX_BYTES {
         return false;
     }
@@ -413,7 +413,7 @@ pub fn validate_manifest(
 /// safety remain native obligations; Rust cannot certify them. Output is unchanged
 /// on every reported error. The release crate uses panic=abort.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_retained_manifest_validate(
+pub unsafe extern "C" fn lamynus_retained_manifest_validate(
     raw: *const c_char,
     expected_digest: *const c_char,
     source_uuid: *const c_char,

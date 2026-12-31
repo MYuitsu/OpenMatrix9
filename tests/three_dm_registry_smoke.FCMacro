@@ -3,7 +3,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import json, os, hashlib, traceback
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[]}
 
 
@@ -15,7 +15,7 @@ def check(name, value):
 
 def run():
     try:
-        import OpenMatrix9Gui as native
+        import LamynusGui as native
         linked=json.loads(native.inspect3dmRegistry())
         standalone=json.loads(Path('H:/FreeCAD-src/build/3dm-preserve-native/coverage-runtime.json').read_text())
         expected={row['class_name']:row for row in standalone['classes']}
@@ -23,7 +23,7 @@ def run():
         check('installed application registry agrees with all standalone classes', linked['ok'] and actual==expected)
         check('actual linked count and lookup identities', linked['runtime_count']==len(actual)==128 and all(r['uuid_lookup_class']==r['class_name'] for r in actual.values()))
         check('legacy CircleCurve factory upgrades to ArcCurve', actual['ON__OBSOLETE__CircleCurve']['factory_class']=='ON_ArcCurve')
-        linked.update(scope='actual isolated FreeCAD loaded OpenMatrix9Gui registry',
+        linked.update(scope='actual isolated FreeCAD loaded LamynusGui registry',
                       probe_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),
                       probe_binary=str(Path(native.__file__).resolve()),
                       freecad_binary_sha256=hashlib.sha256(Path(QtCore.QCoreApplication.applicationFilePath()).read_bytes()).hexdigest(),

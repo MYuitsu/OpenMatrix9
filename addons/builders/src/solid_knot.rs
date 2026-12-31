@@ -2,8 +2,8 @@
 //! A continuous closed strand for the regular knot grid. Edited grids keep the
 //! cell-based construction in knots.rs.
 use super::{body, has_self_intersection, smoothstep};
-use om9_addon_abi::session::{Event, Geo, Input, Reply, Vec3, fmt};
-use om9_addon_geom::mesh::{self, Mesh};
+use lamynus_addon_abi::session::{Event, Geo, Input, Reply, Vec3, fmt};
+use lamynus_addon_geom::mesh::{self, Mesh};
 use std::f64::consts::{PI, TAU};
 
 fn ring_body_kink(m: Mesh, first: usize, sides: usize, count: usize, closed: bool, capped: bool, kink_deg: f64, polygon: bool, name: &str) -> Option<Geo> {
@@ -592,7 +592,7 @@ pub(super) fn grid_knot(e: &Event, center: Vec3) -> Reply {
     }
     match make(center, 1.0) {
         Ok((mesh, ..)) => Reply::ask("Knot Builder: center, Enter to create", serde_json::json!({"center":center,"can_accept":true}))
-            .want(om9_addon_abi::session::Want::Point).preview(vec![mesh.geo("Knot", None, None)]),
+            .want(lamynus_addon_abi::session::Want::Point).preview(vec![mesh.geo("Knot", None, None)]),
         Err(why) => Reply::ask(format!("Knot Builder: {why}"), serde_json::json!({"center":center,"can_accept":false})),
     }
 }

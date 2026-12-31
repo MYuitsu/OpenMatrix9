@@ -5,7 +5,7 @@
 - **Delivery date:** 2026-10-22
 - **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING`
 - **Gate:** `manual_test_gate: M03-UI` (no manual gate is promoted here)
-- **Crate:** `crates/om9-core` (safe Rust, no native host dependency)
+- **Crate:** `crates/lamynus-core` (safe Rust, no native host dependency)
 
 ## What was delivered
 
@@ -40,8 +40,8 @@
 
 ## Measured acceptance (this checkout)
 
-`cargo test -p om9-core --test l2_02_04` — 15 passed (12 L3 focused tests + 3 stress tests).
-`cargo test -p om9-core -j 2` — 447 passed, 0 failed in 52 suites.
+`cargo test -p lamynus-core --test l2_02_04` — 15 passed (12 L3 focused tests + 3 stress tests).
+`cargo test -p lamynus-core -j 2` — 447 passed, 0 failed in 52 suites.
 
 | L3 | Measured oracle |
 |---|---|
@@ -68,13 +68,13 @@ published.
 ## Verification commands
 
 ```
-cargo test -p om9-core --test l2_02_04
-cargo test -p om9-core -j 2
+cargo test -p lamynus-core --test l2_02_04
+cargo test -p lamynus-core -j 2
 cargo check --workspace --all-targets -j 2
-cargo clippy -p om9-core --all-targets -j 2 -- -D warnings
+cargo clippy -p lamynus-core --all-targets -j 2 -- -D warnings
 cargo fmt --all -- --check
 python tools/public_source_audit.py
-python tools/om9_milestone_dashboard.py
+python tools/lamynus_milestone_dashboard.py
 ```
 
 ## Evidence layout
@@ -84,7 +84,7 @@ python tools/om9_milestone_dashboard.py
 - `implementation/fixtures/M03/OM9-L3-02-04-00X/{positive.json,negative.json}`
 - `implementation/evidence/M03/OM9-L3-02-04-00X/` — one receipt per L4 (focused test, regression,
   integration stress where planned, acceptance and the AUTO_ONLY review record)
-- `implementation/evidence/M03/OM9-L2-02-04/om9-core-regression.log` — the full crate run
+- `implementation/evidence/M03/OM9-L2-02-04/lamynus-core-regression.log` — the full crate run
 
 ## Deliberate scope limits
 

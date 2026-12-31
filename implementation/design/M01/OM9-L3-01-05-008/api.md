@@ -10,7 +10,7 @@ deviation <= deflection at 0.01 and 0.001, zero boundary edges (closed), positiv
 
 ## Test
 
-`crates/om9-kernel/tests/l2_01_05.rs::the_tessellation_stays_on_the_exact_sphere` (cùng 18 test khác của crate).
+`crates/lamynus-kernel/tests/l2_01_05.rs::the_tessellation_stays_on_the_exact_sphere` (cùng 18 test khác của crate).
 
 ## Ca âm
 
@@ -18,5 +18,5 @@ a non-positive deflection is refused before the mesher runs
 
 ## Nguồn
 
-Crate sản phẩm `crates/om9-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
+Crate sản phẩm `crates/lamynus-kernel`, promote từ proof harness `native/occt-rust-proof` sau khi gate
 `G00-02` đóng. OCCT pin `8.0.1` (`native/occt/pin.json`).

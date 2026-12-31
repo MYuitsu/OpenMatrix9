@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::cage_commands::*;
+use lamynus_rust::cage_commands::*;
 
 fn input(name: &str) -> Input {
     Input::new(name, "full-topology-and-global-frame", [0.; 3], [10.; 3]).unwrap()
@@ -9,11 +9,11 @@ fn stable_catalog_and_exact_aliases() {
     assert_eq!(ICONS.len(), 3);
     assert_eq!(
         command(ICONS[0]),
-        Some("OM9_TransformCageEditingCreateCage")
+        Some("LAMYNUS_TransformCageEditingCreateCage")
     );
     assert_eq!(caption(ICONS[1]), Some("Cage Edit"));
     assert_eq!(kind("OM9-TRANSFORM-041"), Kind::Create);
-    assert_eq!(kind("OM9_TransformCageEditingCreateCage"), Kind::Create);
+    assert_eq!(kind("LAMYNUS_TransformCageEditingCreateCage"), Kind::Create);
     assert_eq!(kind("Cage"), Kind::Create);
     assert_eq!(kind("CageEdit"), Kind::Capture);
     assert_eq!(kind("OM9-TRANSFORM-020"), Kind::Capture);

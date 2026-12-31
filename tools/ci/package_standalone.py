@@ -38,14 +38,14 @@ def copy_local_styles(source, runtime):
             path = base / name
             if path.is_symlink():
                 raise RuntimeError("Linked local style file")
-            if path.suffix.lower() != ".om9s":
+            if path.suffix.lower() != ".lamstyle":
                 continue
             destination = target / path.relative_to(source)
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, destination)
             count += 1
     if not count:
-        raise RuntimeError("No .om9s files in local style directory")
+        raise RuntimeError("No .lamstyle files in local style directory")
     return count
 
 
@@ -110,7 +110,7 @@ def write_package(runtime, output, filename):
             if path.is_symlink():
                 raise RuntimeError("Linked runtime payload")
             if path.is_file():
-                archive.write(path, "OpenMatrix9/" + path.relative_to(runtime).as_posix())
+                archive.write(path, "Lamynus/" + path.relative_to(runtime).as_posix())
     with zipfile.ZipFile(package_path) as archive:
         if archive.testzip():
             raise RuntimeError("Damaged standalone ZIP")
@@ -125,7 +125,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
     release = json.loads((source / "release.json").read_text(encoding="utf-8"))
     if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+-]*", release["version"]):
         raise RuntimeError("Unsafe release version")
-    if paths["target"] != "om9-app/om9" or paths["features"] != ["occt-brep"] or paths["workers"] != 2:
+    if paths["target"] != "lamynus-app/lamynus" or paths["features"] != ["occt-brep"] or paths["workers"] != 2:
         raise RuntimeError("Expected the default standalone product build")
     if paths["cargo_lock_sha256"] != sha(source / "Cargo.lock"):
         raise RuntimeError("Cargo.lock changed after the build")
@@ -134,8 +134,8 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
     if environ.get("GITHUB_ACTIONS") == "true" and (environ.get("GITHUB_SHA") != commit or dirty):
         raise RuntimeError("CI source identity must match a clean checked-out commit")
     native = Path(paths["native"])
-    native_exe = native / "om9-exchange-native.exe"
-    if sha(native_exe) != (native / "om9-exchange-native.sha256").read_text().strip().lower():
+    native_exe = native / "lamynus-exchange-native.exe"
+    if sha(native_exe) != (native / "lamynus-exchange-native.sha256").read_text().strip().lower():
         raise RuntimeError("Native adapter fingerprint mismatch")
     patch = Path(paths["patch_root"])
     patch_receipt = json.loads((patch / "build-receipt.json").read_text(encoding="utf-8"))
@@ -147,15 +147,15 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
     if sha(thirdparty) != pin["sources"]["windows_3rdparty"]["sha256"]:
         raise RuntimeError("OCCT third-party archive pin mismatch")
 
-    runtime = root / "runtime/OpenMatrix9"
+    runtime = root / "runtime/Lamynus"
     runtime.mkdir(parents=True, exist_ok=False)
     local_style_count = 0
     if local_style_dir is not None:
         if environ.get("GITHUB_ACTIONS") == "true":
             raise RuntimeError("Local vendor styles are not permitted in public CI packages")
         local_style_count = copy_local_styles(local_style_dir, runtime)
-    shutil.copy2(paths["binary"], runtime / "om9.exe")
-    expected_workers = {"om9-brep-restore-worker.exe", "om9-native-brep-worker.exe"}
+    shutil.copy2(paths["binary"], runtime / "lamynus.exe")
+    expected_workers = {"lamynus-brep-restore-worker.exe", "lamynus-native-brep-worker.exe"}
     workers = {Path(path).name: Path(path) for path in paths["workers_paths"]}
     if set(workers) != expected_workers or set(paths["workers_sha256"]) != expected_workers:
         raise RuntimeError("Both isolated BRep workers are required")
@@ -163,7 +163,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
         if sha(binary) != paths["workers_sha256"][name]:
             raise RuntimeError(f"Worker fingerprint mismatch: {name}")
         shutil.copy2(binary, runtime / name)
-    for name in ("om9-exchange-native.exe", "om9-exchange-native.sha256", "om9-exchange-native.manifest.json"):
+    for name in ("lamynus-exchange-native.exe", "lamynus-exchange-native.sha256", "lamynus-exchange-native.manifest.json"):
         shutil.copy2(native / name, runtime / name)
     candidates = {p.name.lower(): p for directory in (Path(paths["sdk"]) / "bin", Path(paths["crt"]))
                   for p in directory.glob("*.dll")}
@@ -191,7 +191,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
     copy_dependency_closure(runtime, candidates, Path(environ["SystemRoot"]) / "System32")
     for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
         shutil.copy2(source / name, runtime / name)
-    shutil.copytree(source / "Resources/licenses", licenses / "om9-dependencies")
+    shutil.copytree(source / "Resources/licenses", licenses / "lamynus-dependencies")
     shutil.copytree(patch / "upstream", licenses / "occt-TKG3d-source")
     for name in pin["license_files"]:
         shutil.copy2(Path(paths["sdk"]) / name, licenses / name)
@@ -201,14 +201,14 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
         notice = Path(paths["opennurbs_source"]) / name
         if notice.is_file():
             shutil.copy2(notice, licenses / ("opennurbs-" + name))
-    (runtime / "Start-OM9.cmd").write_text('@echo off\r\n"%~dp0om9.exe" %*\r\n', encoding="ascii", newline="")
-    (runtime / "README.txt").write_text("OpenMatrix9 standalone Windows x64\n\nExtract the entire folder, then run Start-OM9.cmd or om9.exe.\nA GPU supported by wgpu is required. No FreeCAD or Python runtime is needed.\nThe native 3DM adapter and its digest must remain beside om9.exe.\nCI builds/packages only; UI and geometry acceptance are separate.\n", encoding="utf-8")
+    (runtime / "Start-Lamynus.cmd").write_text('@echo off\r\n"%~dp0lamynus.exe" %*\r\n', encoding="ascii", newline="")
+    (runtime / "README.txt").write_text("Lamynus standalone Windows x64\n\nExtract the entire folder, then run Start-Lamynus.cmd or lamynus.exe.\nA GPU supported by wgpu is required. No FreeCAD or Python runtime is needed.\nThe native 3DM adapter and its digest must remain beside lamynus.exe.\nCI builds/packages only; UI and geometry acceptance are separate.\n", encoding="utf-8")
     files = {p.relative_to(runtime).as_posix(): sha(p) for p in runtime.rglob("*") if p.is_file()}
     record = dict(schema_version=1, ok=True, target=paths["target"], features=paths["features"],
                   validation_kind="build_only", tests_executed=False, version=release["version"],
                   source_commit=commit, source_dirty=dirty, rustc=paths["rustc"],
                   cargo_lock_sha256=paths["cargo_lock_sha256"], release_metadata_sha256=sha(source / "release.json"),
-                  executable_sha256=files["om9.exe"], files=files,
+                  executable_sha256=files["lamynus.exe"], files=files,
                   occt_version=pin["version"], occt_accuracy_patch_sha256=pin["accuracy_patch"]["sha256"],
                   opennurbs_pin="3f83e25d9f65bae2bf2a476ad73d7161796f2e6c",
                   local_style_files=local_style_count,
@@ -217,7 +217,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
     (runtime / "release-validation.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     verify_manifest(runtime, files)
     package_path = write_package(
-        runtime, root / "packages", f"OpenMatrix9-{release['version']}-Standalone-Windows-x64.zip"
+        runtime, root / "packages", f"Lamynus-{release['version']}-Standalone-Windows-x64.zip"
     )
     evidence = root / "evidence"
     evidence.mkdir()
@@ -228,7 +228,7 @@ def package(root, source=SOURCE, environ=None, local_style_dir=None):
 
 def bundle_all_in_one(root, source=SOURCE, environ=None):
     environ = os.environ if environ is None else environ
-    standalone = root / "runtime/OpenMatrix9"
+    standalone = root / "runtime/Lamynus"
     record = json.loads((standalone / "release-validation.json").read_text(encoding="utf-8"))
     verify_manifest(standalone, record["files"])
     addons = root / "addons"
@@ -237,16 +237,16 @@ def bundle_all_in_one(root, source=SOURCE, environ=None):
         for digest, name in (line.split(maxsplit=1) for line in
                              (addons / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines())
     }
-    expected = {"om9_matrix", "ring_sizes"}
+    expected = {"lamynus_matrix", "ring_sizes"}
     with tempfile.TemporaryDirectory(prefix="all-in-one-", dir=root) as work:
-        runtime = Path(work) / "OpenMatrix9"
+        runtime = Path(work) / "Lamynus"
         shutil.copytree(standalone, runtime)
         versions = {}
         for name, digest in sorted(checksums.items()):
             if not re.fullmatch(r"[A-Za-z0-9_.+-]+\.zip", name) or sha(addons / name) != digest:
                 raise RuntimeError(f"Add-on package fingerprint mismatch: {name}")
             with zipfile.ZipFile(addons / name) as archive:
-                manifest = tomllib.loads(archive.read("om9_addon.toml").decode("utf-8"))
+                manifest = tomllib.loads(archive.read("lamynus_addon.toml").decode("utf-8"))
                 addon_id = manifest["id"]
                 if addon_id not in expected or addon_id in versions:
                     raise RuntimeError(f"Unexpected or duplicate bundled add-on: {addon_id}")
@@ -270,7 +270,7 @@ def bundle_all_in_one(root, source=SOURCE, environ=None):
                       for p in directory.glob("*.dll")}
         copy_dependency_closure(runtime, candidates, Path(environ["SystemRoot"]) / "System32")
         with (runtime / "README.txt").open("a", encoding="utf-8") as readme:
-            readme.write("\nOM9 Matrix and Ring Sizes are included in the system add-on repository.\n"
+            readme.write("\nLamynus Jewelry and Ring Sizes are included in the system add-on repository.\n"
                          "Use Tools > Add-ons to enable them on a new profile.\n")
         record["package_kind"] = "all-in-one"
         record["system_addons"] = versions
@@ -283,7 +283,7 @@ def bundle_all_in_one(root, source=SOURCE, environ=None):
         verify_manifest(runtime, record["files"])
         path = write_package(
             runtime, root / "all-in-one",
-            f"OpenMatrix9-{record['version']}-All-in-One-Windows-x64.zip",
+            f"Lamynus-{record['version']}-All-in-One-Windows-x64.zip",
         )
         print(json.dumps({"package": str(path), "sha256": sha(path), "addons": versions}))
         return path
@@ -294,7 +294,7 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--all-in-one", action="store_true")
     parser.add_argument("--local-style-dir", type=Path,
-                        help="Include an explicitly supplied local .om9s tree in a private standalone package")
+                        help="Include an explicitly supplied local .lamstyle tree in a private standalone package")
     args = parser.parse_args()
     if args.all_in_one:
         if args.local_style_dir is not None:

@@ -6,13 +6,13 @@
 #include <QJsonDocument>
 #include <iostream>
 #include <limits>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 static void require(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
 static void reverseUnderlying(ON_Curve& curve,ON_CurveProxy& proxy){
     const auto domain=curve.Domain();require(curve.Reverse()&&curve.SetDomain(domain),"Reverse real curve with original parameter interval");
     const auto evaluation=proxy.Domain();require(proxy.ON_CurveProxy::Reverse()&&proxy.SetDomain(evaluation),"Reverse proxy without altering native topology");proxy.DestroyRuntimeCache();
 }
-int main(){try{ON::Begin();QDir dir(QStringLiteral(OM9_TRIM_DOMAIN_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");QJsonArray cases;
+int main(){try{ON::Begin();QDir dir(QStringLiteral(LAMYNUS_TRIM_DOMAIN_DIR));require(QDir().mkpath(dir.path()),"Evidence directory");QJsonArray cases;
     for(int shape=0;shape<2;++shape)for(bool edgeReversed:{false,true})for(bool trimReversed:{false,true})for(bool segmentReversed:{false,true})for(bool consistent:{false,true}){
         ON_NurbsSurface surface(3,false,3,2,3,2);surface.SetKnot(0,0,0);surface.SetKnot(0,1,0);surface.SetKnot(0,2,1);surface.SetKnot(0,3,1);surface.SetKnot(1,0,0);surface.SetKnot(1,1,1);
         for(int i=0;i<3;++i)for(int j=0;j<2;++j)surface.SetCV(i,j,ON_3dPoint(i,3*j+(i==1?1:0),shape&&i==1?2:0));

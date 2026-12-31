@@ -20,18 +20,18 @@ def validate_prepared(rows,allow_empty=False):
                                (row.get('name', ''),row.get('class_name', 'unknown')))
 
 def prepare_modeling(path, staging, scale=0):
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     model = json.loads(native.prepareModeling3dm(os.fspath(path), staging, scale))
     validate_prepared(model['items'],allow_empty='layer_session' in model)
     return model
 
 def bind_working_metadata(obj, item):
-    import OpenMatrix9Gui as native
-    values = [('App::PropertyString','OM9WorkingUUID',str(uuid.uuid4())),
-              ('App::PropertyInteger','OM9GeometryKind',item['geometry_kind']),
-              ('App::PropertyString','OM9Representation',item['representation']),
-              ('App::PropertyString','OM9Operations',native.modelingCapabilities3dm(item['geometry_kind'])),
-              ('App::PropertyString','OM9OriginClass',item.get('class_name',''))]
+    import LamynusGui as native
+    values = [('App::PropertyString','LamynusWorkingUUID',str(uuid.uuid4())),
+              ('App::PropertyInteger','LamynusGeometryKind',item['geometry_kind']),
+              ('App::PropertyString','LamynusRepresentation',item['representation']),
+              ('App::PropertyString','LamynusOperations',native.modelingCapabilities3dm(item['geometry_kind'])),
+              ('App::PropertyString','LamynusOriginClass',item.get('class_name',''))]
     for prop,name,value in values:
         obj.addProperty(prop,name,'3DM Working Geometry')
         setattr(obj,name,value)
@@ -65,14 +65,14 @@ def working_selection(objects):
     def visit(obj):
         if obj in visiting: raise RuntimeError('Cyclic selection container')
         if obj.isDerivedFrom('App::DocumentObjectGroup'):
-            if any(hasattr(obj,name) for name in ('OM9ArchiveMode','OM9DefinitionUUID','OM9NewDefinitionUUID')):
+            if any(hasattr(obj,name) for name in ('LamynusArchiveMode','LamynusDefinitionUUID','LamynusNewDefinitionUUID')):
                 raise RuntimeError('Select independently editable geometry inside this archive container')
             visiting.add(obj)
             for child in obj.Group: visit(child)
             visiting.remove(obj)
         else:
             if obj in expanded: raise RuntimeError('Overlapping selection containers')
-            if getattr(obj,'OM9Capability','') in ('retained','display-retained','incompatible'):
+            if getattr(obj,'LamynusCapability','') in ('retained','display-retained','incompatible'):
                 raise RuntimeError('Retained geometry is not independent working geometry: '+obj.Label)
             expanded.append(obj)
     for obj in selected: visit(obj)
@@ -85,11 +85,11 @@ def stage_modeling_selection(objects, staging):
 
 def export_file(path, objects):
     import FreeCAD as App
-    import OpenMatrix9Gui as native
+    import LamynusGui as native
     import ThreeDm
     import tempfile
     objects=working_selection(objects)
     native.validateDocument(App.ActiveDocument.Name)
-    with tempfile.TemporaryDirectory(prefix='om9-modeling-') as staging:
+    with tempfile.TemporaryDirectory(prefix='lamynus-modeling-') as staging:
         prepared=ThreeDm._stage_current_geometry(objects,staging)
         return ThreeDm._write_geometry_atomic(native,prepared,path)

@@ -1,0 +1,171 @@
+{
+  "level": "L2",
+  "id": "OM9-L2-04-02",
+  "milestone": "M04",
+  "title": "05-febe-ring-rail-profile-and-resize-tools",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "scope": "Ring rail, outside rail, profile placer, ring resizer",
+  "source_original_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/module.json",
+  "definition": {
+    "module_id": "OM9-L2-04-02",
+    "milestone_id": "M04",
+    "module_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/",
+    "tag": "febe",
+    "delivery": "mainline",
+    "original_l1": "04-matrix8-book2",
+    "legacy_v07_path": "specs/04-matrix8-book2/02-febe-ring-rail-profile-and-resize-tools/",
+    "scope": "Ring rail, outside rail, profile placer, ring resizer",
+    "exclude": "Không viết lại Rhino Sweep toán học.",
+    "manual_references": [
+      {
+        "manual_id": "book2",
+        "filename": "matrix_8_manual_book2.pdf",
+        "printed_pages": [
+          358,
+          397
+        ],
+        "pdf_pages_1based": [
+          132,
+          171
+        ]
+      }
+    ],
+    "dependencies": [
+      "OM9-L2-02-04",
+      "OM9-L2-02-05",
+      "OM9-L2-03-11"
+    ],
+    "downstream_contracts": [
+      "matrix-ring-rails-and-profile-placement"
+    ],
+    "early_slices": [],
+    "source_code_audit": "QymCAD implementation not verified; REUSE/ADAPT/ADD must be decided after source checkout",
+    "l3_l4_status": "L3_DEFINED_L4_PLANNED_NOT_IMPLEMENTED",
+    "status": "SPEC_ONLY_NOT_IMPLEMENTED",
+    "manual_test_required": true,
+    "acceptance_gate": "M04-UI",
+    "l3_count": 9,
+    "l3_catalog_path": "specs/04-ms04-builder-history-ring/05-febe-ring-rail-profile-and-resize-tools/l3-index.json"
+  },
+  "children_l3": [
+    {
+      "id": "OM9-L3-04-02-001",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-001 - Ring Rail Jewelry Size Standard/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-002",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-002 - Outside Ring Rail Generator/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-003",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-003 - Profile Placer On Rail/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-004",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-004 - Custom Rail And Advanced Rail/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-005",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-005 - Four Rail Profile Tool/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-006",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-006 - Profile Edit Merge And Endcap/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-007",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-007 - Ring Resizer Builder/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-008",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-008 - Rail Profile Sweep Associative Output/l3.json",
+      "target_implementation_milestone": "M04"
+    },
+    {
+      "id": "OM9-L3-04-02-009",
+      "file": "M04 - Builder and History/L2-04-02 - 05-febe-ring-rail-profile-and-resize-tools/L3-009 - Rail And Profile Viewport Handles/l3.json",
+      "target_implementation_milestone": "M04"
+    }
+  ],
+  "l4_status": "PLANNED_NOT_EXECUTED",
+  "planned_l4_count_m04": 60,
+  "sdk_integration_plan": {
+    "recorded_at": "2026-10-21",
+    "state": "PLANNED_REQUIREMENTS_ONLY",
+    "status_effect": "NO_RUNTIME_OR_GATE_PROMOTION",
+    "delivery_owner": "OM9-L2-04-02",
+    "plan": "Lamynus_Milestones/SDK-INTEGRATION-PLAN.md",
+    "milestone": "M04",
+    "integration_mode": "SDK_TASKS_INSIDE_EXISTING_OWNER",
+    "scope_rule": "All SDK-eligible child L3 are delivered with their public adapter; host-internal/governance work records an explicit reason instead of exposing private state.",
+    "baseline": {
+      "internal_signal": "AUDIT-REQUIRED standalone",
+      "sdk_signal": "AUDIT-THEN-ROUTE → EXPORT/CO-IMPLEMENT",
+      "qualification": "Planning baseline only; source presence and runtime metadata are not new execution evidence."
+    },
+    "owner_specific_task": "Ring rail/profile/resize service; history/units và SDK cùng lượt khi thực thi.",
+    "tasks": [
+      "Audit exact L3 source and standalone evidence; reuse the existing Rust service where present. Do not infer completion from planning metadata.",
+      "For an SDK-eligible feature, implement public DTO/wrapper/capability and host dispatch in the same owner delivery as the application service; existing completed core code receives an explicit SDK retrofit task here.",
+      "Preserve units, coordinate spaces, permissions, revision/identity, budgets, cancellation and host-owned atomic transaction/Undo semantics.",
+      "Verify an external plugin built from the public SDK, geometry/metadata parity, error/Cancel/Undo/Redo and persistence where relevant; prove each advertised native target separately.",
+      "Update this owner, its affected L3 traceability/runtime evidence, API inventory/example and live ledger; keep unverified SDK scope open without erasing prior core evidence."
+    ],
+    "completion_rule": "For SDK-eligible scope, the owner delivery includes the public contract, host route, shared service and external plugin evidence. Host-internal exceptions require a documented ownership reason. Existing business/manual gates remain in force.",
+    "target_evidence_policy": "Windows and macOS execution are recorded separately; shared source or a package target entry does not prove macOS runtime.",
+    "applies_to_l3": [
+      "OM9-L3-04-02-001",
+      "OM9-L3-04-02-002",
+      "OM9-L3-04-02-003",
+      "OM9-L3-04-02-004",
+      "OM9-L3-04-02-005",
+      "OM9-L3-04-02-006",
+      "OM9-L3-04-02-007",
+      "OM9-L3-04-02-008",
+      "OM9-L3-04-02-009"
+    ]
+  },
+  "runtime_implementation": {
+    "tools_branches_2026_12_29": {"status": "partial", "scope": "Four Rail Set Plane from panel and L, A then L places the copy, U restores the prior plane. Two reversed picks on folded NURBS.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_four_2026_12_29": {"status": "partial", "scope": "Curved Four Rail sections and Profile End Cap handle input.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_modifiers_2026_12_29": {"status": "partial", "scope": "Profile Placer Mirror shortcut and Ring Resizer Ctrl toggle followed by VNM to US conversion and Undo.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_mirror_four_2026_12_28": {"status": "partial", "scope": "Profile Placer reciprocal mirrors, edit either section, Break Mirror. Four Rail retains earlier picks and attaches rail references for Sweep 4.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_advanced_input_2026_12_28": {"status": "partial", "scope": "Profile MSR, both Custom Rail commands, two-click Four Rail sections, Profile Merge second pick and Resizer US / VNM batch conversion. See per-command Windows evidence.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_f6_2026_12_27": {"status": "partial", "scope": "Edit Outside resolves the existing OutsideRail History owner and blocks a locked recipe.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "tools_input_2026_12_27": {"status": "partial", "scope": "Outside rail thickness handles and Free Place mirror detachment on an 18 mm source rail.", "evidence": "docs/validation/tools-matrix8-9-input-audit.md"},
+    "ring_rail_pair_2026_12_14": {
+      "status": "SCOPED_WINDOWS_VALIDATED",
+      "scope": "Linked Ring Rail and Outside Rail replace, F6 and custom radial profiles.",
+      "evidence": "docs/validation/2026-12-14-ring-rail-pair.md",
+      "limitations": "See scoped test cases and remaining desktop interaction checks."
+    },
+    "ring_rail_shared_input_2026_11_17": {
+      "status": "PARTIAL_RING_RAIL_REPLACEMENT_DEPENDENT_WORKER",
+      "scope": "One Ring Rail core serves the left Tools and Top11 icons. Shared Yes/No/Cancel uses a persisted current pointer and source/frontend guards. Edited/replaced rail and supported dependent features publish through one History worker transaction with one Undo.",
+      "evidence": "docs/validation/2026-11-17-ring-rail-shared-input.md",
+      "validation": "39 focused checks plus 1 native fixture passed: host ring_rail_ 6 (24 filtered), join_history 6, core dependent_history_transaction 3, producers 10, builder_session 14. Both routes cover two dependent Outside Rails, success/cancel/stale/locked refusal, matching source-scene stamps, one Undo/Redo and archive persistence.",
+      "limitations": "Native rail/profile/sweep F6-worker fixture passed (1 test, 9 filtered, 389.04 s); no current desktop confirmation or installed native add-on acceptance. Custom shape/library and remaining region tables remain open. Native OCCT sweep cancellation is checked around the call, not inside it; complete transient allocation admission is unproved. Broad all-tests check currently has 319 older CanonicalBrep fixture errors."
+    },
+    "outside_rail_alias_2026_11_17": {
+      "status": "ALIAS_ROUTING_ONLY",
+      "evidence": "docs/validation/2026-11-17-tools-alias-routing.md",
+      "scope": "gvOutsideRingRail is explicitly declared in Tools and Matrix manifests; headless package tests compare menu and alias geometry. Full Outside Ring Rail functionality remains partial."
+    },
+    "tools_menu_audit_2026_11_16": {
+      "date": "2026-11-16",
+      "status": "AUDIT_ONLY_GAPS_OPEN",
+      "scope": "Tools menu audit: compare this owner with Book2, relevant decompile and current built-in/add-on routes. Existing handler/tests are partial evidence; see per-command gaps in plan.",
+      "plan": "docs/plans/2026-11-16-tools-menu-gap-plan.md",
+      "evidence": "docs/validation/2026-11-16-tools-menu-audit.json",
+      "implementation_changed": false,
+      "manual_gate_promoted": false
+    }
+  }
+}

@@ -1,8 +1,8 @@
 """Repair the machine-local private reference registry.
 
 Every `recovered_inputs` path and `reference_guides` path in
-docs/openmatrix9-reference-locations.json pointed at
-H:/OpenMatrix9-private-references/2026-10-09/code/... which no longer exists (the
+docs/lamynus-reference-locations.json pointed at
+the obsolete private archive at 2026-10-09/code/... which no longer exists (the
 user removed it as duplicative and unused). The live sources are now the
 workspace-local ref/ trees.
 
@@ -13,29 +13,29 @@ import argparse
 import json
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-REGISTRY = ROOT / "docs" / "openmatrix9-reference-locations.json"
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "docs" / "lamynus-reference-locations.json"
 
 LIVE = {
-    "live_root": "H:/OpenMatrix9/ref",
-    "code/decompiled-ui": "H:/OpenMatrix9/ref/matrix/decompiled-ui",
-    "code/decompiled-ui/Matrix": "H:/OpenMatrix9/ref/matrix/decompiled-ui/Matrix",
-    "code/decompiled-ui/MatrixCommon": "H:/OpenMatrix9/ref/matrix/decompiled-ui/MatrixCommon",
-    "code/decompiled-ui/MatrixControls": "H:/OpenMatrix9/ref/matrix/decompiled-ui/MatrixControls",
-    "code/decompiled-ui/MatrixWPFControls": "H:/OpenMatrix9/ref/matrix/decompiled-ui/MatrixWPFControls",
-    "code/decompiled-ui/MatrixTranslation": "H:/OpenMatrix9/ref/matrix/decompiled-ui/MatrixTranslation",
-    "code/decompiled-ui/PIMData": "H:/OpenMatrix9/ref/matrix/decompiled-ui/PIMData",
-    "code/decompiled-ui/native-inspection": "H:/OpenMatrix9/ref/matrix/decompiled-ui/native-inspection",
-    "code/decompiled-ui/tools": "H:/OpenMatrix9/ref/matrix/decompiled-ui/tools",
-    "code/Matrix": "H:/OpenMatrix9/ref/matrix/decompiled-ui/Matrix",
+    "live_root": f"{ROOT.as_posix()}/ref",
+    "code/decompiled-ui": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui",
+    "code/decompiled-ui/Matrix": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/Matrix",
+    "code/decompiled-ui/MatrixCommon": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/MatrixCommon",
+    "code/decompiled-ui/MatrixControls": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/MatrixControls",
+    "code/decompiled-ui/MatrixWPFControls": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/MatrixWPFControls",
+    "code/decompiled-ui/MatrixTranslation": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/MatrixTranslation",
+    "code/decompiled-ui/PIMData": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/PIMData",
+    "code/decompiled-ui/native-inspection": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/native-inspection",
+    "code/decompiled-ui/tools": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/tools",
+    "code/Matrix": f"{ROOT.as_posix()}/ref/matrix/decompiled-ui/Matrix",
     "code/Matrix90": None,  # removed by the owner: duplicate, unused
-    "code/vb6-lite": "H:/OpenMatrix9/ref/matrix/vb6-lite",
-    "code/ghidra/Matrix90.exe.c": "H:/OpenMatrix9/ref/matrix/ghidra/Matrix90.exe.c",
-    "code/vb6-lite/source-manifest.json": "H:/OpenMatrix9/ref/matrix/vb6-lite/source-manifest.json",
-    "code/vb6-lite/inspection-report.json": "H:/OpenMatrix9/ref/matrix/vb6-lite/inspection-report.json",
-    "rhino5/dnspy/RhinoCommon": "H:/OpenMatrix9/ref/rhino5/dnspy/RhinoCommon",
-    "rhino5/dnspy/Rhino_DotNet": "H:/OpenMatrix9/ref/rhino5/dnspy/Rhino_DotNet",
-    "rhino5/ghidra": "H:/OpenMatrix9/ref/rhino5/ghidra",
+    "code/vb6-lite": f"{ROOT.as_posix()}/ref/matrix/vb6-lite",
+    "code/ghidra/Matrix90.exe.c": f"{ROOT.as_posix()}/ref/matrix/ghidra/Matrix90.exe.c",
+    "code/vb6-lite/source-manifest.json": f"{ROOT.as_posix()}/ref/matrix/vb6-lite/source-manifest.json",
+    "code/vb6-lite/inspection-report.json": f"{ROOT.as_posix()}/ref/matrix/vb6-lite/inspection-report.json",
+    "rhino5/dnspy/RhinoCommon": f"{ROOT.as_posix()}/ref/rhino5/dnspy/RhinoCommon",
+    "rhino5/dnspy/Rhino_DotNet": f"{ROOT.as_posix()}/ref/rhino5/dnspy/Rhino_DotNet",
+    "rhino5/ghidra": f"{ROOT.as_posix()}/ref/rhino5/ghidra",
 }
 REMOVED_NOTE = ("Removed by the owner on 2026-10-16: duplicate of "
                 "ref/matrix/decompiled-ui (Matrix) / unused commercial menu bitmaps (Matrix90).")
@@ -105,7 +105,7 @@ def main():
     guides = data.setdefault("reference_guides", {})
     guides.pop("Matrix90_Codex_Guide_MD", None)
     guides["matrix9_decompiled_ui"] = LIVE["code/decompiled-ui"]
-    guides["rhino5_reference_tree"] = "H:/OpenMatrix9/ref/rhino5"
+    guides["rhino5_reference_tree"] = f"{ROOT.as_posix()}/ref/rhino5"
     report["dropped"].append("Matrix90_Codex_Guide_MD (path no longer exists)")
 
     data["removed_inputs"] = {
@@ -115,7 +115,7 @@ def main():
     data["registry_repaired_at"] = "2026-10-16"
     data["registry_repair_note"] = (
         "Every path above was verified to exist at repair time. The previous "
-        "OpenMatrix9-private-references/2026-10-09/code tree no longer exists; the live "
+        "private archive at 2026-10-09/code tree no longer exists; the live "
         "sources are the workspace-local ref/ trees. See docs/private-reference-index.md."
     )
 

@@ -1,5 +1,5 @@
 [package]
-name = "om9-pick-probe"
+name = "lamynus-pick-probe"
 version = "0.0.0"
 edition = "2021"
 publish = false

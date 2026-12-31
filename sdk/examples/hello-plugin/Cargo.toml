@@ -1,5 +1,5 @@
 [package]
-name = "om9-hello-plugin"
+name = "lamynus-hello-plugin"
 version = "0.1.0"
 edition = "2024"
 license = "LGPL-2.1-or-later"
@@ -9,5 +9,5 @@ rust-version = "1.88"
 crate-type = ["cdylib"]
 
 [dependencies]
-om9-sdk = { path = "../../../crates/om9-sdk" }
+lamynus-sdk = { path = "../../../crates/lamynus-sdk" }
 serde_json = "=1.0.150"

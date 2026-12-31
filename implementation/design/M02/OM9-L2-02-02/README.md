@@ -1,7 +1,7 @@
 # M02 `OM9-L2-02-02` — Febe Cplanes And Coordinate Input
 
 **Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Audit date:** 2026-10-22
-**Target:** standalone Rust OM9 (Windows x64) · **Owner:** `OM9-L2-02-02` (M02)
+**Target:** standalone Rust Lamynus (Windows x64) · **Owner:** `OM9-L2-02-02` (M02)
 
 ## Audit result
 
@@ -32,18 +32,18 @@ the seven L3 oracles. The following gaps were implemented in this delivery:
 
 | Suite | Result | Log |
 |---|---:|---|
-| `cargo test -p om9-core -j 2` | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-cplane-core-full.log` |
-| `cargo test -p om9-scene -j 2` | **88 passed**, 19 suites | `implementation/evidence/M02/2026-10-22-cplane-scene-full.log` |
-| `om9-core coordinate_input` | **4 passed** | `implementation/evidence/M02/2026-10-22-cplane-core.log` |
-| `om9-scene cplane_presets` | **6 passed** | `implementation/evidence/M02/2026-10-22-cplane-scene.log` |
-| `om9-app` CPlane focused targets (`cplane_coordinate_input`, `cplane_f4_ui`, `cplane_menu`) | **12 passed** | `implementation/evidence/M02/2026-10-22-cplane-app.log` |
+| `cargo test -p lamynus-core -j 2` | **407 passed**, 48 suites | `implementation/evidence/M02/2026-10-22-cplane-core-full.log` |
+| `cargo test -p lamynus-scene -j 2` | **88 passed**, 19 suites | `implementation/evidence/M02/2026-10-22-cplane-scene-full.log` |
+| `lamynus-core coordinate_input` | **4 passed** | `implementation/evidence/M02/2026-10-22-cplane-core.log` |
+| `lamynus-scene cplane_presets` | **6 passed** | `implementation/evidence/M02/2026-10-22-cplane-scene.log` |
+| `lamynus-app` CPlane focused targets (`cplane_coordinate_input`, `cplane_f4_ui`, `cplane_menu`) | **12 passed** | `implementation/evidence/M02/2026-10-22-cplane-app.log` |
 | CPlane regression targets (`viewport_title_menu`, `chrome_actions`, `command_sessions`, `gumball_placement`, `cplane_*`) | **51 passed**, 0 failed | `implementation/evidence/M02/2026-10-22-cplane-regressions.log` |
-| `om9-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-cplane-app-lib.log` |
-| `clippy -p om9-core --lib --test coordinate_input` | exit 0 | `implementation/evidence/M02/2026-10-22-cplane-clippy-core.log` |
-| `clippy -p om9-scene --lib --test cplane_presets …` | exit 0 | `implementation/evidence/M02/2026-10-22-cplane-clippy-scene.log` |
+| `lamynus-app --features gpu-sphere --lib` | **148 passed** | `implementation/evidence/M02/2026-10-22-cplane-app-lib.log` |
+| `clippy -p lamynus-core --lib --test coordinate_input` | exit 0 | `implementation/evidence/M02/2026-10-22-cplane-clippy-core.log` |
+| `clippy -p lamynus-scene --lib --test cplane_presets …` | exit 0 | `implementation/evidence/M02/2026-10-22-cplane-clippy-scene.log` |
 | `python tools/public_source_audit.py` | exit 0, 0 errors | `implementation/evidence/M02/2026-10-22-cplane-public-source-audit-final.log` |
 
-`cargo clippy -p om9-app --lib --no-deps -- -D warnings` remains blocked by pre-existing lints in
+`cargo clippy -p lamynus-app --lib --no-deps -- -D warnings` remains blocked by pre-existing lints in
 `gpu_viewport.rs`, `ui.rs`, `camera_rig.rs` and `navigation.rs` outside this module. The new CPlane
 tests compile and run; no new warning is attributed to the changed lines.
 

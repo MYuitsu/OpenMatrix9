@@ -21,13 +21,13 @@ describe their historical evidence;links to raw reports may require the owner's
 local validation archive. Absence of those files is not a successful test.
 
 Build using docs/build-windows.md and cmake/StandaloneSDK.cmake. The native
-OM9ThreeDmImportWorker executable is required beside FreeCAD.exe and is built
-with OpenMatrix9Gui. Preservation uses up to4 isolated processes for sources
+LamynusThreeDmImportWorker executable is required beside FreeCAD.exe and is built
+with LamynusGui. Preservation uses up to4 isolated processes for sources
 of at most16 MiB with at least8 objects per group. Small/large sources and
-Geometry only are serial. OM9_3DM_WORKERS=1 selects the serial oracle.
+Geometry only are serial. LAMYNUS_3DM_WORKERS=1 selects the serial oracle.
 
 Configure synthetic native tests with tests/native/CMakeLists.txt. Optional
-OM9_RING_FIXTURE and OM9_UNMESHED_FIXTURE accept caller-owned ring files.
+LAMYNUS_RING_FIXTURE and LAMYNUS_UNMESHED_FIXTURE accept caller-owned ring files.
 Tests depending on absent private/frozen Rhino output are explicitly disabled.
 Legacy-reader tests require independently configured upstream SDK2013 tools.
 FreeCAD macros requiring local fixtures or installed Rhino5 should be run only

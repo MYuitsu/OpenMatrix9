@@ -6,9 +6,9 @@
   "oracle": "Lưu preset display, reload project và restore giá trị wireframe/edges",
   "expected": "The documented display cue with the model and journal unchanged.",
   "evidence": [
-    "om9-app display cues: 6 passed",
-    "om9-app display_modes: 3 passed",
-    "om9-app display_persistence: 2 passed"
+    "lamynus-app display cues: 6 passed",
+    "lamynus-app display_modes: 3 passed",
+    "lamynus-app display_persistence: 2 passed"
   ],
   "status": "PASS"
 }

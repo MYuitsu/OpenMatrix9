@@ -1,4 +1,4 @@
-# OM9 — Kế hoạch quản lý bộ nhớ
+# Lamynus — Kế hoạch quản lý bộ nhớ
 
 Cập nhật: 2026-11-16. Sau lượt chỉ rà soát kế hoạch, người dùng đã cho phép triển khai **M1-R**, giữ nguồn chính xác và đầy đủ Undo; thử cảnh nhỏ trước rồi 512/768 Light/High, không Boolean. [Bằng chứng triển khai và các gate còn mở](../../../../docs/validation/2026-11-16-m1r-storage-receipts.md). Kế hoạch giữ chi tiết RAM/VRAM còn mở từ [PLAN.md](PLAN.md); yêu cầu này không mở toàn bộ M1–M5.
 
@@ -123,7 +123,7 @@ Ngày 02/11 là mốc có báo cáo rõ ràng cho đợt Undo/RAM này, không n
 ### M5 — Nghiệm thu release
 
 - [ ] Gộp một batch sau các mốc được chọn: cùng release, fixture/GPU/DPI/cửa sổ; đo peak managed, commit, working set và VRAM nếu truy vấn được; đối chiếu trước/sau, latency và mức từ chối. Đo desktop/WPR riêng khi có điều kiện, không suy từ headless.
-- [ ] Ghi kết quả, skips và giới hạn vào ledger; giữ phiên OM9 đang mở. Build ngoài checkout, `-j 2`, kiểm runtime DLL; audit nguồn và dọn artifact theo quy định khi có batch build.
+- [ ] Ghi kết quả, skips và giới hạn vào ledger; giữ phiên Lamynus đang mở. Build ngoài checkout, `-j 2`, kiểm runtime DLL; audit nguồn và dọn artifact theo quy định khi có batch build.
 
 ## Chống lặp
 

@@ -16,10 +16,10 @@ import hashlib
 import json
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
-MILESTONE = ROOT / "OM9_Milestones" / "M09 - Acceptance and Release Gates"
+ROOT = Path(__file__).resolve().parents[1]
+MILESTONE = ROOT / "Lamynus_Milestones" / "M09 - Acceptance and Release Gates"
 REFERENCE = MILESTONE / "reference" / "m09-l4"
-INCOMING = ROOT / "build/m09-incoming/OpenMatrix9"
+INCOMING = ROOT / "build/m09-incoming/Lamynus"
 ARCHIVE_SHA256 = "ff962d452f8e081321b3ff25d9d9b382d71665fe9f911420c44968cd86094249"
 # Staged package path -> merged path, relative to the two roots.
 LAYOUT = {

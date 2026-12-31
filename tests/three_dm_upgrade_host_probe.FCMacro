@@ -2,7 +2,7 @@ import FreeCAD as App, FreeCADGui as Gui, Part
 import json,os,traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def run():
     try:
         doc=App.newDocument('UpgradeHostProbe');doc.UndoMode=1

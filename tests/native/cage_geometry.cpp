@@ -21,7 +21,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
-using namespace OpenMatrix9Gui;
+using namespace LamynusGui;
 namespace {
 void require(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 void close(double a,double b){require(std::abs(a-b)<1e-7,"independent geometric expectation");}

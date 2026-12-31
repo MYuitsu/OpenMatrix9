@@ -55,13 +55,13 @@ namespace {
 struct ResultGate {std::uint64_t next=1,current=0,slots[16]{};};
 static_assert(sizeof(ResultGate)==144);
 extern "C" {
-std::uint64_t om9_result_issue(ResultGate*);
-void om9_result_invalidate(ResultGate*);
-bool om9_result_claim(ResultGate*,std::uint64_t,bool);
-bool om9_result_retire(ResultGate*,std::uint64_t);
+std::uint64_t lamynus_result_issue(ResultGate*);
+void lamynus_result_invalidate(ResultGate*);
+bool lamynus_result_claim(ResultGate*,std::uint64_t,bool);
+bool lamynus_result_retire(ResultGate*,std::uint64_t);
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 // Called only after validateNativePartShape established a live borrowed owner.
 unsigned rebuildRepresentation(PyObject* shape){
@@ -78,7 +78,7 @@ unsigned rebuildRepresentation(PyObject* shape){
 }
 void rebuildCapability(unsigned representation,unsigned stage,std::size_t count,
     std::size_t poles,std::size_t degree,unsigned flags,const std::string& source){
-    const auto status=om9_native_rebuild_capability(representation,stage,count,poles,degree,flags);
+    const auto status=lamynus_native_rebuild_capability(representation,stage,count,poles,degree,flags);
     if(status==4)return;
     const char* code=status==101?"UnsupportedRepresentation":status==102?"InvalidBasis":
         status==103?"KernelFailure":"UnsupportedOperation";
@@ -99,10 +99,10 @@ struct CoreRebuild::State {
         Input(std::string n,PyObject* o,PyObject* s,PyObject* e,bool c):name(std::move(n)),object(o),shape(s),edge(e),closed(c){}
     };
     std::uint64_t session=0;
-    std::vector<Om9RebuildInput> witnesses(App::Document& doc) {
+    std::vector<LamynusRebuildInput> witnesses(App::Document& doc) {
         std::vector<std::string> names;for(const auto& input:inputs)names.push_back(input->name);
         const auto layerGeneration=hasCanonicalLayerDocument(doc)?layerMutationGeneration(doc,names,1):0;
-        std::vector<Om9RebuildInput> result;result.reserve(inputs.size());
+        std::vector<LamynusRebuildInput> result;result.reserve(inputs.size());
         for(auto& input:inputs){
             const auto current=captureObject(doc,input->name);auto* object=doc.getObject(input->name.c_str());
             std::ostringstream signature;signature<<current.documentUid<<';'<<current.unitContext<<';'<<current.stamp.revision<<';'<<current.stamp.epoch<<';'<<layerGeneration<<std::hexfloat;
@@ -154,7 +154,7 @@ struct CoreRebuild::Result {
     ~Result(){
         Base::PyGILStateLocker lock;
         owner->shapesReleased+=outputs.size();outputs.clear();
-        if(!om9_result_retire(&owner->gate,ticket))++owner->retireFailures;
+        if(!lamynus_result_retire(&owner->gate,ticket))++owner->retireFailures;
         ++owner->released;
     }
 };
@@ -178,7 +178,7 @@ void CoreRebuild::shutdownDelivery(){
     auto* context=state->deliveryContext;state->deliveryContext=nullptr;delete context;
     Base::PyGILStateLocker lock;state->held.clear();
 }
-bool CoreRebuild::handles(std::size_t index){auto* id=om9_command_id(index);return id&&std::string(id)=="Rebuild";}
+bool CoreRebuild::handles(std::size_t index){auto* id=lamynus_command_id(index);return id&&std::string(id)=="Rebuild";}
 bool CoreRebuild::active()const{return state->selecting||state->dialog;}
 bool CoreRebuild::valid()const {
     auto* gui=Gui::Application::Instance->activeDocument();
@@ -187,14 +187,14 @@ bool CoreRebuild::valid()const {
 void CoreRebuild::clearPreview(){for(auto [root,node]:state->previews){if(root->findChild(node)>=0)root->removeChild(node);root->unref();}state->previews.clear();}
 void CoreRebuild::cancel(){
     state->optionBridge.close();state->proposed.reset();state->optionErrorPending=false;state->optionProposal=false;
-    om9_result_invalidate(&state->lease->gate);
-    om9_phase2_rebuild_drop(state->session);state->session=0;
+    lamynus_result_invalidate(&state->lease->gate);
+    lamynus_phase2_rebuild_drop(state->session);state->session=0;
     clearPreview();state->selecting=false;state->document=nullptr;
     if(state->dialog){auto* d=state->dialog.data();state->dialog=nullptr;d->setObjectName({});d->hide();d->deleteLater();}
     Base::PyGILStateLocker lock;state->inputs.clear();
 }
 bool CoreRebuild::start(std::size_t command){
-    if(!om9_native_rebuild_declared())return false;
+    if(!lamynus_native_rebuild_declared())return false;
     cancel();state->document=App::GetApplication().getActiveDocument();state->command=command;
     if(!valid()){cancel();return false;}
     state->selecting=true;
@@ -272,23 +272,23 @@ void CoreRebuild::options(){
         }
         if(state->inputs.empty()){CurveController::instance().setPrompt("Rebuild: Select at least one curve, then press Enter.");return;}
         const auto witnesses=state->witnesses(*state->document);
-        const Om9RebuildOptions defaults{std::size_t(std::clamp(state->inputs[0]->degree,1,3)),std::size_t(std::clamp(state->inputs[0]->count,4,256)),1};
-        state->session=om9_phase2_rebuild_create(witnesses.data(),witnesses.size(),&defaults);phase2Require(state->session!=0);
+        const LamynusRebuildOptions defaults{std::size_t(std::clamp(state->inputs[0]->degree,1,3)),std::size_t(std::clamp(state->inputs[0]->count,4,256)),1};
+        state->session=lamynus_phase2_rebuild_create(witnesses.data(),witnesses.size(),&defaults);phase2Require(state->session!=0);
         state->selecting=false;
-        auto* dialog=new QDialog(Gui::getMainWindow());state->dialog=dialog;dialog->setObjectName("OM9RebuildDialog");dialog->setProperty("om9RustSession",qulonglong(state->session));dialog->setWindowTitle("Rebuild Curve");dialog->setAttribute(Qt::WA_DeleteOnClose);
+        auto* dialog=new QDialog(Gui::getMainWindow());state->dialog=dialog;dialog->setObjectName("LamynusRebuildDialog");dialog->setProperty("lamynusRustSession",qulonglong(state->session));dialog->setWindowTitle("Rebuild Curve");dialog->setAttribute(Qt::WA_DeleteOnClose);
         auto* layout=new QFormLayout(dialog);
         QStringList current;for(const auto& i:state->inputs)current<<QString("%1: PointCount (%2), Degree (%3)").arg(QString::fromStdString(i->name)).arg(i->count?QString::number(i->count):"analytic").arg(i->degree?QString::number(i->degree):"analytic");
         layout->addRow(new QLabel(current.join('\n'),dialog));
-        state->count=new CommandOptionSpinBox(dialog);state->count->setObjectName("OM9RebuildPointCount");state->count->setRange(2,256);state->count->setValue(std::clamp(state->inputs[0]->count,4,256));layout->addRow("PointCount",state->count);
-        state->degree=new CommandOptionSpinBox(dialog);state->degree->setObjectName("OM9RebuildDegree");state->degree->setRange(1,11);state->degree->setValue(std::clamp(state->inputs[0]->degree,1,3));layout->addRow("Degree",state->degree);
-        state->remove=new QCheckBox("DeleteInput",dialog);state->remove->setObjectName("OM9RebuildDeleteInput");state->remove->setChecked(true);layout->addRow(state->remove);
+        state->count=new CommandOptionSpinBox(dialog);state->count->setObjectName("LamynusRebuildPointCount");state->count->setRange(2,256);state->count->setValue(std::clamp(state->inputs[0]->count,4,256));layout->addRow("PointCount",state->count);
+        state->degree=new CommandOptionSpinBox(dialog);state->degree->setObjectName("LamynusRebuildDegree");state->degree->setRange(1,11);state->degree->setValue(std::clamp(state->inputs[0]->degree,1,3));layout->addRow("Degree",state->degree);
+        state->remove=new QCheckBox("DeleteInput",dialog);state->remove->setObjectName("LamynusRebuildDeleteInput");state->remove->setChecked(true);layout->addRow(state->remove);
         layout->addRow(new QLabel("Output uses the current layer, or the document root when no layer is current.",dialog));
-        state->deviation=new QLabel("Maximum deviation: click Preview",dialog);state->deviation->setObjectName("OM9RebuildDeviation");layout->addRow(state->deviation);
-        state->error=new QLabel(dialog);state->error->setWordWrap(true);state->error->setObjectName("OM9RebuildError");layout->addRow(state->error);
-        auto* buttons=new QDialogButtonBox(dialog);auto* ok=buttons->addButton(QDialogButtonBox::Ok);ok->setObjectName("OM9RebuildOK");auto* no=buttons->addButton(QDialogButtonBox::Cancel);no->setObjectName("OM9RebuildCancel");auto* preview=buttons->addButton("Preview",QDialogButtonBox::ActionRole);preview->setObjectName("OM9RebuildPreview");layout->addRow(buttons);
+        state->deviation=new QLabel("Maximum deviation: click Preview",dialog);state->deviation->setObjectName("LamynusRebuildDeviation");layout->addRow(state->deviation);
+        state->error=new QLabel(dialog);state->error->setWordWrap(true);state->error->setObjectName("LamynusRebuildError");layout->addRow(state->error);
+        auto* buttons=new QDialogButtonBox(dialog);auto* ok=buttons->addButton(QDialogButtonBox::Ok);ok->setObjectName("LamynusRebuildOK");auto* no=buttons->addButton(QDialogButtonBox::Cancel);no->setObjectName("LamynusRebuildCancel");auto* preview=buttons->addButton("Preview",QDialogButtonBox::ActionRole);preview->setObjectName("LamynusRebuildPreview");layout->addRow(buttons);
         connect(preview,&QPushButton::clicked,this,[this]{calculate(false);});connect(ok,&QPushButton::clicked,this,[this]{calculate(true);});connect(no,&QPushButton::clicked,this,[this]{cancel();CurveController::instance().setPrompt("Command: ");});
         connect(dialog,&QDialog::rejected,this,[this]{cancel();CurveController::instance().setPrompt("Command: ");});
-        auto stale=[this]{om9_result_invalidate(&state->lease->gate);clearPreview();if(state->dialog){state->deviation->setText("Maximum deviation: click Preview");state->error->clear();}};
+        auto stale=[this]{lamynus_result_invalidate(&state->lease->gate);clearPreview();if(state->dialog){state->deviation->setText("Maximum deviation: click Preview");state->error->clear();}};
         connect(state->count,&QSpinBox::valueChanged,this,stale);connect(state->degree,&QSpinBox::valueChanged,this,stale);connect(state->remove,&QCheckBox::toggled,this,stale);
         bindOptions();dialog->show();
     }catch(const std::exception& e){cancel();CurveController::instance().setPrompt(QString::fromUtf8(e.what()));CurveController::instance().logMessage(QString::fromUtf8(e.what()));}
@@ -329,18 +329,18 @@ void CoreRebuild::calculate(bool commit){
     if(!valid()||!state->dialog||!state->deliveryContext){cancel();return;}
     if(commit&&(!state->optionBridge.pending().isEmpty()||state->optionErrorPending||CommandOptionsBridge::hasDrafts(state->dialog)||!CurveController::instance().draftInput().trimmed().isEmpty())){CurveController::instance().renderOptions(state->optionBridge,"Accept or cancel the pending option first; ");return;}
     Base::PyGILStateLocker lock;
-    om9_result_invalidate(&state->lease->gate);
+    lamynus_result_invalidate(&state->lease->gate);
     try {
         requireLayerGeometryEditable(*state->document);
-        const Om9RebuildOptions options{std::size_t(state->optionBridge.value("Degree",state->optionProposal).number),std::size_t(state->optionBridge.value("PointCount",state->optionProposal).number),state->optionBridge.value("DeleteInput",state->optionProposal).number!=0.?1u:0u};
-        phase2Require(om9_phase2_rebuild_replace(state->session,&options),state->session);
-        const auto witnesses=state->witnesses(*state->document);phase2Require(om9_phase2_rebuild_check(state->session,witnesses.data(),witnesses.size()),state->session);
-        Om9RebuildOptions owned{};phase2Require(om9_phase2_rebuild_get(state->session,&owned),state->session);
+        const LamynusRebuildOptions options{std::size_t(state->optionBridge.value("Degree",state->optionProposal).number),std::size_t(state->optionBridge.value("PointCount",state->optionProposal).number),state->optionBridge.value("DeleteInput",state->optionProposal).number!=0.?1u:0u};
+        phase2Require(lamynus_phase2_rebuild_replace(state->session,&options),state->session);
+        const auto witnesses=state->witnesses(*state->document);phase2Require(lamynus_phase2_rebuild_check(state->session,witnesses.data(),witnesses.size()),state->session);
+        LamynusRebuildOptions owned{};phase2Require(lamynus_phase2_rebuild_get(state->session,&owned),state->session);
         const auto poles=owned.point_count,degree=owned.degree;
-        const auto ticket=om9_result_issue(&state->lease->gate);
+        const auto ticket=lamynus_result_issue(&state->lease->gate);
         if(!ticket)throw std::runtime_error("Too many pending Rebuild results or request IDs exhausted");
         std::shared_ptr<Result> result;
-        try {result=std::make_shared<Result>(*state,ticket);}catch(...){om9_result_retire(&state->lease->gate,ticket);throw;}
+        try {result=std::make_shared<Result>(*state,ticket);}catch(...){lamynus_result_retire(&state->lease->gate,ticket);throw;}
         result->documentName=state->document->getName();result->command=state->command;
         result->commit=commit;result->remove=owned.delete_input!=0;
         CurvePyRef doc(state->document->getPyObject()),part(PyImport_ImportModule("Part")),app(PyImport_ImportModule("FreeCAD"));
@@ -364,7 +364,7 @@ void CoreRebuild::calculate(bool commit){
             const auto n=std::max<std::size_t>(513,poles*4+1);const auto nativeEdge=static_cast<Part::TopoShapePy*>(input->edge.value)->getTopoShapePtr()->getShape();auto samples=sampleCurve(nativeEdge,n);
             if(input->closed)samples.back()=samples.front();
             std::vector<double> xyz;xyz.reserve(n*3);for(const auto& p:samples)xyz.insert(xyz.end(),p.begin(),p.end());
-            if(!om9_spline_rebuild(xyz.data(),n,poles,degree,input->closed)){char message[1024]={};om9_spline_message(message,sizeof(message));throw std::runtime_error(message);}
+            if(!lamynus_spline_rebuild(xyz.data(),n,poles,degree,input->closed)){char message[1024]={};lamynus_spline_message(message,sizeof(message));throw std::runtime_error(message);}
             outputs.emplace_back(new Part::TopoShapePy(new Part::TopoShape(publishedNativeSplineShape())));
             ++state->lease->shapesCreated;result->guards.push_back(input->guard);
             if(!commit){
@@ -394,7 +394,7 @@ void CoreRebuild::publish(const std::shared_ptr<Result>& result){
     bool attaching=false;
     try {
         // Fixture diagnostics retain only serialized values, never shape owners.
-        if(!qgetenv("OM9_TEST_NATIVE_DIR").isEmpty()){
+        if(!qgetenv("LAMYNUS_TEST_NATIVE_DIR").isEmpty()){
             state->lastShapeBytes.clear();
             for(const auto& output:result->outputs){
                 CurvePyRef bytes(PyObject_CallMethod(output.value,"exportBrepToString",nullptr));
@@ -412,18 +412,18 @@ void CoreRebuild::publish(const std::shared_ptr<Result>& result){
             try {for(const auto& guard:result->guards)verifyObject(*document,guard);}
             catch(const std::exception& e){contextValid=false;staleReason=e.what();}
         }
-        if(!om9_result_claim(&state->lease->gate,result->ticket,contextValid))
+        if(!lamynus_result_claim(&state->lease->gate,result->ticket,contextValid))
             throw std::runtime_error(staleReason);
         const auto& outputs=result->outputs;
         if(result->commit){
             requireLayerGeometryEditable(*document);
             const auto finalWitnesses=state->witnesses(*document);
-            phase2Require(om9_phase2_rebuild_check(state->session,finalWitnesses.data(),finalWitnesses.size()),state->session);
+            phase2Require(lamynus_phase2_rebuild_check(state->session,finalWitnesses.data(),finalWitnesses.size()),state->session);
             for(const auto& guard:result->guards)if(CoreLayers::objectLocked(document->getObject(guard.objectName.c_str())))throw std::runtime_error("Rebuild input layer is locked");
             const auto layer=CoreLayers::captureCircle(*document);
             const std::string documentUid=document->Uid.getValueStr();
             const auto publicationSession=state->session,publicationNext=state->lease->gate.next;
-            const int transaction=om9OpenTransaction(*document,"Rebuild Curve");
+            const int transaction=lamynusOpenTransaction(*document,"Rebuild Curve");
             auto checkPublication=[&]{
                 auto* current=App::GetApplication().getDocument(result->documentName.c_str());
                 if(!current||current!=document||current->Uid.getValueStr()!=documentUid||!valid()||
@@ -450,9 +450,9 @@ void CoreRebuild::publish(const std::shared_ptr<Result>& result){
                 if(!valid()||App::GetApplication().getDocument(result->documentName.c_str())!=document||!ownsLayerGeometryTransaction(*document,transaction))throw std::runtime_error("Rebuild transaction ownership changed");
                 document->recompute();if(layers)layers->finish();
                 if(!valid()||App::GetApplication().getDocument(result->documentName.c_str())!=document||!ownsLayerGeometryTransaction(*document,transaction))throw std::runtime_error("Rebuild transaction ownership changed");
-                om9CommitTransaction(*document);
-            }catch(...){if(App::GetApplication().getDocument(result->documentName.c_str())==document&&ownsLayerGeometryTransaction(*document,transaction))om9AbortTransaction(*document);throw;}
-            state->lastOutcome="committed";const auto command=result->command;cancel();om9_sidebar_record_execution(command,true);CurveController::instance().setPrompt("Command: ");CurveController::instance().logMessage("Rebuild completed");return;
+                lamynusCommitTransaction(*document);
+            }catch(...){if(App::GetApplication().getDocument(result->documentName.c_str())==document&&ownsLayerGeometryTransaction(*document,transaction))lamynusAbortTransaction(*document);throw;}
+            state->lastOutcome="committed";const auto command=result->command;cancel();lamynus_sidebar_record_execution(command,true);CurveController::instance().setPrompt("Command: ");CurveController::instance().logMessage("Rebuild completed");return;
         }
         attaching=true;
         clearPreview();
@@ -461,7 +461,7 @@ void CoreRebuild::publish(const std::shared_ptr<Result>& result){
             const auto sampled=sampleCurve(nativeShape,257);std::vector<SbVec3f> points;for(auto p:sampled)points.emplace_back(float(p[0]),float(p[1]),float(p[2]));
             for(auto* base:Gui::Application::Instance->activeDocument()->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(base)){
                 auto* root=dynamic_cast<SoSeparator*>(view->getViewer()->getSceneGraph());if(!root)continue;root->ref();auto* node=new SoSeparator;root->addChild(node);state->previews.emplace_back(root,node);
-                node->setName("OM9RebuildPreview");auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;node->addChild(pick);auto* color=new SoBaseColor;color->rgb.setValue(0.2f,1,0.65f);node->addChild(color);
+                node->setName("LamynusRebuildPreview");auto* pick=new SoPickStyle;pick->style=SoPickStyle::UNPICKABLE;node->addChild(pick);auto* color=new SoBaseColor;color->rgb.setValue(0.2f,1,0.65f);node->addChild(color);
                 auto* coords=new SoCoordinate3;coords->point.setValues(0,int(points.size()),points.data());node->addChild(coords);auto* line=new SoLineSet;line->numVertices.set1Value(0,int(points.size()));node->addChild(line);view->getViewer()->redraw();
             }
         }
@@ -511,7 +511,7 @@ PyObject* CoreRebuild::deliveryTest(const char* action){
     return Py_NewRef(report.value);
 }
 void CoreRebuild::addDeliveryTestMethods(PyObject* module){
-    if(qgetenv("OM9_TEST_NATIVE_DIR").isEmpty())return;
+    if(qgetenv("LAMYNUS_TEST_NATIVE_DIR").isEmpty())return;
     static PyMethodDef methods[]={{"rebuildDeliveryTest",[](PyObject*,PyObject* args)->PyObject*{
         const char* action=nullptr;if(!PyArg_ParseTuple(args,"s",&action))return nullptr;
         try{return instance().deliveryTest(action);}catch(const std::exception& e){PyErr_SetString(PyExc_RuntimeError,e.what());return nullptr;}

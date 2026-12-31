@@ -290,9 +290,9 @@ PyObject* run(PyObject*,PyObject* args){
     }catch(const std::exception& error){SavepointTest::CopyString::onCopy={};SavepointTest::CopyString::growCopy=false;PyErr_SetString(PyExc_RuntimeError,error.what());return nullptr;}
 }
 PyMethodDef methods[]={{"run",run,METH_VARARGS,nullptr},{nullptr,nullptr,0,nullptr}};
-PyModuleDef module={PyModuleDef_HEAD_INIT,"OM9PropertyMerge",nullptr,-1,methods};
+PyModuleDef module={PyModuleDef_HEAD_INIT,"LamynusPropertyMerge",nullptr,-1,methods};
 }
-PyMODINIT_FUNC PyInit_OM9PropertyMerge(){
+PyMODINIT_FUNC PyInit_LamynusPropertyMerge(){
     SavepointTest::Tracked::init();
     static App::TransactionProducer<App::TransactionObject> producer(SavepointTest::Tracked::getClassTypeId());
     return PyModule_Create(&module);

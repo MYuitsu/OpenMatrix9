@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/project_manager.rs, crates/om9-app/src/session/jobbag.rs`
+- Sources: `crates/lamynus-app/src/project_manager.rs, crates/lamynus-app/src/session/jobbag.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: capture selected objects without changing geometry
 - Negative oracle: empty selection refused; no ghost slot

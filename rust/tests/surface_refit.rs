@@ -1,4 +1,4 @@
-use openmatrix9_rust::{
+use lamynus_rust::{
     spline, spline_ffi,
     surface_refit::{self, refit},
 };
@@ -92,15 +92,15 @@ fn tolerance_and_sample_inputs_are_bounded() {
 fn ffi_rejects_unattainable_tolerance_and_clears_the_published_candidate() {
     let samples = arc_samples(129);
     let xyz: Vec<_> = samples.into_iter().flatten().collect();
-    assert!(unsafe { surface_refit::om9_surface_refit(xyz.as_ptr(), xyz.len() / 3, 0.1, false) });
-    assert!(spline_ffi::om9_spline_pole_count() > 0);
-    assert!(surface_refit::om9_surface_refit_deviation().is_finite());
+    assert!(unsafe { surface_refit::lamynus_surface_refit(xyz.as_ptr(), xyz.len() / 3, 0.1, false) });
+    assert!(spline_ffi::lamynus_spline_pole_count() > 0);
+    assert!(surface_refit::lamynus_surface_refit_deviation().is_finite());
     let zigzag: Vec<_> = (0..521)
         .flat_map(|i| [i as f64, (i % 2) as f64, 0.])
         .collect();
-    assert!(!unsafe { surface_refit::om9_surface_refit(zigzag.as_ptr(), 521, 1e-12, false) });
-    assert_eq!(spline_ffi::om9_spline_pole_count(), 0);
-    assert!(surface_refit::om9_surface_refit_deviation().is_nan());
-    assert!(!unsafe { surface_refit::om9_surface_refit(std::ptr::null(), 9, 0.1, false) });
-    assert_eq!(spline_ffi::om9_spline_pole_count(), 0);
+    assert!(!unsafe { surface_refit::lamynus_surface_refit(zigzag.as_ptr(), 521, 1e-12, false) });
+    assert_eq!(spline_ffi::lamynus_spline_pole_count(), 0);
+    assert!(surface_refit::lamynus_surface_refit_deviation().is_nan());
+    assert!(!unsafe { surface_refit::lamynus_surface_refit(std::ptr::null(), 9, 0.1, false) });
+    assert_eq!(spline_ffi::lamynus_spline_pole_count(), 0);
 }

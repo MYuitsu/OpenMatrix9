@@ -17,10 +17,10 @@ TESTS = [
     ("L3-007 UI", "Edit menu edits one property in one transaction", "property_menu_ui"),
 ]
 SUITES = [
-    ("lib", ["test", "-p", "om9-app", "--lib"]),
-    ("core", ["test", "-p", "om9-core"]),
+    ("lib", ["test", "-p", "lamynus-app", "--lib"]),
+    ("core", ["test", "-p", "lamynus-core"]),
     ("fmt", ["fmt", "--check"]),
-    ("clippy", ["clippy", "-p", "om9-core", "-p", "om9-app", "--all-targets", "-j", "2", "--", "-D", "warnings"]),
+    ("clippy", ["clippy", "-p", "lamynus-core", "-p", "lamynus-app", "--all-targets", "-j", "2", "--", "-D", "warnings"]),
 ]
 WINDOW = ["python", "tools/validate_m01_l3_003_panels.py", "--output",
           "build/standalone-validation/ui-artifacts/l2-03-14-verify"]
@@ -42,7 +42,7 @@ def main() -> int:
         return 0
     rows, failures = [], 0
     for l3, title, test in TESTS:
-        code, line = run(["cargo", "test", "-p", "om9-app", "--test", test, "-j", "2"])
+        code, line = run(["cargo", "test", "-p", "lamynus-app", "--test", test, "-j", "2"])
         rows.append((l3, title, code == 0, line)); failures += code != 0
     for label, command in SUITES:
         code, line = run(["cargo", *command])

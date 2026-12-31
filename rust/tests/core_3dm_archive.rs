@@ -1,25 +1,25 @@
-use openmatrix9_rust::core_3dm_archive::*;
+use lamynus_rust::core_3dm_archive::*;
 #[test]
 fn native_geometry_transform_policy_requires_known_non_instance_payload() {
     for capability in [1, 2, 3] {
-        assert!(om9_3dm_overlay_allowed(capability, 4, true, false));
-        assert!(!om9_3dm_overlay_allowed(capability, 4, true, true));
-        assert!(!om9_3dm_overlay_allowed(capability, 4, false, false));
+        assert!(lamynus_3dm_overlay_allowed(capability, 4, true, false));
+        assert!(!lamynus_3dm_overlay_allowed(capability, 4, true, true));
+        assert!(!lamynus_3dm_overlay_allowed(capability, 4, false, false));
     }
-    assert!(!om9_3dm_overlay_allowed(4, 4, true, false));
-    assert!(!om9_3dm_overlay_allowed(5, 4, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(4, 4, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(5, 4, true, false));
 }
 #[test]
 fn overlay_policy_rejects_unsupported_edits_and_unknown_references() {
-    assert!(om9_3dm_overlay_allowed(1, 1, true, false));
-    assert!(!om9_3dm_overlay_allowed(3, 1, true, false));
-    assert!(om9_3dm_overlay_allowed(3, 2, true, true));
-    assert!(!om9_3dm_overlay_allowed(3, 2, true, false));
-    assert!(om9_3dm_overlay_allowed(1, 3, true, false));
-    assert!(!om9_3dm_overlay_allowed(4, 0, true, false));
-    assert!(!om9_3dm_overlay_allowed(1, 0, false, false));
-    assert!(!om9_3dm_overlay_allowed(5, 0, true, false));
-    assert!(!om9_3dm_overlay_allowed(1, 5, true, false));
+    assert!(lamynus_3dm_overlay_allowed(1, 1, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(3, 1, true, false));
+    assert!(lamynus_3dm_overlay_allowed(3, 2, true, true));
+    assert!(!lamynus_3dm_overlay_allowed(3, 2, true, false));
+    assert!(lamynus_3dm_overlay_allowed(1, 3, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(4, 0, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(1, 0, false, false));
+    assert!(!lamynus_3dm_overlay_allowed(5, 0, true, false));
+    assert!(!lamynus_3dm_overlay_allowed(1, 5, true, false));
 }
 #[test]
 fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
@@ -29,7 +29,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
     let mut output = [99usize; 3];
     unsafe {
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 3,
                 offsets.as_ptr(),
                 edges.as_ptr(),
@@ -42,7 +42,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
             3
         );
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 3,
                 offsets.as_ptr(),
                 edges.as_ptr(),
@@ -56,7 +56,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
         );
         assert_eq!(output, [99; 3]);
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 3,
                 offsets.as_ptr(),
                 edges.as_ptr(),
@@ -70,7 +70,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
         );
         assert_eq!(output, [0, 1, 2]);
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 3,
                 std::ptr::null(),
                 edges.as_ptr(),
@@ -83,7 +83,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
             -1
         );
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 1_000_001,
                 std::ptr::null(),
                 std::ptr::null(),
@@ -98,7 +98,7 @@ fn closure_ffi_checks_capacity_and_preserves_output_on_failure() {
         let cycle_offsets = [0, 1, 2];
         let cycle_edges = [1, 0];
         assert_eq!(
-            om9_3dm_dependency_closure(
+            lamynus_3dm_dependency_closure(
                 2,
                 cycle_offsets.as_ptr(),
                 cycle_edges.as_ptr(),
@@ -170,17 +170,17 @@ fn closure_handles_long_component_chains_without_recursion() {
 }
 #[test]
 fn modes_and_capabilities_reject_unknown_values() {
-    assert!(om9_3dm_archive_mode_valid(0));
-    assert!(om9_3dm_archive_mode_valid(1));
-    assert!(!om9_3dm_archive_mode_valid(2));
+    assert!(lamynus_3dm_archive_mode_valid(0));
+    assert!(lamynus_3dm_archive_mode_valid(1));
+    assert!(!lamynus_3dm_archive_mode_valid(2));
     for value in 1..=4 {
-        assert!(om9_3dm_archive_capability_valid(value));
+        assert!(lamynus_3dm_archive_capability_valid(value));
     }
-    assert!(!om9_3dm_archive_capability_valid(0));
-    assert!(!om9_3dm_archive_capability_valid(5));
-    assert!(om9_3dm_archive_legacy_export_allowed(0));
-    assert!(!om9_3dm_archive_legacy_export_allowed(1));
-    assert!(!om9_3dm_archive_legacy_export_allowed(u32::MAX));
+    assert!(!lamynus_3dm_archive_capability_valid(0));
+    assert!(!lamynus_3dm_archive_capability_valid(5));
+    assert!(lamynus_3dm_archive_legacy_export_allowed(0));
+    assert!(!lamynus_3dm_archive_legacy_export_allowed(1));
+    assert!(!lamynus_3dm_archive_legacy_export_allowed(u32::MAX));
 }
 #[test]
 fn identities_are_scoped_and_canonical() {
@@ -202,13 +202,13 @@ fn identities_are_scoped_and_canonical() {
 
 #[test]
 fn member_copy_budget_bounds_total_and_arithmetic() {
-    use openmatrix9_rust::core_3dm_archive::om9_3dm_copy_budget;
+    use lamynus_rust::core_3dm_archive::lamynus_3dm_copy_budget;
     let limit = 512 * 1024 * 1024;
-    assert_eq!(om9_3dm_copy_budget(0, 1, limit), limit as isize);
-    assert_eq!(om9_3dm_copy_budget(1024 * 1024, 512, 0), limit as isize);
-    assert_eq!(om9_3dm_copy_budget(1024 * 1024, 513, 0), -1);
-    assert_eq!(om9_3dm_copy_budget(1, 1, limit), -1);
-    assert_eq!(om9_3dm_copy_budget(0, 0, limit + 1), -1);
-    assert_eq!(om9_3dm_copy_budget(usize::MAX, 2, 0), -1);
-    assert_eq!(om9_3dm_copy_budget(1, 1, usize::MAX), -1);
+    assert_eq!(lamynus_3dm_copy_budget(0, 1, limit), limit as isize);
+    assert_eq!(lamynus_3dm_copy_budget(1024 * 1024, 512, 0), limit as isize);
+    assert_eq!(lamynus_3dm_copy_budget(1024 * 1024, 513, 0), -1);
+    assert_eq!(lamynus_3dm_copy_budget(1, 1, limit), -1);
+    assert_eq!(lamynus_3dm_copy_budget(0, 0, limit + 1), -1);
+    assert_eq!(lamynus_3dm_copy_budget(usize::MAX, 2, 0), -1);
+    assert_eq!(lamynus_3dm_copy_budget(1, 1, usize::MAX), -1);
 }

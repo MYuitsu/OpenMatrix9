@@ -1,4 +1,4 @@
-"""Replay the already-built OM9 SDK consumer and an extracted source SDK.
+"""Replay the already-built Lamynus SDK consumer and an extracted source SDK.
 
 This is Windows/macOS bootstrap/validation tooling, not production plugin code.
 It does not build native geometry adapters or certify interactive UI acceptance.
@@ -41,25 +41,25 @@ def validate(root: Path, target: Path, output: Path) -> dict:
         return result.stdout
 
     suffix = ".exe" if os.name == "nt" else ""
-    tool = target / "debug" / f"om9-plugin{suffix}"
-    app = target / "debug" / f"om9{suffix}"
+    tool = target / "debug" / f"lamynus-plugin{suffix}"
+    app = target / "debug" / f"lamynus{suffix}"
     if os.name == "nt":
-        triple, library = "x86_64-pc-windows-msvc", target / "debug/om9_hello_plugin.dll"
+        triple, library = "x86_64-pc-windows-msvc", target / "debug/lamynus_hello_plugin.dll"
     else:
         import platform
         arch = "aarch64" if platform.machine() == "arm64" else "x86_64"
-        triple, library = f"{arch}-apple-darwin", target / "debug/libom9_hello_plugin.dylib"
+        triple, library = f"{arch}-apple-darwin", target / "debug/liblamynus_hello_plugin.dylib"
     for path in [tool, app, library]:
         if not path.is_file():
             raise FileNotFoundError(f"build the SDK host/example first: {path}")
 
-    package = output / "hello.om9p"
+    package = output / "hello.lamplugin"
     manifest = json.loads(run("pack", [tool, "pack", root / "sdk/examples/hello-plugin/descriptor.json",
                                       package, f"{triple}={library}"]))
     inspected = json.loads(run("inspect-package", [tool, "inspect", package]))
     assert inspected == manifest
 
-    project = output / "hello.om9"
+    project = output / "hello.lamx"
     created = json.loads(run("create", [app, "--plugin-run", package, "CreateProfile",
                                        root / "sdk/examples/hello-plugin/arguments.json", project]))
     reopened = json.loads(run("inspect-project", [app, "--inspect", project]))
@@ -73,22 +73,22 @@ def validate(root: Path, target: Path, output: Path) -> dict:
     run("unknown-command", [app, "--plugin-run-on", package, "MissingCommand", cancellation, project, project], expected=1)
     assert digest(project) == original_hash
 
-    test_env = dict(environment, OM9_TEST_PLUGIN_PACKAGE=str(package))
-    run("controller-tests", ["rtk", "cargo", "test", "-p", "om9-app", "--no-default-features",
+    test_env = dict(environment, LAMYNUS_TEST_PLUGIN_PACKAGE=str(package))
+    run("controller-tests", ["rtk", "cargo", "test", "-p", "lamynus-app", "--no-default-features",
                              "--lib", "session::plugins", "-j", "2"])
-    run("native-tests", ["rtk", "cargo", "test", "-p", "om9-app", "--no-default-features",
+    run("native-tests", ["rtk", "cargo", "test", "-p", "lamynus-app", "--no-default-features",
                          "--test", "plugin_native", "-j", "2", "--", "--ignored"], env=test_env)
 
-    bundle = output / "openmatrix9-sdk-0.1.0.zip"
+    bundle = output / "lamynus-sdk-0.1.0.zip"
     run("sdk-bundle", [tool, "sdk-bundle", root, bundle])
     # One fresh extraction directory per run: a previous batch's extracted SDK is
     # neither reused nor overwritten, and a shared absolute path cannot block a
     # later batch. `mkdtemp` creates the directory exclusively.
-    with tempfile.TemporaryDirectory(prefix="om9-sdk-source-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="lamynus-sdk-source-") as temporary:
         external = Path(temporary)
         with zipfile.ZipFile(bundle) as archive:
             names = archive.namelist()
-            assert not any(name.startswith(("crates/om9-core/", "crates/om9-app/", "native/")) for name in names)
+            assert not any(name.startswith(("crates/lamynus-core/", "crates/lamynus-app/", "native/")) for name in names)
             assert all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in names)
             archive.extractall(external)
         standalone_env = dict(environment, CARGO_TARGET_DIR=str(target / "sdk-external-target"))

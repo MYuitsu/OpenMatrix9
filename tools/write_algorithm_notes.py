@@ -6,7 +6,7 @@ Each entry is written from reading the Matrix decompile. It records:
                    numeric divisors, comparison thresholds) - NOT copied code
   algorithm        the operation decomposition in our own words, as ordered steps
   inputs/outputs   what the step consumes and produces
-  om9_backend      which OM9 layer should carry the equivalent work
+  lamynus_backend      which Lamynus layer should carry the equivalent work
   boundaries       what reading the source does NOT establish
   source           file + the method names the notes came from
 
@@ -19,7 +19,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "ref/matrix/decompiled-ui/Matrix"
 OUT = ROOT / "docs" / "private-algorithm-notes.json"
 
@@ -27,7 +27,7 @@ NOTES = [
     {
         "id": "algo.builder.contract",
         "stage": "0. Hợp đồng builder (mọi builder đều theo)",
-        "om9_backend": "pure Rust (service + trait), không phụ thuộc kernel",
+        "lamynus_backend": "pure Rust (service + trait), không phụ thuộc kernel",
         "source": {
             "file": "MatrixBuilder/MatrixBuilderBase.cs",
             "methods": ["MatrixBuilderBase (ctor)", "Cancel", "Close",
@@ -71,14 +71,14 @@ NOTES = [
         },
         "boundaries": [
             "Đọc được hình dạng hợp đồng; KHÔNG chứng minh hành vi runtime của bất kỳ builder nào.",
-            "Conduit là khái niệm của host (Rhino); OM9 phải tự ánh xạ sang lớp scene/preview của mình.",
+            "Conduit là khái niệm của host (Rhino); Lamynus phải tự ánh xạ sang lớp scene/preview của mình.",
             "Không có số liệu dung sai nào trong tệp này.",
         ],
     },
     {
         "id": "algo.gem.on.curve.multi",
         "stage": "3. Đặt đá theo curve (biến thể multi)",
-        "om9_backend": "pure Rust (phân bố) + openNURBS/OCCT cho frame và biến đổi",
+        "lamynus_backend": "pure Rust (phân bố) + openNURBS/OCCT cho frame và biến đổi",
         "source": {
             "file": "MatrixBuilder/GemOnCurveMulti/GemOnCurveMultiBuilder.cs",
             "methods": ["Initialize", "OptionPicked", "UpdateBuilder", "UpdateHandles",
@@ -126,14 +126,14 @@ NOTES = [
             "KHÔNG chứng minh công thức frame khớp với Rhino ở mọi trường hợp suy biến.",
             "Ngưỡng 0.2/0.8 và hệ số 0.5/1.0 là hằng số cấu trúc: phải đo lại trên document thật "
             "trước khi coi là đúng, không được chép nguyên làm đặc tả.",
-            "Cách Matrix biểu diễn 'chỉ số rời rạc' phụ thuộc lớp curve riêng của họ; OM9 dùng "
+            "Cách Matrix biểu diễn 'chỉ số rời rạc' phụ thuộc lớp curve riêng của họ; Lamynus dùng "
             "arc-length của openNURBS/OCCT thì phải tự định nghĩa lại phép ánh xạ.",
         ],
     },
     {
         "id": "algo.gemshape.offset",
         "stage": "3. Đặt đá theo curve - offset curve theo hình dạng đá",
-        "om9_backend": "OCCT (offset curve) + pure Rust cho bảng hình dạng và kiểm tra hợp lệ",
+        "lamynus_backend": "OCCT (offset curve) + pure Rust cho bảng hình dạng và kiểm tra hợp lệ",
         "source": {
             "file": "CS/CSGemOffsetCurves/GemOffsetCurve.cs",
             "methods": ["GemOffset", "GemOffsetCurves", "validGemShape"],
@@ -162,7 +162,7 @@ NOTES = [
     {
         "id": "algo.geometry.kernel-calls",
         "stage": "Dùng chung cho bước 1, 2, 8 (thân, vành, cutter)",
-        "om9_backend": "OCCT cho sweep/loft/boolean/offset; openNURBS cho curve và 3DM",
+        "lamynus_backend": "OCCT cho sweep/loft/boolean/offset; openNURBS cho curve và 3DM",
         "source": {
             "file": "CS/CSUtils/CSUtilGeometry.cs",
             "methods": ["CreateProng", "CreateProngDome", "CreateMeshProng", "CreateDome",
@@ -216,7 +216,7 @@ NOTES = [
 
 def main():
     payload = {
-        "schema": "om9.private_algorithm_notes.v1",
+        "schema": "lamynus.private_algorithm_notes.v1",
         "policy": ("Ghi chú thuật toán do tác giả viết từ việc ĐỌC nguồn Matrix9. Không sao chép "
                    "mã, không trích nguyên văn. Dùng để viết implementation sample và đặc tả; "
                    "không phải bằng chứng runtime."),

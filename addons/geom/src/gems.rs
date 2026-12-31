@@ -5,7 +5,7 @@
 //! Local gem frame: origin at the girdle center, +z through the table, +x along the stone's
 //! length. Outlines are counter-clockwise seen from the table.
 use crate::mesh::{self, Frame, Mesh};
-use om9_addon_abi::session::{Selected, Vec3, add, scale};
+use lamynus_addon_abi::session::{Selected, Vec3, add, scale};
 use serde_json::{Value, json};
 use std::f64::consts::{PI, TAU};
 
@@ -428,7 +428,7 @@ impl Gem {
         // Analytic ellipses start at +X for guide and placement commands.
         if !matches!(self.cut,Cut::Round|Cut::Oval)
             && let Some(spec) = self.facet_spec()
-            && let Ok(rim) = om9_core::gem::girdle_outline(&spec)
+            && let Ok(rim) = lamynus_core::gem::girdle_outline(&spec)
         {
             let mut pts: Vec<_> = rim.into_iter().map(|p| {
                 let [x,y,_] = self.from_core_point(&spec,p);
@@ -461,8 +461,8 @@ impl Gem {
     }
     // Build in a well-scaled local frame even for melee. Retain the SDK's
     // measured table, vertical proportions and tip direction.
-    fn facet_spec(&self) -> Option<om9_core::gem::GemSpec> {
-        use om9_core::gem::{GemCut,GemShape as S,GemSpec};
+    fn facet_spec(&self) -> Option<lamynus_core::gem::GemSpec> {
+        use lamynus_core::gem::{GemCut,GemShape as S,GemSpec};
         if self.custom.is_some() || self.base()<=0. {return None}
         let shape=match self.cut {
             Cut::Round=>S::Round, Cut::Oval=>S::Oval, Cut::Princess=>S::Princess,
@@ -484,7 +484,7 @@ impl Gem {
         } else {(inset/s.crown_height_mm).atan()}.to_degrees();
         Some(s)
     }
-    fn from_core_point(&self,s:&om9_core::gem::GemSpec,p:Vec3)->Vec3{
+    fn from_core_point(&self,s:&lamynus_core::gem::GemSpec,p:Vec3)->Vec3{
         let (x,y)=(p[0]/s.length_mm,p[1]/s.width_mm);
         let (x,y)=match self.cut {
             Cut::Heart=>(-y,x), Cut::Trillion=>(y,-x), Cut::Pear=>(-x,-y), _=>(x,y)
@@ -494,7 +494,7 @@ impl Gem {
     /// Closed faceted mesh in the local gem frame.
     pub fn mesh(&self) -> Mesh {
         if let Some(spec)=self.facet_spec()
-            && let Ok(body)=om9_core::gem::build_mesh(&spec)
+            && let Ok(body)=lamynus_core::gem::build_mesh(&spec)
         {
             return Mesh{
                 vertices:body.mesh.vertices.into_iter().map(|p|self.from_core_point(&spec,p)).collect(),
@@ -546,7 +546,7 @@ impl Gem {
             format!("{:.2} × {:.2} mm", self.length, self.width)
         }
     }
-    /// The `om9.gem` record for a stone placed with `frame`.
+    /// The `lamynus.gem` record for a stone placed with `frame`.
     pub fn record(&self, frame: &Frame, source: &str, material: &str) -> Value {
         let mut r = self.record_fields(frame, source, material);
         if let Some(o) = &self.custom {
@@ -768,7 +768,7 @@ pub fn chain(gems: &[PlacedGem]) -> (Vec<usize>, bool) {
     let mut start = 0;
     let mut far = -1.0;
     for i in 0..n {
-        let d = om9_addon_abi::session::dist(c(i), centroid);
+        let d = lamynus_addon_abi::session::dist(c(i), centroid);
         if d > far {
             far = d;
             start = i;
@@ -782,8 +782,8 @@ pub fn chain(gems: &[PlacedGem]) -> (Vec<usize>, bool) {
         let next = (0..n)
             .filter(|&j| !used[j])
             .min_by(|&a, &b| {
-                om9_addon_abi::session::dist(c(last), c(a))
-                    .total_cmp(&om9_addon_abi::session::dist(c(last), c(b)))
+                lamynus_addon_abi::session::dist(c(last), c(a))
+                    .total_cmp(&lamynus_addon_abi::session::dist(c(last), c(b)))
             })
             .unwrap();
         used[next] = true;
@@ -791,10 +791,10 @@ pub fn chain(gems: &[PlacedGem]) -> (Vec<usize>, bool) {
     }
     let steps: Vec<f64> = order
         .windows(2)
-        .map(|w| om9_addon_abi::session::dist(c(w[0]), c(w[1])))
+        .map(|w| lamynus_addon_abi::session::dist(c(w[0]), c(w[1])))
         .collect();
     let avg = steps.iter().sum::<f64>() / steps.len() as f64;
-    let closing = om9_addon_abi::session::dist(c(order[0]), c(order[n - 1]));
+    let closing = lamynus_addon_abi::session::dist(c(order[0]), c(order[n - 1]));
     let closed = n >= 3 && closing <= 1.6 * avg;
     (order, closed)
 }

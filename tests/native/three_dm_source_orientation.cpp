@@ -10,9 +10,9 @@
 #include <QCryptographicHash>
 #include <set>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 int main(){try{
-    ON::Begin();std::filesystem::path fixture=OM9_SOURCE_ORIENTATION_FIXTURE;ONX_Model model;if(!model.Read(fixture.c_str()))return 2;
+    ON::Begin();std::filesystem::path fixture=LAMYNUS_SOURCE_ORIENTATION_FIXTURE;ONX_Model model;if(!model.Read(fixture.c_str()))return 2;
     auto component=ON_ModelGeometryComponent::Cast(model.ComponentFromId(ON_ModelComponent::Type::ModelGeometry,ON_UuidFromString("8fb04ca0-f109-4111-9f70-e3c5b4492a56")).ModelComponent());if(!component)return 2;auto brep=ON_Brep::Cast(component->Geometry(nullptr));if(!brep||brep->SolidOrientation()!=1||brep->m_F.Count()!=101)return 2;
     std::cout<<"diamond source direction="<<brep->SolidOrientation()<<'\n';
     QFile evidence(QString::fromStdWString((fixture.parent_path()/"rhino5-source-ring-orientation.json").wstring()));if(!evidence.open(QIODevice::ReadOnly))return 2;auto expected=QJsonDocument::fromJson(evidence.readAll()).object();auto placements=expected["placements"].toArray();if(placements.size()!=4)return 2;

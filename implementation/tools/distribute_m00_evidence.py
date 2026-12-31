@@ -45,7 +45,7 @@ def main() -> int:
 
     # 2. per L3: crosswalk (if the -01 L4 is evidenced) and api/fixtures (if the -02 L4 is evidenced)
     for gate in GATES:
-        for l3_dir in sorted((ROOT / "OM9_Milestones/M00 - Feasibility, Legal").glob(f"L2-{gate[-2:]}-*")):
+        for l3_dir in sorted((ROOT / "Lamynus_Milestones/M00 - Feasibility, Legal").glob(f"L2-{gate[-2:]}-*")):
             document = json.loads((l3_dir / "L2.json").read_text(encoding="utf-8"))
             for child in document.get("children_l3", []):
                 l3_id = child.get("id")
@@ -55,7 +55,7 @@ def main() -> int:
                 evidenced = sorted(p.name.split(".")[0] for p in path.glob("OM9-M00-L4-*.note.md"))
                 # newline-free JSON so the crosswalk stays readable
                 crosswalk = {
-                    "schema": "om9.source_crosswalk.v1",
+                    "schema": "lamynus.source_crosswalk.v1",
                     "l3_id": l3_id,
                     "entries": [
                         {

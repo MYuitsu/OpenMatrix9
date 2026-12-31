@@ -2,14 +2,14 @@
 """Bounded recovery of the dc77 palette test in the same Matrix document."""
 import os,sys,ntpath,traceback,types
 import Rhino,System
-TESTS=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\OpenMatrix9\tests'
+TESTS=r'C:\Users\nguye\.codex\worktrees\layer-session-handoff\FreeCAD-src\Mod\Lamynus\tests'
 sys.path.insert(0,TESTS)
-import matrix_om9_handoff_support as support
+import matrix_lamynus_handoff_support as support
 import rhino5_matrix_layer_bridge as bridge
 bridge.load()
-FAILED=r'H:\FreeCAD-src\build\matrix-om9-handoff\dc77ce9d849842ce86b027e9a19d2198'
-source=open(ntpath.join(TESTS,'rhino5_verify_matrix_om9_handoff.py'),'r').read()
-workflow=types.ModuleType('om9_dc77_owned_recovery')
+FAILED=r'H:\FreeCAD-src\build\matrix-lamynus-handoff\dc77ce9d849842ce86b027e9a19d2198'
+source=open(ntpath.join(TESTS,'rhino5_verify_matrix_lamynus_handoff.py'),'r').read()
+workflow=types.ModuleType('lamynus_dc77_owned_recovery')
 exec(source[:source.rindex('\ntry:start()')],workflow.__dict__)
 before=support.read_json(ntpath.join(FAILED,'matrix-original.json'))
 fixture=support.read_json(ntpath.join(FAILED,'matrix-before-paste.json'))
@@ -36,7 +36,7 @@ def validate():
     expected=fixture['raw']['objects']
     if current['raw']['objects']!=expected or current['raw']['active']!=fixture['raw']['active']:
         raise RuntimeError('Fixture geometry/active layer changed; no recovery edits')
-    if failure['directions'].get('om9_to_matrix',{}).get('paste'):
+    if failure['directions'].get('lamynus_to_matrix',{}).get('paste'):
         raise RuntimeError('Failed run passed reverse Paste; unexpected recovery scope')
     return doc,current,owned
 def finish(sender,args):
@@ -57,7 +57,7 @@ def finish(sender,args):
         result['ok']=bool(workflow.cleanup())
         for row in before['raw']['layers']:
             layer=doc.Layers[doc.Layers.Find(System.Guid(row['id']),True)]
-            observed=layer.GetUserString('OpenMatrix9.LayerPersistent.v1')
+            observed=layer.GetUserString('Lamynus.LayerPersistent.v1')
             if (str(observed) if observed is not None else None)!=row.get('persistent_witness'):
                 raise RuntimeError('Original witness reread differs')
         result['after']=workflow.snapshot()

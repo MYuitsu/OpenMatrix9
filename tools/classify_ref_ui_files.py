@@ -15,7 +15,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ref/matrix/decompiled-ui"
 OUT = ROOT / "build" / "ref-ui-file-tiers.json"
 
@@ -123,7 +123,7 @@ def classify(path: Path, project: str):
 
 
 def main():
-    payload = {"schema": "om9.ref_ui_file_tiers.v1", "projects": {}}
+    payload = {"schema": "lamynus.ref_ui_file_tiers.v1", "projects": {}}
     totals = Counter()
     for project in sorted(p.name for p in UI.iterdir() if p.is_dir()):
         base = UI / project

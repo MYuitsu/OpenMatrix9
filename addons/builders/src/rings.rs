@@ -4,12 +4,12 @@ use super::{gallery,
     AXIS, HandleSpec, band, built_with, curves, inner_diameter, on_rail, profile, ring_radius,
     selected_ring_rail, smoothstep, stone,
 };
-use om9_addon_abi::session::{Event, Geo, Input, Reply, Selected, Vec3, add, cross, fmt, scale};
-use om9_addon_geom::csg::{self, Op};
-use om9_addon_geom::gems::{Cut, Gem, PlacedGem};
-use om9_addon_geom::mesh::{self, Frame, Mesh};
-use om9_addon_geom::path::Path;
-use om9_addon_geom::shapes;
+use lamynus_addon_abi::session::{Event, Geo, Input, Reply, Selected, Vec3, add, cross, fmt, scale};
+use lamynus_addon_geom::csg::{self, Op};
+use lamynus_addon_geom::gems::{Cut, Gem, PlacedGem};
+use lamynus_addon_geom::mesh::{self, Frame, Mesh};
+use lamynus_addon_geom::path::Path;
+use lamynus_addon_geom::shapes;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 const YELLOW: [u8; 3] = [248, 210, 78];
@@ -1113,8 +1113,8 @@ fn stroke_ribbon_mesh(
 /// Estimate arc lengths on the two centre isocurves, then evaluate each vertex on
 /// the original surface and offset along its local normal.
 fn relief_on_surface(e: &Event, mut meshes: Vec<Mesh>, height: f64, show: bool) -> Result<super::BuiltReply, String> {
-    use om9_addon_geom::nurbs::Srf;
-    use om9_addon_abi::session::dist;
+    use lamynus_addon_geom::nurbs::Srf;
+    use lamynus_addon_abi::session::dist;
     let mut surfaces = e.selection.iter().filter_map(|s| s.exact.as_ref().and_then(Srf::of));
     let s = surfaces.next().ok_or("select an untrimmed NURBS surface")?;
     if surfaces.next().is_some() || meshes.is_empty() {
@@ -1137,7 +1137,7 @@ fn relief_on_surface(e: &Event, mut meshes: Vec<Mesh>, height: f64, show: bool) 
     for p in meshes.iter_mut().flat_map(|m| &mut m.vertices) {
         let (u,v) = (0.5 + p[0]*fit/du, 0.5 + p[1]*fit/dv);
         let n = s.normal_st(u,v);
-        if !n.iter().all(|x| x.is_finite()) || om9_addon_abi::session::norm(n) < 0.9 {
+        if !n.iter().all(|x| x.is_finite()) || lamynus_addon_abi::session::norm(n) < 0.9 {
             return Err("singular surface normal".into());
         }
         *p = add(s.at_st(u,v), scale(n,p[2]));
@@ -1155,11 +1155,11 @@ fn relief_on_surface(e: &Event, mut meshes: Vec<Mesh>, height: f64, show: bool) 
 
 pub(super) fn raised(e: &Event) -> Reply {
     let pick_surface = e.flag("rb_pick_surface", false);
-    let update = e.text("_om9_rb_update", "");
+    let update = e.text("_lamynus_rb_update", "");
     if update == "text" {
         return Reply::ask("Update Text, then Update Ring",
             serde_json::json!({"can_accept": false, "builder_handles": []}))
-            .want(om9_addon_abi::session::Want::Objects);
+            .want(lamynus_addon_abi::session::Want::Objects);
     }
     let flat_preview = update == "ring";
     let r = selected_ring_rail(e).unwrap_or_else(|| ring_radius(e, "rb"));
@@ -1167,7 +1167,7 @@ pub(super) fn raised(e: &Event) -> Reply {
     let h = e.number("rb_height", 2.0).max(0.5);
     let shank_profile = e.text("rb_shank_profile", "comfort").to_owned();
     let text_profile = e.text("rb_text_profile", "flat").to_owned();
-    let text = e.text("rb_text", "OM9").to_owned();
+    let text = e.text("rb_text", "Lamynus").to_owned();
     let rb_font_other = e.text("rb_font_other", "").trim().to_owned();
     let rb_font = if rb_font_other.is_empty() {
         e.text("rb_font", "Arial").to_owned()
@@ -1233,7 +1233,7 @@ pub(super) fn raised(e: &Event) -> Reply {
                 let band = if enter {
                     super::body::revolve_band(r, &section, AXIS, shown).ok_or("Raised band surfaces")?
                 } else { shown };
-                let spec = om9_solid::text::Spec {
+                let spec = lamynus_solid::text::Spec {
                     text: text.clone(), font: installed_font(&rb_font), bold: rb_bold,
                     italic: rb_italic, height: 1.0, spacing: 0.0, small_caps: None,
                 };
@@ -1915,7 +1915,7 @@ impl WithUnion for Reply {
             Op::Union,
         );
         self.create.remove(0);
-        self.replace.push(om9_addon_abi::session::Replacement {
+        self.replace.push(lamynus_addon_abi::session::Replacement {
             id: ring.id.clone(),
             geo: joined.geo("Award ring", None, None),
         });
@@ -1927,7 +1927,7 @@ impl WithUnion for Reply {
 /// the usual Windows fonts), the nearest common sans font it has. A name typed in "Other
 /// installed font" is used as typed (a missing one is refused by the text layout).
 fn installed_font(name: &str) -> String {
-    use om9_solid::text::{find, installed};
+    use lamynus_solid::text::{find, installed};
     if find(name, false, false).is_some() {
         return name.to_owned();
     }
@@ -1946,7 +1946,7 @@ fn installed_font(name: &str) -> String {
 /// `r_surf + z0` and `r_surf + z1` (`r_surf`: the band's outer radius; only when `solids`),
 /// and its outlines on the band as the preview.
 fn band_font_text(
-    spec: &om9_solid::text::Spec,
+    spec: &lamynus_solid::text::Spec,
     avail: f64,
     r_surf: f64,
     max_arc: f64,
@@ -1957,7 +1957,7 @@ fn band_font_text(
     if spec.text.trim().is_empty() {
         return Err("enter text or select text curves".into());
     }
-    let glyphs = om9_solid::text::layout(spec)?;
+    let glyphs = lamynus_solid::text::layout(spec)?;
     let pts = || glyphs.iter().flatten().flatten();
     let (x0, x1) = (pts().map(|p| p[0]).fold(f64::MAX, f64::min), pts().map(|p| p[0]).fold(f64::MIN, f64::max));
     let (y0, y1) = (pts().map(|p| p[1]).fold(f64::MAX, f64::min), pts().map(|p| p[1]).fold(f64::MIN, f64::max));

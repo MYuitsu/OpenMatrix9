@@ -6,8 +6,8 @@
   "oracle": "F6 khi empty selection hiển thị General + hành động khả dụng",
   "expected": "The documented F6 group/action with the command registry as the only dispatch source.",
   "evidence": [
-    "om9-app f6 unit: 7 passed",
-    "om9-app f6_context: 2 passed"
+    "lamynus-app f6 unit: 7 passed",
+    "lamynus-app f6_context: 2 passed"
   ],
   "status": "PASS"
 }

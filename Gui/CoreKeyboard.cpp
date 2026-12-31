@@ -34,10 +34,10 @@
 #include <QSignalBlocker>
 #include <limits>
 namespace {
-std::size_t find(const QString& name){for(std::size_t i=0;i<om9_command_count();++i)if(name.compare(QString::fromUtf8(om9_command_id(i)),Qt::CaseInsensitive)==0)return i;return std::numeric_limits<std::size_t>::max();}
-QString id(std::size_t command){auto* value=om9_command_id(command);return value?QString::fromUtf8(value):QString();}
-auto prefs(){return App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/OpenMatrix9/Keyboard");}
-void message(const QString& text){OpenMatrix9Gui::CurveController::instance().setPrompt(text);OpenMatrix9Gui::CurveController::instance().logMessage(text);}
+std::size_t find(const QString& name){for(std::size_t i=0;i<lamynus_command_count();++i)if(name.compare(QString::fromUtf8(lamynus_command_id(i)),Qt::CaseInsensitive)==0)return i;return std::numeric_limits<std::size_t>::max();}
+QString id(std::size_t command){auto* value=lamynus_command_id(command);return value?QString::fromUtf8(value):QString();}
+auto prefs(){return App::GetApplication().GetParameterGroupByPath("User parameter:BaseApp/Preferences/Mod/Lamynus/Keyboard");}
+void message(const QString& text){LamynusGui::CurveController::instance().setPrompt(text);LamynusGui::CurveController::instance().logMessage(text);}
 QString selectedType(){
     auto* document=App::GetApplication().getActiveDocument();if(!document)return "Empty";
     const auto objects=Gui::Selection().getSelection(document->getName());if(objects.empty())return "Empty";
@@ -51,13 +51,13 @@ QString selectedType(){
 }
 QString normalized(QString command){command=command.trimmed();while(command.startsWith('_')||command.startsWith('!'))command.remove(0,1);return command;}
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 CoreKeyboard& CoreKeyboard::instance(){static auto* value=new CoreKeyboard;return *value;}
 CoreKeyboard::CoreKeyboard():QObject(qApp){}
-void CoreKeyboard::activate(){enabled=true;om9_ortho_load(prefs()->GetBool("Ortho",false));qApp->installEventFilter(this);}
+void CoreKeyboard::activate(){enabled=true;lamynus_ortho_load(prefs()->GetBool("Ortho",false));qApp->installEventFilter(this);}
 void CoreKeyboard::deactivate(){enabled=false;if(historyDock)historyDock->hide();if(menu)menu->close();}
 bool CoreKeyboard::handles(std::size_t command){const auto name=id(command);return name=="CommandHistory"||name=="Properties"||name=="Ortho"||name=="F6";}
-bool CoreKeyboard::checked(std::size_t command){return id(command)=="Ortho"&&om9_ortho_enabled();}
+bool CoreKeyboard::checked(std::size_t command){return id(command)=="Ortho"&&lamynus_ortho_enabled();}
 bool CoreKeyboard::inputContext(QObject* receiver){
     auto* widget=qobject_cast<QWidget*>(receiver);auto* window=Gui::getMainWindow();
     return widget&&(widget==window||window->isAncestorOf(widget))&&!qobject_cast<QDialog*>(widget->window())&&!QApplication::activeModalWidget()&&!QApplication::activePopupWidget();
@@ -67,18 +67,18 @@ bool CoreKeyboard::available(std::size_t command)const{
     if(!enabled||!handles(command)||Gui::Application::Instance->isClosing())return false;
     if(id(command)=="CommandHistory")return true;
     auto* document=App::GetApplication().getActiveDocument();if(!document)return false;
-    if(id(command)=="Ortho")return om9AlterView(document);
-    if(id(command)=="Properties")return !Gui::Selection().getSelection(document->getName()).empty()&&om9AlterSelection(document);
-    return om9AlterSelection(document);
+    if(id(command)=="Ortho")return lamynusAlterView(document);
+    if(id(command)=="Properties")return !Gui::Selection().getSelection(document->getName()).empty()&&lamynusAlterSelection(document);
+    return lamynusAlterSelection(document);
 }
 void CoreKeyboard::record(const QString& text){if(enabled&&!text.trimmed().isEmpty()){inputs.append("Command: "+text);if(inputs.size()>10000)inputs.removeFirst();}}
-bool CoreKeyboard::submit(const QString& text){const auto command=find(text.trimmed());if(!handles(command))return false;om9_sidebar_record_execution(command,execute(command));return true;}
+bool CoreKeyboard::submit(const QString& text){const auto command=find(text.trimmed());if(!handles(command))return false;lamynus_sidebar_record_execution(command,execute(command));return true;}
 bool CoreKeyboard::execute(std::size_t command){
     if(!available(command))return false;
     const auto name=id(command);
     if(name=="Ortho"){
-        prefs()->SetBool("Ortho",om9_ortho_toggle());
-        auto* native=Gui::Application::Instance->commandManager().getCommandByName("Ortho");if(native&&native->getAction())native->getAction()->setBlockedChecked(om9_ortho_enabled());
+        prefs()->SetBool("Ortho",lamynus_ortho_toggle());
+        auto* native=Gui::Application::Instance->commandManager().getCommandByName("Ortho");if(native&&native->getAction())native->getAction()->setBlockedChecked(lamynus_ortho_enabled());
         return true;
     }
     if(name=="CommandHistory"){history();return true;}
@@ -88,7 +88,7 @@ bool CoreKeyboard::execute(std::size_t command){
     dock->show();dock->raise();dock->setFocus();return true;
 }
 void CoreKeyboard::history(){
-    auto* window=Gui::getMainWindow();if(!historyDock){historyDock=new QDockWidget("Command History",window);historyDock->setObjectName("OM9CommandHistory");auto* text=new QTextEdit(historyDock);text->setReadOnly(true);historyDock->setWidget(text);window->addDockWidget(Qt::BottomDockWidgetArea,historyDock);historyDock->hide();}
+    auto* window=Gui::getMainWindow();if(!historyDock){historyDock=new QDockWidget("Command History",window);historyDock->setObjectName("LamynusCommandHistory");auto* text=new QTextEdit(historyDock);text->setReadOnly(true);historyDock->setWidget(text);window->addDockWidget(Qt::BottomDockWidgetArea,historyDock);historyDock->hide();}
     if(historyDock->isVisible()){historyDock->hide();return;}
     QString contents=inputs.join('\n');auto* report=window->findChild<QTextEdit*>("Report view");
     if(!report)if(auto* legacy=window->findChild<QWidget*>("ReportOutput"))report=legacy->findChild<QTextEdit*>();
@@ -96,16 +96,16 @@ void CoreKeyboard::history(){
     auto* text=historyDock->findChild<QTextEdit*>();text->setPlainText(contents);text->moveCursor(QTextCursor::End);historyDock->show();historyDock->raise();
 }
 void CoreKeyboard::contextMenu(){
-    auto* window=Gui::getMainWindow();if(menu){menu->close();delete menu.data();}menu=new QMenu(window);menu->setObjectName("OM9F6Menu");const auto type=selectedType();menu->setProperty("om9SelectionType",type);
-    QFile file(QDir(QString::fromStdString(App::Application::getHomePath())).filePath("Mod/OpenMatrix9/Resources/menu/ContextMenu.xml"));QDomDocument source;if(file.open(QIODevice::ReadOnly))source.setContent(&file);
+    auto* window=Gui::getMainWindow();if(menu){menu->close();delete menu.data();}menu=new QMenu(window);menu->setObjectName("LAMYNUSF6Menu");const auto type=selectedType();menu->setProperty("lamynusSelectionType",type);
+    QFile file(QDir(QString::fromStdString(App::Application::getHomePath())).filePath("Mod/Lamynus/Resources/menu/ContextMenu.xml"));QDomDocument source;if(file.open(QIODevice::ReadOnly))source.setContent(&file);
     const QStringList names={"General","Curve","Gem","Surface","SubD","User","Report","Materials"};const QStringList modes={"ObjectActions","CurveLayout","GemLayout","SurfaceModeling","TSplines","User","Report","Materials"};
     const auto groups=source.elementsByTagName("ObjectContextMenuGroup");
     for(int mode=0;mode<names.size();++mode){auto* submenu=menu->addMenu(names[mode]);QDomElement chosen;
         for(int pass=0;pass<2&&chosen.isNull();++pass)for(int g=0;g<groups.size();++g){const auto group=groups.at(g).toElement();const auto wanted=pass==0?type:QString("Default");if(group.firstChildElement("Mode").text()==modes[mode]&&group.firstChildElement("EnglishName").text()==wanted){chosen=group;break;}}
         const auto items=chosen.firstChildElement("MenuItems").elementsByTagName("ObjectContextMenuItem");
         for(int a=0;a<items.size();++a){auto item=items.at(a).toElement();const auto name=item.firstChildElement("ActionName").text();const auto command=normalized(item.firstChildElement("ActionCommand").text());if(command=="NewLine"){submenu->addSeparator();continue;}
-            auto* action=submenu->addAction(name);action->setProperty("om9OriginalCommand",command);const auto index=find(command);const bool available=index<om9_command_count()&&om9NativeCommandAvailable(index);action->setEnabled(available);
-            if(available)connect(action,&QAction::triggered,this,[this,index]{menu->close();om9_sidebar_record_execution(index,om9ExecuteNativeCommand(index));});
+            auto* action=submenu->addAction(name);action->setProperty("lamynusOriginalCommand",command);const auto index=find(command);const bool available=index<lamynus_command_count()&&lamynusNativeCommandAvailable(index);action->setEnabled(available);
+            if(available)connect(action,&QAction::triggered,this,[this,index]{menu->close();lamynus_sidebar_record_execution(index,lamynusExecuteNativeCommand(index));});
         }
         if(submenu->actions().isEmpty()){auto* action=submenu->addAction("Chưa có lệnh khả dụng cho lựa chọn này");action->setEnabled(false);}
     }
@@ -114,10 +114,10 @@ void CoreKeyboard::contextMenu(){
 bool CoreKeyboard::eventFilter(QObject* receiver,QEvent* event){
     if(!enabled||Gui::Application::Instance->isClosing()||(event->type()!=QEvent::ShortcutOverride&&event->type()!=QEvent::KeyPress))return false;
     if(GumballController::instance().processEvent(receiver,event))return true;
-    if(receiver->property("om9GumballEditor").toBool())return false;
+    if(receiver->property("lamynusGumballEditor").toBool())return false;
     if(!inputContext(receiver))return false;
     const auto* key=static_cast<QKeyEvent*>(event);const auto modifiers=key->modifiers()&~Qt::KeypadModifier;const auto sequence=QKeySequence(key->key()|int(modifiers)).toString(QKeySequence::PortableText);
-    QString target;for(std::size_t i=0;i<om9_keyboard_count();++i)if(sequence==QString::fromUtf8(om9_keyboard_key(i))){target=QString::fromUtf8(om9_keyboard_target(i));break;}
+    QString target;for(std::size_t i=0;i<lamynus_keyboard_count();++i)if(sequence==QString::fromUtf8(lamynus_keyboard_key(i))){target=QString::fromUtf8(lamynus_keyboard_target(i));break;}
     // The table has no text-editing combinations. In particular Ctrl+Q/W must
     // reserve Matrix group commands even while the command input has focus.
     if(target.isEmpty())return false;
@@ -128,7 +128,7 @@ bool CoreKeyboard::eventFilter(QObject* receiver,QEvent* event){
     if(target=="@origin")return false;
     if(target=="@grid"){CoreWorkspace::instance().toggleActiveGrid();return true;}
     const auto command=find(target);
-    if(command<om9_command_count()&&om9NativeCommandAvailable(command))om9_sidebar_record_execution(command,om9ExecuteNativeCommand(command));
+    if(command<lamynus_command_count()&&lamynusNativeCommandAvailable(command))lamynus_sidebar_record_execution(command,lamynusExecuteNativeCommand(command));
     else message(target+": chức năng chưa khả dụng cho lựa chọn hiện tại");
     return true;
 }

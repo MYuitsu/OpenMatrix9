@@ -8,8 +8,8 @@ import hashlib,json,math,os,sys,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-output=Path(os.environ['OM9_SMOKE_OUTPUT']);output.mkdir(parents=True,exist_ok=True)
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+output=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);output.mkdir(parents=True,exist_ok=True)
 TOL=1e-7
 NAMES={'CircleR10','Square20HoleR3','OpenCylinderR4H7'}
 ALL_NAMES=NAMES|{'PeriodicQ2'}
@@ -251,9 +251,9 @@ def compare_snapshots(expected,current,prefix):
 def run():
     opened=[]
     try:
-        import OpenMatrix9Gui as OM
+        import LamynusGui as OM
         report['native_module']=str(OM.__file__);report['native_sha256']=digest(OM.__file__)
-        cold_baseline=os.environ.get('OM9_PERIODIC_COLD_BASELINE')
+        cold_baseline=os.environ.get('LAMYNUS_PERIODIC_COLD_BASELINE')
         if cold_baseline:
             baseline=json.loads(Path(cold_baseline).read_text(encoding='utf-8'))
             path=baseline['cold_restore_file']
@@ -268,8 +268,8 @@ def run():
                 check('cold fresh identity guard '+obj.Name,OM.validateObjectSnapshot(doc.Name,guard['token']))
             report['cold_restore_file']=path;report['fcstd_sha256']=digest(path);report['cold_baseline_sha256']=digest(cold_baseline)
         else:
-            Gui.activateWorkbench('OpenMatrix9Workbench')
-            legacy_path=os.environ.get('OM9_PERIODIC_LEGACY_BASELINE')
+            Gui.activateWorkbench('LamynusWorkbench')
+            legacy_path=os.environ.get('LAMYNUS_PERIODIC_LEGACY_BASELINE')
             if not legacy_path:raise RuntimeError('Warm fixture needs explicit existing kernel baseline')
             baseline=json.loads(Path(legacy_path).read_text(encoding='utf-8'))
             check('reused kernel baseline matching module',baseline['ok'] and baseline['native_sha256']==report['native_sha256'])

@@ -8,7 +8,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-using namespace OpenMatrix9Gui::ThreeDm;
+using namespace LamynusGui::ThreeDm;
 namespace {
 void require(bool ok,const char* why){if(!ok)throw ExchangeError(why);}
 void close(double a,double b){require(std::abs(a-b)<1e-8,"independent numeric expectation");}
@@ -74,7 +74,7 @@ void nativeFixture(const std::filesystem::path& dir,bool nonlinear){
 }
 }
 int main(int argc,char** argv){try{
-    ON::Begin();const auto dir=argc>1?std::filesystem::path(argv[1]):std::filesystem::temp_directory_path()/"om9-cage";
+    ON::Begin();const auto dir=argc>1?std::filesystem::path(argv[1]):std::filesystem::temp_directory_path()/"lamynus-cage";
     std::filesystem::create_directories(dir);
     ONX_Model m;initialize(m);auto c=morph();require(c.m_nurbs_cage.MakeRational(),"rational cage fixture");
     // Weight two on the high corner, preserving its Euclidean CV.

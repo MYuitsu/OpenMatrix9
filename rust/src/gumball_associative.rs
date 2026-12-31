@@ -36,7 +36,7 @@ pub fn scale_factors(a:[f64;16],frame:Frame)->Result<[f64;3],GumballError> {
 /// # Safety
 /// Input arrays are readable for 16 and 12 f64s; output writable for 3 f64s.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_gumball_associative_scale(
+pub unsafe extern "C" fn lamynus_gumball_associative_scale(
     affine:*const f64,frame:*const f64,out:*mut f64)->u32 {
     std::panic::catch_unwind(||{
         if affine.is_null()||frame.is_null()||out.is_null(){return 1;}

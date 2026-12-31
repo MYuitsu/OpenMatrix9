@@ -7,7 +7,7 @@ import unittest
 
 
 layout = runpy.run_path(str(Path(__file__).resolve().parents[2] / "skills" /
-                            "openmatrix9-command-selection/scripts/round_layout.py"))["layout"]
+                            "lamynus-command-selection/scripts/round_layout.py"))["layout"]
 
 
 class TestRoundLayout(unittest.TestCase):

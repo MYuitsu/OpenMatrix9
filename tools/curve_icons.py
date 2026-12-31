@@ -262,7 +262,7 @@ def svg(key):
     label, meaning, geometry = CURVE_ICONS[key]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">\n'
             f'  <title>{html.escape(label)}</title>\n'
-            f'  <desc>{html.escape(meaning)}. OpenMatrix9 {STYLE}; authored vector geometry.</desc>\n'
+            f'  <desc>{html.escape(meaning)}. Lamynus {STYLE}; authored vector geometry.</desc>\n'
             f'  {geometry}\n</svg>\n')
 
 
@@ -273,7 +273,7 @@ def write_asset(output_root, key, tooltip=None):
     content = svg(key).encode('utf-8')
     target.write_bytes(content)
     metadata = {'image': relative, 'tooltip': tooltip or key,
-                'source': 'OpenMatrix9-authored-svg',
+                'source': 'Lamynus-authored-svg',
                 'mapping': 'authored-command-symbol', 'status': 'resolved'}
     record = {'symbol': key, 'label': CURVE_ICONS[key][0],
               'meaning': CURVE_ICONS[key][1], 'style': STYLE,
@@ -296,7 +296,7 @@ def contact_sheet(keys):
     height = 64 + ((len(keys) + columns - 1) // columns) * cell_h
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{columns*cell_w}" height="{height}" viewBox="0 0 {columns*cell_w} {height}">',
              f'<rect width="100%" height="100%" fill="#333333"/>',
-             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">OpenMatrix9 — Curve / minimal SVG</text>',
+             '<text x="16" y="28" font-family="Arial,sans-serif" font-size="20" fill="white">Lamynus — Curve / minimal SVG</text>',
              '<text x="16" y="48" font-family="Arial,sans-serif" font-size="12" fill="#cccccc">58 icons · yellow curves · cyan surfaces #59CBE8 · white points/arrows · 64px and 24px samples</text>']
     for index, key in enumerate(keys):
         x, y = (index % columns) * cell_w, 64 + (index // columns) * cell_h
@@ -322,7 +322,7 @@ def contact_sheet(keys):
 
 def describe_style(report, count):
     report['curve_icon_style'] = {
-        'name': STYLE, 'count': count, 'source': 'OpenMatrix9-authored-svg',
+        'name': STYLE, 'count': count, 'source': 'Lamynus-authored-svg',
         'generator': 'tools/curve_icons.py', 'geometry': 'authored geometric primitives; no tracing or embedded bitmaps',
         'palette_reference': 'selected yellow curves/white markers/history gold; user-selected cyan #59CBE8 surface/object support',
         'priority': 'authored Curve symbols precede shifted/original art; other groups retain existing policy'}

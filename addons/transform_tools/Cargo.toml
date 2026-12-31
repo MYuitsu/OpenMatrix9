@@ -1,18 +1,18 @@
 [package]
-name = "om9-addon-transform-tools"
+name = "lamynus-addon-transform-tools"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "OM9 Matrix-style Transform menu: Orient, Bend, Twist, Taper, Flow, Smart Flow, Cage, Arrays along curves and surfaces …"
+description = "Lamynus Matrix-style Transform menu: Orient, Bend, Twist, Taper, Flow, Smart Flow, Cage, Arrays along curves and surfaces …"
 publish = false
 
 [lib]
-name = "om9_transform_tools"
+name = "lamynus_transform_tools"
 
 [dependencies]
-om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
-om9-addon-geom = { path = "../geom" }
-om9-addon-top11 = { path = "../top11" }
+lamynus-addon-abi = { path = "../../crates/lamynus-addon-abi", features = ["session"] }
+lamynus-addon-geom = { path = "../geom" }
+lamynus-addon-top11 = { path = "../top11" }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -7,7 +7,7 @@ import yaml
 from update_matrix9_screenshot_specs_20261014 import FEATURES, REFERENCE, TITLE
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "OpenMatrix9_Codex_Spec_v2"
+PACKAGE = ROOT / "Lamynus_Codex_Spec_v2"
 
 
 def read(path):
@@ -23,7 +23,7 @@ def main():
     features = read(PACKAGE / "FEATURES.json")
     assert features == yaml.safe_load((PACKAGE / "FEATURES.yaml").read_text(encoding="utf-8"))
     assert len(features) == 607 and len({f["id"] for f in features}) == 607
-    assert all(f["implementation_status"] == "not_implemented_on_standalone_om9" for f in features)
+    assert all(f["implementation_status"] == "not_implemented_on_standalone_lamynus" for f in features)
     lookup = read(PACKAGE / "FEATURE_LOOKUP.json")
     indexed = {f["id"]: f for f in features}
     reference = (PACKAGE / REFERENCE).read_text(encoding="utf-8")
@@ -61,7 +61,7 @@ def main():
             links += 1
     baseline = read(PACKAGE / "SOURCE_READ_AUDIT.json")
     for row in baseline["files"]:
-        path = ROOT / "OpenMatrix9_Codex_Spec_v1" / row["path"]
+        path = ROOT / "Lamynus_Codex_Spec_v1" / row["path"]
         assert path.stat().st_size == row["bytes"] and sha(path) == row["sha256"], row["path"]
     manifest = read(PACKAGE / "MANIFEST.json")
     for row in manifest:

@@ -40,7 +40,7 @@ struct Ref {
 bool flag(PyObject* shape,const char* method){Ref v(PyObject_CallMethod(shape,method,nullptr));const int value=PyObject_IsTrue(v.p);if(value<0)throw std::runtime_error(pythonError());return value==1;}
 void set(PyObject* object,const char* key,PyObject* value){if(PyObject_SetAttrString(object,key,value)<0)throw std::runtime_error(pythonError());}
 std::string string(PyObject* object,const char* attr){Ref v(PyObject_GetAttrString(object,attr));const char* text=PyUnicode_AsUTF8(v.p);if(!text)throw std::runtime_error(pythonError());return text;}
-void property(PyObject* object,const char* type,const char* key,PyObject* value){Ref add(PyObject_CallMethod(object,"addProperty","sss",type,key,"OpenMatrix9"));set(object,key,value);}
+void property(PyObject* object,const char* type,const char* key,PyObject* value){Ref add(PyObject_CallMethod(object,"addProperty","sss",type,key,"Lamynus"));set(object,key,value);}
 Ref wireFromShape(PyObject* part,PyObject* shape){Ref edges(PyObject_GetAttrString(shape,"Edges"));return Ref(PyObject_CallMethod(part,"Wire","O",edges.p));}
 void verifyCurves(PyObject* part,PyObject* wires,PyObject* surface) {
     for(Py_ssize_t i=0;i<PyList_Size(wires);++i){
@@ -69,9 +69,9 @@ Ref transportedSections(PyObject* part,PyObject* wires,bool maintainHeight,const
         for(const auto& [x,y]:slashes){stations.push_back(x);pairs.insert(pairs.end(),{x,y});}
         std::sort(stations.begin(),stations.end());stations.erase(std::unique(stations.begin(),stations.end()),stations.end());
         a.clear();b.clear();
-        for(double x:stations){const double y=om9_surface_slash_parameter(pairs.data(),slashes.size(),x);
+        for(double x:stations){const double y=lamynus_surface_slash_parameter(pairs.data(),slashes.size(),x);
             if(!std::isfinite(y))throw std::runtime_error("Slash pairs must be strictly increasing interior positions on both rails");
-            a.push_back(OpenMatrix9Gui::surfaceRailPoint(rail,x));b.push_back(OpenMatrix9Gui::surfaceRailPoint(auxiliary,y));}
+            a.push_back(LamynusGui::surfaceRailPoint(rail,x));b.push_back(LamynusGui::surfaceRailPoint(auxiliary,y));}
     }
     if(a.size()!=b.size()||a.size()<3||flag(rail,"isClosed")!=flag(auxiliary,"isClosed"))throw std::runtime_error("Sweep2 rails need matching open/closed state");
     for(PyObject* points:{aPoints.p,bPoints.p}){Ref point(PySequence_GetItem(points,0)),vertex(PyObject_CallMethod(part,"Vertex","O",point.p)),distance(PyObject_CallMethod(vertex.p,"distToShape","O",section)),d(PySequence_GetItem(distance.p,0));
@@ -80,14 +80,14 @@ Ref transportedSections(PyObject* part,PyObject* wires,bool maintainHeight,const
     Ref sections(PyList_New(0));const auto t0=tangent(0);const bool closed=flag(rail,"isClosed");
     for(std::size_t i=0;i<a.size()-(closed?1:0);++i){
         const auto t=tangent(i);double p[18],matrix[16];for(unsigned k=0;k<3;++k){p[k]=a[0][k];p[3+k]=b[0][k];p[6+k]=t0[k];p[9+k]=a[i][k];p[12+k]=b[i][k];p[15+k]=t[k];}
-        if(!om9_surface_transport_height(p,maintainHeight,matrix))throw std::runtime_error("Sweep2 rails intersect or cannot define a section frame");
+        if(!lamynus_surface_transport_height(p,maintainHeight,matrix))throw std::runtime_error("Sweep2 rails intersect or cannot define a section frame");
         Ref transform(PyObject_CallMethod(app.p,"Matrix",nullptr));for(unsigned row=0;row<4;++row)for(unsigned col=0;col<4;++col){const std::string key="A"+std::to_string(row+1)+std::to_string(col+1);Ref value(PyFloat_FromDouble(matrix[row*4+col]));set(transform.p,key.c_str(),value.p);}
         Ref moved(PyObject_CallMethod(section,"transformGeometry","O",transform.p));Ref wire=wireFromShape(part,moved.p);if(PyList_Append(sections.p,wire.p)<0)throw std::runtime_error(pythonError());
     }
     return sections;
 }
 }
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 void verifySurfaceInput(App::Document& doc,const SurfaceInput& input,const char* operation) {
     // Empty guards are intentional for persistent History reconstruction and
@@ -107,7 +107,7 @@ unsigned surfaceCapabilityStatus(const SurfaceOptions& o,unsigned representation
         (o.matchStart?8U:0U)|(o.matchEnd?16U:0U)|(o.history?32U:0U)|(o.historyCommand?64U:0U)|(o.preview?128U:0U);
     // Local vector storage is initialized/aligned, immutable during the call,
     // and remains caller-owned. No document/Python/kernel pointer crosses ABI.
-    return om9_native_surface_capability({o.kind,representation,stage,flags,o.style,o.sectionMode,o.pointCount,
+    return lamynus_native_surface_capability({o.kind,representation,stage,flags,o.style,o.sectionMode,o.pointCount,
         o.continuityA,o.continuityB,railClosed,inputCount,o.tolerance,pairs.empty()?nullptr:pairs.data(),o.slashes.size()});
 }
 namespace {
@@ -122,7 +122,7 @@ unsigned surfaceRepresentation(PyObject* shape){
     return type=="Edge"?2U:type=="Wire"?3U:type=="Compound"?7U:0U;
 }
 void surfaceCapture(PyObject* shape,const char* operation,const std::string& identity){
-    const auto kind=om9_surface_kind(operation);
+    const auto kind=lamynus_surface_kind(operation);
     if(kind){SurfaceOptions options;options.kind=kind;
         surfaceAccepted(surfaceCapabilityStatus(options,surfaceRepresentation(shape),2,0,0),operation,identity);}
     // Generic Surface probes inspect geometry only. Concrete construction is
@@ -255,10 +255,10 @@ PyObject* buildSurface(App::Document& doc,const std::vector<SurfaceInput>& input
             // internally; keep it here so periodic input is validated once.
             std::vector<double> xyz;xyz.reserve(points.size()*3);
             for(const auto& p:points)xyz.insert(xyz.end(),p.begin(),p.end());
-            const bool fitted=options.sectionMode==2?om9_surface_refit(xyz.data(),points.size(),options.tolerance,closed):
-                om9_spline_rebuild(xyz.data(),points.size(),options.pointCount,std::min(3u,options.pointCount-1),closed);
+            const bool fitted=options.sectionMode==2?lamynus_surface_refit(xyz.data(),points.size(),options.tolerance,closed):
+                lamynus_spline_rebuild(xyz.data(),points.size(),options.pointCount,std::min(3u,options.pointCount-1),closed);
             if(!fitted){
-                char message[2048]={};om9_spline_message(message,sizeof(message));throw std::runtime_error(message);
+                char message[2048]={};lamynus_spline_message(message,sizeof(message));throw std::runtime_error(message);
             }
             auto fit=publishedSplineShape();Ref rebuilt=wireFromShape(part.p,fit.value);
             if(options.sectionMode==2)certifySurfaceRefit(wire.p,rebuilt.p,options.tolerance);
@@ -286,10 +286,10 @@ PyObject* buildSurface(App::Document& doc,const std::vector<SurfaceInput>& input
     }else {
         Ref api(PyObject_GetAttrString(part.p,"BRepOffsetAPI"));Ref constructor(PyObject_GetAttrString(api.p,"MakePipeShell"));
         Ref pipe(PyObject_CallFunctionObjArgs(constructor.p,PyList_GetItem(wires.p,0),nullptr));
-        const double accuracy=om9_phase3_kernel_tolerance();Ref precision(PyObject_CallMethod(pipe.p,"setTolerance","ddd",accuracy,accuracy,accuracy));
+        const double accuracy=lamynus_phase3_kernel_tolerance();Ref precision(PyObject_CallMethod(pipe.p,"setTolerance","ddd",accuracy,accuracy,accuracy));
         Ref mode(PyObject_CallMethod(pipe.p,"setFrenetMode","O",options.frenet?Py_True:Py_False));
         if(rails==2){
-            Ref auxiliary(PyObject_CallMethod(pipe.p,"setAuxiliarySpine","OOi",PyList_GetItem(wires.p,1),Py_True,int(om9_surface_sweep2_contact(inputs.size()-rails))));
+            Ref auxiliary(PyObject_CallMethod(pipe.p,"setAuxiliarySpine","OOi",PyList_GetItem(wires.p,1),Py_True,int(lamynus_surface_sweep2_contact(inputs.size()-rails))));
         }
         for(std::size_t i=rails;i<inputs.size();++i){Ref added(PyObject_CallMethod(pipe.p,"add","OOO",PyList_GetItem(wires.p,i),Py_False,Py_False));}
         if(options.closed){Ref added(PyObject_CallMethod(pipe.p,"add","OOO",PyList_GetItem(wires.p,rails),Py_False,Py_False));}
@@ -332,8 +332,8 @@ void commitSurface(App::Document& doc,PyObject* shape,const std::vector<SurfaceI
         Ref pyDoc(doc.getPyObject()),object(PyObject_CallMethod(pyDoc.p,"addObject","ss","Part::Feature",outputName.c_str()));
         if(string(object.p,"Name")!=prepared.outputName)throw std::runtime_error("StaleGeometry: Surface output name changed before publication");
         Ref privateShape(new Part::TopoShapePy(new Part::TopoShape(prepared.shape)));set(object.p,"Shape",privateShape.p);
-        Ref result(PyUnicode_FromStringAndSize(prepared.result.data(),prepared.result.size()));property(object.p,"App::PropertyString","OM9GeometryResult",result.p);
-        Ref id(PyUnicode_FromString(feature)),command(PyUnicode_FromString(name));property(object.p,"App::PropertyString","OM9FeatureId",id.p);property(object.p,"App::PropertyString","OM9Command",command.p);
+        Ref result(PyUnicode_FromStringAndSize(prepared.result.data(),prepared.result.size()));property(object.p,"App::PropertyString","LamynusGeometryResult",result.p);
+        Ref id(PyUnicode_FromString(feature)),command(PyUnicode_FromString(name));property(object.p,"App::PropertyString","LamynusFeatureId",id.p);property(object.p,"App::PropertyString","LamynusCommand",command.p);
         Ref sources(PyList_New(0));std::ostringstream settings;settings.precision(17);settings<<"style="<<options.style<<";frenet="<<options.frenet<<";closed="<<options.closed<<";maintainHeight="<<options.maintainHeight<<";sectionMode="<<options.sectionMode<<";pointCount="<<options.pointCount<<";preview="<<options.preview<<";tolerance="<<options.tolerance<<";continuityA="<<options.continuityA<<";continuityB="<<options.continuityB<<";matchStart="<<options.matchStart<<";matchEnd="<<options.matchEnd;
         for(const auto& [a,b]:options.slashes)settings<<";slash="<<a<<","<<b;
         for(const auto& input:inputs){

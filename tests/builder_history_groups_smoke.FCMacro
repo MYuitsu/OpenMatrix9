@@ -3,8 +3,8 @@ import os,sys,json,traceback
 from pathlib import Path
 import FreeCAD as App,FreeCADGui as Gui,Part
 from PySide6 import QtCore
-if os.environ.get('OM9_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['OM9_TEST_NATIVE_DIR'])
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+if os.environ.get('LAMYNUS_TEST_NATIVE_DIR'):sys.path.insert(0,os.environ['LAMYNUS_TEST_NATIVE_DIR'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 report={'checks':[]}
 def check(name,ok):
     report['checks'].append({'name':name,'passed':bool(ok)})
@@ -12,11 +12,11 @@ def check(name,ok):
 def world(o):return o.getGlobalPlacement().multiply(o.Placement.inverse()).multVec(o.Shape.CenterOfGravity)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as OM
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as OM
         d=App.newDocument('BuilderGroups');d.UndoMode=1
-        gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8);gem.addProperty('App::PropertyString','OM9GemShape');gem.OM9GemShape='round'
+        gem=d.addObject('Part::Feature','Gem');gem.Shape=Part.makeBox(2,4,8);gem.addProperty('App::PropertyString','LamynusGemShape');gem.LamynusGemShape='round'
         seed=d.addObject('Part::Feature','Seed');seed.Shape=Part.makeBox(1,1,1,App.Vector(2,0,0))
-        raw=json.dumps({'schema':1,'evaluator':'om9.affine-template','version':1,'settings':{},'scale':[1,1,1],'offset':[0,0,0]})
+        raw=json.dumps({'schema':1,'evaluator':'lamynus.affine-template','version':1,'settings':{},'scale':[1,1,1],'offset':[0,0,0]})
         r=OM.createBuilderRecord(gem,'OM9-SETTING-001',raw,[seed]);child=d.getObject(r.OutputNames[0]);d.removeObject(seed.Name)
         group=d.addObject('App::Part','OutputFrame');group.Placement.Base=App.Vector(10,0,0);group.addObject(child);d.recompute()
         check('grouped output maps world recipe into parent local frame',child.Recorded and child.ParentRecord==r and abs(world(child).x-2.5)<1e-7 and child.isValid())
@@ -24,7 +24,7 @@ def run():
         check('shared gem/output ancestor follows recipe without double transform',child.Recorded and abs(world(child).x-102.5)<1e-7)
         shared.Placement.Base=App.Vector(200,0,0);d.recompute()
         check('shared ancestor edit preserves native History',child.Recorded and abs(world(child).x-202.5)<1e-7)
-        settings=d.addObject('OpenMatrix9Gui::HistorySettings','Policy');settings.Lock=True;settings.BrokenHistoryWarning=False;rejected=False
+        settings=d.addObject('LamynusGui::HistorySettings','Policy');settings.Lock=True;settings.BrokenHistoryWarning=False;rejected=False
         try:group.Placement=App.Placement(App.Vector(20,0,0),App.Rotation())
         except Exception:rejected=True
         check('independent output ancestor edit honors Lock',rejected and child.Recorded and abs(world(child).x-202.5)<1e-7)
@@ -39,14 +39,14 @@ def run():
         p=world(child);check('rotated reparent preserves recipe world geometry and own placement',child.Recorded and abs(p.x-302.5)<1e-7 and abs(p.y-.5)<1e-7 and abs(p.z-.5)<1e-7 and child.Placement.Base.Length<1e-7)
         # Exercise the native adapter's aggregate rejection before it creates any
         # of the 17,408 outputs, rather than relying only on the Rust unit test.
-        source=d.addObject('Part::Feature','BudgetSource');source.Shape=Part.makeBox(2,4,8);source.addProperty('App::PropertyString','OM9GemShape');source.OM9GemShape='round'
+        source=d.addObject('Part::Feature','BudgetSource');source.Shape=Part.makeBox(2,4,8);source.addProperty('App::PropertyString','LamynusGemShape');source.LamynusGemShape='round'
         seeds=[]
         for i in range(17):
             s=d.addObject('Part::Feature','BudgetSeed');s.Shape=Part.makeBox(1,1,1,App.Vector(i,0,0));seeds.append(s)
         OM.createBuilderRecord(source,'OM9-SETTING-001',raw,seeds)
         targets=[]
         for i in range(1024):
-            target=d.addObject('Part::Feature','BudgetTarget');target.Shape=Part.makeBox(2,4,8);target.addProperty('App::PropertyString','OM9GemShape');target.OM9GemShape='round';targets.append(target)
+            target=d.addObject('Part::Feature','BudgetTarget');target.Shape=Part.makeBox(2,4,8);target.addProperty('App::PropertyString','LamynusGemShape');target.LamynusGemShape='round';targets.append(target)
         before={o.Name for o in d.Objects};rejected=False
         try:OM.matchBuilderAttributes(source,targets)
         except Exception as e:rejected='aggregate' in str(e).lower() and 'budget' in str(e).lower()

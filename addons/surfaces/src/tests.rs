@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
 use std::f64::consts::{PI, TAU};
-use om9_addon_abi::session::Plane;
-use om9_addon_geom::mesh::cuboid;
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_geom::mesh::cuboid;
 use serde_json::Value;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
@@ -387,7 +387,7 @@ fn fillet_and_chamfer_two_planes() {
         id: "f".into(),
         kind: "mesh".into(),
         mesh: Some(
-            om9_addon_geom::fit::grid_mesh(
+            lamynus_addon_geom::fit::grid_mesh(
                 &(0..3)
                     .map(|i| {
                         (0..3)
@@ -404,7 +404,7 @@ fn fillet_and_chamfer_two_planes() {
         id: "w".into(),
         kind: "mesh".into(),
         mesh: Some(
-            om9_addon_geom::fit::grid_mesh(
+            lamynus_addon_geom::fit::grid_mesh(
                 &(0..3)
                     .map(|i| {
                         (0..3)
@@ -575,7 +575,7 @@ fn every_command_starts() {
 
 fn exact_circle(id: &str, c: Vec3, r: f64, x: Vec3, y: Vec3) -> Selected {
     let g = Geo::Circle { center: c, x, y, radius: r };
-    let pts: Vec<Vec3> = (0..256).map(|k| om9_addon_geom::eval_geo(&g, k as f64 / 256.0).unwrap()).collect();
+    let pts: Vec<Vec3> = (0..256).map(|k| lamynus_addon_geom::eval_geo(&g, k as f64 / 256.0).unwrap()).collect();
     Selected { exact: Some(g), ..curve(id, pts, true) }
 }
 
@@ -641,7 +641,7 @@ fn loft_is_exact_through_its_sections_like_rhino5() {
     // Mixed open sections (line, arc, cubic) are made compatible.
     let line = Selected { exact: Some(Geo::Line { start: [0.0; 3], end: [4.0, 0.0, 0.0] }), ..line("l", [0.0; 3], [4.0, 0.0, 0.0]) };
     let arcg = Geo::Arc { center: [2.0, 0.0, 3.0], x: [-1.0, 0.0, 0.0], y: [0.0, 1.0, 0.0], radius: 2.0, angle: PI };
-    let arc_pts: Vec<Vec3> = (0..=64).map(|k| om9_addon_geom::eval_geo(&arcg, k as f64 / 64.0).unwrap()).collect();
+    let arc_pts: Vec<Vec3> = (0..=64).map(|k| lamynus_addon_geom::eval_geo(&arcg, k as f64 / 64.0).unwrap()).collect();
     let arc = Selected { exact: Some(arcg), ..curve("a", arc_pts, false) };
     let g = loft_with(vec![line, arc], "normal", false);
     let s = Srf::of(&g).unwrap();
@@ -668,7 +668,7 @@ fn revolve_of_a_circle_is_an_exact_torus() {
 }
 
 fn exact_sel(id: &str, g: Geo, closed: bool) -> Selected {
-    let pts: Vec<Vec3> = (0..=128).map(|k| om9_addon_geom::eval_geo(&g, k as f64 / 128.0).unwrap()).collect();
+    let pts: Vec<Vec3> = (0..=128).map(|k| lamynus_addon_geom::eval_geo(&g, k as f64 / 128.0).unwrap()).collect();
     Selected { exact: Some(g), ..curve(id, pts, closed) }
 }
 
@@ -1139,7 +1139,7 @@ fn curve_network_runs_through_every_curve() {
     let mut k = 0;
     let mut add = |pts: Vec<Vec3>| {
         k += 1;
-        let g = om9_addon_geom::interpolate(&pts, 3, false).unwrap();
+        let g = lamynus_addon_geom::interpolate(&pts, 3, false).unwrap();
         sel.push(exact_sel(&format!("c{k}"), g, false));
     };
     for x in [0.0, 4.0, 9.0] {
@@ -1183,7 +1183,7 @@ fn patch_fits_and_trims_like_rhino5() {
     let mut sel = Vec::new();
     let mut add = |id: &str, f: &dyn Fn(f64) -> (f64, f64)| {
         let pts: Vec<Vec3> = (0..=12).map(|i| { let (x, y) = f(i as f64 / 12.0); [x, y, h(x, y)] }).collect();
-        sel.push(exact_sel(id, om9_addon_geom::interpolate(&pts, 3, false).unwrap(), false));
+        sel.push(exact_sel(id, lamynus_addon_geom::interpolate(&pts, 3, false).unwrap(), false));
     };
     add("b", &|t| (10.0 * t, 0.0));
     add("r", &|t| (10.0, 8.0 * t));
@@ -1288,7 +1288,7 @@ fn fillet_srf_follows_rhino5_picks() {
     assert_eq!(r.replace.len(), 2, "{:?}", r.messages);
     for rep in &r.replace {
         let Geo::Trimmed { loops, .. } = &rep.geo else { panic!("trimmed input expected") };
-        let pts: Vec<Vec3> = loops[0].iter().flat_map(|c| om9_addon_geom::nurbs::samples(c, 8)).collect();
+        let pts: Vec<Vec3> = loops[0].iter().flat_map(|c| lamynus_addon_geom::nurbs::samples(c, 8)).collect();
         let (axis, lo, hi) = if rep.id == "floor" { (0, 1.5, 10.0) } else { (2, 1.5, 6.0) };
         let min = pts.iter().map(|p| p[axis]).fold(f64::MAX, f64::min);
         let max = pts.iter().map(|p| p[axis]).fold(f64::MIN, f64::max);
@@ -1625,9 +1625,9 @@ fn variable_blend_follows_rhino5() {
 #[test]
 fn unroll_gives_a_flat_surface_with_true_lengths() {
     // An exact half cylinder (rational) as the input.
-    let half = om9_addon_geom::exact::arc([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 3.0, PI);
-    let srf_rows: Vec<Vec<om9_addon_geom::exact::H>> = half.points.iter().map(|c| vec![*c, [c[0], c[1], 4.0 * c[3], c[3]]]).collect();
-    let g = om9_addon_geom::exact::surface(&srf_rows, [2, 1], [half.knots.clone(), vec![0.0, 0.0, 1.0, 1.0]]);
+    let half = lamynus_addon_geom::exact::arc([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 3.0, PI);
+    let srf_rows: Vec<Vec<lamynus_addon_geom::exact::H>> = half.points.iter().map(|c| vec![*c, [c[0], c[1], 4.0 * c[3], c[3]]]).collect();
+    let g = lamynus_addon_geom::exact::surface(&srf_rows, [2, 1], [half.knots.clone(), vec![0.0, 0.0, 1.0, 1.0]]);
     let r = run(UNROLL, vec![srf_sel("c", g.clone())], json!({}), vec![Input::Enter]);
     assert!(r.done, "{:?}", r.error);
     let s = Srf::of(&r.create[0]).expect("a NURBS surface");
@@ -1639,11 +1639,11 @@ fn unroll_gives_a_flat_surface_with_true_lengths() {
     assert!([a, b, c, d].iter().all(|p| p[2].abs() < 1e-9), "flat");
     // A curve on the surface comes along: the half circle at height 2 unrolls to a straight
     // line 3π long, 2 from the flat piece's edge.
-    let ring = om9_addon_geom::exact::arc([0.0, 0.0, 2.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 3.0, PI);
+    let ring = lamynus_addon_geom::exact::arc([0.0, 0.0, 2.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 3.0, PI);
     let curve = exact_sel("r", ring.to_geo(), false);
     let r = run(UNROLL, vec![srf_sel("c", g.clone()), curve], json!({}), vec![Input::Enter]);
     assert!(r.done && r.create.len() == 2, "{:?}", r.create.len());
-    let pts = om9_addon_geom::nurbs::samples(&r.create[1], 50);
+    let pts = lamynus_addon_geom::nurbs::samples(&r.create[1], 50);
     let (p0, p1) = (pts[0], *pts.last().unwrap());
     assert!((dist(p0, p1) - 3.0 * PI).abs() < 2e-3, "{}", dist(p0, p1));
     let flat_srf = Srf::of(&r.create[0]).unwrap();
@@ -1661,9 +1661,9 @@ fn unroll_gives_a_flat_surface_with_true_lengths() {
 /// DeleteInput=No adds the fit instead of replacing.
 #[test]
 fn fitsrf_meets_the_tolerance_with_the_set_degrees() {
-    let arc = om9_addon_geom::exact::arc([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, PI);
-    let rows: Vec<Vec<om9_addon_geom::exact::H>> = arc.points.iter().map(|c| vec![*c, [c[0], c[1], 5.0 * c[3], c[3]]]).collect();
-    let g = om9_addon_geom::exact::surface(&rows, [2, 1], [arc.knots.clone(), vec![0.0, 0.0, 1.0, 1.0]]);
+    let arc = lamynus_addon_geom::exact::arc([0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, PI);
+    let rows: Vec<Vec<lamynus_addon_geom::exact::H>> = arc.points.iter().map(|c| vec![*c, [c[0], c[1], 5.0 * c[3], c[3]]]).collect();
+    let g = lamynus_addon_geom::exact::surface(&rows, [2, 1], [arc.knots.clone(), vec![0.0, 0.0, 1.0, 1.0]]);
     let r = run(REFIT, vec![srf_sel("c", g.clone())], json!({"srf_tolerance": 0.001, "rf_degree_u": 5, "rf_degree_v": 1}), vec![Input::Enter]);
     assert!(r.done, "{:?}", r.error);
     assert_eq!(r.replace.len(), 1);
@@ -1771,7 +1771,7 @@ fn filletsrf_extend_and_split() {
     // The wall's kept piece: z from 1 (its fillet edge) to 6; its other piece z −1 to 1.
     let span = |g: &Geo, axis: usize| {
         let Geo::Trimmed { loops, .. } = g else { panic!("trimmed piece expected") };
-        let pts: Vec<Vec3> = loops[0].iter().flat_map(|c| om9_addon_geom::nurbs::samples(c, 8)).collect();
+        let pts: Vec<Vec3> = loops[0].iter().flat_map(|c| lamynus_addon_geom::nurbs::samples(c, 8)).collect();
         (pts.iter().map(|p| p[axis]).fold(f64::MAX, f64::min), pts.iter().map(|p| p[axis]).fold(f64::MIN, f64::max))
     };
     let wall_kept = &r.replace.iter().find(|x| x.id == "wall").unwrap().geo;
@@ -1859,7 +1859,7 @@ fn variable_fillet_handle_options_and_rail_type() {
 #[test]
 fn curve_network_no_auto_sort() {
     let h = |x: f64, y: f64| 1.5 * (x * 0.4).sin() * (y * 0.3).cos();
-    let mk = |id: &str, pts: Vec<Vec3>| exact_sel(id, om9_addon_geom::interpolate(&pts, 3, false).unwrap(), false);
+    let mk = |id: &str, pts: Vec<Vec3>| exact_sel(id, lamynus_addon_geom::interpolate(&pts, 3, false).unwrap(), false);
     let first: Vec<Selected> = [0.0, 4.0, 9.0].iter().enumerate().map(|(i, x)| mk(&format!("a{i}"), (0..=8).map(|k| { let y = k as f64; [*x, y, h(*x, y)] }).collect())).collect();
     let second: Vec<Selected> = [0.0, 3.0, 8.0].iter().enumerate().map(|(i, y)| mk(&format!("b{i}"), (0..=9).map(|k| { let x = k as f64; [x, *y, h(x, *y)] }).collect())).collect();
     let set = json!({"nw_no_auto_sort": true});
@@ -2085,8 +2085,8 @@ fn picked_edges_of_a_polysurface_are_curves() {
         kind: "brep".into(),
         name: "body".into(),
         sub: vec![
-            om9_addon_abi::session::SubPick { face: None, edge: Some(3), exact: Some(circle(0.0)), ..Default::default() },
-            om9_addon_abi::session::SubPick { face: None, edge: Some(7), exact: Some(circle(5.0)), ..Default::default() },
+            lamynus_addon_abi::session::SubPick { face: None, edge: Some(3), exact: Some(circle(0.0)), ..Default::default() },
+            lamynus_addon_abi::session::SubPick { face: None, edge: Some(7), exact: Some(circle(5.0)), ..Default::default() },
         ],
         ..Default::default()
     };
@@ -2284,7 +2284,7 @@ fn matrix_per_surface_flip_and_heightfield_aspect() {
         json!({"_surface_interactive":true}),vec![pt([2.,2.,0.]),opt("Distance",Some("2")),Input::Enter]);
     let z=|i| Srf::of(&r.create[i]).unwrap().at_st(0.5,0.5)[2];
     assert!((z(0)+2.).abs()<1e-8 && (z(1)-2.).abs()<1e-8);
-    let file=std::env::temp_dir().join(format!("om9-surface-{}-{}.pgm",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    let file=std::env::temp_dir().join(format!("lamynus-surface-{}-{}.pgm",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
     std::fs::write(&file,b"P5\n4 2\n255\nabcdefgh").unwrap();
     let settings=json!({"_surface_interactive":true,"_curve_shift":true,"hf_file":file,"hf_density":8});
     for end in [pt([10.,2.,0.]),text("10")] {
@@ -2293,4 +2293,27 @@ fn matrix_per_surface_flip_and_heightfield_aspect() {
         assert!((p[0]-10.).abs()<1e-7 && (p[1]-5.).abs()<1e-7);
     }
     std::fs::remove_file(file).unwrap();
+}
+
+#[test]
+fn edge_curves_refuse_closed_boundaries_and_polylines_before_preview() {
+    let pts = vec![[0.; 3], [3., 0., 0.], [3., 2., 0.]];
+    let closed = curve("joined", pts.clone(), true);
+    let line = line("other", [0., 4., 0.], [3., 4., 0.]);
+    let poly = exact_sel("poly", Geo::Polyline { points: pts.clone(), closed: false }, false);
+    let linear = exact_sel("linear", Geo::Nurbs {
+        degree: 1, points: pts, weights: vec![1.; 3], knots: vec![0., 0., 0.5, 1., 1.],
+    }, false);
+    for selection in [
+        vec![closed.clone()], vec![closed, line.clone()],
+        vec![poly, line.clone()], vec![linear, line],
+    ] {
+        let mut e = event(EDGE_CURVES, Input::Selection, selection, json!({}));
+        let r = Surfaces::step(&e).unwrap();
+        assert!(!r.done && r.preview.is_empty() && r.create.is_empty());
+        e.state = r.state;
+        e.input = Input::Enter;
+        let r = Surfaces::step(&e).unwrap();
+        assert!(r.error.is_some() && !r.done && r.create.is_empty());
+    }
 }

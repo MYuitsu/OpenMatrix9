@@ -1,0 +1,343 @@
+{
+  "level": "L3",
+  "id": "OM9-L3-03-10-003",
+  "milestone": "M01",
+  "parent_l2_id": "OM9-L2-03-10",
+  "title": "Command Options Clickable Tokens",
+  "planning_state": "SPEC_ONLY_NOT_IMPLEMENTED",
+  "specification": {
+    "l3_id": "OM9-L3-03-10-003",
+    "capability_id": "cap.03-10.command-options-clickable-tokens",
+    "stable_owner_key": "OM9-L2-03-10/command-options-clickable-tokens",
+    "title": "Command Options Clickable Tokens",
+    "slug": "command-options-clickable-tokens",
+    "module_id": "OM9-L2-03-10",
+    "tag": "febe",
+    "implementation_role": "ui_command_adapter",
+    "milestone_id": "M01",
+    "target_milestone": "M01",
+    "delivery": "mainline",
+    "origin_source_taxonomy": "03-matrix8-book1",
+    "goal": "command-line options as clickable actions",
+    "owner_rule": "The named command is a GUI/command-line action only. Call the designated implementation owner; do not create a second geometry kernel or duplicate data stores.",
+    "parent_scope": "Command Line kiểu Rhino/Matrix, prompt, options/history",
+    "parent_exclusions": "Command execution engine thuộc CAD Base.",
+    "depends_on_module_ids": [
+      "OM9-L2-01-02",
+      "OM9-L2-03-07"
+    ],
+    "reuses_or_dispatches_to_module_ids": [
+      "OM9-L2-01-02"
+    ],
+    "downstream_consumers": [],
+    "origin_manual_refs": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          1,
+          3
+        ],
+        "pdf_pages_1based": [
+          11,
+          13
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          17,
+          19
+        ],
+        "pdf_pages_1based": [
+          27,
+          29
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "source_command": null,
+    "api_contract": {
+      "state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+      "input": "Typed command/document/geometry data and any selection or builder parameters required by this feature.",
+      "output": "Validated operation result and observable document changes; never silently claim success.",
+      "edge_cases": "Invalid/empty geometry, cancellation and tolerance/pathological input must be handled explicitly.",
+      "integration": "Register one capability owner; adapters dispatch to owning kernel/domain service."
+    },
+    "acceptance_tests_auto": [
+      "Automated: valid input exercises “Command Options Clickable Tokens” without panic, leaked handle or stale scene reference.",
+      "Automated: invalid, empty, or degenerate input yields an explicit error and leaves document state consistent.",
+      "Automated: each operation changes only its documented state and supports undo/cancel where applicable."
+    ],
+    "acceptance_tests_manual": [
+      "Manual gate M01: run Lamynus UI; perform “Command Options Clickable Tokens”; observe preview/feedback and commit/cancel behavior.",
+      "A visible failure/warning must be shown for unsupported input; the command must never silently do nothing."
+    ],
+    "requires_manual_test": true,
+    "manual_test_gate": "M01-UI",
+    "invariants": [
+      "No `90-after` dependency for any M01–M09 deliverable.",
+      "No implementation may be assumed from QymCAD until source paths are checked.",
+      "Existing document IDs/layer flags/units/history remain consistent after operation.",
+      "No separate OCCT operation should be coded inside a Matrix toolbar/menu adapter."
+    ],
+    "qymcad_source_paths_verified": [],
+    "reuse_decision": "UNDETERMINED_PENDING_SOURCE_AUDIT",
+    "execution_stage": "E02",
+    "planning_risk": "HIGH",
+    "implementation_estimate": "UNESTIMATED_PENDING_SOURCE_AUDIT"
+  },
+  "execution_design": {
+    "l3_id": "OM9-L3-03-10-003",
+    "module_id": "OM9-L2-03-10",
+    "owner_key": "OM9-L2-03-10/command-options-clickable-tokens",
+    "title": "Command Options Clickable Tokens",
+    "goal_from_canonical": "command-line options as clickable actions",
+    "execution_stage": "E02",
+    "tag": "febe",
+    "risk": "HIGH",
+    "manual_references_inherited": [
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          1,
+          3
+        ],
+        "pdf_pages_1based": [
+          11,
+          13
+        ],
+        "precision": "parent_l2_range"
+      },
+      {
+        "manual_id": "book1",
+        "filename": "matrix8_book_1.pdf",
+        "printed_pages": [
+          17,
+          19
+        ],
+        "pdf_pages_1based": [
+          27,
+          29
+        ],
+        "precision": "parent_l2_range"
+      }
+    ],
+    "manual_reference_precision": "PARENT_L2_RANGE_NOT_EXACT_COMMAND_CONFIRM_BEFORE_IMPLEMENTING_UI",
+    "positive_oracle_proposed": "Click option token sets typed parser option identical to textual entry",
+    "negative_oracle_proposed": "Click token twice cannot commit the command twice",
+    "canonical_api_contract_state": "PROPOSED_NOT_VERIFIED_IN_QYMCAD",
+    "source_evidence_class": "PINNED_GITHUB_CONTENT_READ_WITH_CANDIDATES",
+    "source_anchors": [
+      {
+        "path": "crates/qymcad/src/command_catalog.rs",
+        "purpose": "command IDs/aliases",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad/src/command_catalog.rs",
+        "blob_sha": "070bf5f33f7c86b7f64e62f46b0d1b66be535972",
+        "evidence": "CONTENT_READ_AT_PINNED_SHA"
+      },
+      {
+        "path": "crates/qymcad/src/gui.rs",
+        "purpose": "command UI state",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad/src/gui.rs",
+        "blob_sha": "8f6ab517f24792f7feeda644163182754db493a3",
+        "evidence": "CONTENT_READ_AT_PINNED_SHA"
+      },
+      {
+        "path": "crates/qymcad-ui-state/src/hotkeys.rs",
+        "purpose": "keyboard interaction",
+        "url": "https://github.com/QymIs-Tech/QymCAD/blob/746a17f127897e921a57118b6caad08968602bf5/crates/qymcad-ui-state/src/hotkeys.rs",
+        "blob_sha": null,
+        "evidence": "CANDIDATE_RECHECK_LOCAL"
+      }
+    ],
+    "reuse_decision_provisional": "ADAPT",
+    "reuse_approval_condition": "Audit local checkout at pinned SHA, compile/tests, M00 human legal approval; do not infer ready from static GitHub read.",
+    "implementation_owner_policy": "One owning L2, UI modules dispatch only. No source code changes in vendor-research/ unless approved fork.",
+    "l4_task_ids": [
+      "OM9-L4-03-10-003-01",
+      "OM9-L4-03-10-003-02",
+      "OM9-L4-03-10-003-03",
+      "OM9-L4-03-10-003-04",
+      "OM9-L4-03-10-003-05"
+    ],
+    "objectives": [
+      "Define typed seam + explicitly testable oracle",
+      "Implement one capability at its canonical owner",
+      "Verify failure rollback, stable IDs/units/geometry as relevant",
+      "Preserve manual approval for FEBE"
+    ]
+  },
+  "task_ids": [
+    "OM9-L4-03-10-003-01",
+    "OM9-L4-03-10-003-02",
+    "OM9-L4-03-10-003-03",
+    "OM9-L4-03-10-003-04",
+    "OM9-L4-03-10-003-05"
+  ],
+  "children_l4": [
+    {
+      "id": "OM9-L4-03-10-003-01",
+      "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/L4-01 - Source Audit/l4.json"
+    },
+    {
+      "id": "OM9-L4-03-10-003-02",
+      "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/L4-02 - API Contract and Test Design/l4.json"
+    },
+    {
+      "id": "OM9-L4-03-10-003-03",
+      "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/L4-03 - Implementation/l4.json"
+    },
+    {
+      "id": "OM9-L4-03-10-003-04",
+      "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/L4-04 - Integration/l4.json"
+    },
+    {
+      "id": "OM9-L4-03-10-003-05",
+      "file": "M01 - CAD Shell, Viewport/L2-03-10 - Febe Matrix Commandline Feedback Adapter/L3-003 - Command Options Clickable Tokens/L4-05 - Acceptance Test/l4.json"
+    }
+  ],
+  "runtime_implementation": {
+    "date": "2026-10-22",
+    "status": "AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING",
+    "target": "standalone Rust Lamynus",
+    "scope": "Clickable option tokens use the same typed parser as keyboard entry.",
+    "owner": "ui.rs + option_parser.rs",
+    "tests": [
+      "command_tokens 1 passed",
+      "command_options_and_repeat 6 passed"
+    ],
+    "evidence": [
+      "implementation/design/M01/OM9-L2-03-10/README.md",
+      "implementation/evidence/M01/2026-10-22-l2-03-10-commandline-feedback.json"
+    ],
+    "human_approval": null,
+    "remaining": [
+      "Manual M01-UI visual review pending."
+    ],
+    "command_options_2026_10_25": {
+      "date": "2026-10-25",
+      "status": "SCOPED_RUST_AND_WINDOWS_UI_VERIFIED_MANUAL_GATE_PENDING",
+      "scope": "Polyline M/Mode toggles Line/Arc through one parser; P/H flags, protected input, analytic mixed segments, Direction/Center, bounded scene display, Close, Undo/Redo and retry/cancel.",
+      "evidence": [
+        "docs/validation/2026-10-25-command-polyline-shortcuts/README.md",
+        "docs/validation/2026-10-25-command-polyline-shortcuts/commands.json",
+        "docs/validation/2026-10-25-command-polyline-shortcuts/native-debug-replay.json",
+        "docs/validation/2026-10-25-command-polyline-shortcuts/native-release-replay.json"
+      ],
+      "manual_gate_promoted": false,
+      "remaining": [
+        "Helpers tracking and continuously closed PersistentClose preview remain unfinished.",
+        "Center minor arcs only; antipodal/major Center selection is not certified.",
+        "Full M01/M03 human review, macOS and exact mixed-Polycurve 3DM re-export remain open."
+      ]
+    },
+    "polyline_parameter_interface_2026_10_25": {
+      "date": "2026-10-25",
+      "status": "SCOPED_AUTOMATED_AND_WINDOWS_UI_VERIFIED_MANUAL_GATE_PENDING",
+      "scope": "All eight Polyline parameters share typed IDs, names, shortcuts, kinds, current values and activation; keyboard, pointer and typed names reuse one parser. Other command families unchanged.",
+      "evidence": [
+        "docs/validation/2026-10-25-polyline-parameter-interface/README.md",
+        "docs/validation/2026-10-25-polyline-parameter-interface/commands.json",
+        "docs/validation/2026-10-25-polyline-parameter-interface/native-debug.json",
+        "docs/validation/2026-10-25-polyline-parameter-interface/native-release.json"
+      ],
+      "tests": {
+        "app_passed": 216,
+        "failed": 0,
+        "new_rust_tests": 3,
+        "parameter_route_scenarios": 24,
+        "scenario_note": "24 scenarios inside one of the three new Rust tests, not 24 extra test functions",
+        "clippy": "passed",
+        "fmt": "passed",
+        "release": "passed"
+      },
+      "manual_gate_promoted": false,
+      "existing_geometry_and_flag_lifecycle_semantics_changed": false,
+      "remaining": [
+        "Helpers tracking and continuously closed PersistentClose preview remain unfinished.",
+        "Existing Center arc restrictions, exact mixed-Polycurve 3DM re-export, macOS and human gates remain open."
+      ]
+    },
+    "shared_command_parameter_interface_2026_10_25": {
+      "date": "2026-10-25",
+      "status": "SCOPED_AUTOMATED_AND_WINDOWS_UI_VERIFIED_KNOWN_BASELINE_FAILURE_OPEN",
+      "scope": "All 39 existing Command option declaration groups share one interface for owner values, availability, unique advertised accelerators, click/typed activation and value entry. Existing geometry parsers remain owners.",
+      "evidence": [
+        "docs/validation/2026-10-25-command-parameter-interface/README.md",
+        "docs/validation/2026-10-25-command-parameter-interface/commands.json",
+        "docs/validation/2026-10-25-command-parameter-interface/native-debug.json",
+        "docs/validation/2026-10-25-command-parameter-interface/baseline-solid-workflows.json"
+      ],
+      "tests": {
+        "primary_app_tests_passed": 224,
+        "final_interface_tests_passed": 7,
+        "final_contract_tests_passed": 2,
+        "overlapping_reruns_excluded": true,
+        "distinct_app_tests_passed": 225,
+        "owner_integration_tests_passed": 241,
+        "distinct_total_passed": 466,
+        "known_preexisting_failures": 1,
+        "manual_fixture_tests_ignored": 2,
+        "provider_groups": 37,
+        "additional_line_and_polyline_groups": 2,
+        "three_route_matrix_scenarios": 36,
+        "existing_polyline_matrix_scenarios": 24,
+        "clippy": "passed",
+        "debug_build": "passed",
+        "native_debug": "passed",
+        "public_source_audit": "passed",
+        "release": "not rebuilt; existing user release preserved"
+      },
+      "manual_gate_promoted": false,
+      "remaining": [
+        "Known preexisting solid_workflows Box three-number menu assertion remains open; reproduced with pre-expansion source.",
+        "Two native-saved-solid fixture tests remain ignored pending external fixtures.",
+        "Commands without declared options retain positional input; this is not proof of all geometry capabilities.",
+        "Inherited Polyline Helpers, continuously closed preview, Center restrictions and mixed-Polycurve 3DM re-export remain open.",
+        "Human M01/M03 gates and macOS are not signed."
+      ],
+      "skill_rule_update": "PROPOSED_NOT_RECORDED_PENDING_USER_CONSENT"
+    },
+    "polyline_option_owner_version_check_2026_10_26": {
+      "status": "VERIFIED_EXISTING_FIX_WITH_MENU_CMD_AND_NATIVE_REGRESSION",
+      "evidence": [
+        "docs/validation/2026-10-26-polyline-option-owner/README.md",
+        "docs/validation/2026-10-26-polyline-option-owner/evidence.json"
+      ],
+      "production_code_changed": false,
+      "manual_gate_promoted": false
+    },
+    "polyline_standard_handoff_spec_2026_10_26": {
+      "date": "2026-10-26",
+      "status": "DOCUMENTATION_VALIDATED_NOT_IMPLEMENTATION_ACCEPTANCE",
+      "scope": "Documentation-only handoff to standardize all command parameter interactions using Polyline as the interaction reference; current-code inventory, target API/state/inline UI contract, per-owner cards, 13 work packages and 50 unexecuted acceptance templates.",
+      "documents": [
+        "implementation/design/M01/command-options-polyline-standard-20261026/README.md",
+        "implementation/design/M01/command-options-polyline-standard-20261026/SPEC.vi.md",
+        "implementation/design/M01/command-options-polyline-standard-20261026/LUNA-PROMPT.vi.md"
+      ],
+      "evidence": [
+        "implementation/design/M01/command-options-polyline-standard-20261026/documentation-validation.json"
+      ],
+      "future_work_packages": 13,
+      "unexecuted_acceptance_templates": 50,
+      "production_code_changed": false,
+      "manual_gate_promoted": false
+    },
+    "command_integration_skill_rule_2026_10_26": {
+      "status": "USER_AUTHORIZED_SKILL_RULE_SAVED_AND_VALIDATED",
+      "rule": "skills/lamynus-feature-port/references/command-integration-contract.md",
+      "evidence": [
+        "docs/validation/2026-10-26-command-skill-contract/README.md",
+        "docs/validation/2026-10-26-command-skill-contract/result.json"
+      ],
+      "scope": "Icon mapping, default invocation and owner parameters with underlined accelerators must be integrated and verified for a complete command.",
+      "production_implementation_promoted": false,
+      "manual_gate_promoted": false
+    }
+  }
+}

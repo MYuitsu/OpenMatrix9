@@ -4,8 +4,8 @@
 - Command id: `OM9-TRANSFORM-027`
 - Authored script: `! _Flow`
 - Menu: Transform ▸ Flow Along Curve (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform/rows.rs`
-- Deformer owner: `crates/om9-core/src/deform.rs`
+- Body: `crates/lamynus-app/src/session/transform/rows.rs`
+- Deformer owner: `crates/lamynus-core/src/deform.rs`
 
 ## What the row does
 
@@ -36,7 +36,7 @@ early implementation inside the M03 bridge: the row keeps its M08 owner and its 
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_027_flow_along_curve_carries_geometry_onto_the_target_path`
-- `cargo test -p om9-core --lib deform`
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_027_flow_along_curve_carries_geometry_onto_the_target_path`
+- `cargo test -p lamynus-core --lib deform`
 
 The golden case: source (0,0,0)->(10,0,0), target (0,0,0)->(0,10,0), 1 x 2 x 2 mesh at (5,1,0), source pick (9,0,0) -> the corners at stations 5 and 6 land on (-1,5,0) and (-1,6,0), one Undo entry.

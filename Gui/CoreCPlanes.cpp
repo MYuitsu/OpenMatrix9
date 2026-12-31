@@ -33,27 +33,27 @@
 #include <vector>
 
 extern "C" {
-bool om9_cplane_ensure(std::uint64_t,std::uint64_t,const double*);
-bool om9_cplane_set(std::uint64_t,std::uint64_t,const double*);
-bool om9_cplane_read(std::uint64_t,std::uint64_t,double*,std::uint64_t*);
-bool om9_cplane_previous(std::uint64_t,std::uint64_t);
-bool om9_cplane_next(std::uint64_t,std::uint64_t);
-bool om9_cplane_set_world(std::uint64_t,std::uint64_t,unsigned);
-bool om9_cplane_history_available(std::uint64_t,std::uint64_t,bool);
-void om9_cplane_drop_document(std::uint64_t);
-std::uint64_t om9_cplane_named_save(std::uint64_t,std::uint64_t,const char*);
-bool om9_cplane_named_rename(std::uint64_t,std::uint64_t,const char*);
-bool om9_cplane_named_restore(std::uint64_t,std::uint64_t,std::uint64_t);
-std::size_t om9_cplane_named_count(std::uint64_t);
-std::size_t om9_cplane_named_read(std::uint64_t,std::size_t,std::uint64_t*,double*,char*,std::size_t);
-bool om9_cplane_named_import(std::uint64_t,const std::uint64_t*,const char* const*,const double*,std::size_t);
-bool om9_cplane_three_points(const double*,double*);
+bool lamynus_cplane_ensure(std::uint64_t,std::uint64_t,const double*);
+bool lamynus_cplane_set(std::uint64_t,std::uint64_t,const double*);
+bool lamynus_cplane_read(std::uint64_t,std::uint64_t,double*,std::uint64_t*);
+bool lamynus_cplane_previous(std::uint64_t,std::uint64_t);
+bool lamynus_cplane_next(std::uint64_t,std::uint64_t);
+bool lamynus_cplane_set_world(std::uint64_t,std::uint64_t,unsigned);
+bool lamynus_cplane_history_available(std::uint64_t,std::uint64_t,bool);
+void lamynus_cplane_drop_document(std::uint64_t);
+std::uint64_t lamynus_cplane_named_save(std::uint64_t,std::uint64_t,const char*);
+bool lamynus_cplane_named_rename(std::uint64_t,std::uint64_t,const char*);
+bool lamynus_cplane_named_restore(std::uint64_t,std::uint64_t,std::uint64_t);
+std::size_t lamynus_cplane_named_count(std::uint64_t);
+std::size_t lamynus_cplane_named_read(std::uint64_t,std::size_t,std::uint64_t*,double*,char*,std::size_t);
+bool lamynus_cplane_named_import(std::uint64_t,const std::uint64_t*,const char* const*,const double*,std::size_t);
+bool lamynus_cplane_three_points(const double*,double*);
 }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 using Frame=std::array<double,12>;
-constexpr const char* metadataKey="OpenMatrix9.CPlanes.v1";
+constexpr const char* metadataKey="Lamynus.CPlanes.v1";
 
 void guiThread() {
     if(!qApp||QThread::currentThread()!=qApp->thread())throw std::runtime_error("CPlane operations require the GUI thread");
@@ -70,7 +70,7 @@ Base::Placement placement(const Frame& frame) {
     return Base::Placement(Base::Vector3d(frame[0],frame[1],frame[2]),Base::Rotation(matrix));
 }
 Frame defaultFrame(unsigned slot) {
-    return values(Base::Placement(Base::Vector3d(),Base::Rotation(om9_core_view_rotation(slot,0,true),om9_core_view_rotation(slot,1,true),om9_core_view_rotation(slot,2,true),om9_core_view_rotation(slot,3,true))));
+    return values(Base::Placement(Base::Vector3d(),Base::Rotation(lamynus_core_view_rotation(slot,0,true),lamynus_core_view_rotation(slot,1,true),lamynus_core_view_rotation(slot,2,true),lamynus_core_view_rotation(slot,3,true))));
 }
 QJsonArray encodeFrame(const Frame& frame){QJsonArray array;for(double value:frame)array.append(value);return array;}
 Frame decodeFrame(const QJsonValue& value) {
@@ -84,11 +84,11 @@ class Store {
 public:
     Store() {
         deleted=App::GetApplication().signalDeleteDocument.connect([this](const App::Document& doc){
-            if(auto found=identities.find(&doc);found!=identities.end()){om9_cplane_drop_document(found->second);identities.erase(found);}
+            if(auto found=identities.find(&doc);found!=identities.end()){lamynus_cplane_drop_document(found->second);identities.erase(found);}
         });
         saving=App::GetApplication().signalStartSaveDocument.connect([this](const App::Document& doc,const std::string&){
             if(auto found=identities.find(&doc);found!=identities.end()){
-                try{save(const_cast<App::Document&>(doc),found->second);}catch(const std::exception& error){Base::Console().error("OpenMatrix9 CPlane save: %s\n",error.what());}
+                try{save(const_cast<App::Document&>(doc),found->second);}catch(const std::exception& error){Base::Console().error("Lamynus CPlane save: %s\n",error.what());}
             }
         });
     }
@@ -97,12 +97,12 @@ public:
         if(next==std::numeric_limits<std::uint64_t>::max())throw std::runtime_error("CPlane document identity exhausted");
         const auto id=++next;
         try { load(doc,id);identities.emplace(&doc,id);return id; }
-        catch(...){om9_cplane_drop_document(id);throw;}
+        catch(...){lamynus_cplane_drop_document(id);throw;}
     }
     Frame ensure(const App::Document& doc,unsigned slot,const Frame& fallback) {
         if(slot>=4)throw std::runtime_error("CPlane slot must be 0 through 3");
         const auto id=identity(doc);Frame frame{};
-        if(!om9_cplane_ensure(id,slot+1,fallback.data())||!om9_cplane_read(id,slot+1,frame.data(),nullptr))throw std::runtime_error("Invalid construction plane");
+        if(!lamynus_cplane_ensure(id,slot+1,fallback.data())||!lamynus_cplane_read(id,slot+1,frame.data(),nullptr))throw std::runtime_error("Invalid construction plane");
         return frame;
     }
 private:
@@ -118,7 +118,7 @@ private:
             const auto entry=value.toObject();const int slot=entry.value("slot").toInt(-1);
             if(slot<0||slot>=4||seen[slot])throw std::runtime_error("Invalid or duplicate saved CPlane slot");seen[slot]=true;
             const auto frame=decodeFrame(entry.value("frame"));
-            if(!om9_cplane_ensure(id,std::uint64_t(slot)+1,frame.data()))throw std::runtime_error("Invalid saved construction plane");
+            if(!lamynus_cplane_ensure(id,std::uint64_t(slot)+1,frame.data()))throw std::runtime_error("Invalid saved construction plane");
         }
         const auto named=object.value("named").toArray();std::vector<std::uint64_t> ids;std::vector<std::string> names;std::vector<double> frames;
         if(named.size()>4096)throw std::runtime_error("Too many saved named construction planes");
@@ -133,16 +133,16 @@ private:
             const auto frame=decodeFrame(entry.value("frame"));frames.insert(frames.end(),frame.begin(),frame.end());
         }
         std::vector<const char*> pointers;for(const auto& name:names)pointers.push_back(name.c_str());
-        if(!om9_cplane_named_import(id,ids.data(),pointers.data(),frames.data(),ids.size()))throw std::runtime_error("Invalid saved named construction plane table");
+        if(!lamynus_cplane_named_import(id,ids.data(),pointers.data(),frames.data(),ids.size()))throw std::runtime_error("Invalid saved named construction plane table");
     }
     void save(App::Document& doc,std::uint64_t id) {
         QJsonArray views,named;
-        for(unsigned slot=0;slot<4;++slot){Frame frame{};if(om9_cplane_read(id,slot+1,frame.data(),nullptr))views.append(QJsonObject{{"slot",int(slot)},{"frame",encodeFrame(frame)}});}
-        const auto count=om9_cplane_named_count(id);
+        for(unsigned slot=0;slot<4;++slot){Frame frame{};if(lamynus_cplane_read(id,slot+1,frame.data(),nullptr))views.append(QJsonObject{{"slot",int(slot)},{"frame",encodeFrame(frame)}});}
+        const auto count=lamynus_cplane_named_count(id);
         for(std::size_t i=0;i<count;++i){
-            Frame frame{};std::uint64_t identity=0;const auto size=om9_cplane_named_read(id,i,&identity,frame.data(),nullptr,0);
+            Frame frame{};std::uint64_t identity=0;const auto size=lamynus_cplane_named_read(id,i,&identity,frame.data(),nullptr,0);
             if(!size||size>1024*1024)throw std::runtime_error("Invalid named CPlane label size");std::vector<char> name(size);
-            if(om9_cplane_named_read(id,i,&identity,frame.data(),name.data(),name.size())!=size)throw std::runtime_error("Named CPlane changed while saving");
+            if(lamynus_cplane_named_read(id,i,&identity,frame.data(),name.data(),name.size())!=size)throw std::runtime_error("Named CPlane changed while saving");
             named.append(QJsonObject{{"id",QString::number(qulonglong(identity))},{"name",QString::fromUtf8(name.data())},{"frame",encodeFrame(frame)}});
         }
         const auto raw=QJsonDocument(QJsonObject{{"version",1},{"views",views},{"named",named}}).toJson(QJsonDocument::Compact).toStdString();
@@ -165,8 +165,8 @@ void refreshGrid(App::Document& doc,unsigned slot,const Frame& frame) {
     // serialization runs in signalStartSaveDocument.
     gui->setModified(true);
     const auto plane=placement(frame);const auto origin=plane.getPosition();const auto& q=plane.getRotation();
-    for(auto* mdi:gui->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(mdi);view&&view->property("om9ViewSlot").isValid()&&view->property("om9ViewSlot").toUInt()==slot){
-        SoSearchAction search;search.setSearchingAll(true);search.setName("OM9ConstructionGridTransform");search.setInterest(SoSearchAction::FIRST);search.apply(view->getViewer()->getSceneGraph());
+    for(auto* mdi:gui->getMDIViews())if(auto* view=dynamic_cast<Gui::View3DInventor*>(mdi);view&&view->property("lamynusViewSlot").isValid()&&view->property("lamynusViewSlot").toUInt()==slot){
+        SoSearchAction search;search.setSearchingAll(true);search.setName("LamynusConstructionGridTransform");search.setInterest(SoSearchAction::FIRST);search.apply(view->getViewer()->getSceneGraph());
         if(auto* path=search.getPath())if(auto* transform=dynamic_cast<SoTransform*>(path->getTail())){
             transform->translation.setValue(float(origin.x),float(origin.y),float(origin.z));
             transform->rotation.setValue(float(q[0]),float(q[1]),float(q[2]),float(q[3]));
@@ -188,34 +188,34 @@ template<class F>PyObject* api(F&& action){
 PyObject* getAPI(PyObject*,PyObject* args){const char* name=nullptr;unsigned slot=0;if(!PyArg_ParseTuple(args,"sI",&name,&slot))return nullptr;return api([&]{return tuple(store().ensure(document(name),slot,defaultFrame(slot)));});}
 PyObject* setAPI(PyObject*,PyObject* args){const char* name=nullptr;unsigned slot=0;PyObject* values=nullptr;if(!PyArg_ParseTuple(args,"sIO",&name,&slot,&values))return nullptr;return api([&]() -> PyObject* {
     auto& doc=document(name);const auto proposed=sequence(values);const auto previous=store().ensure(doc,slot,defaultFrame(slot));
-    if(!om9_cplane_set(store().identity(doc),slot+1,proposed.data()))throw std::runtime_error("CPlane must be finite, right-handed and orthonormal");if(previous!=proposed)refreshGrid(doc,slot,proposed);return tuple(proposed);
+    if(!lamynus_cplane_set(store().identity(doc),slot+1,proposed.data()))throw std::runtime_error("CPlane must be finite, right-handed and orthonormal");if(previous!=proposed)refreshGrid(doc,slot,proposed);return tuple(proposed);
 });}
 PyObject* threePointAPI(PyObject*,PyObject* args){const char* name=nullptr;unsigned slot=0;PyObject* values=nullptr;if(!PyArg_ParseTuple(args,"sIO",&name,&slot,&values))return nullptr;return api([&]() -> PyObject* {
     auto& doc=document(name);const auto points=sequence(values,9);Frame proposed{};
-    if(!om9_cplane_three_points(points.data(),proposed.data()))throw std::runtime_error("CPlane needs three distinct noncollinear points");
-    const auto previous=store().ensure(doc,slot,defaultFrame(slot));if(!om9_cplane_set(store().identity(doc),slot+1,proposed.data()))throw std::runtime_error("Cannot set three-point CPlane");if(previous!=proposed)refreshGrid(doc,slot,proposed);return tuple(proposed);
+    if(!lamynus_cplane_three_points(points.data(),proposed.data()))throw std::runtime_error("CPlane needs three distinct noncollinear points");
+    const auto previous=store().ensure(doc,slot,defaultFrame(slot));if(!lamynus_cplane_set(store().identity(doc),slot+1,proposed.data()))throw std::runtime_error("Cannot set three-point CPlane");if(previous!=proposed)refreshGrid(doc,slot,proposed);return tuple(proposed);
 });}
 PyObject* navigate(PyObject* args,bool forward){const char* name=nullptr;unsigned slot=0;if(!PyArg_ParseTuple(args,"sI",&name,&slot))return nullptr;return api([&]() -> PyObject* {
     auto& doc=document(name);store().ensure(doc,slot,defaultFrame(slot));const auto id=store().identity(doc);
-    if(!(forward?om9_cplane_next(id,slot+1):om9_cplane_previous(id,slot+1)))throw std::runtime_error("No construction plane in that history direction");Frame frame{};
-    if(!om9_cplane_read(id,slot+1,frame.data(),nullptr))throw std::runtime_error("Construction plane disappeared");refreshGrid(doc,slot,frame);return tuple(frame);
+    if(!(forward?lamynus_cplane_next(id,slot+1):lamynus_cplane_previous(id,slot+1)))throw std::runtime_error("No construction plane in that history direction");Frame frame{};
+    if(!lamynus_cplane_read(id,slot+1,frame.data(),nullptr))throw std::runtime_error("Construction plane disappeared");refreshGrid(doc,slot,frame);return tuple(frame);
 });}
 PyObject* previousAPI(PyObject*,PyObject* args){return navigate(args,false);}
 PyObject* nextAPI(PyObject*,PyObject* args){return navigate(args,true);}
 PyObject* saveNamedAPI(PyObject*,PyObject* args){const char* name=nullptr;const char* label=nullptr;unsigned slot=0;if(!PyArg_ParseTuple(args,"sIs",&name,&slot,&label))return nullptr;return api([&]() -> PyObject* {
-    auto& doc=document(name);store().ensure(doc,slot,defaultFrame(slot));const auto id=om9_cplane_named_save(store().identity(doc),slot+1,label);if(!id)throw std::runtime_error("Named CPlane label is empty or already exists");if(auto* gui=Gui::Application::Instance->getDocument(&doc))gui->setModified(true);return PyLong_FromUnsignedLongLong(id);
+    auto& doc=document(name);store().ensure(doc,slot,defaultFrame(slot));const auto id=lamynus_cplane_named_save(store().identity(doc),slot+1,label);if(!id)throw std::runtime_error("Named CPlane label is empty or already exists");if(auto* gui=Gui::Application::Instance->getDocument(&doc))gui->setModified(true);return PyLong_FromUnsignedLongLong(id);
 });}
 PyObject* restoreNamedAPI(PyObject*,PyObject* args){const char* name=nullptr;unsigned slot=0;unsigned long long id=0;if(!PyArg_ParseTuple(args,"sIK",&name,&slot,&id))return nullptr;return api([&]() -> PyObject* {
-    auto& doc=document(name);const auto previous=store().ensure(doc,slot,defaultFrame(slot));const auto owner=store().identity(doc);if(!om9_cplane_named_restore(owner,slot+1,id))throw std::runtime_error("Unknown named CPlane");Frame frame{};if(!om9_cplane_read(owner,slot+1,frame.data(),nullptr))throw std::runtime_error("Construction plane disappeared");if(previous!=frame)refreshGrid(doc,slot,frame);return tuple(frame);
+    auto& doc=document(name);const auto previous=store().ensure(doc,slot,defaultFrame(slot));const auto owner=store().identity(doc);if(!lamynus_cplane_named_restore(owner,slot+1,id))throw std::runtime_error("Unknown named CPlane");Frame frame{};if(!lamynus_cplane_read(owner,slot+1,frame.data(),nullptr))throw std::runtime_error("Construction plane disappeared");if(previous!=frame)refreshGrid(doc,slot,frame);return tuple(frame);
 });}
 PyObject* renameNamedAPI(PyObject*,PyObject* args){const char* name=nullptr;const char* label=nullptr;unsigned long long id=0;if(!PyArg_ParseTuple(args,"sKs",&name,&id,&label))return nullptr;return api([&]() -> PyObject* {
     auto& doc=document(name);const auto owner=store().identity(doc);bool unchanged=false;
-    for(std::size_t i=0;i<om9_cplane_named_count(owner);++i){std::uint64_t found=0;const auto size=om9_cplane_named_read(owner,i,&found,nullptr,nullptr,0);if(found==id&&size&&size<=1024*1024){std::vector<char> old(size);om9_cplane_named_read(owner,i,&found,nullptr,old.data(),size);unchanged=std::string(old.data())==label;break;}}
-    if(!om9_cplane_named_rename(owner,id,label))throw std::runtime_error("Unknown named CPlane or conflicting/invalid name");if(!unchanged)if(auto* gui=Gui::Application::Instance->getDocument(&doc))gui->setModified(true);Py_RETURN_NONE;
+    for(std::size_t i=0;i<lamynus_cplane_named_count(owner);++i){std::uint64_t found=0;const auto size=lamynus_cplane_named_read(owner,i,&found,nullptr,nullptr,0);if(found==id&&size&&size<=1024*1024){std::vector<char> old(size);lamynus_cplane_named_read(owner,i,&found,nullptr,old.data(),size);unchanged=std::string(old.data())==label;break;}}
+    if(!lamynus_cplane_named_rename(owner,id,label))throw std::runtime_error("Unknown named CPlane or conflicting/invalid name");if(!unchanged)if(auto* gui=Gui::Application::Instance->getDocument(&doc))gui->setModified(true);Py_RETURN_NONE;
 });}
 PyObject* namedAPI(PyObject*,PyObject* args){const char* name=nullptr;if(!PyArg_ParseTuple(args,"s",&name))return nullptr;return api([&]() -> PyObject* {
-    const auto owner=store().identity(document(name));const auto count=om9_cplane_named_count(owner);auto* result=PyList_New(0);if(!result)return nullptr;
-    for(std::size_t i=0;i<count;++i){Frame frame{};std::uint64_t id=0;const auto size=om9_cplane_named_read(owner,i,&id,frame.data(),nullptr,0);if(!size||size>1024*1024){Py_DECREF(result);throw std::runtime_error("Invalid named CPlane label");}std::vector<char> label(size);om9_cplane_named_read(owner,i,&id,frame.data(),label.data(),size);auto* item=Py_BuildValue("{s:K,s:s,s:N}","id",static_cast<unsigned long long>(id),"name",label.data(),"frame",tuple(frame));if(!item||PyList_Append(result,item)<0){Py_XDECREF(item);Py_DECREF(result);return nullptr;}Py_DECREF(item);}
+    const auto owner=store().identity(document(name));const auto count=lamynus_cplane_named_count(owner);auto* result=PyList_New(0);if(!result)return nullptr;
+    for(std::size_t i=0;i<count;++i){Frame frame{};std::uint64_t id=0;const auto size=lamynus_cplane_named_read(owner,i,&id,frame.data(),nullptr,0);if(!size||size>1024*1024){Py_DECREF(result);throw std::runtime_error("Invalid named CPlane label");}std::vector<char> label(size);lamynus_cplane_named_read(owner,i,&id,frame.data(),label.data(),size);auto* item=Py_BuildValue("{s:K,s:s,s:N}","id",static_cast<unsigned long long>(id),"name",label.data(),"frame",tuple(frame));if(!item||PyList_Append(result,item)<0){Py_XDECREF(item);Py_DECREF(result);return nullptr;}Py_DECREF(item);}
     return result;
 });}
 
@@ -223,13 +223,13 @@ struct MenuContext { App::Document* document; unsigned slot; std::uint64_t owner
 MenuContext menuContext(QPointer<Gui::View3DInventor> view) {
     guiThread();
     auto* gui=view?view->getGuiDocument():nullptr;
-    if(!gui||gui->isAboutToClose()||gui!=Gui::Application::Instance->activeDocument()||!view->property("om9ViewSlot").isValid())throw std::runtime_error("The CPlane viewport is no longer active");
-    auto* doc=gui->getDocument();if(!doc||doc->testStatus(App::Document::Restoring)||!om9AlterView(doc))throw std::runtime_error("The viewport does not allow construction-plane changes");
-    const auto slot=view->property("om9ViewSlot").toUInt();store().ensure(*doc,slot,defaultFrame(slot));
+    if(!gui||gui->isAboutToClose()||gui!=Gui::Application::Instance->activeDocument()||!view->property("lamynusViewSlot").isValid())throw std::runtime_error("The CPlane viewport is no longer active");
+    auto* doc=gui->getDocument();if(!doc||doc->testStatus(App::Document::Restoring)||!lamynusAlterView(doc))throw std::runtime_error("The viewport does not allow construction-plane changes");
+    const auto slot=view->property("lamynusViewSlot").toUInt();store().ensure(*doc,slot,defaultFrame(slot));
     return {doc,slot,store().identity(*doc)};
 }
 void menuError(const char* text) {
-    Base::Console().error("OpenMatrix9 Set CPlane: %s\n",text);
+    Base::Console().error("Lamynus Set CPlane: %s\n",text);
     auto* message=new QMessageBox(QMessageBox::Warning,"Set CPlane",QString::fromUtf8(text),QMessageBox::Ok,Gui::getMainWindow());
     message->setAttribute(Qt::WA_DeleteOnClose);message->open();
 }
@@ -237,23 +237,23 @@ template<class F>void menuAction(F&& action) {
     try{action();}catch(const Base::Exception& error){menuError(error.what());}catch(const std::exception& error){menuError(error.what());}catch(...){menuError("Construction-plane operation failed");}
 }
 void refreshAfterMenu(const MenuContext& context,const Frame& before) {
-    Frame after{};if(!om9_cplane_read(context.owner,context.slot+1,after.data(),nullptr))throw std::runtime_error("Construction plane disappeared");
+    Frame after{};if(!lamynus_cplane_read(context.owner,context.slot+1,after.data(),nullptr))throw std::runtime_error("Construction plane disappeared");
     if(before!=after)refreshGrid(*context.document,context.slot,after);
 }
 void populateNamedMenu(QMenu* menu,QPointer<Gui::View3DInventor> target) {
     menu->clear();
     try {
-        const auto context=menuContext(target);const auto count=om9_cplane_named_count(context.owner);
+        const auto context=menuContext(target);const auto count=lamynus_cplane_named_count(context.owner);
         for(std::size_t i=0;i<count;++i){
-            std::uint64_t id=0;const auto size=om9_cplane_named_read(context.owner,i,&id,nullptr,nullptr,0);
+            std::uint64_t id=0;const auto size=lamynus_cplane_named_read(context.owner,i,&id,nullptr,nullptr,0);
             if(!size||size>1024*1024)throw std::runtime_error("Invalid named CPlane label");std::vector<char> label(size);
-            if(om9_cplane_named_read(context.owner,i,&id,nullptr,label.data(),size)!=size)throw std::runtime_error("Named CPlane changed while opening the menu");
-            auto* action=menu->addAction(QString::fromUtf8(label.data()));action->setObjectName("OM9CPlaneRestoreNamed_"+QString::number(qulonglong(id)));
+            if(lamynus_cplane_named_read(context.owner,i,&id,nullptr,label.data(),size)!=size)throw std::runtime_error("Named CPlane changed while opening the menu");
+            auto* action=menu->addAction(QString::fromUtf8(label.data()));action->setObjectName("LAMYNUSCPlaneRestoreNamed_"+QString::number(qulonglong(id)));
             const auto owner=context.owner;
             QObject::connect(action,&QAction::triggered,menu,[target,id,owner]{menuAction([&]{
                 const auto current=menuContext(target);if(current.owner!=owner)throw std::runtime_error("The named CPlane document changed");
                 const auto before=store().ensure(*current.document,current.slot,defaultFrame(current.slot));
-                if(!om9_cplane_named_restore(current.owner,current.slot+1,id))throw std::runtime_error("The named CPlane no longer exists");refreshAfterMenu(current,before);
+                if(!lamynus_cplane_named_restore(current.owner,current.slot+1,id))throw std::runtime_error("The named CPlane no longer exists");refreshAfterMenu(current,before);
             });});
         }
         if(!count)menu->addAction("No named CPlanes")->setEnabled(false);
@@ -263,22 +263,22 @@ void populateNamedMenu(QMenu* menu,QPointer<Gui::View3DInventor> target) {
 }
 
 Base::Placement constructionPlane(Gui::View3DInventor* view,const Base::Placement& fallback) {
-    if(!view||!view->property("om9ViewSlot").isValid()||!view->getGuiDocument())return fallback;
-    return placement(store().ensure(*view->getGuiDocument()->getDocument(),view->property("om9ViewSlot").toUInt(),values(fallback)));
+    if(!view||!view->property("lamynusViewSlot").isValid()||!view->getGuiDocument())return fallback;
+    return placement(store().ensure(*view->getGuiDocument()->getDocument(),view->property("lamynusViewSlot").toUInt(),values(fallback)));
 }
 ConstructionPlaneSnapshot captureConstructionPlane(App::Document& doc,Gui::View3DInventor* view) {
     guiThread();
     auto* gui=view?view->getGuiDocument():nullptr;
     if(doc.testStatus(App::Document::Restoring)||!gui||gui->isAboutToClose()||gui->getDocument()!=&doc)
         throw std::runtime_error("Coordinate viewport does not belong to the current document");
-    const auto property=view->property("om9ViewSlot");bool ok=false;
+    const auto property=view->property("lamynusViewSlot");bool ok=false;
     const auto slot=property.toUInt(&ok);
-    if(!property.isValid()||!ok||slot>=4)throw std::runtime_error("Coordinate input requires an OpenMatrix9 viewport slot");
+    if(!property.isValid()||!ok||slot>=4)throw std::runtime_error("Coordinate input requires an Lamynus viewport slot");
     ConstructionPlaneSnapshot result;
     result.logicalViewSlot=slot;
     result.documentOwner=store().identity(doc);
     store().ensure(doc,slot,defaultFrame(slot));
-    if(!om9_cplane_read(result.documentOwner,slot+1,result.frame.data(),&result.revision)||!result.revision)
+    if(!lamynus_cplane_read(result.documentOwner,slot+1,result.frame.data(),&result.revision)||!result.revision)
         throw std::runtime_error("Cannot capture the construction plane revision");
     result.plane=placement(result.frame);
     return result;
@@ -289,38 +289,38 @@ std::uint64_t constructionPlaneDocumentOwner(const App::Document& doc) {
     return store().identity(doc);
 }
 QMenu* addCPlaneMenu(QMenu* parent,Gui::View3DInventor* view) {
-    auto* menu=parent->addMenu("Set CPlane");menu->setObjectName("OM9CPlaneMenu");QPointer<Gui::View3DInventor> target(view);
+    auto* menu=parent->addMenu("Set CPlane");menu->setObjectName("LAMYNUSCPlaneMenu");QPointer<Gui::View3DInventor> target(view);
     const std::array<const char*,3> titles={"World XY","World XZ","World YZ"};
-    const std::array<const char*,3> names={"OM9CPlaneWorldXY","OM9CPlaneWorldXZ","OM9CPlaneWorldYZ"};
+    const std::array<const char*,3> names={"LAMYNUSCPlaneWorldXY","LAMYNUSCPlaneWorldXZ","LAMYNUSCPlaneWorldYZ"};
     for(unsigned plane=0;plane<3;++plane){
         auto* action=menu->addAction(titles[plane]);action->setObjectName(names[plane]);
         QObject::connect(action,&QAction::triggered,menu,[target,plane]{menuAction([&]{
             const auto context=menuContext(target);const auto before=store().ensure(*context.document,context.slot,defaultFrame(context.slot));
-            if(!om9_cplane_set_world(context.owner,context.slot+1,plane))throw std::runtime_error("Cannot set world construction plane");refreshAfterMenu(context,before);
+            if(!lamynus_cplane_set_world(context.owner,context.slot+1,plane))throw std::runtime_error("Cannot set world construction plane");refreshAfterMenu(context,before);
         });});
     }
     menu->addSeparator();
-    auto* previous=menu->addAction("Previous");previous->setObjectName("OM9CPlanePrevious");
-    auto* next=menu->addAction("Next");next->setObjectName("OM9CPlaneNext");
+    auto* previous=menu->addAction("Previous");previous->setObjectName("LAMYNUSCPlanePrevious");
+    auto* next=menu->addAction("Next");next->setObjectName("LAMYNUSCPlaneNext");
     for(const auto item:{std::pair(previous,false),std::pair(next,true)})QObject::connect(item.first,&QAction::triggered,menu,[target,forward=item.second]{menuAction([&]{
         const auto context=menuContext(target);const auto before=store().ensure(*context.document,context.slot,defaultFrame(context.slot));
-        if(!(forward?om9_cplane_next(context.owner,context.slot+1):om9_cplane_previous(context.owner,context.slot+1)))throw std::runtime_error("No construction plane in that history direction");refreshAfterMenu(context,before);
+        if(!(forward?lamynus_cplane_next(context.owner,context.slot+1):lamynus_cplane_previous(context.owner,context.slot+1)))throw std::runtime_error("No construction plane in that history direction");refreshAfterMenu(context,before);
     });});
-    menu->addSeparator();auto* save=menu->addAction("Save Named CPlane…");save->setObjectName("OM9CPlaneSaveNamed");
+    menu->addSeparator();auto* save=menu->addAction("Save Named CPlane…");save->setObjectName("LAMYNUSCPlaneSaveNamed");
     QObject::connect(save,&QAction::triggered,menu,[target]{menuAction([&]{
         const auto before=menuContext(target);
-        QInputDialog dialog(Gui::getMainWindow());dialog.setObjectName("OM9SaveNamedCPlaneDialog");dialog.setWindowTitle("Save Named CPlane");dialog.setLabelText("Name:");dialog.setInputMode(QInputDialog::TextInput);
+        QInputDialog dialog(Gui::getMainWindow());dialog.setObjectName("LamynusSaveNamedCPlaneDialog");dialog.setWindowTitle("Save Named CPlane");dialog.setLabelText("Name:");dialog.setInputMode(QInputDialog::TextInput);
         if(dialog.exec()!=QDialog::Accepted)return;
         const auto current=menuContext(target);if(current.owner!=before.owner||current.slot!=before.slot)throw std::runtime_error("The CPlane viewport changed while naming the plane");
         const auto label=dialog.textValue();if(label.contains(QChar(u'\0')))throw std::runtime_error("A named CPlane label cannot contain an embedded NUL");
-        const auto name=label.toUtf8();if(!om9_cplane_named_save(current.owner,current.slot+1,name.constData()))throw std::runtime_error("Use a nonempty name that is not already in this document");
+        const auto name=label.toUtf8();if(!lamynus_cplane_named_save(current.owner,current.slot+1,name.constData()))throw std::runtime_error("Use a nonempty name that is not already in this document");
         if(auto* gui=Gui::Application::Instance->getDocument(current.document))gui->setModified(true);
     });});
-    auto* named=menu->addMenu("Restore Named CPlane");named->setObjectName("OM9CPlaneRestoreNamed");
+    auto* named=menu->addMenu("Restore Named CPlane");named->setObjectName("LAMYNUSCPlaneRestoreNamed");
     QObject::connect(named,&QMenu::aboutToShow,menu,[named,target]{populateNamedMenu(named,target);});
     QObject::connect(menu,&QMenu::aboutToShow,menu,[menu,previous,next,named,target]{
         for(auto* action:menu->actions())action->setEnabled(true);
-        try{const auto context=menuContext(target);previous->setEnabled(om9_cplane_history_available(context.owner,context.slot+1,false));next->setEnabled(om9_cplane_history_available(context.owner,context.slot+1,true));named->menuAction()->setEnabled(om9_cplane_named_count(context.owner)!=0);menu->setToolTip({});}
+        try{const auto context=menuContext(target);previous->setEnabled(lamynus_cplane_history_available(context.owner,context.slot+1,false));next->setEnabled(lamynus_cplane_history_available(context.owner,context.slot+1,true));named->menuAction()->setEnabled(lamynus_cplane_named_count(context.owner)!=0);menu->setToolTip({});}
         catch(const std::exception& error){for(auto* action:menu->actions())action->setEnabled(false);menu->setToolTip(QString::fromUtf8(error.what()));}
         catch(...){for(auto* action:menu->actions())action->setEnabled(false);menu->setToolTip("CPlane unavailable");}
     });

@@ -6,9 +6,9 @@
   "oracle": "Gumball kéo trục X +5mm từ (0,0,0) và Undo/Redo đúng một lần",
   "expected": "The documented selection/gumball result with a stable object identity.",
   "evidence": [
-    "om9-app gumball_interaction: 6 passed",
-    "om9-app gumball_viewport: 3 passed",
-    "om9-core gumball: 15 passed"
+    "lamynus-app gumball_interaction: 6 passed",
+    "lamynus-app gumball_viewport: 3 passed",
+    "lamynus-core gumball: 15 passed"
   ],
   "status": "PASS"
 }

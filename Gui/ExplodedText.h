@@ -5,16 +5,16 @@
 #include <Inventor/SbVec3f.h>
 #include <Gui/ViewProviderAnnotation.h>
 class SoMatrixTransform;
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class ExplodedText final:public App::Annotation {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::ExplodedText);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::ExplodedText);
 public:
     ExplodedText();
     App::PropertyMatrix TextFrame;
-    const char* getViewProviderName() const override{return "OpenMatrix9Gui::ViewProviderExplodedText";}
+    const char* getViewProviderName() const override{return "LamynusGui::ViewProviderExplodedText";}
 };
 class ViewProviderExplodedText final:public Gui::ViewProviderAnnotation {
-    PROPERTY_HEADER_WITH_OVERRIDE(OpenMatrix9Gui::ViewProviderExplodedText);
+    PROPERTY_HEADER_WITH_OVERRIDE(LamynusGui::ViewProviderExplodedText);
 public:
     void attach(App::DocumentObject*) override;
     void updateData(const App::Property*) override;

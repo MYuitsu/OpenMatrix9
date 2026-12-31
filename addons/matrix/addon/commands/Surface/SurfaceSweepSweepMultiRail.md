@@ -11,7 +11,7 @@ Quét qua ba ray trở lên: tiết diện đi qua mọi ray.
 ## Cách dùng
 
 1. Khởi động lệnh rồi chọn từ hai đến bốn ray theo thứ tự và nhấn Enter.
-2. Chọn ít nhất hai tiết diện, nhấn Enter để quét. Nếu đã chọn sẵn từ ba đường trước khi mở lệnh, OM9 dùng các đường đó làm ray.
+2. Chọn ít nhất hai tiết diện, nhấn Enter để quét. Nếu đã chọn sẵn từ ba đường trước khi mở lệnh, Lamynus dùng các đường đó làm ray.
 
 ## Tuỳ chọn (lệnh phụ)
 

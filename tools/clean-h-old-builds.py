@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Preview or remove old Cargo artifacts from two legacy OM9 targets on H:.
+"""Preview or remove old Cargo artifacts from two legacy Lamynus targets on H:.
 
     python tools/clean-h-old-builds.py                 # preview
     python tools/clean-h-old-builds.py --apply         # remove listed artifacts
     python tools/clean-h-old-builds.py --days 30 --apply
     python tools/clean-h-old-builds.py --list          # show each candidate
 
-L:\\om9-target, native SDKs, project files, executables outside deps, and build/
+Other workspaces, native SDKs, project files, executables outside deps, and build/
 validation evidence are not selected. Cargo may rebuild removed artifacts.
 """
 from __future__ import annotations
@@ -21,7 +21,10 @@ import subprocess
 import sys
 import time
 
-ROOTS = (Path(r'H:\OpenMatrix9\target'), Path(r'H:\OpenMatrix9\cargo-target'))
+# Only maintain the two targets in the H: checkout that owns this script.
+CHECKOUT = Path(__file__).resolve().parents[1]
+ROOTS = tuple(CHECKOUT / name for name in ('target', 'cargo-target')
+              if CHECKOUT.drive.upper() == 'H:' and (CHECKOUT / 'Cargo.toml').is_file())
 REPARSE = getattr(os.stat_result, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)
 ARTIFACT = re.compile(r'^.+-[0-9a-f]{16,64}\.(?:d|dll|exe|exp|lib|pdb|rlib|rmeta|o|obj)$', re.I)
 
@@ -86,6 +89,9 @@ def main() -> int:
     parser.add_argument('--apply', action='store_true', help='remove selected artifacts')
     parser.add_argument('--list', action='store_true', help='print every candidate')
     args = parser.parse_args()
+    if not ROOTS:
+        print('No legacy H: checkout selected.')
+        return 0
     if not 1 <= args.days <= 36500:
         parser.error('--days must be between 1 and 36500')
     if args.apply and cargo_running():

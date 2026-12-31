@@ -1,21 +1,21 @@
 [package]
-name = "om9-addon-builders"
+name = "lamynus-addon-builders"
 version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "OM9 Matrix-style Builder menu: eternity, signet, raised and SubD rings, text on curve, rope, jump ring, knots, patterns, mill work"
+description = "Lamynus Matrix-style Builder menu: eternity, signet, raised and SubD rings, text on curve, rope, jump ring, knots, patterns, mill work"
 publish = false
 
 [lib]
-name = "om9_builders"
+name = "lamynus_builders"
 
 [dependencies]
-om9-addon-solid = { path = "../solid" }
-om9-core = { path = "../../crates/om9-core" }
-om9-addon-abi = { path = "../../crates/om9-addon-abi", features = ["session"] }
-om9-addon-geom = { path = "../geom" }
-om9-addon-gem-cutter = { path = "../gem_cutter", default-features = false }
+lamynus-addon-solid = { path = "../solid" }
+lamynus-core = { path = "../../crates/lamynus-core" }
+lamynus-addon-abi = { path = "../../crates/lamynus-addon-abi", features = ["session"] }
+lamynus-addon-geom = { path = "../geom" }
+lamynus-addon-gem-cutter = { path = "../gem_cutter", default-features = false }
 ttf-parser = "=0.25.1"
 serde = { workspace = true }
 serde_json = { workspace = true }

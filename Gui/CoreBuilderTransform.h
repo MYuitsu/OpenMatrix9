@@ -4,7 +4,7 @@
 #include <Base/Placement.h>
 #include <QJsonObject>
 #include <vector>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Synchronous native ownership only. Rust receives independent JSON values.
 struct BuilderShapePair {TopoDS_Shape source,current;unsigned sourceIndex;};
 struct BuilderTrace {Part::TopoShape source,shape;std::vector<BuilderShapePair> pairs;};

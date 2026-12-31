@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "implementation" / "evidence" / "M04"
 TARGET = os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))
-CARGO = ["cargo", "test", "-p", "om9-app", "--test", "history_updates", "-j", "2"]
+CARGO = ["cargo", "test", "-p", "lamynus-app", "--test", "history_updates", "-j", "2"]
 
 L3S = [
     {
@@ -31,18 +31,18 @@ L3S = [
         "tests": ["record_off_commits_geometry_without_a_recipe_and_toggles_stamp_new_records"],
         "integration_tests": ["record_off_commits_geometry_without_a_recipe_and_toggles_stamp_new_records"],
         "sources": [
-            ("crates/om9-app/src/session/history.rs", ["Controller::set_history_record", "Controller::toggle_history_record"]),
-            ("crates/om9-app/src/session/builder.rs", ["Controller::builder_apply"]),
-            ("crates/om9-app/src/session.rs", ["Controller::history_record", "Controller::commit_entity_with_history"]),
-            ("crates/om9-app/src/ui/sidebar_palettes.rs", ["fixed_sidebar_palette", "RhinoHistoryON", "GVHistoryRecordON"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::set_history_record", "Controller::toggle_history_record"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["Controller::builder_apply"]),
+            ("crates/lamynus-app/src/session.rs", ["Controller::history_record", "Controller::commit_entity_with_history"]),
+            ("crates/lamynus-app/src/ui/sidebar_palettes.rs", ["fixed_sidebar_palette", "RhinoHistoryON", "GVHistoryRecordON"]),
         ],
         "changed": [
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/sidebar_palettes.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/sidebar_palettes.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "Recording off omits the History mutation entirely: the entity is committed in the same one-transaction journal, so Undo still removes it.",
@@ -65,17 +65,17 @@ L3S = [
             "reenabling_update_refuses_a_broken_dependency",
         ],
         "sources": [
-            ("crates/om9-app/src/session/history.rs", ["Controller::set_history_update", "Controller::apply_history_parameter"]),
-            ("crates/om9-app/src/session/builder.rs", ["Controller::recompute_history", "Controller::recompute_history_inner"]),
-            ("crates/om9-core/src/history_ops.rs", ["refresh_inputs", "broken_links", "plan_recompute"]),
-            ("crates/om9-app/src/ui/sidebar_palettes.rs", ["GVHistoryUpdateON"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::set_history_update", "Controller::apply_history_parameter"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["Controller::recompute_history", "Controller::recompute_history_inner"]),
+            ("crates/lamynus-core/src/history_ops.rs", ["refresh_inputs", "broken_links", "plan_recompute"]),
+            ("crates/lamynus-app/src/ui/sidebar_palettes.rs", ["GVHistoryUpdateON"]),
         ],
         "changed": [
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/sidebar_palettes.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/sidebar_palettes.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "recompute_history walks plan_recompute in execution order after the edited recipe; refresh_inputs re-stamps a Dirty consumer against the source as it is now, because the old stamp names the previous geometry revision.",
@@ -92,16 +92,16 @@ L3S = [
         "tests": ["the_report_names_a_missing_input_and_survives_a_reopen"],
         "integration_tests": ["the_report_names_a_missing_input_and_survives_a_reopen"],
         "sources": [
-            ("crates/om9-core/src/history_ops.rs", ["BrokenLink", "broken_links"]),
-            ("crates/om9-app/src/session/history.rs", ["Controller::history_entries", "Controller::history_broken_links"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
+            ("crates/lamynus-core/src/history_ops.rs", ["BrokenLink", "broken_links"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::history_entries", "Controller::history_broken_links"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
         ],
         "changed": [
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/history_links.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/history_links.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "broken_links reports the recipe id, command, state, missing input roles, changed input roles and the matching source object ids; a Clean recipe with intact bindings never appears.",
@@ -120,17 +120,17 @@ L3S = [
         "tests": ["clear_history_detaches_only_the_selected_object_and_refuses_a_lock"],
         "integration_tests": ["clear_history_detaches_only_the_selected_object_and_refuses_a_lock"],
         "sources": [
-            ("crates/om9-core/src/history_ops.rs", ["detach_object", "has_pending"]),
-            ("crates/om9-app/src/session/history.rs", ["Controller::clear_object_history", "Controller::clear_selected_history"]),
-            ("crates/om9-app/src/session/files.rs", ["begin_file_intent"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
+            ("crates/lamynus-core/src/history_ops.rs", ["detach_object", "has_pending"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::clear_object_history", "Controller::clear_selected_history"]),
+            ("crates/lamynus-app/src/session/files.rs", ["begin_file_intent"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
         ],
         "changed": [
-            "crates/om9-core/src/history_ops.rs",
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-core/tests/history_links.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-core/src/history_ops.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-core/tests/history_links.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "Detach is one HistoryUpdate transaction (state Detached), so Undo restores the association.",
@@ -148,17 +148,17 @@ L3S = [
         "tests": ["edit_from_history_reopens_the_builder_at_the_recorded_parameters"],
         "integration_tests": ["edit_from_history_reopens_the_builder_at_the_recorded_parameters"],
         "sources": [
-            ("crates/om9-core/src/builder.rs", ["BuilderSession::adopt_history", "BuilderSession::plan", "BuilderSession::refresh"]),
-            ("crates/om9-app/src/session/history.rs", ["Controller::begin_builder_from_history", "Controller::begin_builder_from_selected_history"]),
-            ("crates/om9-app/src/session/builder.rs", ["Controller::builder_apply"]),
-            ("crates/om9-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
+            ("crates/lamynus-core/src/builder.rs", ["BuilderSession::adopt_history", "BuilderSession::plan", "BuilderSession::refresh"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::begin_builder_from_history", "Controller::begin_builder_from_selected_history"]),
+            ("crates/lamynus-app/src/session/builder.rs", ["Controller::builder_apply"]),
+            ("crates/lamynus-app/src/ui/chrome.rs", ["MatrixApp::history_window_ui"]),
         ],
         "changed": [
-            "crates/om9-core/src/builder.rs",
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/session/builder.rs",
-            "crates/om9-app/src/ui/chrome.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-core/src/builder.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/session/builder.rs",
+            "crates/lamynus-app/src/ui/chrome.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "The plan adopts the selected object's ObjectId and recipe id, so Apply writes Geometry + HistoryUpdate instead of Insert + History.",
@@ -182,17 +182,17 @@ L3S = [
             "closing_the_window_is_refused_while_a_recipe_is_pending",
         ],
         "sources": [
-            ("crates/om9-app/src/session/history.rs", ["Controller::submit_history_text", "Controller::dispatch_history_feature", "Controller::take_history_notice"]),
-            ("crates/om9-app/src/session.rs", ["Controller::submit_effect", "Controller::dispatch_effect"]),
-            ("crates/om9-app/src/session/files.rs", ["begin_file_intent"]),
-            ("crates/om9-app/src/ui.rs", ["MatrixApp::feedback"]),
+            ("crates/lamynus-app/src/session/history.rs", ["Controller::submit_history_text", "Controller::dispatch_history_feature", "Controller::take_history_notice"]),
+            ("crates/lamynus-app/src/session.rs", ["Controller::submit_effect", "Controller::dispatch_effect"]),
+            ("crates/lamynus-app/src/session/files.rs", ["begin_file_intent"]),
+            ("crates/lamynus-app/src/ui.rs", ["MatrixApp::feedback"]),
         ],
         "changed": [
-            "crates/om9-app/src/session/history.rs",
-            "crates/om9-app/src/session.rs",
-            "crates/om9-app/src/session/files.rs",
-            "crates/om9-app/src/ui.rs",
-            "crates/om9-app/tests/history_updates.rs",
+            "crates/lamynus-app/src/session/history.rs",
+            "crates/lamynus-app/src/session.rs",
+            "crates/lamynus-app/src/session/files.rs",
+            "crates/lamynus-app/src/ui.rs",
+            "crates/lamynus-app/tests/history_updates.rs",
         ],
         "notes": [
             "The command line and the sidebar/menu IDs dispatch to the same Controller methods; the status line consumes one history notice per command.",
@@ -264,7 +264,7 @@ def main() -> int:
         folder.mkdir(parents=True, exist_ok=True)
 
         positive = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "positive",
             "input": spec["goal"],
@@ -273,7 +273,7 @@ def main() -> int:
             "notes": spec["notes"],
         }
         negative = {
-            "schema": "om9.m04.fixture.v1",
+            "schema": "lamynus.m04.fixture.v1",
             "l3_id": spec["id"],
             "kind": "negative",
             "expected": spec["negative"],
@@ -290,10 +290,10 @@ def main() -> int:
         ).hexdigest()
 
         crosswalk = {
-            "schema": "om9.m04.source_crosswalk.v1",
+            "schema": "lamynus.m04.source_crosswalk.v1",
             "l3_id": spec["id"],
             "title": spec["title"],
-            "owner": "om9-app Controller history API over om9-core HistoryGraph",
+            "owner": "lamynus-app Controller history API over lamynus-core HistoryGraph",
             "source_revision": revision,
             "checkout_dirty": dirty,
             "sources": [
@@ -356,12 +356,12 @@ def main() -> int:
                         "stdout_stderr_sha256": result["stdout_stderr_sha256"],
                         "summary": result["summary"],
                         "test": test,
-                        "package": "om9-app",
+                        "package": "lamynus-app",
                         "binary": "history_updates",
                     }
                 )
             receipt = {
-                "schema": "om9.m04.l4.receipt.v1",
+                "schema": "lamynus.m04.l4.receipt.v1",
                 "l3_id": spec["id"],
                 "title": spec["title"],
                 "generated_at_utc": generated,

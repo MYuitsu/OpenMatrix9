@@ -13,7 +13,7 @@ if ($Apply -and @(Get-Process -Name cargo, rustc -ErrorAction SilentlyContinue).
 $cutoff = (Get-Date).AddDays(-$Days)
 $total = 0
 $checkoutTarget = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../target'))
-foreach ($root in @($checkoutTarget, 'L:\om9-target', 'L:\om9-head-target', 'L:\om9-nav-target')) {
+foreach ($root in @($checkoutTarget, 'L:\lamynus-target', 'L:\lamynus-head-target', 'L:\lamynus-nav-target')) {
     foreach ($profile in @('debug', 'release')) {
         $path = Join-Path $root "$profile\incremental"
         if (-not (Test-Path -LiteralPath $path)) { continue }

@@ -1,29 +1,29 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::{ffi::*, gumball::*};
+use lamynus_rust::{ffi::*, gumball::*};
 use std::ffi::CStr;
 #[test]
 fn core_gumball_catalog_routes_views_without_repeat() {
     for (icon, name) in [
-        ("InfoSettingsGumballON", "OM9_Gumball"),
-        ("InfoSettingsGumballAlignment", "OM9_GumballAlignment"),
-        ("InfoSettingsRelocateGumball", "OM9_RelocateGumball"),
+        ("InfoSettingsGumballON", "LAMYNUS_Gumball"),
+        ("InfoSettingsGumballAlignment", "LAMYNUS_GumballAlignment"),
+        ("InfoSettingsRelocateGumball", "LAMYNUS_RelocateGumball"),
     ] {
-        let index = (0..om9_command_count())
+        let index = (0..lamynus_command_count())
             .find(|&i| {
-                unsafe { CStr::from_ptr(om9_command_icon(i)) }
+                unsafe { CStr::from_ptr(lamynus_command_icon(i)) }
                     .to_str()
                     .unwrap()
                     == icon
             })
             .unwrap();
         assert_eq!(
-            unsafe { CStr::from_ptr(om9_command_id(index)) }
+            unsafe { CStr::from_ptr(lamynus_command_id(index)) }
                 .to_str()
                 .unwrap(),
             name
         );
-        assert_eq!(om9_command_permissions(index), 2);
-        assert!(!om9_command_repeatable(index));
+        assert_eq!(lamynus_command_permissions(index), 2);
+        assert!(!lamynus_command_repeatable(index));
     }
 }
 #[test]

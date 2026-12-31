@@ -20,7 +20,7 @@
       "severity": "MEDIUM",
       "title": "§12 and the re-grep miss L3-003's own C-dependent fixtures, stale env/receipt keys and the in-crate drop-zone tests",
       "where": "design.md §10.1 re-grep, §12 positive.json/negative.json, S28",
-      "fix": "Recompute positive.json derived_geometry_1600x1000_no_right_dock (center y 88+C, height 892-C, toolbar y 21+C, view rows per S23). Rename layers_placement keys to the §5.6 names and replace OM9_UI_AUDIT_RIGHT_DOCK with OM9_UI_AUDIT_LAYOUT_MODE=default. Update the N5 SideView rect. Extend the re-grep to implementation/fixtures/M01/OM9-L3-01-01-003, standalone/crates/om9-app/src and tools/validate_m01_l3_002_ui_matrix.py."
+      "fix": "Recompute positive.json derived_geometry_1600x1000_no_right_dock (center y 88+C, height 892-C, toolbar y 21+C, view rows per S23). Rename layers_placement keys to the §5.6 names and replace LAMYNUS_UI_AUDIT_RIGHT_DOCK with LAMYNUS_UI_AUDIT_LAYOUT_MODE=default. Update the N5 SideView rect. Extend the re-grep to implementation/fixtures/M01/OM9-L3-01-01-003, standalone/crates/lamynus-app/src and tools/validate_m01_l3_002_ui_matrix.py."
     },
     {
       "id": 4,
@@ -55,7 +55,7 @@
       "severity": "NIT",
       "title": "DocSnapshot.workspace type is a placeholder",
       "where": "design.md §10.3 item 9",
-      "fix": "workspace: om9_scene::Workspace (clone of app.controller.workspace; Clone + PartialEq)."
+      "fix": "workspace: lamynus_scene::Workspace (clone of app.controller.workspace; Clone + PartialEq)."
     },
     {
       "id": 9,
@@ -100,5 +100,5 @@
       "fix": "Reword to 'on the current host (observed 1440x900)'; the classification is computed per receipt."
     }
   ],
-  "reviewDoc": "h:\\OpenMatrix9\\implementation\\design\\M01\\OM9-L3-01-01-003\\design-review.md"
+  "reviewDoc": "h:\\Lamynus\\implementation\\design\\M01\\OM9-L3-01-01-003\\design-review.md"
 }

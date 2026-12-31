@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::prepared_result::assemble;
+use lamynus_rust::prepared_result::assemble;
 fn attrs()->&'static str {r#"{"schema_version":1,"document_uid":"doc-uuid","object_name":"Source","native_type":"Part::Feature","label":"Owned source","label2":null,"view_provider_type":null,"visibility":true,"selectable":true,"shape_appearance":null,"coverage":{"other_app_properties":"uninspected","rhino_user_data":"uninspected"}}"#}
 fn snapshot(kind:u32,attributes:&str)->String {
  let representation=if kind==5{"polycurve"}else{"trimmed_face"};let faces=if kind==5{"[]"}else{r#"[{"native_topology_index":"1"}]"#};

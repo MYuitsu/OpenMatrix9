@@ -3,7 +3,7 @@ from PySide6 import QtCore
 from pathlib import Path
 import hashlib, json, os, traceback
 
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 result={'checks':[]}
 
 def check(name, value):
@@ -14,7 +14,7 @@ def check(name, value):
 
 def run():
     try:
-        import ThreeDm, OpenMatrix9Gui as native
+        import ThreeDm, LamynusGui as native
         cases=[]
         for folder,count in [('opennurbs-profile-acceptance-20261007',5),('opennurbs-cos-matrix-acceptance-20261007',30),('opennurbs-gui-profiles-acceptance-20261007',35)]:
             root=Path('H:/FreeCAD-src/build')/folder
@@ -34,14 +34,14 @@ def run():
             doc=App.newDocument('RhinoProfile'+str(index))
             obj=ThreeDm.import_file(str(saved),doc,mode='preserve')[0]
             if 'gui-profiles' in root.name and 'samples' in expected['objects'][0]:
-                check(source.stem+' GUI SaveAs retains exact native curve children',after['records'][0]['curve_on_surface_native']==before['records'][0]['curve_on_surface_native'] and obj.OM9Capability=='retained' and not hasattr(obj,'Shape'))
+                check(source.stem+' GUI SaveAs retains exact native curve children',after['records'][0]['curve_on_surface_native']==before['records'][0]['curve_on_surface_native'] and obj.LamynusCapability=='retained' and not hasattr(obj,'Shape'))
             elif 'samples' in expected['objects'][0]:
-                check(source.stem+' exact native curve children after Rhino save',after['records'][0]['curve_on_surface_native']==before['records'][0]['curve_on_surface_native'] and obj.OM9Capability=='retained' and not hasattr(obj,'Shape'))
+                check(source.stem+' exact native curve children after Rhino save',after['records'][0]['curve_on_surface_native']==before['records'][0]['curve_on_surface_native'] and obj.LamynusCapability=='retained' and not hasattr(obj,'Shape'))
                 exported=out/(source.stem+'-selected.3dm')
                 ThreeDm.export_file(str(exported),[obj])
                 check(source.stem+' selected export keeps every decoded child field',json.loads(native.inspect3dm(str(exported)))['records'][0]['curve_on_surface_native']==after['records'][0]['curve_on_surface_native'])
                 doc.openTransaction('Move native CurveOnSurface')
-                obj.OM9BlockMemberPlacement=App.Placement(App.Vector(5,6,7),App.Rotation())
+                obj.LamynusBlockMemberPlacement=App.Placement(App.Vector(5,6,7),App.Rotation())
                 doc.commitTransaction()
                 ThreeDm.export_file(str(exported),[obj])
                 moved=json.loads(native.inspect3dm(str(exported)))['records'][0]
@@ -60,7 +60,7 @@ def run():
                 obj=copy
             else:
                 check(source.stem+' complete BRep graph CRC after Rhino save',after['records'][0]['geometry_crc']==before['records'][0]['geometry_crc'])
-                check(source.stem+' valid editable topology and signed volume after Rhino save',obj.OM9Capability=='editable' and obj.Shape.isValid() and len(obj.Shape.Faces)==expected['objects'][0]['faces'] and abs(obj.Shape.Volume-expected['objects'][0]['volume_mm3'])<=1e-6)
+                check(source.stem+' valid editable topology and signed volume after Rhino save',obj.LamynusCapability=='editable' and obj.Shape.isValid() and len(obj.Shape.Faces)==expected['objects'][0]['faces'] and abs(obj.Shape.Volume-expected['objects'][0]['volume_mm3'])<=1e-6)
             if 'gui-profiles' in root.name:
                 result.setdefault('gui_plugin_tables',{})[source.name]=after['settings']['plugin_userdata']
                 protected=out/(source.stem+'-plugin-protected.3dm')
@@ -78,7 +78,7 @@ def run():
             App.closeDocument(doc.Name)
             doc=App.openDocument(str(archive))
             obj=doc.getObject(name)
-            check(source.stem+' Rhino saved archive survives FCStd reopen',Path(obj.OM9ArchiveOwner.OM9SourceArchive).read_bytes()==saved_bytes and json.loads(obj.OM9SourceRecord)==after['records'][0])
+            check(source.stem+' Rhino saved archive survives FCStd reopen',Path(obj.LamynusArchiveOwner.LamynusSourceArchive).read_bytes()==saved_bytes and json.loads(obj.LamynusSourceRecord)==after['records'][0])
             App.closeDocument(doc.Name)
         result['ok']=True
     except Exception:

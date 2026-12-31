@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct ToleranceValues {
     std::uint64_t contextRevision;
     std::uint32_t operation, ruleVersion, source, usedFields;

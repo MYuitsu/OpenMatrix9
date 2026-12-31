@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m04.l3_fixture.v1",
+  "schema": "lamynus.m04.l3_fixture.v1",
   "l3_id": "OM9-L3-01-04-004",
   "case": "positive",
   "input": "profile references a named edge; rebuild the rail with the same semantic identifier and a 0.01 mm move",

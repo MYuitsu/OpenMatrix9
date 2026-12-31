@@ -13,12 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = (
     ROOT
-    / "OM9_Milestones"
+    / "Lamynus_Milestones"
     / "M06 - Settings and Prongs"
     / "L2-04-14 - 01-febe-head-and-bezel-brep-settings"
 )
-MILESTONE = ROOT / "OM9_Milestones" / "M06 - Settings and Prongs"
-LEDGER = ROOT / "docs" / "openmatrix9-progress.json"
+MILESTONE = ROOT / "Lamynus_Milestones" / "M06 - Settings and Prongs"
+LEDGER = ROOT / "docs" / "lamynus-progress.json"
 DATE = "2026-10-27"
 
 FEATURES = {
@@ -73,7 +73,7 @@ LIMITATIONS = {
     "OM9-L3-04-14-001": [
         "The default head drop follows the stone (35% of the pavilion depth, capped at 0.9 mm) so the base stays above the culet.",
         "Prong clearance is measured against the inscribed girdle radius; a faceted outline is inscribed in its profile circle.",
-        "A selection without a gem object is refused: the builder consumes the gem owner's om9.gem record.",
+        "A selection without a gem object is refused: the builder consumes the gem owner's lamynus.gem record.",
     ],
     "OM9-L3-04-14-002": [
         "Half-bezel mode ignores the prong profile (the manual states there are no prong profile options in half-bezel mode) and reports it as prong_profile_ignored.",
@@ -85,7 +85,7 @@ LIMITATIONS = {
     ],
     "OM9-L3-04-14-004": [
         "Boolean=On is evaluated in the section frame: the finger rail is a ring on the same girdle, so the groove is the rail section swept along the outline. A non-ring target would need the 3-D CSG owner.",
-        "The committed Finger Rail body is an Insert alongside the notched ring; it carries the same om9.settings.bezel payload so a rebuild can find it.",
+        "The committed Finger Rail body is an Insert alongside the notched ring; it carries the same lamynus.settings.bezel payload so a rebuild can find it.",
         "The edge profile drives the corner shape only; the section parameters (height/top/base/dome/angle/chamfer) are explicit typed values.",
     ],
     "OM9-L3-04-14-005": [
@@ -105,7 +105,7 @@ LIMITATIONS = {
     ],
     "OM9-L3-04-14-009": [
         "Validity is measured per body (closed, positive volume, unique ids) on the generated mesh; the OCCT B-Rep swap is the kernel adapter's own gate.",
-        "A payload without the om9.settings.head slot is refused rather than re-derived.",
+        "A payload without the lamynus.settings.head slot is refused rather than re-derived.",
     ],
 }
 
@@ -171,7 +171,7 @@ def main() -> int:
         record["planning_state"] = "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN"
         record["l4_status"] = "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING"
         record["implementation"] = {
-            "schema": "om9.l3_implementation.v1",
+            "schema": "lamynus.l3_implementation.v1",
             "recorded_at": DATE,
             "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED",
             "feature": feature,
@@ -179,16 +179,16 @@ def main() -> int:
             "evidence": evidence,
             "automated_tests": {
                 "core": [
-                    f"cargo test -p om9-core --lib settings:: ({task_id})",
-                    "cargo test -p om9-core --lib",
+                    f"cargo test -p lamynus-core --lib settings:: ({task_id})",
+                    "cargo test -p lamynus-core --lib",
                 ],
-                "app": ["cargo test -p om9-app --test head_commands"],
+                "app": ["cargo test -p lamynus-app --test head_commands"],
             },
             "manual_gate": {
                 "required": True,
                 "gate": "M06-UI",
                 "signed": False,
-                "open": f"preview/commit/cancel of {title} on the OpenMatrix9 window",
+                "open": f"preview/commit/cancel of {title} on the Lamynus window",
             },
             "limitations": LIMITATIONS[task_id],
         }
@@ -202,27 +202,27 @@ def main() -> int:
     module["planning_state"] = "IMPLEMENTED_AUTOMATED_EVIDENCE_UI_REVIEW_OPEN"
     module["l4_status"] = "AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_PENDING"
     module["implementation"] = {
-        "schema": "om9.l2_implementation.v1",
+        "schema": "lamynus.l2_implementation.v1",
         "recorded_at": DATE,
         "status": "IMPLEMENTED_AUTOMATED_EVIDENCE_RECORDED_UI_REVIEW_OPEN",
         "scope": "9 L3 over one shared head/bezel domain: basket head with the seat cut into the stone, half bezel, four edit levels, three bezel modes with the Boolean finger rail groove, scallop cutters weighed as removed volume, the typed profile library with user Bezier sections, girdle seat frames and the rebuild/validity report.",
-        "shared_input": "the gem owner's om9.gem record (GemSpec + document placement) becomes one GemGirdle",
-        "shared_output": "closed head/bezel/scallop meshes with the om9.settings.head/bezel/scallop payloads",
+        "shared_input": "the gem owner's lamynus.gem record (GemSpec + document placement) becomes one GemGirdle",
+        "shared_output": "closed head/bezel/scallop meshes with the lamynus.settings.head/bezel/scallop payloads",
         "features": module_features,
         "automated_evidence": {
-            "cargo check -p om9-core -j 2": 0,
-            "cargo check -p om9-app -j 2": counts.get("cargo check -p om9-app -j 2", "0"),
-            "cargo test -p om9-core --lib settings::head -j 2": counts.get(
-                "cargo test -p om9-core --lib settings::head -j 2", "not recorded"
+            "cargo check -p lamynus-core -j 2": 0,
+            "cargo check -p lamynus-app -j 2": counts.get("cargo check -p lamynus-app -j 2", "0"),
+            "cargo test -p lamynus-core --lib settings::head -j 2": counts.get(
+                "cargo test -p lamynus-core --lib settings::head -j 2", "not recorded"
             ),
-            "cargo test -p om9-core --lib settings::bezel -j 2": counts.get(
-                "cargo test -p om9-core --lib settings::bezel -j 2", "not recorded"
+            "cargo test -p lamynus-core --lib settings::bezel -j 2": counts.get(
+                "cargo test -p lamynus-core --lib settings::bezel -j 2", "not recorded"
             ),
-            "cargo test -p om9-app --test head_commands -j 2": counts.get(
-                "cargo test -p om9-app --test head_commands -j 2", "not recorded"
+            "cargo test -p lamynus-app --test head_commands -j 2": counts.get(
+                "cargo test -p lamynus-app --test head_commands -j 2", "not recorded"
             ),
-            "cargo test -p om9-core --lib -j 2": counts.get(
-                "cargo test -p om9-core --lib -j 2", "not recorded"
+            "cargo test -p lamynus-core --lib -j 2": counts.get(
+                "cargo test -p lamynus-core --lib -j 2", "not recorded"
             ),
             "summary": "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
         },
@@ -254,7 +254,7 @@ def main() -> int:
             "implementation/design/M06/",
             "implementation/fixtures/M06/",
         ],
-        "next_action": "Open the OpenMatrix9 window and run Head Builder (basket and half bezel), the four edit levels, the three Bezel Builder modes and the Scallop Bezel: preview, change one option, Enter to commit, Cancel, then sign the M06-UI review for each L3.",
+        "next_action": "Open the Lamynus window and run Head Builder (basket and half bezel), the four edit levels, the three Bezel Builder modes and the Scallop Bezel: preview, change one option, Enter to commit, Cancel, then sign the M06-UI review for each L3.",
         "limitations": sorted({item for values in LIMITATIONS.values() for item in values}),
     }
     l1["execution_readiness"] = {
@@ -274,14 +274,14 @@ def main() -> int:
             "date": DATE,
             "stage": "feature-port",
             "status": "implemented_automated_evidence_recorded_manual_review_not_claimed",
-            "target": "Standalone Rust OM9; Windows x64; CARGO_TARGET_DIR=H:/OpenMatrix9/cargo-target; -j 2",
+            "target": "Standalone Rust Lamynus; Windows x64; CARGO_TARGET_DIR=./cargo-target; -j 2",
             "feature_ids": [item["l3"] for item in module_features],
             "scope": "M06 L2-04-14 (01-febe-head-and-bezel-brep-settings): Head Builder basket + half bezel + four edit levels + seat cut into the stone, Bezel Builder Bezel/Under Bezel/Gallery Rail + Boolean finger rail groove, Scallop Bezel cutters weighed as removed volume, typed profile library with user Bezier sections, girdle seat frames and the rebuild/validity report.",
             "outputs": [
-                "crates/om9-core/src/settings/head.rs",
-                "crates/om9-core/src/settings/bezel.rs",
-                "crates/om9-app/src/session/head_commands.rs",
-                "crates/om9-app/tests/head_commands.rs",
+                "crates/lamynus-core/src/settings/head.rs",
+                "crates/lamynus-core/src/settings/bezel.rs",
+                "crates/lamynus-app/src/session/head_commands.rs",
+                "crates/lamynus-app/tests/head_commands.rs",
             ],
             "evidence": [
                 "implementation/evidence/M06/OM9-L3-04-14-001/summary.json",
@@ -298,8 +298,8 @@ def main() -> int:
                 "The seat cut replaces the gem body through the transaction, so Undo restores the stone; the seat cutter is a trapezoid wedge under the girdle.",
                 "No human M06-UI review is claimed; the dashboard keeps the nine L3 at WIP.",
             ],
-            "notes": "9 L3 implemented with automated Rust evidence: 12 head unit tests + 10 bezel unit tests + 9 app command tests + the core lib suite, all exit 0. The scaffold reuses the gem owner's om9.gem record and the host transaction, so Undo restores the document. The dashboard stays WIP until a human signs M06-UI.",
-            "next_action": "Run the four Builder icons on the OpenMatrix9 window (preview, option change, Enter, Cancel), including Boolean on/off and a seat cut, then sign the M06-UI review per L3; keep the UI-scope limitations open.",
+            "notes": "9 L3 implemented with automated Rust evidence: 12 head unit tests + 10 bezel unit tests + 9 app command tests + the core lib suite, all exit 0. The scaffold reuses the gem owner's lamynus.gem record and the host transaction, so Undo restores the document. The dashboard stays WIP until a human signs M06-UI.",
+            "next_action": "Run the four Builder icons on the Lamynus window (preview, option change, Enter, Cancel), including Boolean on/off and a seat cut, then sign the M06-UI review per L3; keep the UI-scope limitations open.",
         }
     )
     ledger["updated_at"] = datetime.now().astimezone().replace(microsecond=0).isoformat()

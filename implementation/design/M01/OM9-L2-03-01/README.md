@@ -1,12 +1,12 @@
 # M01 OM9-L2-03-01 — Jewelry viewport layout and cplanes
 
-**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust OM9
+**Status:** `AUTOMATED_TARGET_VALIDATED_MANUAL_UI_PENDING` · **Target:** standalone Rust Lamynus
 **Owner:** `OM9-L2-03-01` (M01)
 
 ## Delivered
 
 - Four fixed Matrix viewports: **Looking Down**, **Perspective**, **Through Finger**, **Side View**
-  (`om9_scene::workspace::ViewId`, `Workspace::new`).
+  (`lamynus_scene::workspace::ViewId`, `Workspace::new`).
 - Camera presets:
   - Looking Down: orthographic eye `(0,0,100)`, world XY cplane.
   - Perspective: perspective eye `(35,-35,35)`, 35° FOV, world XY cplane.
@@ -25,15 +25,15 @@
 
 ## Verification — rechecked 2026-10-21
 
-- `crates/om9-app/tests/viewport_layout.rs` — 3 passed: camera presets, per-cplane grid axes,
+- `crates/lamynus-app/tests/viewport_layout.rs` — 3 passed: camera presets, per-cplane grid axes,
   maximize/restore visibility.
-- `crates/om9-app/tests/chrome_actions.rs` — 13 passed: F4 datum toggle/paint without document/Undo change,
+- `crates/lamynus-app/tests/chrome_actions.rs` — 13 passed: F4 datum toggle/paint without document/Undo change,
   view tab/menu active-view selection with numeric draft preservation, and tab switching while maximized.
-- `crates/om9-app/tests/viewport_title_menu.rs` — 17 passed: captured/authorized maximize, menu
+- `crates/lamynus-app/tests/viewport_title_menu.rs` — 17 passed: captured/authorized maximize, menu
   lifecycle and no model mutation.
-- `crates/om9-app/tests/ui_events.rs` — four-view placement test passed (one unrelated construction
+- `crates/lamynus-app/tests/ui_events.rs` — four-view placement test passed (one unrelated construction
   grid test is a known pre-existing CPU-painter failure).
-- `crates/om9-app/tests/workbench_regions.rs` (8), `workbench_regions_sizes.rs` (10),
+- `crates/lamynus-app/tests/workbench_regions.rs` (8), `workbench_regions_sizes.rs` (10),
   `startup_contract.rs` (3), `window_minimum.rs` (5) passed.
 
 ## Milestone updates

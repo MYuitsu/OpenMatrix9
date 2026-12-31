@@ -64,7 +64,7 @@ Bổ sung sau khi người dùng yêu cầu làm hết các giới hạn còn l�
 
 ### Lưu settings qua phiên
 - `GumballSettings` (schema 1: snappy, drag_strength, alignment) lưu tại
-  `%APPDATA%/OpenMatrix9/gumball.json` (hoặc `OM9_GUMBALL_SETTINGS`), ghi atomic và chỉ ghi khi
+  `%APPDATA%/Lamynus/gumball.json` (hoặc `LAMYNUS_GUMBALL_SETTINGS`), ghi atomic và chỉ ghi khi
   giá trị đổi. Pivot Relocate không lưu, đúng guide (chỉ nhớ trong phiên).
 - Startup đọc file và áp vào Controller; file thiếu/hỏng không chặn mở app (quay về defaults),
   lỗi ghi chỉ báo một lần.

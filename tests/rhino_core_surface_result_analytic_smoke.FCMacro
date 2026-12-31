@@ -1,9 +1,9 @@
 """RCORE-01: rigid output frames preserve analytic native surface geometry."""
 import os,json,math,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Part,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Part,LamynusGui as OM
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'observations':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[],'observations':[]}
 def check(name,value):report['checks'].append(dict(name=name,passed=bool(value)))
 def run():
  try:
@@ -11,11 +11,11 @@ def run():
    d=App.newDocument('AnalyticSurface'+str(int(grouped)));sources=[]
    for name,z in [('First',0),('Last',8)]:
     o=d.addObject('Part::Feature',name);o.Shape=Part.Wire([Part.makeCircle(3,App.Vector(0,0,z))]);sources.append(o)
-   h=d.addObject('OpenMatrix9Gui::SurfaceHistory','SurfaceHistory')
+   h=d.addObject('LamynusGui::SurfaceHistory','SurfaceHistory')
    if grouped:
     group=d.addObject('App::Part','OutputGroup');group.Placement.Base=App.Vector(15,-30,10);group.addObject(h);h.Placement.Base=App.Vector(2,5,7)
    h.SourceCurves=[(o,['']) for o in sources];h.SurfaceOptions=json.dumps(dict(version=1,kind=3,style=0,frenet=False,closed=False,maintainHeight=False,preview=True,sectionMode=0,pointCount=16,tolerance=.01,continuityA=0,continuityB=0,matchStart=False,matchEnd=False,slashes=[],history=True,historyCommand=False,inputs=[dict(count=1,chain=False,closed=False,reverse=False,seam=0) for _ in sources]));h.HistoryEnabled=True;d.recompute()
-   value=json.loads(h.OM9GeometryResult);master=Part.Shape();master.importBrepFromString(value['output_snapshots'][0]['geometry_data']['native_master']['payload'])
+   value=json.loads(h.LamynusGeometryResult);master=Part.Shape();master.importBrepFromString(value['output_snapshots'][0]['geometry_data']['native_master']['payload'])
    report['observations'].append(dict(grouped=grouped,area=h.Shape.Area,surface=type(h.Shape.Faces[0].Surface).__name__,snapshot_area=master.Area))
    check('native output keeps analytic cylinder',h.isValid() and isinstance(h.Shape.Faces[0].Surface,Part.Cylinder))
    check('original analytic area tolerance preserved',abs(h.Shape.Area-48*math.pi)<1e-5)

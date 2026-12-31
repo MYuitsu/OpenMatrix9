@@ -2,7 +2,7 @@
 
 ## Contract
 
-- Sources: `crates/om9-app/src/ui/chrome.rs, crates/om9-app/src/dock_layout.rs`
+- Sources: `crates/lamynus-app/src/ui/chrome.rs, crates/lamynus-app/src/dock_layout.rs`
 - Owner: `OM9-L2-03-15`
 - Positive oracle: Projects above Builder, normal collapse/reorder/float/resize
 - Negative oracle: dock changes do not save/restore a Job Bag

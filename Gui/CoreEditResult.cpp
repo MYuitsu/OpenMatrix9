@@ -12,9 +12,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <stdexcept>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
-extern "C" std::size_t om9_prepared_result_limit();
+extern "C" std::size_t lamynus_prepared_result_limit();
 const TopoDS_Shape& shape(PyObject* p){
     if(!p||!PyObject_TypeCheck(p,&Part::TopoShapePy::Type))throw std::runtime_error("UnsupportedRepresentation: Edit result requires native CAD ownership");
     auto* wrapper=static_cast<Part::TopoShapePy*>(p);
@@ -46,7 +46,7 @@ EditEvidence captureEditEvidence(App::Document& doc,const std::vector<EditInput>
         const auto snapshot=preparedCadSnapshot(native,topology,validation,attributes,source.unitContext,identity,operation);
         const auto ref=reference(source);const auto size=static_cast<std::size_t>(QJsonDocument(snapshot).toJson(QJsonDocument::Compact).size())
             +static_cast<std::size_t>(QJsonDocument(ref).toJson(QJsonDocument::Compact).size());
-        if(size>om9_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Edit aggregate source snapshot byte budget");
+        if(size>lamynus_prepared_result_limit()-bytes)throw std::runtime_error("InvalidBasis: Edit aggregate source snapshot byte budget");
         bytes+=size;refs.append(ref);snapshots.append(snapshot);evidence.sources.push_back(std::move(source));
     }
     for(const auto& name:deleting)deleted.append(QString::fromStdString(name));

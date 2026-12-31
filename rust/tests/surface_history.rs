@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-use openmatrix9_rust::surface_history::*;
-use openmatrix9_rust::surface::Kind;
-use openmatrix9_rust::native_surface_capability::Stage;
+use lamynus_rust::surface_history::*;
+use lamynus_rust::surface::Kind;
+use lamynus_rust::native_surface_capability::Stage;
 
 fn recipe() -> String {
     r#"{"version":1,"kind":3,"style":0,"sectionMode":0,"pointCount":16,"tolerance":0.01,"continuityA":0,"continuityB":0,"frenet":false,"closed":false,"maintainHeight":false,"preview":true,"history":true,"historyCommand":false,"matchStart":false,"matchEnd":false,"slashes":[],"inputs":[{"count":1,"chain":false,"closed":false,"reverse":true,"seam":0.25},{"count":1,"chain":false,"closed":false,"reverse":false,"seam":0}]}"#.into()
@@ -80,14 +80,14 @@ fn saved_rail_hints_do_not_override_current_native_closedness() {
 fn borrowed_abi_rejects_bad_envelopes_without_touching_output() {
     let raw=recipe();let mut out=NativeSavedSurface::default();out.kind=99;
     for (p,n,count) in [(std::ptr::null(),raw.len(),2),(1usize as *const u8,1_048_577,2),(raw.as_ptr(),raw.len(),usize::MAX)] {
-        assert_eq!(unsafe{om9_surface_history_decode(p,n,count,&mut out)},102);assert_eq!(out.kind,99);
+        assert_eq!(unsafe{lamynus_surface_history_decode(p,n,count,&mut out)},102);assert_eq!(out.kind,99);
     }
-    assert_eq!(unsafe{om9_surface_history_decode(raw.as_ptr(),raw.len(),2,std::ptr::null_mut())},102);
-    let invalid=b"{}";assert_eq!(unsafe{om9_surface_history_decode(invalid.as_ptr(),invalid.len(),2,&mut out)},102);assert_eq!(out.kind,99);
-    let invalid_utf8=[255u8];assert_eq!(unsafe{om9_surface_history_decode(invalid_utf8.as_ptr(),1,2,&mut out)},102);
+    assert_eq!(unsafe{lamynus_surface_history_decode(raw.as_ptr(),raw.len(),2,std::ptr::null_mut())},102);
+    let invalid=b"{}";assert_eq!(unsafe{lamynus_surface_history_decode(invalid.as_ptr(),invalid.len(),2,&mut out)},102);assert_eq!(out.kind,99);
+    let invalid_utf8=[255u8];assert_eq!(unsafe{lamynus_surface_history_decode(invalid_utf8.as_ptr(),1,2,&mut out)},102);
     let embedded_nul=raw.clone()+"\0";
-    assert_eq!(unsafe{om9_surface_history_decode(embedded_nul.as_ptr(),embedded_nul.len(),2,&mut out)},102);assert_eq!(out.kind,99);
-    assert_eq!(unsafe{om9_surface_history_decode(raw.as_ptr(),raw.len(),2,&mut out)},0);
+    assert_eq!(unsafe{lamynus_surface_history_decode(embedded_nul.as_ptr(),embedded_nul.len(),2,&mut out)},102);assert_eq!(out.kind,99);
+    assert_eq!(unsafe{lamynus_surface_history_decode(raw.as_ptr(),raw.len(),2,&mut out)},0);
     assert_eq!(out.kind,3);assert_eq!(out.group_count,2);assert_eq!(out.inputs[0].flags,4);assert_eq!(out.inputs[0].seam,0.25);
     assert_eq!(out.flags,160);assert_eq!(std::mem::size_of::<NativeSavedSurface>(),5168);
 }
@@ -96,10 +96,10 @@ fn rejected_complete_request_reports_operation_without_writing_output() {
     let raw=recipe();let row=r#"{"count":1,"chain":false,"closed":false,"reverse":false,"seam":0}"#;
     let one=format!("{}\"inputs\":[{row}]}}",raw.split("\"inputs\":").next().unwrap());
     let mut out=NativeSavedSurface::default();out.kind=99;
-    assert_eq!(unsafe{om9_surface_history_decode(one.as_ptr(),one.len(),1,&mut out)},203);
+    assert_eq!(unsafe{lamynus_surface_history_decode(one.as_ptr(),one.len(),1,&mut out)},203);
     assert_eq!(out.kind,99);assert!(decode_saved(&one,1).is_err());
     for (kind,want) in [(1,201),(2,202)]{
         let raw=one.replace("\"kind\":3",&format!("\"kind\":{kind}"));
-        assert_eq!(unsafe{om9_surface_history_decode(raw.as_ptr(),raw.len(),1,&mut out)},want);assert_eq!(out.kind,99);
+        assert_eq!(unsafe{lamynus_surface_history_decode(raw.as_ptr(),raw.len(),1,&mut out)},want);assert_eq!(out.kind,99);
     }
 }

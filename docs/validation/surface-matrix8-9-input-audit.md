@@ -26,7 +26,7 @@ Nguồn chính là 40 đoạn trích trong các thư mục L3 từ [Matrix 8 Boo
 | 010 | [Curve Network](../../addons/matrix/addon/commands/Surface/SurfaceCurveNetwork.md) | `NetworkSrf` | 195–196 | Chọn hai họ đường, chỉnh dung sai rồi xác nhận. |
 | 011 | [Shrink Trimmed Surface](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsShrinkTrimmedSurface.md) | `ShrinkTrimmedSrf` | 196 | Chọn mặt đã cắt rồi xác nhận. Cần mẫu có biên cắt thật. |
 | 012 | [Patch](../../addons/matrix/addon/commands/Surface/SurfacePatch.md) | `Patch` | 196 | Chọn điểm và đường biên, chỉnh tham số rồi xác nhận. |
-| 013 | [Planar Curves](../../addons/matrix/addon/commands/Surface/SurfacePlanarCurves.md) | `PlanarSrf` | 197 | Chọn đường kín đồng phẳng và xác nhận. |
+| 013 | [Planar Curves](../../addons/matrix/addon/commands/Surface/SurfacePlanarCurves.md) | `PlanarSrf` | 197 | Chọn đường kín đồng phẳng và xác nhận. [Đã kiểm hai biên lồng nhau và diện tích còn lại](2026-12-30-menu-mouse.md#curve-surface-solid). |
 | 014 | [Edge Curves](../../addons/matrix/addon/commands/Surface/SurfaceEdgeCurves.md) | `EdgeSrf` | 198 | Chọn các đường mép rồi xác nhận. Nhấp phải từ tâm thuộc Plane ở cột kế bên. |
 | 015 | [Plane from Corners](../../addons/matrix/addon/commands/Surface/SurfacePlaneCornertoCorner.md) | `Plane` | 198–199 | Nhấp trái biểu tượng để đặt góc, nhấp phải biểu tượng để đặt tâm. Shift khóa hình vuông. Thử nhập 20,20 → 10 → 6 và 20,20 → 10 → Enter. |
 | 016 | [Untrim](../../addons/matrix/addon/commands/Surface/SurfaceSurfaceEditToolsUntrim.md) | `Untrim` | 199 | Chọn mặt có biên cắt rồi xác nhận. Cần mẫu có biên cắt thật. |

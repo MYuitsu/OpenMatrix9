@@ -15,7 +15,7 @@ history store or geometry engine was added.
   copy.
 - `Controller` history state: `history_record`, `history_update`, `history_rebuilding`,
   `history_notice`, `history_window_requested`.
-- New `crates/om9-app/src/session/history.rs`: record/update toggles, `history_entries`,
+- New `crates/lamynus-app/src/session/history.rs`: record/update toggles, `history_entries`,
   `history_broken_links`, `clear_object_history`, `begin_builder_from_history`,
   `apply_history_parameter`, command-line and feature-ID dispatch.
 - `builder_apply` stamps the record/update policy on new recipes, omits the History mutation
@@ -78,10 +78,10 @@ milestone.
 - Dashboard hiển thị `**OM9-L2-03-13 · ✅0 🟡6 ⬜0**` — **đây là trạng thái đúng**. Cả 6 L3
   đều `requires_manual_test: true`, gate `M04-UI`, nên chưa thể ✅ nếu không có
   `ui-review.json` với `reviewer.status: SIGNED`.
-- Không sửa status trong `OM9_Milestones/**`; không tự tạo chữ ký. Dashboard chỉ tin
+- Không sửa status trong `Lamynus_Milestones/**`; không tự tạo chữ ký. Dashboard chỉ tin
   evidence.
 - Tool tái lập gói L4: `tools/record_m04_history_l3_l4_evidence.py`.
-- Ledger: `docs/openmatrix9-progress.json`, key `m04-history-associative-ui-2026-10-27`.
+- Ledger: `docs/lamynus-progress.json`, key `m04-history-associative-ui-2026-10-27`.
 
 ### 2. Cách đóng gate M04-UI (việc của con người)
 

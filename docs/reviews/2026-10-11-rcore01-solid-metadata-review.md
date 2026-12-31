@@ -7,7 +7,7 @@ not an additional runtime run or approval of the entire chapter.
 The reviewer found that constructing `Ref` directly from a missing attribute
 threw a generic Python error before adding the frozen operation/input context.
 Actual Runtime32 RED subsequently reproduced exactly six diagnostic failures:
-removing OM9Command, OM9FeatureId or SolidParameters on Box and Sphere.
+removing LamynusCommand, LamynusFeatureId or SolidParameters on Box and Sphere.
 Rollback and strict output-wrapper release already passed.
 
 The correction checks the raw getter result before constructing the owned

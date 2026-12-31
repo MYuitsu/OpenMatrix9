@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-//! OM9 gumball policy and double-precision transforms; no native handles.
+//! Lamynus gumball policy and double-precision transforms; no native handles.
 use crate::{core_objects::Stamp, geometry_frame::IDENTITY, units};
 use std::collections::{HashMap, HashSet};
 pub type Point = [f64; 3];
@@ -51,15 +51,15 @@ pub fn parse_command(text: &str) -> Result<Option<CommandInput>, GumballError> {
 }
 pub fn command(icon: &str) -> Option<&'static str> {
     match icon {
-        "InfoSettingsGumballON" => Some("OM9_Gumball"),
-        "InfoSettingsGumballAlignment" => Some("OM9_GumballAlignment"),
-        "InfoSettingsRelocateGumball" => Some("OM9_RelocateGumball"),
+        "InfoSettingsGumballON" => Some("LAMYNUS_Gumball"),
+        "InfoSettingsGumballAlignment" => Some("LAMYNUS_GumballAlignment"),
+        "InfoSettingsRelocateGumball" => Some("LAMYNUS_RelocateGumball"),
         _ => None,
     }
 }
 pub fn kind(name: &str) -> Option<CommandKind> {
     let n = name.trim().trim_start_matches('_');
-    let n = n.strip_prefix("OM9_").unwrap_or(n);
+    let n = n.strip_prefix("LAMYNUS_").unwrap_or(n);
     if n.eq_ignore_ascii_case("Gumball") {
         Some(CommandKind::Gumball)
     } else if n.eq_ignore_ascii_case("GumballAlignment") {

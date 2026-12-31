@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 use super::*;
-use om9_addon_abi::session::Plane;
-use om9_addon_geom::mesh::cuboid;
+use lamynus_addon_abi::session::Plane;
+use lamynus_addon_geom::mesh::cuboid;
 
 fn event(command: &str, input: Input, selection: Vec<Selected>, settings: Value) -> Event {
     Event {
@@ -448,12 +448,12 @@ fn styles_match_and_round_trip_through_a_file() {
     // A stone remembers the prongs built on it…
     let src = gem_sel("src", [0.0; 3], 2.0);
     let ev = event(
-        om9_settings::PRONG_BUILDER,
+        lamynus_settings::PRONG_BUILDER,
         Input::Enter,
         vec![src.clone()],
         json!({"prong_count": 6}),
     );
-    let made = <om9_settings::Settings as Interactive>::step(&ev).unwrap();
+    let made = <lamynus_settings::Settings as Interactive>::step(&ev).unwrap();
     assert!(made.done);
     assert_eq!(made.records.len(), 1);
     let mut styled = src.clone();
@@ -471,12 +471,12 @@ fn styles_match_and_round_trip_through_a_file() {
     assert!(r.done, "{}", r.prompt);
     assert_eq!(r.create.len(), 12);
     assert_eq!(r.records.len(), 2);
-    assert!(r.records[0].record["styles"][om9_settings::PRONG_BUILDER].is_object());
+    assert!(r.records[0].record["styles"][lamynus_settings::PRONG_BUILDER].is_object());
     // Save and load the style.
-    let dir = std::env::temp_dir().join(format!("om9-styles-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lamynus-styles-{}", std::process::id()));
     let set = json!({"style_folder": dir.to_string_lossy(), "style_slot": "3"});
     let r = run_with(SAVE_STYLE, vec![styled], set.clone(), vec![Input::Enter]);
-    assert!(r.messages[0].contains("3.om9style"), "{:?}", r.messages);
+    assert!(r.messages[0].contains("3.lamynusstyle"), "{:?}", r.messages);
     let r = run_with(LOAD_STYLE, targets, set, vec![Input::Enter]);
     assert_eq!(r.create.len(), 12);
     let _ = std::fs::remove_dir_all(dir);

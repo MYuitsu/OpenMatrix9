@@ -27,9 +27,9 @@ requirement require separate native evidence.
 - The safe borrowed basis core receives slices, allocates no input buffer and
   does not expand multiplicities. Both surface axes receive structural validation.
 - Rust owns the explicit native conversion policy exposed by
-  `om9_basis_native_limits`: degree 25, one million poles, one million knots per
+  `lamynus_basis_native_limits`: degree 25, one million poles, one million knots per
   axis, 64 MiB logical payload and finite coordinates within 1e150. Generated
-  limits remain separate. These OM9 ceilings do not certify all native backend
+  limits remain separate. These Lamynus ceilings do not certify all native backend
   inputs or include copies, allocator overhead and aggregate worker memory.
 - The FFI performs checked policy/degree/count/product/byte preflight before
   creating slices, then checks null nonempty buffers, alignment, address overflow,
@@ -61,7 +61,7 @@ requirement require separate native evidence.
   three additional review tests: payload above the addressable slice limit
   without allocating, malformed structure on either surface axis, and count/byte
   rejection ahead of NaN pole inspection. Result: **31 passed, 0 failed**.
-  Retained output: `H:/FreeCAD-src/build/om9-basis-review-tests.log`.
+  Retained output: `H:/FreeCAD-src/build/lamynus-basis-review-tests.log`.
 - Earlier checkpoint: inspected the builder's UTF-16 focused/full logs and exit JSON. Focused:
   **28 passed**. Independently summed the full log's 60 result records:
   **441 passed, 0 failed**. Recorded focused/full/clippy exits are zero. This

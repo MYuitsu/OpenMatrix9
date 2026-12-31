@@ -10,9 +10,15 @@ Nút Celtic theo lưới tương tác: bấm trái để đan chéo, bấm phả
 
 ## Cách dùng
 
-1. Chỉnh số cột, hàng và bấm các ô trên lưới nút.
+1. Chỉnh số cột và số hàng. Bấm trái để đặt X, bấm phải để đặt L. Bấm lại cùng kiểu để bỏ ô. Dùng **Reset Grid** hoặc nhập `Grid=` để khôi phục lưới mặc định và giữ kích thước. Chuỗi `Grid=XXX/XXX` vẫn là lưới tùy chỉnh.
 2. Chỉnh kích thước X, Y, dây, nắp vát và chiều cao vượt.
 3. Enter hoặc bấm tâm.
+
+## Lưu và mở mẫu
+
+Bấm **Save** hoặc nhập `StyleSave=Mẫu 01` để lưu thông số hiện tại. Lưu trùng tên sẽ cập nhật mẫu đó. Chọn mẫu trong **Open** hoặc nhập `Style=Mẫu 01` để nạp lại. Mỗi lệnh có thư viện riêng.
+
+Mở mẫu chỉ đổi thông số xem trước. Xác nhận để tạo hình trong một bước Undo. Esc hủy lệnh và giữ các mẫu đã lưu.
 
 ## Tuỳ chọn (lệnh phụ)
 

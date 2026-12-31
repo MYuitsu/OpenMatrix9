@@ -2,7 +2,7 @@
 
 Owner module `OM9-L2-01-03` (document scene entities, stage `E01`, gate **AUTO_ONLY**).
 Full module contract: `implementation/design/M01/OM9-L2-01-03/api.md` §7.1.
-Implementation owner: `crates/om9-core/src/model.rs (Layer + Document::validate)`. Reuse decision: **REUSE the existing Layer record and its validation; add the explicit refusals as tests**.
+Implementation owner: `crates/lamynus-core/src/model.rs (Layer + Document::validate)`. Reuse decision: **REUSE the existing Layer record and its validation; add the explicit refusals as tests**.
 
 Oracle — positive: *Đổi tên/màu/cờ giữ nguyên LayerId; layer record hợp lệ.*
 Negative: *Layer trùng/thứ tự sai/parent không tồn tại bị từ chối.*
@@ -25,7 +25,7 @@ impl Layer { pub fn new(name, color) -> Self; pub fn preset(slot: PresetSlot) ->
 
 ## 3. Tests that carry the oracle
 
-- `cargo test -p om9-core --test document_graph l3_004 -> 3 passed`
+- `cargo test -p lamynus-core --test document_graph l3_004 -> 3 passed`
 
 ## 4. Evidence
 

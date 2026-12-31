@@ -1,10 +1,10 @@
 //! Package the built cdylib, install and enable it through the real host (native runtime),
-//! and drive Polyline / Circle steps through `om9_addon_session` as OM9 does.
-use om9_addons::catalog::Catalog;
-use om9_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
-use om9_addons::manifest::RuntimeKind;
-use om9_addons::native::NativeRuntime;
-use om9_addons::semver::Version;
+//! and drive Polyline / Circle steps through `lamynus_addon_session` as Lamynus does.
+use lamynus_addons::catalog::Catalog;
+use lamynus_addons::host::{Host, HostConfig, InstallOptions, Startup, build_package};
+use lamynus_addons::manifest::RuntimeKind;
+use lamynus_addons::native::NativeRuntime;
+use lamynus_addons::semver::Version;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,7 +13,7 @@ fn built_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
     let deps = exe.parent().unwrap();
     let name = format!(
-        "{}om9_matrix{}",
+        "{}lamynus_matrix{}",
         std::env::consts::DLL_PREFIX,
         std::env::consts::DLL_SUFFIX
     );
@@ -38,28 +38,28 @@ fn copy_dir(from: &Path, to: &Path) {
 
 #[test]
 fn install_and_run_interactive_steps() {
-    let platform = om9_addons::host::current_platform();
+    let platform = lamynus_addons::host::current_platform();
     if platform == "unknown" {
         return;
     }
-    let tmp = std::env::temp_dir().join(format!("om9-matrix-native-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("lamynus-matrix-native-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let stage = tmp.join("stage");
     fs::create_dir_all(&stage).unwrap();
     let lib = built_library();
     let entry = lib.file_name().unwrap().to_string_lossy().to_string();
     copy_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("addon"), &stage);
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/om9_addon.toml");
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("addon/lamynus_addon.toml");
     let manifest = fs::read_to_string(src)
         .unwrap()
         .replace("@PLATFORM@", platform)
         .replace("@ENTRY@", &entry);
-    fs::write(stage.join("om9_addon.toml"), manifest).unwrap();
+    fs::write(stage.join("lamynus_addon.toml"), manifest).unwrap();
     fs::copy(&lib, stage.join(&entry)).unwrap();
     let catalog = Catalog::builtin().unwrap();
     let (m, zip) = build_package(&stage, Some(&catalog)).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(m.runtime, RuntimeKind::Native);
-    assert_eq!(m.commands.len(), om9_matrix::ALL.len());
+    assert_eq!(m.commands.len(), lamynus_matrix::ALL.len());
     // The package carries one help page per command.
     assert!(stage.join("commands/Gems/BuilderHalo.md").is_file());
     fs::write(tmp.join("matrix.zip"), zip).unwrap();
@@ -90,7 +90,7 @@ fn install_and_run_interactive_steps() {
         "Single Line"
     );
     assert_eq!(en.text("Start of polyline"), "Start of polyline");
-    host.set_setting("om9_matrix", "language", "vi").unwrap();
+    host.set_setting("lamynus_matrix", "language", "vi").unwrap();
 
     let (tr, errs) = host.translator();
     assert!(errs.is_empty(), "{errs:?}");
@@ -163,20 +163,20 @@ fn install_and_run_interactive_steps() {
     step("BuilderGemLoader", json!({"kind": "point", "point": [1, 2, 0]}));
     let done = step("BuilderGemLoader", json!({"kind": "enter"}));
     assert_eq!(done["create"][0]["meta"]["cut"], "pear");
-    // The one-shot Gem On Crv still runs through om9_addon_invoke.
+    // The one-shot Gem On Crv still runs through lamynus_addon_invoke.
     let circle: Vec<[f64; 3]> = (0..256)
         .map(|i| {
             let a = std::f64::consts::TAU * i as f64 / 256.0;
             [8.675 * a.cos(), 8.675 * a.sin(), 0.0]
         })
         .collect();
-    let input = om9_addons::runtime::CommandInput {
-        curves: vec![om9_addons::runtime::CurveInput { points: circle, closed: true }],
+    let input = lamynus_addons::runtime::CommandInput {
+        curves: vec![lamynus_addons::runtime::CurveInput { points: circle, closed: true }],
         ..Default::default()
     };
     let out = host.invoke("BuilderGemOnCrv", input).unwrap();
     assert_eq!(out.meshes.len(), 32, "{:?}", out.messages);
-    host.disable("om9_matrix").unwrap();
+    host.disable("lamynus_matrix").unwrap();
     assert!(host.session("CurveCircleCenterRadius", b"{}").is_err());
     fs::remove_dir_all(&tmp).unwrap();
 }

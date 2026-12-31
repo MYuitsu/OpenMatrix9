@@ -31,31 +31,31 @@
 #include <Standard_Failure.hxx>
 #include <Base/Exception.h>
 #include <cmath>
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 std::string curveConstructionEvidence(){
-    const auto query=om9_curve_construction_json(0,nullptr,0);
-    if(query.status||query.reserved||!query.generation||!query.needed||query.needed>om9_prepared_result_limit())
+    const auto query=lamynus_curve_construction_json(0,nullptr,0);
+    if(query.status||query.reserved||!query.generation||!query.needed||query.needed>lamynus_prepared_result_limit())
         throw std::runtime_error("Cannot capture completed Curve construction");
     std::string bytes(query.needed,'\0');
-    const auto copy=om9_curve_construction_json(query.generation,reinterpret_cast<unsigned char*>(bytes.data()),bytes.size());
+    const auto copy=lamynus_curve_construction_json(query.generation,reinterpret_cast<unsigned char*>(bytes.data()),bytes.size());
     if(copy.status||copy.reserved||copy.generation!=query.generation||copy.needed!=query.needed)
         throw std::runtime_error("Curve construction changed during capture");
     return bytes;
 }
 void persistCurveConstruction(PyObject* object,const std::string& evidence){
-    CurvePyRef property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString","OM9CurveConstruction","OpenMatrix9"));
+    CurvePyRef property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString","LamynusCurveConstruction","Lamynus"));
     CurvePyRef value(PyUnicode_DecodeUTF8(evidence.data(),Py_ssize_t(evidence.size()),"strict"));
-    if(PyObject_SetAttrString(object,"OM9CurveConstruction",value.value)<0)
+    if(PyObject_SetAttrString(object,"LamynusCurveConstruction",value.value)<0)
         throw std::runtime_error("Cannot persist Curve construction");
-    CurvePyRef mode(PyObject_CallMethod(object,"setEditorMode","si","OM9CurveConstruction",1));
+    CurvePyRef mode(PyObject_CallMethod(object,"setEditorMode","si","LamynusCurveConstruction",1));
 }
 void persistCurveGeometryResult(PyObject* object,const std::string& result){
-    if(!PyObject_HasAttrString(object,"OM9GeometryResult")){
-        CurvePyRef property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString","OM9GeometryResult","OpenMatrix9"));
+    if(!PyObject_HasAttrString(object,"LamynusGeometryResult")){
+        CurvePyRef property(PyObject_CallMethod(object,"addProperty","sss","App::PropertyString","LamynusGeometryResult","Lamynus"));
     }
     CurvePyRef value(PyUnicode_DecodeUTF8(result.data(),Py_ssize_t(result.size()),"strict"));
-    if(PyObject_SetAttrString(object,"OM9GeometryResult",value.value)<0)throw std::runtime_error("KernelFailure: ConstructCurve result metadata assignment failed");
-    CurvePyRef mode(PyObject_CallMethod(object,"setEditorMode","si","OM9GeometryResult",1));
+    if(PyObject_SetAttrString(object,"LamynusGeometryResult",value.value)<0)throw std::runtime_error("KernelFailure: ConstructCurve result metadata assignment failed");
+    CurvePyRef mode(PyObject_CallMethod(object,"setEditorMode","si","LamynusGeometryResult",1));
 }
 std::string curveGeometryResult(App::Document& doc,PyObject* shape,const std::string& construction,const std::string& units,const std::string& outputName,const std::string& outputRole){
     std::string command="ConstructCurve";const char* failure="InvalidBasis";
@@ -87,23 +87,23 @@ std::string curveGeometryResult(App::Document& doc,PyObject* shape,const std::st
 }
 CurvePyRef publishedSplineShape() {
     // OM9-CURVE-003/009: Rust fits poles; OCCT constructs the native B-spline.
-    const auto count=om9_spline_pole_count(), degree=om9_spline_degree(), knots=om9_spline_knot_count();
+    const auto count=lamynus_spline_pole_count(), degree=lamynus_spline_degree(), knots=lamynus_spline_knot_count();
     if(count<=degree||count>256||!degree||knots<2)throw std::runtime_error("Invalid Rust spline output");
     CurvePyRef app(PyImport_ImportModule("FreeCAD")),part(PyImport_ImportModule("Part"));
     CurvePyRef vector(PyObject_GetAttrString(app.value,"Vector"));
     CurvePyRef poles(PyList_New(0)),mults(PyList_New(0)),values(PyList_New(0));
     for(std::size_t i=0;i<count;++i){
-        const double x=om9_spline_pole(i,0),y=om9_spline_pole(i,1),z=om9_spline_pole(i,2);
+        const double x=lamynus_spline_pole(i,0),y=lamynus_spline_pole(i,1),z=lamynus_spline_pole(i,2);
         if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))throw std::runtime_error("Nonfinite spline pole");
         CurvePyRef p(PyObject_CallFunction(vector.value,"ddd",x,y,z));
         if(PyList_Append(poles.value,p.value)<0)throw std::runtime_error("Cannot append spline pole");
     }
     for(std::size_t i=0;i<knots;++i){
-        CurvePyRef u(PyFloat_FromDouble(om9_spline_knot(i))),m(PyLong_FromSize_t(om9_spline_multiplicity(i)));
+        CurvePyRef u(PyFloat_FromDouble(lamynus_spline_knot(i))),m(PyLong_FromSize_t(lamynus_spline_multiplicity(i)));
         if(PyList_Append(values.value,u.value)<0||PyList_Append(mults.value,m.value)<0)throw std::runtime_error("Cannot append spline knot");
     }
     CurvePyRef type(PyObject_GetAttrString(part.value,"BSplineCurve")),curve(PyObject_CallNoArgs(type.value));
-    CurvePyRef built(PyObject_CallMethod(curve.value,"buildFromPolesMultsKnots","OOOOn",poles.value,mults.value,values.value,om9_spline_periodic()?Py_True:Py_False,Py_ssize_t(degree)));
+    CurvePyRef built(PyObject_CallMethod(curve.value,"buildFromPolesMultsKnots","OOOOn",poles.value,mults.value,values.value,lamynus_spline_periodic()?Py_True:Py_False,Py_ssize_t(degree)));
     CurvePyRef shape(PyObject_CallMethod(curve.value,"toShape",nullptr));
     CurvePyRef valid(PyObject_CallMethod(shape.value,"isValid",nullptr));
     if(PyObject_IsTrue(valid.value)!=1)throw std::runtime_error("Part produced invalid spline geometry");
@@ -131,26 +131,26 @@ std::vector<std::array<double,3>> sampleCurve(PyObject* edge,std::size_t count) 
 }
 }
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 
 void validateCurveWire(const TopoDS_Wire& wire,std::size_t expectedEdges) {
     TopTools_IndexedDataMapOfShapeListOfShape incidence;TopExp::MapShapesAndAncestors(wire,TopAbs_VERTEX,TopAbs_EDGE,incidence);
     std::vector<std::uint64_t> degrees,edges;for(int i=1;i<=incidence.Extent();++i)degrees.push_back(incidence.FindFromIndex(i).Extent());
     TopTools_IndexedMapOfShape ids;TopExp::MapShapes(wire,TopAbs_EDGE,ids);
     for(BRepTools_WireExplorer explorer(wire);explorer.More();explorer.Next())edges.push_back(ids.FindIndex(explorer.Current()));
-    const Om9WireInput input{degrees.data(),degrees.size(),edges.data(),edges.size(),expectedEdges};phase2Require(om9_phase2_wire_validate(&input));
+    const LamynusWireInput input{degrees.data(),degrees.size(),edges.data(),edges.size(),expectedEdges};phase2Require(lamynus_phase2_wire_validate(&input));
 }
 TopoDS_Shape publishedNativeSplineShape() {
-    const auto count=om9_spline_pole_count(),degree=om9_spline_degree(),knots=om9_spline_knot_count();
+    const auto count=lamynus_spline_pole_count(),degree=lamynus_spline_degree(),knots=lamynus_spline_knot_count();
     if(count<=degree||count>256||!degree||knots<2)throw std::runtime_error("Invalid Rust spline output");
     NCollection_Array1<gp_Pnt> poles(1,int(count));NCollection_Array1<double> weights(1,int(count)),values(1,int(knots));NCollection_Array1<int> mults(1,int(knots));
     for(std::size_t i=0;i<count;++i){
-        const double x=om9_spline_pole(i,0),y=om9_spline_pole(i,1),z=om9_spline_pole(i,2);
+        const double x=lamynus_spline_pole(i,0),y=lamynus_spline_pole(i,1),z=lamynus_spline_pole(i,2);
         if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z))throw std::runtime_error("Nonfinite spline pole");
         poles.SetValue(int(i)+1,gp_Pnt(x,y,z));weights.SetValue(int(i)+1,1.);
     }
-    for(std::size_t i=0;i<knots;++i){const double knot=om9_spline_knot(i);if(!std::isfinite(knot))throw std::runtime_error("Nonfinite spline knot");values.SetValue(int(i)+1,knot);mults.SetValue(int(i)+1,int(om9_spline_multiplicity(i)));}
-    Handle(Geom_BSplineCurve) curve=new Geom_BSplineCurve(poles,weights,values,mults,int(degree),om9_spline_periodic());
+    for(std::size_t i=0;i<knots;++i){const double knot=lamynus_spline_knot(i);if(!std::isfinite(knot))throw std::runtime_error("Nonfinite spline knot");values.SetValue(int(i)+1,knot);mults.SetValue(int(i)+1,int(lamynus_spline_multiplicity(i)));}
+    Handle(Geom_BSplineCurve) curve=new Geom_BSplineCurve(poles,weights,values,mults,int(degree),lamynus_spline_periodic());
     BRepBuilderAPI_MakeEdge builder(curve);if(!builder.IsDone()||!BRepCheck_Analyzer(builder.Edge()).IsValid())throw std::runtime_error("Native kernel produced invalid spline");return builder.Edge();
 }
 App::DocumentObject* createCurveFeature(App::Document& doc,const TopoDS_Shape& shape,const char* name) {

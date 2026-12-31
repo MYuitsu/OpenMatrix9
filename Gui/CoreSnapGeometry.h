@@ -2,7 +2,7 @@
 #include <Base/Vector3D.h>
 #include <vector>
 namespace App {class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 struct SnapCandidates {
     std::vector<Base::Vector3d> points;
     bool complete=true;

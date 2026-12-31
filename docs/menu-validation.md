@@ -10,14 +10,14 @@ Workspace hiện có thêm hàng **All / None / Delete / Fit all / Fit sel / Vie
 
 ## Mở bản đang kiểm tra
 
-Chạy từ PowerShell, sau đó chọn **OpenMatrix9** trong danh sách workbench:
+Chạy từ PowerShell, sau đó chọn **Lamynus** trong danh sách workbench:
 
 ```powershell
 $env:PATH='D:/FreeCAD-src/.pixi/envs/default/Library/bin;D:/FreeCAD-src/.pixi/envs/default;'+$env:PATH
 & 'D:/FreeCAD-src/build/relWithDebInfo/bin/FreeCAD.exe'
 ```
 
-Module đã được copy vào `build/relWithDebInfo/bin/OpenMatrix9Gui.pyd`; InitGui và Resources nằm tại `build/relWithDebInfo/Mod/OpenMatrix9`. Không cần thư mục `ref` hoặc `OpenMatrix9_named_icon_crops` khi chạy bản phân phối.
+Module đã được copy vào `build/relWithDebInfo/bin/LamynusGui.pyd`; InitGui và Resources nằm tại `build/relWithDebInfo/Mod/Lamynus`. Không cần thư mục `ref` hoặc `Lamynus_named_icon_crops` khi chạy bản phân phối.
 
 ## Tài nguyên icon
 
@@ -30,7 +30,7 @@ Module đã được copy vào `build/relWithDebInfo/bin/OpenMatrix9Gui.pyd`; In
 Xuất lại tài nguyên:
 
 ```powershell
-python tools/export_menu_assets.py --ref-root ref --output-root Resources --named-root OpenMatrix9_named_icon_crops --named-bindings tools/named-icon-bindings.json --shifted-root ref/matrix9/Matrix90/menu-images
+python tools/export_menu_assets.py --ref-root ref --output-root Resources --named-root Lamynus_named_icon_crops --named-bindings tools/named-icon-bindings.json --shifted-root ref/matrix9/Matrix90/menu-images
 ```
 
 ## Build và kiểm tra
@@ -40,11 +40,11 @@ Build module bằng MSVC x64, CMake/Ninja, Qt 6.11.2, Python 3.13.15 và thư vi
 Trong Developer Command Prompt x64:
 
 ```bat
-D:\FreeCAD-src\.pixi\envs\default\Library\bin\cmake.exe -S D:\FreeCAD-src\Mod\OpenMatrix9 -B D:\FreeCAD-src\build\openmatrix9 -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MAKE_PROGRAM=D:/FreeCAD-src/.pixi/envs/default/Library/bin/ninja.exe -DCMAKE_PREFIX_PATH=D:/FreeCAD-src/.pixi/envs/default/Library -DFREECAD_SOURCE_DIR=D:/FreeCAD-src -DFREECAD_SDK_BUILD=D:/FreeCAD-src/build/relWithDebInfo -DFREECAD_DEPENDENCY_PREFIX=D:/FreeCAD-src/.pixi/envs/default/Library
-D:\FreeCAD-src\.pixi\envs\default\Library\bin\cmake.exe --build D:\FreeCAD-src\build\openmatrix9 --target OpenMatrix9Gui
+D:\FreeCAD-src\.pixi\envs\default\Library\bin\cmake.exe -S D:\FreeCAD-src\Mod\Lamynus -B D:\FreeCAD-src\build\lamynus -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MAKE_PROGRAM=D:/FreeCAD-src/.pixi/envs/default/Library/bin/ninja.exe -DCMAKE_PREFIX_PATH=D:/FreeCAD-src/.pixi/envs/default/Library -DFREECAD_SOURCE_DIR=D:/FreeCAD-src -DFREECAD_SDK_BUILD=D:/FreeCAD-src/build/relWithDebInfo -DFREECAD_DEPENDENCY_PREFIX=D:/FreeCAD-src/.pixi/envs/default/Library
+D:\FreeCAD-src\.pixi\envs\default\Library\bin\cmake.exe --build D:\FreeCAD-src\build\lamynus --target LamynusGui
 ```
 
-Build cùng parent FreeCAD dùng option `BUILD_OPENMATRIX9=ON`. Patch `src/Mod/CMakeLists.txt` đã áp dụng trên checkout cha và lưu trong `cmake/freecad-integration.patch`; repo private chỉ lưu bản patch. Chế độ build parent đầy đủ chưa được chạy.
+Build cùng parent FreeCAD dùng option `BUILD_LAMYNUS=ON`. Patch `src/Mod/CMakeLists.txt` đã áp dụng trên checkout cha và lưu trong `cmake/freecad-integration.patch`; repo private chỉ lưu bản patch. Chế độ build parent đầy đủ chưa được chạy.
 
 Đã kiểm tra:
 

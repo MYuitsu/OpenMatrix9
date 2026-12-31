@@ -3,7 +3,7 @@ use std::sync::{Mutex, OnceLock};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct State {
     pub visible: bool,
-    /// 0 top, 1 bottom, 2 left, 3 right. Bottom/visible are OM9 defaults.
+    /// 0 top, 1 bottom, 2 left, 3 right. Bottom/visible are Lamynus defaults.
     pub alignment: u32,
 }
 impl Default for State {
@@ -54,11 +54,11 @@ fn state() -> &'static Mutex<State> {
     STATE.get_or_init(|| Mutex::new(State::default()))
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_tabs_state() -> u32 {
+pub extern "C" fn lamynus_core_tabs_state() -> u32 {
     state().lock().map_or(3, |s| s.encoded())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_core_tabs_load(value: u32) -> bool {
+pub extern "C" fn lamynus_core_tabs_load(value: u32) -> bool {
     let Some(value) = State::decode(value) else {
         return false;
     };
@@ -72,7 +72,7 @@ pub extern "C" fn om9_core_tabs_load(value: u32) -> bool {
 /// # Safety
 /// `text` must address `length` readable bytes, at most 256.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_core_tabs_apply(text: *const u8, length: usize) -> u32 {
+pub unsafe extern "C" fn lamynus_core_tabs_apply(text: *const u8, length: usize) -> u32 {
     if text.is_null() || length > 256 {
         return 0;
     }

@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'skills/openmatrix9-icons/scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'skills/lamynus-icons/scripts'))
 from audit_icons import audit
 
 
@@ -16,7 +16,7 @@ class IconSkillAuditTests(unittest.TestCase):
         (resources / 'icons').mkdir()
         (resources / 'icons/test.svg').write_text(svg, encoding='utf-8')
         (resources / 'menu/layout.json').write_text(json.dumps({'menus': [{'name': 'Example', 'commands': ['Test']}]}))
-        (resources / 'menu/icons.ini').write_text('[Test]\nimage=icons/test.svg\nsource=OpenMatrix9-authored-svg\nstatus=resolved\n')
+        (resources / 'menu/icons.ini').write_text('[Test]\nimage=icons/test.svg\nsource=Lamynus-authored-svg\nstatus=resolved\n')
         (resources / 'menu/source-manifest.json').write_text(json.dumps({
             'authored_symbols': {'Test': {'sha256': digest or hashlib.sha256(svg.encode()).hexdigest()}}}))
         return resources

@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{
+use lamynus_rust::{
     layer_clipboard::GeometryObjectBinding, layer_retained::plan_retained_overlay, layer_state::*,
 };
 #[test]
@@ -10,7 +10,7 @@ fn retained_subset_keeps_full_palette_and_original_own_ids_and_context() {
     source.generation = u64::MAX;
     let before = source.clone();
     let subset =
-        openmatrix9_rust::layer_retained::subset_retained_snapshot(&source, &["stone".into()])
+        lamynus_rust::layer_retained::subset_retained_snapshot(&source, &["stone".into()])
             .unwrap();
     assert_eq!(subset.layers, source.layers);
     assert_eq!(subset.active_layer, source.active_layer);
@@ -18,13 +18,13 @@ fn retained_subset_keeps_full_palette_and_original_own_ids_and_context() {
     assert_eq!(subset.generation, u64::MAX);
     assert_eq!(subset.objects, vec![source.objects[1].clone()]);
     assert_eq!(source, before);
-    let empty = openmatrix9_rust::layer_retained::subset_retained_snapshot(&source, &[]).unwrap();
+    let empty = lamynus_rust::layer_retained::subset_retained_snapshot(&source, &[]).unwrap();
     assert!(empty.objects.is_empty());
     assert_eq!(empty.layers, source.layers);
 }
 #[test]
 fn retained_subset_rejects_unknown_duplicate_and_invalid_source() {
-    use openmatrix9_rust::layer_retained::subset_retained_snapshot;
+    use lamynus_rust::layer_retained::subset_retained_snapshot;
     let source = snapshot();
     assert_eq!(
         subset_retained_snapshot(&source, &["missing".into()]),
@@ -125,7 +125,7 @@ fn palette_only_retained_overlay_accepts_no_geometry_and_chooses_work_layer() {
             .layers
             .iter()
             .filter(|row| !row.locked)
-            .all(|row| row.name.starts_with("OM9 Transfer Work"))
+            .all(|row| row.name.starts_with("Lamynus Transfer Work"))
     );
     assert_eq!(source.layers.len(), 3);
 }

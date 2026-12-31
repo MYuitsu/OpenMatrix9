@@ -1,5 +1,5 @@
-use openmatrix9_rust::layer_collection::*;
-use openmatrix9_rust::layer_state::LayerError;
+use lamynus_rust::layer_collection::*;
+use lamynus_rust::layer_state::LayerError;
 fn node(id: &str, role: Role, children: &[&str]) -> Node {
     Node {
         id: id.into(),

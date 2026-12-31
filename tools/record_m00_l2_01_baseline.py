@@ -4,7 +4,7 @@
 Context this exists to fix
 --------------------------
 M00 L2-01 was blocked because the repository had no verifiable QymCAD revision:
-  * `QymCAD/` had no `.git`, so `git rev-parse HEAD` returned the OpenMatrix9 HEAD;
+  * `QymCAD/` had no `.git`, so `git rev-parse HEAD` returned the Lamynus HEAD;
   * the milestone plan pinned one SHA, the executed standalone-foundation records pinned another;
   * nobody had established which revision the physical copy actually was.
 
@@ -175,7 +175,7 @@ def main() -> int:
         return {"report": f"implementation/evidence/M00/G00-01/pin-identity-{name}.json", "counts": data["counts"], "identical": data["identical"]}
 
     provenance = {
-        "schema": "om9.m00.source_provenance.v1",
+        "schema": "lamynus.m00.source_provenance.v1",
         "task_id": "OM9-M00-L4-01-01-01",
         "gate_id": "G00-01",
         "produced_by": "tools/record_m00_l2_01_baseline.py",
@@ -226,7 +226,7 @@ def main() -> int:
                 "in 33 files, with 9 files present only locally."
             ),
             "propagated_to": [
-                "OM9_Milestones/** (19642 SHA references and 1096 blob_sha values)",
+                "Lamynus_Milestones/** (19642 SHA references and 1096 blob_sha values)",
                 "native/provenance.json (m00_baseline_pin added; the consulted revision stays as history)",
             ],
             "tool": "tools/repin_qymcad_baseline.py",

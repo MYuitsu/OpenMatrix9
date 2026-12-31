@@ -26,15 +26,15 @@ def load_owned_probe(identity,path,current_test):
             'method':'Rhino.PlugIns.PlugIn.LoadPlugIn(Guid)'}
 def main():
     global checkpoint_output
-    read_only=bool(globals().get('OM9_LAYER_API_DIRECT_READ_ONLY',False))
-    current_test=bool(globals().get('OM9_LAYER_API_CURRENT_COMMAND_TEST',False))
+    read_only=bool(globals().get('LAMYNUS_LAYER_API_DIRECT_READ_ONLY',False))
+    current_test=bool(globals().get('LAMYNUS_LAYER_API_CURRENT_COMMAND_TEST',False))
     if current_test:
         report['mode']='current_matrix_blank_command_test'
         report['scope']='actual current Matrix process and dedicated blank document; command Undo/rollback only, no product handoff claim'
     if read_only:
         report['scope']='read-only actual Matrix host/loaded modules and detached layer APIs; no command Undo/rollback or product handoff claim'
         report['mode']='direct_matrix_read_only'
-    run_id=os.environ.get('OM9_LAYER_API_RUN_ID');output=os.environ.get('OM9_LAYER_API_OUTPUT')
+    run_id=os.environ.get('LAMYNUS_LAYER_API_RUN_ID');output=os.environ.get('LAMYNUS_LAYER_API_OUTPUT')
     if not run_id or not output:raise RuntimeError('Requires owned diagnostic entrypoint')
     checkpoint_output=output
     # Identity is available even when an early API check fails.
@@ -48,7 +48,7 @@ def main():
         doc=Rhino.RhinoDoc.ActiveDoc
         check('current Matrix document exists' if read_only or current_test else 'fresh isolated document exists',doc is not None)
         if current_test:
-            check('same current Matrix document as entrypoint',int(doc.DocumentId)==globals().get('OM9_LAYER_API_EXPECTED_DOCUMENT_ID'))
+            check('same current Matrix document as entrypoint',int(doc.DocumentId)==globals().get('LAMYNUS_LAYER_API_EXPECTED_DOCUMENT_ID'))
             check('current Matrix document is fresh blank and unsaved',not doc.Modified and not doc.Path)
         def document_stamp():
             current=Rhino.RhinoDoc.ActiveDoc
@@ -126,7 +126,7 @@ def main():
         check('actual registered DotMatrix frontend and gvMatrixCore loaded',report['actual_matrix_loaded'])
         report['matrix_command_counts']={'core':len(Rhino.PlugIns.PlugIn.GetEnglishCommandNames(core)),'frontend':len(Rhino.PlugIns.PlugIn.GetEnglishCommandNames(frontend))}
         check('actual host pointer width is reported',System.IntPtr.Size in (4,8))
-        layer=Rhino.DocObjects.Layer();layer.Name='OM9 detached API probe';layer.ParentLayerId=System.Guid.NewGuid()
+        layer=Rhino.DocObjects.Layer();layer.Name='Lamynus detached API probe';layer.ParentLayerId=System.Guid.NewGuid()
         initial={'locked':layer.IsLocked,'visible':layer.IsVisible,'persistent_locked':layer.GetPersistentLocking(),'persistent_visible':layer.GetPersistentVisibility()}
         # Persistent getters report the current state for an unlocked/visible
         # child. Test the desired parent-restoration state while constrained.
@@ -144,21 +144,21 @@ def main():
             report['document_after']=document_stamp()
             check('read-only inspection leaves current document stamp unchanged',report['document_before']==report['document_after'])
             report.update(ok=True,read_only_api_passed=True,command_undo_verified=False,full_api_gate_passed=False,
-                pending=['command-owned Undo/Redo and injected rollback','full two-way Matrix/OM9 layer handoff'])
+                pending=['command-owned Undo/Redo and injected rollback','full two-way Matrix/Lamynus layer handoff'])
             return
-        record=doc.BeginUndoRecord('OM9 API ownership observation')
+        record=doc.BeginUndoRecord('Lamynus API ownership observation')
         report['gate_command_in_progress']=bool(Rhino.Commands.Command.InCommand())
         check('command gate runs outside the bootstrap ScriptRunner',not report['gate_command_in_progress'])
         report['bootstrap_begin_undo_record']=int(record);report['bootstrap_undo_recording_active']=bool(doc.UndoRecordingIsActive)
         if record:check('owned observation record closes',doc.EndUndoRecord(record))
         # The diagnostic is compiled against this installed primary SDK after
         # AMD64/CLR4 were proven by an actual Matrix run. It is not product logic.
-        probe=r'H:\FreeCAD-src\build\om9-layer-edits\tests\bin\current\Rhino5LayerCurrentProbe.rhp' if current_test else r'H:\FreeCAD-src\build\om9-layer-edits\tests\bin\Rhino5LayerCommandProbe.rhp'
+        probe=r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\bin\current\Rhino5LayerCurrentProbe.rhp' if current_test else r'H:\FreeCAD-src\build\lamynus-layer-edits\tests\bin\Rhino5LayerCommandProbe.rhp'
         check('native command diagnostic exists',os.path.isfile(probe))
-        command_names=['OM9LayerApiPrepareFixture','OM9LayerApiApplyProbe','OM9LayerApiFailLayerProbe','OM9LayerApiFailGeometryProbe','OM9LayerApiSample']
+        command_names=['LamynusLayerApiPrepareFixture','LamynusLayerApiApplyProbe','LamynusLayerApiFailLayerProbe','LamynusLayerApiFailGeometryProbe','LamynusLayerApiSample']
         expected_ids=[System.Guid(value) for value in ['569d2757-27f8-4d90-a694-22e46a7ce008','381fd2c0-28ed-47b5-aa2d-1ee387e3d4bc','e63a8c93-494f-4b79-9da7-8209c5b5987d','29cfe9f2-b107-4d94-b2b7-d9f15b7d5f94','b4d9b9f5-b2d7-4b1d-badc-796df5fc2232']]
         if current_test:
-            command_names=[name.replace('OM9LayerApi','OM9LayerDirectApi') for name in command_names]+['OM9LayerDirectApiCleanup']
+            command_names=[name.replace('LamynusLayerApi','LamynusLayerDirectApi') for name in command_names]+['LamynusLayerDirectApiCleanup']
             expected_ids=[System.Guid(value) for value in ['84934f3c-8079-4935-ad93-29eb40d9a90d','23c7d980-04ce-4bde-97d7-5905b7d3dbe1','81e74825-ea49-4c78-8cda-17fb44aad986','2969b19c-e4f0-46a7-879b-4661c49044bc','42838e2e-cea6-4738-9722-08ff08aec4dc','b241b6e4-e7e7-4669-a04a-1cf4a7143e1a']]
         # First-use plugin registration may load it before this bootstrap. An
         # existing command is allowed only with our exact expected native ID.
@@ -185,7 +185,7 @@ def main():
         check('all diagnostic commands register',all(Rhino.Commands.Command.IsCommand(name) for name in command_names))
         check('all diagnostic native IDs match',all(Rhino.Commands.Command.LookupCommandId(name,True)==identity for name,identity in zip(command_names,expected_ids)))
         def command(name,filename):
-            if current_test:name=name.replace('OM9LayerApi','OM9LayerDirectApi')
+            if current_test:name=name.replace('LamynusLayerApi','LamynusLayerDirectApi')
             check('native command still targets owned test document '+name,Rhino.RhinoDoc.ActiveDoc.DocumentId==doc.DocumentId)
             path=os.path.join(output,filename+'.json')
             if os.path.isfile(path):os.remove(path)
@@ -196,17 +196,17 @@ def main():
             data['run_script_return']=result
             check('command diagnostic passed '+name,data.get('ok',False))
             return data
-        prepared=command('OM9LayerApiPrepareFixture','command-prepare')
+        prepared=command('LamynusLayerApiPrepareFixture','command-prepare')
         report['command_prepare']=prepared
         progress('Actual command apply and whole Undo/Redo')
-        applied=command('OM9LayerApiApplyProbe','command-apply')
+        applied=command('LamynusLayerApiApplyProbe','command-apply')
         report['command_apply']=applied
         check('actual command owns active Undo recording',applied['command_in_progress'] and applied['undo_recording_active'])
         check('command before matches existing fixture',json.loads(applied['before'])==json.loads(prepared['state']))
         after=json.loads(applied['after']);before=json.loads(prepared['state'])
         paths=dict((l['path'],l) for l in after['layers'])
-        check('current switches before source is locked and hidden',paths['OM9 API Parent']['locked'] and not paths['OM9 API Parent']['visible'] and after['active']==paths['OM9 API Work']['id'])
-        check('child desired flags survive inherited parent restriction',not paths['OM9 API Parent::Detail']['persistent_locked'] and paths['OM9 API Parent::Detail']['persistent_visible'] and paths['OM9 API Parent::Own locked child']['persistent_locked'])
+        check('current switches before source is locked and hidden',paths['Lamynus API Parent']['locked'] and not paths['Lamynus API Parent']['visible'] and after['active']==paths['Lamynus API Work']['id'])
+        check('child desired flags survive inherited parent restriction',not paths['Lamynus API Parent::Detail']['persistent_locked'] and paths['Lamynus API Parent::Detail']['persistent_visible'] and paths['Lamynus API Parent::Own locked child']['persistent_locked'])
         check('new geometry and palette are in actual receive command',len(after['objects'])==len(before['objects'])+1 and len(after['layers'])==len(before['layers'])+1)
         def wait_cursor_projection(events,created_by_redo):
             # Wait across actual GUI Idle turns. Never set the layer from the
@@ -227,30 +227,30 @@ def main():
                 yield None
         check('one native Undo dispatch returns',Rhino.RhinoApp.RunScript('_Undo',False))
         for pending in wait_cursor_projection(1,False):yield pending
-        undone=command('OM9LayerApiSample','command-sample')
+        undone=command('LamynusLayerApiSample','command-sample')
         report['command_undo']=undone
         check('one Undo restores existing full layer/geometry/active state',json.loads(undone['state'])==before)
         check('one native Redo dispatch returns',Rhino.RhinoApp.RunScript('_Redo',False))
         for pending in wait_cursor_projection(2,True):yield pending
-        redone=command('OM9LayerApiSample','command-sample')
+        redone=command('LamynusLayerApiSample','command-sample')
         report['command_redo']=redone
         check('one Redo restores layer update plus geometry together',json.loads(redone['state'])==after)
         # A second cycle detects a spurious Undo record or lost Redo caused by
         # the deferred active-layer projection itself.
         check('repeat native Undo dispatch returns',Rhino.RhinoApp.RunScript('_Undo',False))
         for pending in wait_cursor_projection(3,False):yield pending
-        repeated_undo=command('OM9LayerApiSample','command-sample')
+        repeated_undo=command('LamynusLayerApiSample','command-sample')
         check('repeat Undo preserves one-command ownership',json.loads(repeated_undo['state'])==before)
         check('repeat native Redo dispatch returns',Rhino.RhinoApp.RunScript('_Redo',False))
         for pending in wait_cursor_projection(4,True):yield pending
-        repeated_redo=command('OM9LayerApiSample','command-sample')
+        repeated_redo=command('LamynusLayerApiSample','command-sample')
         check('repeat Redo preserves full state',json.loads(repeated_redo['state'])==after)
         progress('Injected failure after layer update and geometry add')
         failures=[]
-        for name,filename in [('OM9LayerApiFailLayerProbe','command-fail-layer'),('OM9LayerApiFailGeometryProbe','command-fail-geometry')]:
+        for name,filename in [('LamynusLayerApiFailLayerProbe','command-fail-layer'),('LamynusLayerApiFailGeometryProbe','command-fail-geometry')]:
             failed=command(name,filename);failures.append(failed)
             check('failure rolls back before-image without blind Undo '+name,failed['rollback_equal'] and not failed['used_blind_undo'] and json.loads(failed['before'])==after and json.loads(failed['after'])==after)
-            sample=command('OM9LayerApiSample','command-sample')
+            sample=command('LamynusLayerApiSample','command-sample')
             check('failure leaves previous command content intact '+name,json.loads(sample['state'])==after)
         report['command_failures']=failures
         report.update(ok=True,command_undo_verified=True,full_api_gate_passed=True)
@@ -262,8 +262,8 @@ def main():
         if current_test:
             try:
                 cleanup_id=System.Guid('b241b6e4-e7e7-4669-a04a-1cf4a7143e1a')
-                if Rhino.Commands.Command.LookupCommandId('OM9LayerDirectApiCleanup',True)==cleanup_id:
-                    Rhino.RhinoApp.RunScript('_OM9LayerDirectApiCleanup',False)
+                if Rhino.Commands.Command.LookupCommandId('LamynusLayerDirectApiCleanup',True)==cleanup_id:
+                    Rhino.RhinoApp.RunScript('_LamynusLayerDirectApiCleanup',False)
                     with open(os.path.join(output,'command-cleanup.json'),'r') as stream:cleanup=json.load(stream)
                     valid=cleanup.get('ok') and cleanup.get('run_id')==run_id and cleanup.get('pid')==Process.GetCurrentProcess().Id
                     report['current_document_cleanup']=cleanup
@@ -275,16 +275,16 @@ def main():
         if not read_only:report['command_history']=Rhino.RhinoApp.CommandHistoryWindowText
         with open(os.path.join(output,'matrix-api-prerequisite.json'),'w') as stream:json.dump(report,stream,indent=2)
         status='READ-ONLY PASS; command gate pending' if report.get('read_only_api_passed') else ('PASS' if report.get('full_api_gate_passed') else 'FAIL')
-        Rhino.RhinoApp.WriteLine('OM9 Matrix API diagnostic: '+status+'; product handoff still unverified; '+output)
+        Rhino.RhinoApp.WriteLine('Lamynus Matrix API diagnostic: '+status+'; product handoff still unverified; '+output)
 def start():
     global checkpoint_output
-    if bool(globals().get('OM9_LAYER_API_DIRECT_READ_ONLY',False)):
+    if bool(globals().get('LAMYNUS_LAYER_API_DIRECT_READ_ONLY',False)):
         for pending in main():
             raise RuntimeError('Read-only inspection unexpectedly yielded native work')
         return
     # The owned isolated probe continues one step per native Idle turn, allowing
     # the diagnostic plugin to project its private cursor after Undo/Redo ends.
-    run_id=os.environ.get('OM9_LAYER_API_RUN_ID');output=os.environ.get('OM9_LAYER_API_OUTPUT')
+    run_id=os.environ.get('LAMYNUS_LAYER_API_RUN_ID');output=os.environ.get('LAMYNUS_LAYER_API_OUTPUT')
     if not run_id or not output:raise RuntimeError('Requires owned diagnostic entrypoint')
     checkpoint_output=output
     report.update(run_id=run_id,pid=Process.GetCurrentProcess().Id,
@@ -296,8 +296,8 @@ def start():
         try:next(work)
         except StopIteration:
             Rhino.RhinoApp.Idle-=handler
-            if bool(globals().get('OM9_LAYER_API_CURRENT_COMMAND_TEST',False)):
-                globals()['OM9_LAYER_API_ON_COMPLETE']()
+            if bool(globals().get('LAMYNUS_LAYER_API_CURRENT_COMMAND_TEST',False)):
+                globals()['LAMYNUS_LAYER_API_ON_COMPLETE']()
             else:Rhino.RhinoApp.RunScript('_-Exit _No',False)
     handler=System.EventHandler(resume)
     Rhino.RhinoApp.Idle+=handler

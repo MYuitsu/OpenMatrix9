@@ -3,7 +3,7 @@
 #include "SolidReferences.h"
 #include <QString>
 namespace App {class DocumentObject;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // Native source roles: 0 point, -1 direction endpoint, 1 FitPoints source,
 // 2 tangent curve, 3 FitPoints prefix retained after Undo, 4 picked Radius
 // endpoint anchored at a prior point. Offsets/counts refer

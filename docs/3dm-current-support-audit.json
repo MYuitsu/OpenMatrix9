@@ -2202,7 +2202,7 @@
             }
           ],
           "limitations": [
-            "Actual Rhino5 API six source controls and GUI12 unchanged/moved OM9 writer controls verified; full native child fields/UUID/dependencies/CRC retained after SaveAs. Modal warnings not established by log.",
+            "Actual Rhino5 API six source controls and GUI12 unchanged/moved Lamynus writer controls verified; full native child fields/UUID/dependencies/CRC retained after SaveAs. Modal warnings not established by log.",
             "Placement, independent copy/delete, stable copy UUID, Undo/Redo and source-deleted FCStd with export after reopening verified on six controls",
             "Different child classes, optional C3, rational/sheared/higher-order UV maps, deeper nesting and other nesting locations remain refused",
             "No general UV editor, CAD preview or certified global mapping claim",
@@ -2265,7 +2265,7 @@
             }
           ],
           "limitations": [
-            "Actual Rhino5 API90 and exact decoded-tree reimport361 verified; GUI180 unchanged/moved OM9 writer files pass Open/SaveAs/reopen with zero bad objects, full native reimport1081 and FreeCAD900 lifecycle verified. Modal warning absence is not established by the True-only user reply.",
+            "Actual Rhino5 API90 and exact decoded-tree reimport361 verified; GUI180 unchanged/moved Lamynus writer files pass Open/SaveAs/reopen with zero bad objects, full native reimport1081 and FreeCAD900 lifecycle verified. Modal warning absence is not established by the True-only user reply.",
             "No optional C3, negative weights, quadratic/rational bicubic maps, multiple spans, reversed/nonmonotone UV control grids, deeper nests or parameters outside inner domains admitted",
             "Placement/copy/delete/Undo/Redo and source-deleted FCStd verified; no UV editor, CAD preview, invertibility or global mapping certification",
             "Opaque GUI plugin tables remain preserved and unsafe selected export remains atomically refused"
@@ -10736,7 +10736,7 @@
   "runtime_unaccounted": [],
   "runtime_count": 128,
   "runtime_probe_sha256": "90b7d70e097f1d09da9f7583219d2f8c4ad5cb89afa100c5e91b5eaf45ed8b04",
-  "runtime_scope": "linked standalone OM9ThreeDm runtime; not installed FreeCAD module evidence",
+  "runtime_scope": "linked standalone LamynusThreeDm runtime; not installed FreeCAD module evidence",
   "component_categories": [
     {
       "name": "Image",

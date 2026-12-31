@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$runtime='H:/FreeCAD-src/build/om9-perf-sdk'
+$runtime='H:/FreeCAD-src/build/lamynus-perf-sdk'
 $manifest=Join-Path $runtime 'phase2-build.json'
 $expectedManifest='5d06e5d1fd9070a14afb69800aa53f99c6001ddc1dc4bc159959f3e7476eac6d'
 $binder=Join-Path $root 'tools/phase2_evidence.py'
@@ -92,13 +92,13 @@ function Run-Rhino([string]$mode){
         $child=Bound-Host $hostPath
         $phase.host_checks+=$child.checks.Count
         if($mode -eq 'clipboard'){
-            $phase.copy_paste_timings+=@{fixture=$case.name;rhino_timings=@($case.timings);om9_timings=@($child.timings);objects=$child.expected.Count;payload_bytes=(Get-Item -LiteralPath $child.payload_file).Length;timing_log_errors=@($case.timing_log_errors)+@($child.timing_log_errors)}
+            $phase.copy_paste_timings+=@{fixture=$case.name;rhino_timings=@($case.timings);lamynus_timings=@($child.timings);objects=$child.expected.Count;payload_bytes=(Get-Item -LiteralPath $child.payload_file).Length;timing_log_errors=@($case.timing_log_errors)+@($child.timing_log_errors)}
         }
     }
     $summary.rhino_checks+=$rhino.checks.Count
-    Set-Stage "Rhino $mode passed: rereading this run's SaveAs files in OM9"
-    if($mode -eq 'phase2'){$env:OM9_RHINO_PHASE2_RESULT=$path;$macro='modeling_phase2_saved_reimport.FCMacro'}
-    else{$env:OM9_RHINO_CLIPBOARD_REPORT=$path;$macro='modeling_clipboard_saved_reimport.FCMacro'}
+    Set-Stage "Rhino $mode passed: rereading this run's SaveAs files in Lamynus"
+    if($mode -eq 'phase2'){$env:LAMYNUS_RHINO_PHASE2_RESULT=$path;$macro='modeling_phase2_saved_reimport.FCMacro'}
+    else{$env:LAMYNUS_RHINO_CLIPBOARD_REPORT=$path;$macro='modeling_clipboard_saved_reimport.FCMacro'}
     $reread=Run-Host $macro "saved-$mode.log"
     if($reread.data.cases.Count -ne $names.Count){throw "Saved $mode fixture count mismatch"}
     if($mode -eq 'phase2' -and $reread.data.rhino_report_sha256 -ne (Digest $path)){throw 'Phase2 reread consumed a different Rhino report'}
@@ -108,17 +108,17 @@ function Run-Rhino([string]$mode){
     return $phase
 }
 $oldVars=@{}
-foreach($name in @('OM9_PHASE2_MANIFEST','OM9_RHINO_PHASE2_RESULT','OM9_RHINO_CLIPBOARD_REPORT','OM9_MODELING_WORKERS','OM9_PHASE12_TIMING_DIRECTORY')){$oldVars[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+foreach($name in @('LAMYNUS_PHASE2_MANIFEST','LAMYNUS_RHINO_PHASE2_RESULT','LAMYNUS_RHINO_CLIPBOARD_REPORT','LAMYNUS_MODELING_WORKERS','LAMYNUS_PHASE12_TIMING_DIRECTORY')){$oldVars[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 try{
     Set-Stage 'Verifying optimized source and runtime hashes'
     if((Digest $manifest) -ne $expectedManifest){throw 'Runtime manifest differs from the optimized build approved by these tests'}
     & rtk proxy python $binder verify $manifest
     if($LASTEXITCODE -ne 0){throw 'Source/runtime verification failed'}
     $summary.manifest_sha256=$expectedManifest
-    $summary.module_sha256=Digest (Join-Path $runtime 'bin/OpenMatrix9Gui.pyd')
-    $env:OM9_PHASE2_MANIFEST=$manifest
-    $env:OM9_MODELING_WORKERS=$null
-    $env:OM9_PHASE12_TIMING_DIRECTORY=$timingDirectory
+    $summary.module_sha256=Digest (Join-Path $runtime 'bin/LamynusGui.pyd')
+    $env:LAMYNUS_PHASE2_MANIFEST=$manifest
+    $env:LAMYNUS_MODELING_WORKERS=$null
+    $env:LAMYNUS_PHASE12_TIMING_DIRECTORY=$timingDirectory
     $summary.application_session_timings=@()
     $scripts=@{}
     foreach($file in (Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object {$_.Extension -in @('.py','.ps1','.FCMacro')})){$scripts[$file.FullName]=Digest $file.FullName}

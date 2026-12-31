@@ -4,7 +4,7 @@ Date: 2026-10-10. Baseline: `04d64cc`.
 
 ## Scope and conclusion
 
-Independent review of Task 2 in `docs/superpowers/plans/2026-10-10-rhino-core-polycurve-partition.md`, against the ordered segment representation contract and RCORE-01.T05 in `OpenMatrix9_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`. Reviewed the formatted safe Rust contract, copied-value FFI gates, both focused test targets, and the two module registrations in `lib.rs`.
+Independent review of Task 2 in `docs/superpowers/plans/2026-10-10-rhino-core-polycurve-partition.md`, against the ordered segment representation contract and RCORE-01.T05 in `Lamynus_Codex_Spec_v1/specs/00-rhino-core/01-object-model-kernel.md`. Reviewed the formatted safe Rust contract, copied-value FFI gates, both focused test targets, and the two module registrations in `lib.rs`.
 
 No blocking finding in this portable scope. Safe Rust owns the numerical policy, limits, ordered copied observations, and independent report data. Native ownership, truthful occurrence traversal, curve conversion, native ABI agreement, save/reload, and working exchange remain outside this review. Portable success does not close T05, all-family polycurve preservation, History, or full P0.
 
@@ -23,7 +23,7 @@ No blocking finding in this portable scope. Safe Rust owns the numerical policy,
 
 These are explicit integration conditions rather than blocking defects in the portable contract:
 
-1. `validate_finish` (`polycurve_contract.rs:274`) and `om9_polycurve_finish` (`polycurve_contract_ffi.rs:91`) are count/closure fold boundaries. Callers must successfully check every ordered source/native row. Finish alone cannot certify omitted intermediate rows, their endpoints, or their source admission. The safe whole-report path performs those checks itself.
+1. `validate_finish` (`polycurve_contract.rs:274`) and `lamynus_polycurve_finish` (`polycurve_contract_ffi.rs:91`) are count/closure fold boundaries. Callers must successfully check every ordered source/native row. Finish alone cannot certify omitted intermediate rows, their endpoints, or their source admission. The safe whole-report path performs those checks itself.
 2. The native adapter must enumerate actual edge occurrences, including repeated uses and reversed wire traversal. A copied ordinal and occurrence count are claims supplied by the caller; Rust cannot establish that they correspond to every live native occurrence. Reordering or duplicating geometrically coincident occurrences can be invisible to endpoint-only data.
 3. Direction and shared-vertex fields must be read from the actual native traversal. Rust validates supported direction tags and oriented endpoints, but cannot verify the truth of a copied orientation or topology flag. Shared vertices do not establish original source identity, tangent continuity, or durable `EdgeN` correspondence.
 4. Admitted leaf-family tags, including `NativeOther`, are not evidence that a native converter preserves each curve's full supporting geometry, basis, weights, attributes, or ownership. The native adapter must retain each source child, apply its own owner/envelope gates before native metadata/evaluation, and reject unsupported conversion without fitting, flattening, or healing.
@@ -51,7 +51,7 @@ Scalar FFI gates do not allocate and contain no input-dependent indexing or inte
 Independent focused run, using a separate target directory and the frozen source:
 
 ```text
-rtk proxy cargo test --manifest-path H:/FreeCAD-src/Mod/OpenMatrix9/rust/Cargo.toml --target-dir H:/FreeCAD-src/build/polycurve-independent-review-target --offline --test polycurve_contract --test polycurve_contract_ffi
+rtk proxy cargo test --manifest-path H:/FreeCAD-src/Mod/Lamynus/rust/Cargo.toml --target-dir H:/FreeCAD-src/build/polycurve-independent-review-target --offline --test polycurve_contract --test polycurve_contract_ffi
 ```
 
 Result: exit 0; 13 core tests and eight FFI tests passed. The primary Rust target directory was not used. No native, SDK, GUI, or release build was run by the reviewer.

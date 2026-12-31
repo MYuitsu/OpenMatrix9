@@ -4,7 +4,7 @@
 - Command id: `OM9-TRANSFORM-021`
 - Authored script: `! _ArrayCrv`
 - Menu: Transform ▸ Array Along Curve (`MainMenu.ini [Menu10]`, icon from `menu_catalog::TRANSFORM`)
-- Body: `crates/om9-app/src/session/transform.rs`
+- Body: `crates/lamynus-app/src/session/transform.rs`
 
 ## What the row does
 
@@ -47,7 +47,7 @@ its own prompt by `check_number`.
 
 ## Verification
 
-- `cargo test -p om9-app --test transform_menu m03_04_01_022_array_along_curve_spaces_copies_by_arc_length`
-- `cargo test -p om9-app --lib -j 2` (unit tests for the station helpers and scalar rules)
+- `cargo test -p lamynus-app --test transform_menu m03_04_01_022_array_along_curve_spaces_copies_by_arc_length`
+- `cargo test -p lamynus-app --lib -j 2` (unit tests for the station helpers and scalar rules)
 
 The golden case: box at the origin on a path from (0,0,0) to (10,0,0), count 3 → three boxes at the measured stations 0, 5 and 10 mm, one Undo entry.

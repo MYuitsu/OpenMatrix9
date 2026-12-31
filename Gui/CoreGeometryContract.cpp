@@ -52,7 +52,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 namespace {
 // Matches the Rust repr(C) value-only gate; neither side retains pointers or
 // frees the other's storage. Native exceptions stay here. Sources are read
@@ -85,17 +85,17 @@ static_assert(std::is_standard_layout_v<DescriptorSummary> && sizeof(DescriptorS
               offsetof(DescriptorSummary, values) == 20 && offsetof(DescriptorSummary, form) == 24 &&
               offsetof(DescriptorSummary, domain_count) == 28 && offsetof(DescriptorSummary, domains) == 32 &&
               offsetof(DescriptorSummary, facts_scope) == 64 && offsetof(DescriptorSummary, domain_scope) == 68);
-extern "C" std::uint32_t om9_geometry_operation(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
-extern "C" DescriptorSummary om9_geometry_descriptor(DescriptorInput);
+extern "C" std::uint32_t lamynus_geometry_operation(std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
+extern "C" DescriptorSummary lamynus_geometry_descriptor(DescriptorInput);
 struct CompanionLimits {std::size_t max_poles,max_knots;};
 static_assert(sizeof(CompanionLimits)==16&&alignof(CompanionLimits)==8);
-extern "C" CompanionLimits om9_geometry_companion_limits();
-extern "C" std::uint32_t om9_geometry_companion_counts(std::size_t,std::size_t,std::size_t,std::size_t,std::uint32_t);
+extern "C" CompanionLimits lamynus_geometry_companion_limits();
+extern "C" std::uint32_t lamynus_geometry_companion_counts(std::size_t,std::size_t,std::size_t,std::size_t,std::uint32_t);
 struct FrameInput {std::array<double,16> parent,path,source,location;};
 struct FrameSummary {std::uint32_t status,reserved;std::array<double,16> local_to_world;std::int32_t orientation_sign;std::uint32_t reserved2;};
 static_assert(sizeof(FrameInput)==512&&alignof(FrameInput)==8&&offsetof(FrameInput,location)==384);
 static_assert(sizeof(FrameSummary)==144&&alignof(FrameSummary)==8&&offsetof(FrameSummary,local_to_world)==8&&offsetof(FrameSummary,orientation_sign)==136);
-extern "C" FrameSummary om9_geometry_frame(FrameInput);
+extern "C" FrameSummary lamynus_geometry_frame(FrameInput);
 constexpr std::array<double,16> identity{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
 
 using ThreeDm::BasisContract::checkedBasis;
@@ -132,7 +132,7 @@ std::array<double,16> observedMatrix(const QJsonValue& value) {
 }
 void frame(QJsonObject& result,FrameInput input,const char* coordinates,const char* locationKey=nullptr) {
     input.location=locationKey?observedMatrix(result[locationKey]):input.source;
-    const auto checked=om9_geometry_frame(input);
+    const auto checked=lamynus_geometry_frame(input);
     if(checked.status)throw std::runtime_error("Rust rejected native world frame (status "+std::to_string(checked.status)+")");
     result["local_to_world"]=matrix(checked.local_to_world);result["world_orientation_sign"]=checked.orientation_sign;
     result["coordinates"]=coordinates;
@@ -170,7 +170,7 @@ QJsonArray location(const TopLoc_Location& value) {
     return matrix(values);
 }
 QJsonObject basisStatus(const char* state, const char* reason) {
-    const auto limits=om9_geometry_companion_limits();
+    const auto limits=lamynus_geometry_companion_limits();
     return {{"state", state}, {"reason", reason}, {"max_poles", static_cast<qint64>(limits.max_poles)},
             {"max_knots_per_axis", static_cast<qint64>(limits.max_knots)}};
 }
@@ -194,7 +194,7 @@ void domains(DescriptorInput& input, double a, double b, double c = 0, double d 
 bool curveBudget(const Handle(Geom_BSplineCurve)& curve) {
     const int poleCount = curve->NbPoles(), knotCount = curve->NbKnots();
     if (poleCount <= 0 || knotCount <= 0) throw std::runtime_error("Invalid native curve basis counts");
-    const auto status=om9_geometry_companion_counts(poleCount,0,knotCount,0,0);
+    const auto status=lamynus_geometry_companion_counts(poleCount,0,knotCount,0,0);
     if(status>1)throw std::runtime_error("Rust rejected companion curve counts");
     return status==0;
 }
@@ -202,7 +202,7 @@ bool surfaceBudget(const Handle(Geom_BSplineSurface)& surface) {
     const int u = surface->NbUPoles(), v = surface->NbVPoles();
     const int uk = surface->NbUKnots(), vk = surface->NbVKnots();
     if (u <= 0 || v <= 0 || uk <= 0 || vk <= 0) throw std::runtime_error("Invalid native surface basis counts");
-    const auto status=om9_geometry_companion_counts(u,v,uk,vk,1);
+    const auto status=lamynus_geometry_companion_counts(u,v,uk,vk,1);
     if(status>1)throw std::runtime_error("Rust rejected companion surface counts");
     return status==0;
 }
@@ -358,7 +358,7 @@ QJsonObject describe(App::Document& doc, const char* objectName, const char* sub
         const auto side=static_cast<unsigned>(shape.Orientation());
         if(side>=std::size(orientations))throw std::runtime_error("Unknown native geometry orientation");
         result["geometry_orientation"]=orientations[side];
-        if (om9_geometry_operation(1, input.legacy_kind, 0, 0) != 0)
+        if (lamynus_geometry_operation(1, input.legacy_kind, 0, 0) != 0)
             throw std::runtime_error("Rust rejected descriptor inspection operation");
         if (input.representation >= 1 && input.representation <= 7) {
             auto topology=topologySnapshot(shape);
@@ -391,9 +391,9 @@ QJsonObject describe(App::Document& doc, const char* objectName, const char* sub
         }
         result["basis_status"] = basisStatus("uninspected", "unsupported_basis_representation");
     }
-    if (om9_geometry_operation(1, input.legacy_kind, 0, 0) != 0)
+    if (lamynus_geometry_operation(1, input.legacy_kind, 0, 0) != 0)
         throw std::runtime_error("Rust rejected descriptor inspection operation");
-    const auto summary = om9_geometry_descriptor(input);
+    const auto summary = lamynus_geometry_descriptor(input);
     if (summary.status != 0) throw std::runtime_error("Rust rejected native descriptor facts (status " + std::to_string(summary.status) + ")");
     static const char* names[] = {"unknown", "point", "curve", "polycurve", "trimmed_face", "shell", "solid", "brep", "mesh", "point_cloud"};
     if (summary.representation >= std::size(names)) throw std::runtime_error("Unsupported Rust descriptor representation");
@@ -488,13 +488,13 @@ void validateNativePartShape(PyObject* shape,const std::string& operation,const 
         throw std::runtime_error("InvalidBasis: "+context+error.what());
     }
 }
-extern "C" unsigned om9_native_edit_capability(unsigned,unsigned,unsigned,unsigned);
-extern "C" unsigned om9_native_rebuild_capability(unsigned,unsigned,std::size_t,std::size_t,std::size_t,unsigned);
-extern "C" unsigned om9_native_curve_capability(unsigned,unsigned);
-extern "C" unsigned om9_native_solid_capability(unsigned,unsigned);
+extern "C" unsigned lamynus_native_edit_capability(unsigned,unsigned,unsigned,unsigned);
+extern "C" unsigned lamynus_native_rebuild_capability(unsigned,unsigned,std::size_t,std::size_t,std::size_t,unsigned);
+extern "C" unsigned lamynus_native_curve_capability(unsigned,unsigned);
+extern "C" unsigned lamynus_native_solid_capability(unsigned,unsigned);
 void validateCurrentSolidCapability(unsigned representation,unsigned stage,
     const std::string& operation,const std::string& identity){
-    const auto status=om9_native_solid_capability(representation,stage);
+    const auto status=lamynus_native_solid_capability(representation,stage);
     if(status==4)return;
     const char* code=status==101?"UnsupportedRepresentation":status==102?"InvalidBasis":
         status==103?"KernelFailure":"UnsupportedOperation";
@@ -502,14 +502,14 @@ void validateCurrentSolidCapability(unsigned representation,unsigned stage,
 }
 static PyObject* solidCapabilityAPI(PyObject*,PyObject* args){
     unsigned representation=0,stage=0;if(!PyArg_ParseTuple(args,"II",&representation,&stage))return nullptr;
-    const auto status=om9_native_solid_capability(representation,stage);
+    const auto status=lamynus_native_solid_capability(representation,stage);
     const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status",static_cast<int>(status)},
         {"allowed",status==4},{"backend",status==4?"occt_edit":""}}).toJson(QJsonDocument::Compact);
     return PyUnicode_DecodeUTF8(raw.constData(),raw.size(),"strict");
 }
 void validateCurrentCurveCapability(unsigned representation,unsigned stage,
     const std::string& operation,const std::string& identity){
-    const auto status=om9_native_curve_capability(representation,stage);
+    const auto status=lamynus_native_curve_capability(representation,stage);
     if(status==4)return;
     const char* code=status==101?"UnsupportedRepresentation":status==102?"InvalidBasis":
         status==103?"KernelFailure":"UnsupportedOperation";
@@ -517,7 +517,7 @@ void validateCurrentCurveCapability(unsigned representation,unsigned stage,
 }
 static PyObject* curveCapabilityAPI(PyObject*,PyObject* args){
     unsigned representation=0,stage=0;if(!PyArg_ParseTuple(args,"II",&representation,&stage))return nullptr;
-    const auto status=om9_native_curve_capability(representation,stage);
+    const auto status=lamynus_native_curve_capability(representation,stage);
     const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status",static_cast<int>(status)},
         {"allowed",status==4},{"backend",status==4?"occt_edit":""}}).toJson(QJsonDocument::Compact);
     return PyUnicode_DecodeUTF8(raw.constData(),raw.size(),"strict");
@@ -526,7 +526,7 @@ static PyObject* rebuildCapabilityAPI(PyObject*,PyObject* args){
     unsigned representation=0,stage=0,flags=0;Py_ssize_t count=0,poles=0,degree=0;
     if(!PyArg_ParseTuple(args,"IInnnI",&representation,&stage,&count,&poles,&degree,&flags))return nullptr;
     if(count<0||poles<0||degree<0){PyErr_SetString(PyExc_ValueError,"Negative Rebuild request count/degree");return nullptr;}
-    const auto status=om9_native_rebuild_capability(representation,stage,static_cast<std::size_t>(count),
+    const auto status=lamynus_native_rebuild_capability(representation,stage,static_cast<std::size_t>(count),
         static_cast<std::size_t>(poles),static_cast<std::size_t>(degree),flags);
     const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status",static_cast<int>(status)},
         {"allowed",status==4},{"backend",status==4?"occt_edit":""}}).toJson(QJsonDocument::Compact);
@@ -535,7 +535,7 @@ static PyObject* rebuildCapabilityAPI(PyObject*,PyObject* args){
 static PyObject* editCapabilityAPI(PyObject*,PyObject* args){
     unsigned kind=0,representation=0,flags=0,mode=0;
     if(!PyArg_ParseTuple(args,"IIII",&kind,&representation,&flags,&mode))return nullptr;
-    const auto status=om9_native_edit_capability(kind,representation,flags,mode);
+    const auto status=lamynus_native_edit_capability(kind,representation,flags,mode);
     const char* error=status==100?"UnsupportedOperation":status==101?"UnsupportedRepresentation":status==102?"UnsupportedOptions":status==103?"KernelFailure":"";
     const char* backend=status==4?"occt_edit":status==5?"mesh_polyhedral_occt_edit":status==6?"native_explode_adapters":"";
     const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status",static_cast<int>(status)},{"allowed",status<100},{"backend",backend},{"reason",error}}).toJson(QJsonDocument::Compact);
@@ -564,7 +564,7 @@ static PyObject* surfaceCapabilityAPI(PyObject*,PyObject* args){
         }
     }
     request.slashPairs=pairs.empty()?nullptr:pairs.data();
-    const auto status=om9_native_surface_capability(request);
+    const auto status=lamynus_native_surface_capability(request);
     const auto raw=QJsonDocument(QJsonObject{{"schema_version",1},{"status",static_cast<int>(status)},
         {"allowed",status==4},{"backend",status==4?"occt_edit":""}}).toJson(QJsonDocument::Compact);
     return PyUnicode_DecodeUTF8(raw.constData(),raw.size(),"strict");

@@ -10,7 +10,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("H:/OpenMatrix9")
+ROOT = Path(__file__).resolve().parents[1]
 DOTNET = ROOT / "ref/rhino5/dnspy/Rhino_DotNet"
 OUT = ROOT / "build" / "ref-rhino-dotnet-surface.json"
 
@@ -43,7 +43,7 @@ def main():
         type_names.extend(TYPE_RE.findall(text))
 
     payload = {
-        "schema": "om9.ref_rhino_dotnet_surface.v1",
+        "schema": "lamynus.ref_rhino_dotnet_surface.v1",
         "files": len(files),
         "namespaces": dict(namespaces.most_common(20)),
         "declared_types": len(set(type_names)),

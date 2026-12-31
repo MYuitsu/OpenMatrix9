@@ -7,7 +7,7 @@
 #include <string>
 class QRubberBand;
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreViewControls final:public QObject {
 public:
     static CoreViewControls& instance();

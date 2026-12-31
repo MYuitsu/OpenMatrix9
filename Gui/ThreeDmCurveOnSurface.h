@@ -1,7 +1,7 @@
 #pragma once
 #include "ThreeDmArchive.h"
 #include <QJsonObject>
-namespace OpenMatrix9Gui::ThreeDm {
+namespace LamynusGui::ThreeDm {
 void transformCurveOnSurfaceNative(ON_CurveOnSurface& curve,const ON_Xform& transform);
 void validateCurveOnSurfaceRhino5(const ON_CurveOnSurface& curve);
 QJsonObject curveOnSurfaceNativeFields(const ON_CurveOnSurface& curve);

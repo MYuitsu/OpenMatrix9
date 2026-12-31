@@ -2,23 +2,23 @@ import FreeCAD as App, FreeCADGui as Gui
 import json, os, tempfile, traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);result={'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);result={'checks':[]}
 def check(name,value):
     result['checks'].append(dict(name=name,passed=bool(value)))
     if not value:raise AssertionError(name)
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench')
-        import ThreeDm, ThreeDmArchiveState as state, Part, OpenMatrix9Gui as native
-        doc=App.newDocument('ProxyGeometry');source=Path(tempfile.gettempdir())/'om9-mixed-shear-block.3dm';original=source.read_bytes()
-        root=ThreeDm.import_file(str(source),doc,mode='preserve')[0];owner=root.OM9ArchiveOwner
-        definition=state._instance_definition(root,json.loads(root.OM9SourceRecord))
+        Gui.activateWorkbench('LamynusWorkbench')
+        import ThreeDm, ThreeDmArchiveState as state, Part, LamynusGui as native
+        doc=App.newDocument('ProxyGeometry');source=Path(tempfile.gettempdir())/'lamynus-mixed-shear-block.3dm';original=source.read_bytes()
+        root=ThreeDm.import_file(str(source),doc,mode='preserve')[0];owner=root.LamynusArchiveOwner
+        definition=state._instance_definition(root,json.loads(root.LamynusSourceRecord))
         cad=next(o for o in definition.Group if o.isDerivedFrom('Part::Feature'));mesh=next(o for o in definition.Group if o.isDerivedFrom('Mesh::Feature'))
         proxies=[]
         for canonical in (cad,mesh):
             proxy=doc.addObject('App::Link','TestSharedProxy');proxy.setLink(canonical);proxy.LinkTransform=True
-            state._property(proxy,'Bool','OM9DefinitionMemberProxy',True);definition.addObject(proxy)
-            state._property(proxy,'String','OM9ProxyMetadata',json.dumps(state.source_metadata(proxy),sort_keys=True));proxies.append(proxy)
+            state._property(proxy,'Bool','LamynusDefinitionMemberProxy',True);definition.addObject(proxy)
+            state._property(proxy,'String','LamynusProxyMetadata',json.dumps(state.source_metadata(proxy),sort_keys=True));proxies.append(proxy)
         cad.Shape=Part.makeBox(4,5,6);mesh.Placement.Base=App.Vector(5,0,0)
         for proxy,label in zip(proxies,('CAD proxy','Mesh proxy')):proxy.Placement.Base=App.Vector(7,8,9);proxy.ScaleVector=App.Vector(-2,3,4);proxy.Label=label
         doc.recompute();target=out/'geometry-proxy-staging.3dm'
@@ -27,7 +27,7 @@ def run():
         except RuntimeError as error:refused='inward solid' in str(error)
         check('inward definition member preservation refuses atomically',refused and target.read_bytes()==b'unchanged target')
         def stage_current():
-            with tempfile.TemporaryDirectory(prefix='om9-test-graph-') as directory:
+            with tempfile.TemporaryDirectory(prefix='lamynus-test-graph-') as directory:
                 native.writeGeometryStaging3dm(json.dumps(state.preservation_request([root],directory)),str(target))
             check_version=json.loads(native.inspect3dm(str(target)))['source_version']
             if check_version!=80:raise AssertionError('Internal geometry staging must be SDK80')
@@ -54,7 +54,7 @@ def run():
         result['meshes']=dict(native=nativeMeshes,preview=[[list(p) for p in points] for points in renderedMeshes],canonical=[list(p) for p in mesh.Mesh.Topology[0]],placement=list(mesh.Placement.toMatrix().A))
         check('mesh proxy preview and native coordinates agree',len(renderedMeshes)==2 and len(nativeMeshes)==2 and all(any(len(points)==len(vertices) and all(any((App.Vector(*p)-q).Length<1e-6 for p in vertices) for q in points) for vertices in nativeMeshes) for points in renderedMeshes))
         definition.removeObject(cad);definition.removeObject(mesh);doc.recompute();stage_current();report=json.loads(native.inspect3dm(str(target)))
-        check('copy-only CAD/mesh branch excludes original canonical UUIDs',len(report['records'])==3 and all(r['source_uuid'] not in (cad.OM9SourceUUID,mesh.OM9SourceUUID) for r in report['records']))
+        check('copy-only CAD/mesh branch excludes original canonical UUIDs',len(report['records'])==3 and all(r['source_uuid'] not in (cad.LamynusSourceUUID,mesh.LamynusSourceUUID) for r in report['records']))
         check('source archive stays immutable',source.read_bytes()==original)
         rootName=root.Name;proxyNames=[p.Name for p in proxies];doc.saveAs(str(out/'geometry.FCStd'));App.closeDocument(doc.Name);doc=App.openDocument(str(out/'geometry.FCStd'));root=doc.getObject(rootName);proxy=doc.getObject(proxyNames[0])
         def cad_bounds():
@@ -62,7 +62,7 @@ def run():
             return (shape.BoundBox.XMin,shape.BoundBox.YMin,shape.BoundBox.ZMin)
         doc.openTransaction('Move proxy');proxy.Placement.Base=App.Vector(20,30,40);doc.recompute();doc.commitTransaction();stage_current();changed=cad_bounds()
         doc.undo();doc.recompute();stage_current();restored=cad_bounds()
-        check('proxy edit Undo survives FCStd and restores world bounds',all(abs(a-b)<1e-6 for a,b in zip(changed,(37,50,70))) and all(abs(a-b)<1e-6 for a,b in zip(restored,(13,28,39))) and root.OM9PreviewStatus=='Current canonical members')
+        check('proxy edit Undo survives FCStd and restores world bounds',all(abs(a-b)<1e-6 for a,b in zip(changed,(37,50,70))) and all(abs(a-b)<1e-6 for a,b in zip(restored,(13,28,39))) and root.LamynusPreviewStatus=='Current canonical members')
         doc.redo();doc.recompute();stage_current();redone=cad_bounds()
         check('proxy edit Redo restores transformed CAD geometry',all(abs(a-b)<1e-6 for a,b in zip(redone,(37,50,70))))
         result['ok']=True

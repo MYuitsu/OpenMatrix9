@@ -1,7 +1,7 @@
 #[path = "common/layers.rs"]
 mod common;
 use common::*;
-use openmatrix9_rust::{layer_document::*, layer_state::*};
+use lamynus_rust::{layer_document::*, layer_state::*};
 
 #[test]
 fn default_palette_is_32_empty_distinct_slots_in_existing_sidebar_order() {
@@ -204,7 +204,7 @@ fn locking_last_usable_layer_creates_unique_fallback_without_unlocking_palette()
     state.layers[1].locked = true;
     state
         .layers
-        .push(layer("taken", None, &["OM9 Transfer Work"]));
+        .push(layer("taken", None, &["Lamynus Transfer Work"]));
     state.layers[3].visible = false;
     let plan = plan_command(
         &state,
@@ -218,7 +218,7 @@ fn locking_last_usable_layer_creates_unique_fallback_without_unlocking_palette()
     assert!(plan.after.layers[1].locked);
     assert!(!plan.after.layers[3].visible);
     let fallback = plan.after.layers.last().unwrap();
-    assert_eq!(fallback.name, "OM9 Transfer Work 2");
+    assert_eq!(fallback.name, "Lamynus Transfer Work 2");
     assert_eq!(
         plan.after.active_layer.as_deref(),
         Some(fallback.source_id.as_str())

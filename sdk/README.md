@@ -1,24 +1,24 @@
 # Lamynus plugin SDK
 
 SDK delivery requirements live inside the existing milestone/L2 owners. See the
-[plan integrating SDK work into milestones](../OM9_Milestones/SDK-INTEGRATION-PLAN.md)
+[plan integrating SDK work into milestones](../Lamynus_Milestones/SDK-INTEGRATION-PLAN.md)
 for owner-specific checklists, existing-code retrofit work and public plugin acceptance.
 New SDK-eligible features ship their shared service and SDK adapter together in the same owner delivery.
 
-Lamynus plugins use a public Rust crate, `om9-sdk`, and a versioned C ABI. The host owns the document, permissions, geometry validation, transactions and Undo. A plugin requests changes through SDK services rather than linking against the application, egui, wgpu, OCCT or openNURBS internals.
+Lamynus plugins use a public Rust crate, `lamynus-sdk`, and a versioned C ABI. The host owns the document, permissions, geometry validation, transactions and Undo. A plugin requests changes through SDK services rather than linking against the application, egui, wgpu, OCCT or openNURBS internals.
 
-This is the initial developer SDK, not a Rhino binary compatibility layer. It can support ports of Rhino plugins after their code and dependencies have been adapted. Renaming a `.rhp` to `.om9p` does not convert it.
+This is the initial developer SDK, not a Rhino binary compatibility layer. It can support ports of Rhino plugins after their code and dependencies have been adapted. Renaming a `.rhp` to `.lamplugin` does not convert it.
 
 ## Contents
 
 | Component | Location |
 |---|---|
-| Public Rust types, `Plugin` trait and `Host` services | [`crates/om9-sdk`](../crates/om9-sdk/) |
-| Native entry point and ABI contract | [`abi.rs`](../crates/om9-sdk/src/abi.rs) |
-| Host integration and package tooling | [`crates/om9-plugin-host`](../crates/om9-plugin-host/) |
+| Public Rust types, `Plugin` trait and `Host` services | [`crates/lamynus-sdk`](../crates/lamynus-sdk/) |
+| Native entry point and ABI contract | [`abi.rs`](../crates/lamynus-sdk/src/abi.rs) |
+| Host integration and package tooling | [`crates/lamynus-plugin-host`](../crates/lamynus-plugin-host/) |
 | Complete example plugin | [`examples/hello-plugin`](examples/hello-plugin/) |
 | Exposed APIs and future candidates | [`API-INVENTORY.md`](API-INVENTORY.md) |
-| AI migration workflow | [Plugin porting resources](../skills/) |
+| AI migration workflow | [`lamynus-plugin-port`](../skills/lamynus-plugin-port/SKILL.md) |
 
 The `SnapDemo` example opens a fresh snap context, queries a point and passes
 the returned hit to `Host::snap_constrain_hit`. Use the `snap_constrain_hit`
@@ -36,7 +36,7 @@ Viewport and cursor coordinates and the pick radius use logical pixels.
 `from_mm`, the original hit and the constrained point use World millimetres.
 A host without source workers may return `unsupported` for a query that
 requires those workers, even when it advertises `snap_query`.
-[Snap query inputs and support](../crates/om9-sdk/README.md#snap-queries-and-point-constraints)
+[Snap query inputs and support](../crates/lamynus-sdk/README.md#snap-queries-and-point-constraints)
 
 Supply the previous world point as `from_mm` when placing a subsequent point.
 Tangent and Perpendicular also use this point to solve the snap.
@@ -65,7 +65,7 @@ the evaluated tangent and the corresponding perpendicular guide. Raw
 Create a source SDK ZIP for developers who do not have the full Lamynus checkout:
 
 ```powershell
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- sdk-bundle . target/lamynus-sdk-0.1.0.zip
+rtk cargo run -p lamynus-plugin-host --bin lamynus-plugin -j 2 -- sdk-bundle . target/lamynus-sdk-0.1.0.zip
 ```
 
 Extract into a new directory and start with `BUNDLE-README.md`. The SDK crate's
@@ -76,10 +76,10 @@ the Lamynus host and package tool are separate. Existing ZIP outputs are not ove
 
 ## Write a plugin
 
-Create a Rust library with `crate-type = ["cdylib"]` and depend on `om9-sdk`. Within this checkout, the example uses the path dependency; an external plugin project should use a released SDK distribution or its checked-out SDK path. No public crates.io release is implied.
+Create a Rust library with `crate-type = ["cdylib"]` and depend on `lamynus-sdk`. Within this checkout, the example uses the path dependency; an external plugin project should use a released SDK distribution or its checked-out SDK path. No public crates.io release is implied.
 
 ```rust
-use om9_sdk::{CommandDescriptor, Host, Plugin, PluginDescriptor, Result, SDK_VERSION, Value};
+use lamynus_sdk::{CommandDescriptor, Host, Plugin, PluginDescriptor, Result, SDK_VERSION, Value};
 
 #[derive(Default)]
 struct ExamplePlugin;
@@ -100,17 +100,17 @@ impl Plugin for ExamplePlugin {
 
     fn execute(&mut self, host: &mut Host<'_>, command: &str, _args: Value) -> Result<Value> {
         if command != "ExamplePoint" {
-            return Err(om9_sdk::SdkError::new("unknown_command", command));
+            return Err(lamynus_sdk::SdkError::new("unknown_command", command));
         }
         let id = host.add_point("Example point", [10.0, 0.0, 0.0])?;
-        Ok(om9_sdk::Value::String(id))
+        Ok(lamynus_sdk::Value::String(id))
     }
 }
 
-om9_sdk::export_plugin!(ExamplePlugin);
+lamynus_sdk::export_plugin!(ExamplePlugin);
 ```
 
-`export_plugin!` exports `om9_plugin_entry_v1`. The host constructs a fresh plugin instance per request. `Host` is scoped to that synchronous invocation and cannot be retained, sent to a worker or used after the call returns. Store durable data only through an explicit host-supported API; this initial SDK has no persistent plugin-storage service.
+`export_plugin!` exports `lamynus_plugin_entry_v1`. The host constructs a fresh plugin instance per request. `Host` is scoped to that synchronous invocation and cannot be retained, sent to a worker or used after the call returns. Store durable data only through an explicit host-supported API; this initial SDK has no persistent plugin-storage service.
 
 The initial services are document information, the document's display unit and stated tolerance, typed length/angle/coordinate parsing, typed builder/command parameter validation, curve information, evaluation and construction, distance/angle measurement, project state and save requests, recorded change batches, object extensions, placement matrices, object and layer inspection with filtered paged queries, object attribute read/write and rename, layer create/update/current/assignment, progress/warning reports, selection read/write, simple geometry inspection, adding points/lines/polylines/circles, deleting objects and transforming objects. Query `host.capabilities()` before relying on a service. Additional Lamynus internal geometry algorithms are candidates for future SDK versions; their presence in the repository does not make them callable from a plugin.
 
@@ -142,7 +142,7 @@ All SDK geometry coordinates and translations use millimetres. Object geometry i
 
 ## Build and package
 
-One source project can produce one `.om9p` package for several platforms. Each native target still requires its own compilation, toolchain, dependencies and checks:
+One source project can produce one `.lamplugin` package for several platforms. Each native target still requires its own compilation, toolchain, dependencies and checks:
 
 | Rust target | Library produced |
 |---|---|
@@ -156,14 +156,14 @@ Use the example's manifest and the package tool to collect these outputs. A sing
 From the repository root on this Windows machine:
 
 ```powershell
-rtk cargo build -p om9-hello-plugin --release --target x86_64-pc-windows-msvc -j 2
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- pack sdk/examples/hello-plugin/descriptor.json target/hello-0.1.0.om9p x86_64-pc-windows-msvc=target/x86_64-pc-windows-msvc/release/om9_hello_plugin.dll
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- inspect target/hello-0.1.0.om9p
+rtk cargo build -p lamynus-hello-plugin --release --target x86_64-pc-windows-msvc -j 2
+rtk cargo run -p lamynus-plugin-host --bin lamynus-plugin -j 2 -- pack sdk/examples/hello-plugin/descriptor.json target/hello-0.1.0.lamplugin x86_64-pc-windows-msvc=target/x86_64-pc-windows-msvc/release/lamynus_hello_plugin.dll
+rtk cargo run -p lamynus-plugin-host --bin lamynus-plugin -j 2 -- inspect target/hello-0.1.0.lamplugin
 ```
 
-`pack` takes `descriptor.json output.om9p target-triple=library [...]`, calculates digests and refuses to overwrite an existing output. Use a fresh output filename for another build. `inspect` validates package bytes, manifest, hashes and library target format without loading native code. To add a Mac build to the same package, supply another `target-triple=library` argument pointing to the actual Mac-produced `.dylib`; no Mac compilation is performed by `pack`.
+`pack` takes `descriptor.json output.lamplugin target-triple=library [...]`, calculates digests and refuses to overwrite an existing output. Use a fresh output filename for another build. `inspect` validates package bytes, manifest, hashes and library target format without loading native code. To add a Mac build to the same package, supply another `target-triple=library` argument pointing to the actual Mac-produced `.dylib`; no Mac compilation is performed by `pack`.
 
-An `.om9p` is a ZIP containing `manifest.json` and target libraries. The initial tool writes uncompressed (Stored) ZIP entries; v0 has no plugin asset-access API or private native-dependency loader. Format version 1 contains a plugin descriptor and a target-triple map:
+An `.lamplugin` is a ZIP containing `manifest.json` and target libraries. The initial tool writes uncompressed (Stored) ZIP entries; v0 has no plugin asset-access API or private native-dependency loader. Format version 1 contains a plugin descriptor and a target-triple map:
 
 ```json
 {
@@ -199,17 +199,15 @@ Native plugins execute trusted machine code in the host process. Rust unwinding 
 With the matching Lamynus host built, execute `CreateProfile` and save the result:
 
 ```powershell
-rtk cargo run -p om9-app --bin om9 -j 2 -- --plugin-run target/hello-0.1.0.om9p CreateProfile sdk/examples/hello-plugin/arguments.json target/hello-result.om9
+rtk cargo run -p lamynus-app --bin lamynus -j 2 -- --plugin-run target/hello-0.1.0.lamplugin CreateProfile sdk/examples/hello-plugin/arguments.json target/hello-result.lamx
 ```
 
-`--plugin-run-on package.om9p command args.json input.om9 output.om9` runs against a loaded document. In the Lamynus Command area, load and invoke the example using:
+`--plugin-run-on package.lamplugin command args.json input.lamx output.lamx` runs against a loaded document. In the Lamynus Command area, load and invoke the example using:
 
 ```text
-PluginLoad "target/hello-0.1.0.om9p"
-PluginRun <plugin-id> CreateProfile {"radius_mm":5}
+PluginLoad "target/hello-0.1.0.lamplugin"
+PluginRun org.lamynus.hello CreateProfile {"radius_mm":5}
 ```
-
-Replace `<plugin-id>` with the ID declared in the installed example’s manifest.
 
 `PluginLoad` takes a JSON string path, and `PluginRun` takes a plugin ID, command ID and JSON object. Both CLI and Command-area execution use the same host services. The example creates a line, circle and closed polyline; `{"cancel":true}` exercises a failure after staging those edits so they must all roll back. See the current validation evidence for actual results on this host.
 

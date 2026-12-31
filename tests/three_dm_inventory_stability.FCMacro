@@ -1,10 +1,10 @@
 import FreeCADGui as Gui,json,os,traceback
 from pathlib import Path
 from PySide6 import QtCore
-out=Path(os.environ['OM9_SMOKE_OUTPUT'])
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT'])
 def run():
     try:
-        Gui.activateWorkbench('OpenMatrix9Workbench');import OpenMatrix9Gui as native
+        Gui.activateWorkbench('LamynusWorkbench');import LamynusGui as native
         source=str(Path(__file__).parent/'fixtures/3dm/Oval-twist-ring.3dm')
         first=json.loads(native.inspect3dm(source));second=json.loads(native.inspect3dm(source))
         (out/'first.json').write_text(json.dumps(first,indent=2));(out/'second.json').write_text(json.dumps(second,indent=2))

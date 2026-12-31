@@ -1,10 +1,10 @@
 """Dimension publication must inspect full current view data, not only revisions."""
 import os,json,math,traceback
 from pathlib import Path
-import FreeCAD as App,FreeCADGui as Gui,Draft,OpenMatrix9Gui as OM
+import FreeCAD as App,FreeCADGui as Gui,Draft,LamynusGui as OM
 from PySide6 import QtCore,QtGui,QtWidgets
 from pivy import coin
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'module':OM.__file__,'checks':[]}
 def check(name,value):report['checks'].append({'name':name,'passed':bool(value)})
 def events():QtWidgets.QApplication.processEvents()
 def enter(text=''):
@@ -30,7 +30,7 @@ def run():
  global console
  observer=None
  try:
-  Gui.activateWorkbench('OpenMatrix9Workbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'OM9CommandTranscript')
+  Gui.activateWorkbench('LamynusWorkbench');events();console=Gui.getMainWindow().findChild(QtWidgets.QPlainTextEdit,'LamynusCommandTranscript')
   for mode in ['font','graphics','nonfinite']:
    d=App.newDocument('DimensionMutation'+mode);d.UndoMode=1
    source=Draft.make_dimension(App.Vector(),App.Vector(10,0,0),App.Vector(0,3,0));d.recompute();events()
@@ -38,7 +38,7 @@ def run():
    Gui.Selection.clearSelection();Gui.Selection.addSelection(source);console.clear();enter('Explode');enter()
    observer=Observer();observer.doc=d;observer.source=source;observer.mode=mode;App.addDocumentObserver(observer);enter();App.removeDocumentObserver(observer)
    check(mode+' native observer actually changes dimension view input',observer.fired)
-   check(mode+' view input change rejects all staged outputs',not any(getattr(o,'OM9FeatureId','')=='OM9-TOP11-005' for o in d.Objects))
+   check(mode+' view input change rejects all staged outputs',not any(getattr(o,'LamynusFeatureId','')=='OM9-TOP11-005' for o in d.Objects))
    check(mode+' rejection retains native document source and Undo',(tuple(o.Name for o in d.Objects),d.UndoCount,repr(source.Start),repr(source.End),repr(source.Dimline))==baseline)
    error='NonFiniteGeometry' if mode=='nonfinite' else 'StaleGeometry'
    diagnostics=[line for line in console.toPlainText().splitlines() if error in line]

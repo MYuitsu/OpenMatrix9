@@ -11,7 +11,7 @@
 class SoSeparator;
 namespace App {class Document;}
 namespace Gui {class View3DInventor;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class SolidController final:public QObject {
 public:
     static SolidController& instance();

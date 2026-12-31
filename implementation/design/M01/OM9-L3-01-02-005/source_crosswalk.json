@@ -1,5 +1,5 @@
 {
-  "schema": "om9.m01.source_crosswalk.v1",
+  "schema": "lamynus.m01.source_crosswalk.v1",
   "task_id": "OM9-L4-01-02-005-01",
   "l3_id": "OM9-L3-01-02-005",
   "l3_title": "Command Option Parser",
@@ -15,7 +15,7 @@
   "verified_head": "746a17f127897e921a57118b6caad08968602bf5",
   "verified_clean": true,
   "verified_utc": "2026-10-16",
-  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are OM9-owned; no upstream code is copied.",
+  "method": "git rev-parse HEAD + git status in the pinned checkout, then bounded file reads with line numbers. Decisions are Lamynus-owned; no upstream code is copied.",
   "planned_anchors": [
     {
       "path": "crates/qymcad-ui-state/src/lib.rs",
@@ -25,8 +25,8 @@
         "ui-state/src/lib.rs:95 pub fn set_thread_params(cmd: &mut FeatCommand, thread: ThreadParams)"
       ],
       "decision": "ADAPT",
-      "what_is_missing": "A keyed parameter table with typed values: the idea OM9 keeps (a declared name, a typed value). What is missing is a runtime TEXT parser: QymCAD reads a value the interface already put in the table, so nothing turns 'Length=2.5mm' into a checked number, and nothing refuses an unknown key by name before it is used.",
-      "om9_owner": "standalone/crates/om9-app/src/option_parser.rs"
+      "what_is_missing": "A keyed parameter table with typed values: the idea Lamynus keeps (a declared name, a typed value). What is missing is a runtime TEXT parser: QymCAD reads a value the interface already put in the table, so nothing turns 'Length=2.5mm' into a checked number, and nothing refuses an unknown key by name before it is used.",
+      "lamynus_owner": "standalone/crates/lamynus-app/src/option_parser.rs"
     },
     {
       "path": "crates/qymcad/src/gui.rs",
@@ -37,7 +37,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Options are taken through typed handles as the command runs; there is no textual option language and no unit handling.",
-      "om9_owner": "standalone/crates/om9-app/src/option_parser.rs + session.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/option_parser.rs + session.rs"
     },
     {
       "path": "crates/qymcad-shell/src/lib.rs",
@@ -47,7 +47,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "No command option surface at all.",
-      "om9_owner": "standalone/crates/om9-app/src/option_parser.rs"
+      "lamynus_owner": "standalone/crates/lamynus-app/src/option_parser.rs"
     },
     {
       "path": "crates/qymcad/Cargo.toml",
@@ -57,7 +57,7 @@
       ],
       "decision": "ADD",
       "what_is_missing": "Dependency shape only; the parser is pure Rust.",
-      "om9_owner": "standalone/crates/om9-app/Cargo.toml"
+      "lamynus_owner": "standalone/crates/lamynus-app/Cargo.toml"
     }
   ],
   "implemented_api_before_this_task": [
@@ -74,6 +74,6 @@
   "evidence": [
     "implementation/fixtures/M01/OM9-L3-01-02-005/positive.json",
     "implementation/fixtures/M01/OM9-L3-01-02-005/negative.json",
-    "standalone/crates/om9-app/tests/command_options_and_repeat.rs"
+    "standalone/crates/lamynus-app/tests/command_options_and_repeat.rs"
   ]
 }

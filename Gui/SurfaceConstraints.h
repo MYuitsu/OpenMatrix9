@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #pragma once
 #include "SurfaceGeometry.h"
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 // These bounded eligibility probes never modify the source document.
 bool surfaceConstraintHasSupport(App::Document&, const SurfaceInput&) noexcept;
 bool surfaceConstraintProfilesEligible(App::Document&, const std::vector<SurfaceInput>&,

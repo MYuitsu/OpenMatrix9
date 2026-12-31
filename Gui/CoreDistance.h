@@ -6,7 +6,7 @@
 #include <fastsignals/signal.h>
 #include <cstddef>
 namespace App {class Document;}
-namespace OpenMatrix9Gui {
+namespace LamynusGui {
 class CoreDistance final:public QObject {
 public:
     static CoreDistance& instance();

@@ -24,13 +24,13 @@ Rust owns all portable construction/session/validation. C++ only adapts Qt event
 - AroundCurve: a bounded native `Object.EdgeN`, center picked on that edge or `OnCurve=0..1`; ellipse normal follows its exact tangent. World picks and CPlane typed coordinates remain distinct. Changed/deleted references reject without advancing and permit Undo/reselect.
 - Deformable: Rust fits a periodic unit-circle spline then applies the ellipse frame/scales. Degree and pole count are preserved. Persisted `EllipseApproxDeviation` is the maximum Euclidean difference at 1024 corresponding parameter samples, not a certified continuous Hausdorff bound.
 
-Displayed OM9 defaults (not attributed to Matrix): Center, Deformable=false, Degree=3, PointCount=8, MarkFoci=false. Degree 1–11, pole count 4–256 and strictly greater than degree. Positive numeric lengths support the shared input-unit context and explicit unit suffixes. Minimum semiaxis 1e-7 mm; all coordinates and the complete analytic extent stay within +/-1e9 mm. Equal semiaxes produce an exact circle; unequal semiaxes remain an analytic ellipse.
+Displayed Lamynus defaults (not attributed to Matrix): Center, Deformable=false, Degree=3, PointCount=8, MarkFoci=false. Degree 1–11, pole count 4–256 and strictly greater than degree. Positive numeric lengths support the shared input-unit context and explicit unit suffixes. Minimum semiaxis 1e-7 mm; all coordinates and the complete analytic extent stay within +/-1e9 mm. Equal semiaxes produce an exact circle; unequal semiaxes remain an analytic ellipse.
 
 ## Native outputs and lifecycle
 
-Exact and deformable outputs are valid closed single-edge `Part::Feature` wires, tagged `OM9FeatureId=OM9-CURVE-006`, `OM9Role=Ellipse`. MarkFoci adds `Focus1` and `Focus2` vertex features with the same feature ID. No document object is created during preview. Invalid input preserves the current picks/options; Undo removes the last pick (or selected path), Cancel clears the session.
+Exact and deformable outputs are valid closed single-edge `Part::Feature` wires, tagged `LamynusFeatureId=OM9-CURVE-006`, `LamynusRole=Ellipse`. MarkFoci adds `Focus1` and `Focus2` vertex features with the same feature ID. No document object is created during preview. Invalid input preserves the current picks/options; Undo removes the last pick (or selected path), Cancel clears the session.
 
-Ellipse plus both foci share one transaction and current OM9 layer. Layer lock is checked before creating the transaction; membership/style/visibility follow the existing layer adapter. Creation Undo/Redo and FCStd preserve geometry, identity and membership. Native references are released on completion, cancellation and restart.
+Ellipse plus both foci share one transaction and current Lamynus layer. Layer lock is checked before creating the transaction; membership/style/visibility follow the existing layer adapter. Creation Undo/Redo and FCStd preserve geometry, identity and membership. Native references are released on completion, cancellation and restart.
 
 ## Limits
 

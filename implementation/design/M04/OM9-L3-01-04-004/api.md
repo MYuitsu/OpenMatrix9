@@ -6,10 +6,10 @@ preserve rail/profile/gem attachment under recompute.
 
 ## Contract
 
-- `crates/om9-core/src/associative.rs: SubshapeKind, SubshapeSignature, SemanticReference, bind_reference, resolve_semantic_reference, relink_reference, drop_references_of`
+- `crates/lamynus-core/src/associative.rs: SubshapeKind, SubshapeSignature, SemanticReference, bind_reference, resolve_semantic_reference, relink_reference, drop_references_of`
 
-- `crates/om9-core/src/history.rs: HistoryGraph.references`
-- `crates/om9-core/src/producers.rs: SnapshotTopology` and `crates/om9-kernel/src/associative.rs: OcctTopology` publish edge/face/vertex names from the produced geometry
+- `crates/lamynus-core/src/history.rs: HistoryGraph.references`
+- `crates/lamynus-core/src/producers.rs: SnapshotTopology` and `crates/lamynus-kernel/src/associative.rs: OcctTopology` publish edge/face/vertex names from the produced geometry
 
 ## Positive oracle
 
@@ -21,7 +21,7 @@ preserve rail/profile/gem attachment under recompute.
 
 ## Verification
 
-`crates/om9-core/tests/associative_rebuild.rs`:
+`crates/lamynus-core/tests/associative_rebuild.rs`:
 
 - `a_semantic_reference_survives_an_allowed_edit_and_refuses_ambiguity`
 

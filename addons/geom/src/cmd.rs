@@ -3,7 +3,7 @@
 //! selection, and the common "select objects → preview → Enter" flow.
 use crate::gems::PlacedGem;
 use crate::mesh::Frame;
-use om9_addon_abi::session::{Event, Geo, Input, OptionToken, Reply, Selected, Vec3, Want};
+use lamynus_addon_abi::session::{Event, Geo, Input, OptionToken, Reply, Selected, Vec3, Want};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
@@ -208,13 +208,13 @@ impl Collected {
     }
     /// A number option's value (`Radius=1.5`), its default until changed.
     pub fn num(&self, spec: &Flow, name: &str) -> f64 {
-        om9_addon_abi::session::parse_number(self.opt(spec, name)).unwrap_or(0.0)
+        lamynus_addon_abi::session::parse_number(self.opt(spec, name)).unwrap_or(0.0)
     }
 }
 
 /// `a,b` (or one number for both).
 fn pair(text: &str) -> Option<(f64, f64)> {
-    use om9_addon_abi::session::parse_number;
+    use lamynus_addon_abi::session::parse_number;
     match text.split_once(',') {
         Some((a, b)) => Some((parse_number(a.trim())?, parse_number(b.trim())?)),
         None => parse_number(text.trim()).map(|v| (v, v)),
@@ -270,13 +270,13 @@ impl Flow {
         self.options.push((
             name.to_owned(),
             Vec::new(),
-            om9_addon_abi::session::fmt(default),
+            lamynus_addon_abi::session::fmt(default),
         ));
         self
     }
     /// A pair of numbers on the command line (`Distances=1,1`), typed as `Distances=2,3`.
     pub fn pair(mut self, name: &str, a: f64, b: f64) -> Flow {
-        use om9_addon_abi::session::fmt;
+        use lamynus_addon_abi::session::fmt;
         self.options
             .push((name.to_owned(), Vec::new(), format!("{},{}", fmt(a), fmt(b))));
         self.select = self.select && !self.needs.iter().any(|n| matches!(n, Need::Curve(_)));
@@ -345,10 +345,10 @@ impl Flow {
                     OptionToken {
                         name: o.0.clone(),
                         value: Some(v.to_owned()),
-                        kind: om9_addon_abi::session::OptionKind::Number,
+                        kind: lamynus_addon_abi::session::OptionKind::Number,
                     }
                 } else if o.1.is_empty() {
-                    OptionToken::number(&o.0, om9_addon_abi::session::parse_number(v))
+                    OptionToken::number(&o.0, lamynus_addon_abi::session::parse_number(v))
                 } else if o.1.len() == 2 && o.1[0] == "Yes" {
                     OptionToken::toggle(&o.0, v.eq_ignore_ascii_case("yes"))
                 } else {
@@ -371,6 +371,15 @@ impl Flow {
         let mut error = None;
         if self.select && !c.selected {
             if e.selection.is_empty() {
+                // A value shown before the first pick has the same meaning as
+                // it does after selection. Keep collecting objects after edits.
+                if let Input::Option { name, value } = &e.input
+                    && self.options.iter().any(|(key, choices, _)| {
+                        key.eq_ignore_ascii_case(name) && (value.is_some() || !choices.is_empty())
+                    })
+                {
+                    error = self.set_option(&mut c, name, value.as_deref()).err();
+                }
                 let prompt = match &self.select_prompt {
                     Some(p) => p.clone(),
                     None => format!("{}: select objects, then press Enter", self.label),
@@ -378,7 +387,9 @@ impl Flow {
                 let r = Reply::ask(prompt, save(&c))
                     .with_options(self.tokens(&c))
                     .want(Want::Objects);
-                return if matches!(e.input, Input::Enter) {
+                return if let Some(why) = error {
+                    r.refuse(why)
+                } else if matches!(e.input, Input::Enter) {
                     r.refuse(format!("{}: nothing is selected", self.label))
                 } else {
                     r
@@ -459,15 +470,15 @@ impl Flow {
                 Some(Need::Number(..)) => {
                     // A click for a number: the distance from the last point.
                     match c.points().last() {
-                        Some(&last) => c.answers.push(Answer::Number(om9_addon_abi::session::dist(last, *point))),
+                        Some(&last) => c.answers.push(Answer::Number(lamynus_addon_abi::session::dist(last, *point))),
                         // No point yet (Extrusion distance): how far the click is from the
                         // selected object along the CPlane normal (a click in a side view),
                         // else in the CPlane.
                         None => match e.selection.first().and_then(|s| s.points.first().copied().or(Some(s.bbox[0])).filter(|p| p.iter().all(|v| v.is_finite()))) {
                             Some(base) => {
-                                let d = om9_addon_abi::session::sub(*point, base);
-                                let along = om9_addon_abi::session::dot(d, e.plane.normal()).abs();
-                                let v = if along > 1e-9 { along } else { om9_addon_abi::session::dist(base, *point) };
+                                let d = lamynus_addon_abi::session::sub(*point, base);
+                                let along = lamynus_addon_abi::session::dot(d, e.plane.normal()).abs();
+                                let v = if along > 1e-9 { along } else { lamynus_addon_abi::session::dist(base, *point) };
                                 if v > 1e-12 {
                                     c.answers.push(Answer::Number(v));
                                 } else {
@@ -487,11 +498,11 @@ impl Flow {
             Input::Text { text } => match next {
                 Some(Need::Point(_)) => {
                     let number_option = self.options.iter().find(|o| o.1.is_empty()).map(|o| o.0.clone());
-                    match om9_addon_abi::session::parse_point(text, &e.plane, c.points().last().copied()) {
+                    match lamynus_addon_abi::session::parse_point(text, &e.plane, c.points().last().copied()) {
                         Some(p) => c.answers.push(Answer::Point(p)),
                         // A plain number sets the first number option (Rhino: `2` at `Side
                         // to offset ( Distance=1 … )` makes Distance=2).
-                        None => match (number_option, om9_addon_abi::session::parse_number(text)) {
+                        None => match (number_option, lamynus_addon_abi::session::parse_number(text)) {
                             (Some(name), Some(_)) => {
                                 if let Err(why) = self.set_number(&mut c, &name, text) {
                                     error = Some(why);
@@ -501,7 +512,7 @@ impl Flow {
                         },
                     }
                 }
-                Some(Need::Number(..) | Need::Value(..)) => match om9_addon_abi::session::parse_number(text) {
+                Some(Need::Number(..) | Need::Value(..)) => match lamynus_addon_abi::session::parse_number(text) {
                     Some(v) => c.answers.push(Answer::Number(v)),
                     None => error = Some(format!("{text}: type a number")),
                 },
@@ -521,41 +532,8 @@ impl Flow {
             Input::Option { name, value } => {
                 if name.eq_ignore_ascii_case("Undo") {
                     c.answers.pop();
-                } else if let Some(o) = self
-                    .options
-                    .iter()
-                    .find(|o| o.0.eq_ignore_ascii_case(name) && o.1.is_empty())
-                {
-                    match value.as_deref() {
-                        Some(v) => {
-                            if let Err(why) = self.set_number(&mut c, &o.0.clone(), v) {
-                                error = Some(why);
-                            }
-                        }
-                        None => c.pending = Some(o.0.clone()),
-                    }
-                } else if let Some(o) = self.options.iter().find(|o| o.0.eq_ignore_ascii_case(name)) {
-                    let current = c.opt(self, &o.0).to_owned();
-                    let v = match value {
-                        Some(v) => o
-                            .1
-                            .iter()
-                            .find(|x| x.eq_ignore_ascii_case(v))
-                            .cloned()
-                            .or_else(|| {
-                                error = Some(format!("{}: one of {}", o.0, o.1.join(", ")));
-                                None
-                            }),
-                        None => {
-                            let i = o.1.iter().position(|x| *x == current).unwrap_or(0);
-                            Some(o.1[(i + 1) % o.1.len()].clone())
-                        }
-                    };
-                    if let Some(v) = v {
-                        c.options.insert(o.0.clone(), v);
-                    }
                 } else {
-                    error = Some(format!("{name}: unknown option"));
+                    error = self.set_option(&mut c, name, value.as_deref()).err();
                 }
             }
             Input::Enter => match next {
@@ -570,9 +548,32 @@ impl Flow {
         self.ask(e, c, hover, error, entered, show, finish)
     }
 
+    fn set_option(&self, c: &mut Collected, name: &str, value: Option<&str>) -> Result<(), String> {
+        let (key, choices, _) = self.options.iter()
+            .find(|(key, _, _)| key.eq_ignore_ascii_case(name))
+            .ok_or_else(|| format!("{name}: unknown option"))?;
+        if choices.is_empty() {
+            if let Some(v) = value {
+                return self.set_number(c, key, v);
+            }
+            c.pending = Some(key.clone());
+        } else {
+            let next = if let Some(v) = value {
+                choices.iter().find(|x| x.eq_ignore_ascii_case(v))
+                    .ok_or_else(|| format!("{key}: one of {}", choices.join(", ")))?
+            } else {
+                let current = c.opt(self, key);
+                let i = choices.iter().position(|x| x == current).unwrap_or(0);
+                &choices[(i + 1) % choices.len()]
+            };
+            c.options.insert(key.clone(), next.clone());
+        }
+        Ok(())
+    }
+
     /// Set a number (or pair) option from typed text.
     fn set_number(&self, c: &mut Collected, name: &str, text: &str) -> Result<(), String> {
-        use om9_addon_abi::session::{fmt, parse_number};
+        use lamynus_addon_abi::session::{fmt, parse_number};
         let is_pair = self
             .options
             .iter()
@@ -629,8 +630,8 @@ impl Flow {
             Some(Need::Point(p)) => (p.clone(), Want::Point),
             Some(Need::Curve(p)) => (p.clone(), Want::Objects),
             Some(Need::Confirm(p)) => (p.clone(), Want::Nothing),
-            Some(Need::Number(p, d)) => (format!("{p} <{}>", om9_addon_abi::session::fmt(*d)), Want::Number),
-            Some(Need::Value(p, d)) => (format!("{p} <{}>", om9_addon_abi::session::fmt(*d)), Want::Point),
+            Some(Need::Number(p, d)) => (format!("{p} <{}>", lamynus_addon_abi::session::fmt(*d)), Want::Number),
+            Some(Need::Value(p, d)) => (format!("{p} <{}>", lamynus_addon_abi::session::fmt(*d)), Want::Point),
             None => match (&self.select_prompt, self.plain) {
                 (Some(p), _) => (format!("{p}. Press Enter when done"), Want::Objects),
                 (None, true) => ("Press Enter when done".to_owned(), Want::Objects),
@@ -668,7 +669,7 @@ impl Flow {
 /// `geo` with every point moved by `f`: curves (control points, or samples of circles and
 /// lines refined so bends follow), surfaces (control points) and meshes with their data.
 pub fn deformed(sel: &Selected, f: &dyn Fn(Vec3) -> Vec3) -> Option<Geo> {
-    use om9_addon_abi::session::{add as v_add, scale as v_scale, sub as v_sub};
+    use lamynus_addon_abi::session::{add as v_add, scale as v_scale, sub as v_sub};
     let line_pts = |a: Vec3, b: Vec3| -> Vec<Vec3> {
         (0..=16)
             .map(|i| v_add(a, v_scale(v_sub(b, a), i as f64 / 16.0)))
@@ -743,12 +744,12 @@ pub fn deformed(sel: &Selected, f: &dyn Fn(Vec3) -> Vec3) -> Option<Geo> {
 pub fn deform_selection(
     e: &Event,
     f: &dyn Fn(Vec3) -> Vec3,
-) -> (Vec<om9_addon_abi::session::Replacement>, usize) {
+) -> (Vec<lamynus_addon_abi::session::Replacement>, usize) {
     let mut out = Vec::new();
     let mut skipped = 0;
     for s in &e.selection {
         match deformed(s, f) {
-            Some(geo) => out.push(om9_addon_abi::session::Replacement {
+            Some(geo) => out.push(lamynus_addon_abi::session::Replacement {
                 id: s.id.clone(),
                 geo,
             }),
@@ -763,7 +764,7 @@ pub fn deform_selection(
 /// Matrix "styles": a stone remembers the builder values of the settings and cutters made on
 /// it, under `styles.<command>` in its gem record, so Match Attributes and Save / Load Style
 /// can make the same setting on other stones.
-pub fn remember_style(e: &Event) -> Vec<om9_addon_abi::session::RecordUpdate> {
+pub fn remember_style(e: &Event) -> Vec<lamynus_addon_abi::session::RecordUpdate> {
     let style: serde_json::Map<String, Value> =
         e.settings.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
     e.selection
@@ -777,7 +778,7 @@ pub fn remember_style(e: &Event) -> Vec<om9_addon_abi::session::RecordUpdate> {
                 record["styles"] = json!({});
             }
             record["styles"][e.command.as_str()] = Value::Object(style.clone());
-            Some(om9_addon_abi::session::RecordUpdate { id: s.id.clone(), record })
+            Some(lamynus_addon_abi::session::RecordUpdate { id: s.id.clone(), record })
         })
         .collect()
 }

@@ -72,11 +72,11 @@ fn strings() -> &'static [CString] {
     })
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_console_completion_count() -> usize {
+pub extern "C" fn lamynus_console_completion_count() -> usize {
     strings().len()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn om9_console_completion_name(index: usize) -> *const c_char {
+pub extern "C" fn lamynus_console_completion_name(index: usize) -> *const c_char {
     strings()
         .get(index)
         .map_or(std::ptr::null(), |s| s.as_ptr())
@@ -84,7 +84,7 @@ pub extern "C" fn om9_console_completion_name(index: usize) -> *const c_char {
 /// # Safety
 /// Non-null input must address a live NUL-terminated string for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn om9_console_completion_rank(index: usize, input: *const c_char) -> u32 {
+pub unsafe extern "C" fn lamynus_console_completion_rank(index: usize, input: *const c_char) -> u32 {
     if input.is_null() {
         return 0;
     }

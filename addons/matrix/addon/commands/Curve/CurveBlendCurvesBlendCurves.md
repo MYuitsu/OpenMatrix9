@@ -10,10 +10,12 @@ Nối nhanh hai đầu đường cong bằng đường chuyển tiếp (Rhino Bl
 
 ## Cách dùng
 
-1. Nếu cần đặt hướng, bật `AtAngle` trước khi chọn đủ hai đường.
-2. Bấm gần hai đầu đường cần nối. Với `AtAngle`, bấm điểm trên đường đầu và một điểm chỉ hướng. Giữ Shift để chọn hướng tiếp tuyến hoặc vuông góc.
+1. Nhấp gần đầu cần nối trên từng đường. Lệnh tạo một đường riêng sau lần chọn thứ hai.
+2. Muốn đặt hướng, bật AtAngle trước khi chọn đủ hai đường. Nhấp điểm trên đường đầu rồi nhấp điểm chỉ hướng. Giữ Shift để khóa theo tiếp tuyến hoặc phương vuông góc.
 
 ## Tuỳ chọn (lệnh phụ)
 
-- Continuity1, Continuity2=Position/Tangency/Curvature cho từng đầu (mặc định Curvature), như Blend của Rhino 5.
-- AtAngle đặt hướng tại điểm trên đường đầu. Dùng Ctrl+Shift và nhấp cạnh BRep để chọn cạnh.
+- Continuity1 và Continuity2 đặt độ liên tục cho từng đầu. Có thể chọn Position, Tangency hoặc Curvature.
+- Bật Perpendicular trước lần chọn cạnh để đi theo pháp tuyến của mặt đơn tại điểm nhấp. Cạnh chung của nhiều mặt cần xác định mặt trước.
+- Ctrl+Shift và nhấp để chọn cạnh BRep theo hướng của cạnh.
+- Bật Record History để đường nối riêng cập nhật khi di chuyển đường nguồn có hình học chính xác. Liên kết này cần hai đường độc lập.

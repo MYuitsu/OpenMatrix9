@@ -1,6 +1,6 @@
-# OM9 add-ons
+# Lamynus add-ons
 
-OM9 installs commands from zip packages, the way Blender installs extensions. Commands that no
+Lamynus installs commands from zip packages, the way Blender installs extensions. Commands that no
 add-on provides stay visible and disabled. A command an enabled add-on provides becomes
 available from the same menu entry, sidebar icon, F6 search and typed CMD name (`gvGemOnCrv`).
 All three resolve to one catalog code (`BuilderGemOnCrv`).
@@ -13,10 +13,10 @@ All three resolve to one catalog code (`BuilderGemOnCrv`).
 - **Tools › Install Add-on from Disk…**, or drag a `.zip` onto the window, installs a package.
   Install is atomic: a failed install leaves the previous version in place.
 - Add-on output goes into one transaction, so one Undo removes everything a command created.
-- Gems are tagged with the `om9.gem` slot, so *Super Select: Gems* finds them.
-- `OM9_SAFE_MODE=1` starts OM9 without enabling any add-on.
-- `OM9_CONFIG_DIR` overrides the per-version config folder. That folder holds `userprefs.toml`
-  and `extensions/user/`. An `addons/` folder beside `om9.exe` is a read-only system repository.
+- Gems are tagged with the `lamynus.gem` slot, so *Super Select: Gems* finds them.
+- `LAMYNUS_SAFE_MODE=1` starts Lamynus without enabling any add-on.
+- `LAMYNUS_CONFIG_DIR` overrides the per-version config folder. That folder holds `userprefs.toml`
+  and `extensions/user/`. An `addons/` folder beside `lamynus.exe` is a read-only system repository.
 
 ## Builders: parameters while the command runs
 
@@ -67,7 +67,7 @@ A command can also set `builder = true`. It then also opens the BUILDERS panel (
 this). Values typed in the command line and values set in the panel are the same settings, and
 the values you accept become the defaults for next time.
 
-The session protocol is JSON over the optional `om9_addon_session` symbol. The add-on keeps no
+The session protocol is JSON over the optional `lamynus_addon_session` symbol. The add-on keeps no
 state; the host stores it and passes it back with each step.
 
 - Each event carries the command code, the input (`start`, `point`, `hover`, `text`, `option`,
@@ -83,7 +83,7 @@ state; the host stores it and passes it back with each step.
     keep the originals.
 - All values are in millimetres.
 - Rust add-ons implement `session::Interactive` and call `export_interactive!` (from
-  `om9-addon-abi`, feature `session`).
+  `lamynus-addon-abi`, feature `session`).
 - The host validates every reply before it changes the document.
 
 An add-on command is called the same way as a built-in command:
@@ -91,30 +91,30 @@ An add-on command is called the same way as a built-in command:
 - by its catalog code or a manifest `aliases` entry in the command line (`Circle`,
   `gvAzureCutter`);
 - from F6;
-- from its OM9 icon in the menu palettes and toolbars. An icon whose catalog code an enabled
+- from its Lamynus icon in the menu palettes and toolbars. An icon whose catalog code an enabled
   add-on provides becomes active.
 
-When OM9 itself implements a command (for example its own Polyline, Circle or the Top 11
+When Lamynus itself implements a command (for example its own Polyline, Circle or the Top 11
 buttons), the built-in command keeps the typed name and the icon. The add-on version still
-runs by its catalog code. `docs/matrix9-commands.md` shows, for every menu command, whether OM9
+runs by its catalog code. `docs/matrix9-commands.md` shows, for every menu command, whether Lamynus
 or an add-on runs it today.
 
 ## Package layout
 
 ```
-om9_addon.toml      manifest (schema 1.0.0): id, version, type, license, om9_version_min,
+lamynus_addon.toml      manifest (schema 1.0.0): id, version, type, license, lamynus_version_min,
                     platforms, runtime (native | data | python | wasm), entry, permissions,
                     [[commands]] (catalog code, label, icon, shortcut), [[settings]], [[assets]]
 <entry>             e.g. gem_on_curve.dll for runtime = "native"
 icons/…             authored SVG
 ```
 
-Native add-ons export a small C ABI (`crates/om9-addon-abi`). The ABI exports these symbols:
+Native add-ons export a small C ABI (`crates/lamynus-addon-abi`). The ABI exports these symbols:
 
-- `om9_addon_abi_version`
-- `om9_addon_command_count`
-- `om9_addon_command_name`
-- `om9_addon_invoke`
+- `lamynus_addon_abi_version`
+- `lamynus_addon_command_count`
+- `lamynus_addon_command_name`
+- `lamynus_addon_invoke`
 
 The host passes the selected curves, sampled in millimetres, together with the CPlane normal and
 the add-on's current settings. The add-on returns meshes and messages through host callbacks.
@@ -123,27 +123,27 @@ boundary. The host checks every returned mesh before it touches the document.
 
 ## Building packages
 
-- `cargo run -p om9-addons --features native --bin om9-addon -- --catalog Resources/menu/layout.json build <dir> -o <pkg>.zip`
+- `cargo run -p lamynus-addons --features native --bin lamynus-addon -- --catalog Resources/menu/layout.json build <dir> -o <pkg>.zip`
   packages a directory deterministically. `validate`, `install`, `enable`, `list`, `menu` and
   `settings` cover the rest of the lifecycle.
-- On Windows CI, `tools/ci/build-addons-windows.ps1` builds **one** native package, the OM9
-  Matrix suite (`om9-addon-matrix` → `om9_matrix.dll`), and packages it as
-  `om9_matrix-<ver>-windows-x64.zip` with its help pages and icons, plus
+- On Windows CI, `tools/ci/build-addons-windows.ps1` builds **one** native package, the Lamynus
+  Matrix suite (`lamynus-addon-matrix` → `lamynus_matrix.dll`), and packages it as
+  `lamynus_matrix-<ver>-windows-x64.zip` with its help pages and icons, plus
   `ring_sizes-<ver>.zip`. It then smoke-installs and enables it (which really loads the DLL),
-  lists the Gems, Clayoo, Surface and Tools menus, and uploads the zips as the `om9-addons`
+  lists the Gems, Clayoo, Surface and Tools menus, and uploads the zips as the `lamynus-addons`
   artifact. Built libraries are never committed.
-- The package files are generated: `OM9_UPDATE_PACKAGE=1 cargo test -p om9-addon-matrix --test package`
+- The package files are generated: `LAMYNUS_UPDATE_PACKAGE=1 cargo test -p lamynus-addon-matrix --test package`
   writes `addons/matrix/addon/` (manifest, README, `commands/<Menu>/<Code>.md`) from the menu
   crates' manifests and checks that names and setting keys are unique and that every command
-  is routed to its menu. Build `om9-addon-matrix` on its own (`cargo build -p om9-addon-matrix`):
+  is routed to its menu. Build `lamynus-addon-matrix` on its own (`cargo build -p lamynus-addon-matrix`):
   linked into one build with the older stand-alone add-ons, their exports would collide.
 
-## The OM9 Matrix package
+## The Lamynus Matrix package
 
 One zip with every Matrix-style command of the add-ons: **337 commands filling all 342 slots of 11 menus** (Top 11,
 Curve, Surface, Solid, Transform, SubD, Builder, Tools, Gems, Settings, Cutters). While it is
 enabled, its commands take the menu icons, the typed names and F6; disabling it gives the
-icons back to OM9's own commands. Each menu is a crate under `addons/`; `addons/matrix` links
+icons back to Lamynus's own commands. Each menu is a crate under `addons/`; `addons/matrix` links
 them into one library and routes each command to its menu.
 
 | Menu | Crates | Notes |
@@ -153,10 +153,10 @@ them into one library and routes each command to its menu.
 | Surface | `surfaces` | NURBS results: sweeps (1/2/multi rail, profile, four profile), loft, network, patch, edge curves, exact revolve, blends, fillets and chamfers (variable too), offsets, merge, match, drape, heightfield, unroll, soft edit, rebuild, refit … |
 | Solid | `solid` | Primitives, booleans (mesh CSG), extrude, pipe, holes, shell, fillet edge, text … |
 | Transform | `transform`, `transform_tools` | Scale, orient, shear, bend, taper, twist, flows, arrays, cages … |
-| SubD | `subd` | Polygon cages with Catmull–Clark smoothing (creases stay sharp). OM9 selects whole objects, so the add-on keeps a face selection per object (Select Loop / Ring / UV / Paint / Grow / Shrink / Invert / Naked / Creased / Coplanar / Sets) that Extrude, Inset, Item, Collapse, Extract … use. |
+| SubD | `subd` | Polygon cages with Catmull–Clark smoothing (creases stay sharp). Lamynus selects whole objects, so the add-on keeps a face selection per object (Select Loop / Ring / UV / Paint / Grow / Shrink / Invert / Naked / Creased / Coplanar / Sets) that Extrude, Inset, Item, Collapse, Extract … use. |
 | Builder | `builders` | Eternity band, signet, raised and SubD rings, award top, text on curve, rope, jump ring, knots, pattern, nautilus, mill work. Rings: finger rail in the Front view, axis Y. |
 | Tools | `tools` | Ring rail, profiles, custom rails, smart targets, metal weights, ring resizer, findings libraries (our own parametric parts), image trace, object checker, mesh repair / reducer, 3D-print sprues … |
-| Gems | `gems`, `gem_on_curve`, `gem_tools` | Loader, cuts, halo, reporter; layouts on curves and surfaces, pavé (auto, builder, sphere, prongs, azure), clusters, tapered baguettes, springs, follow, control, positioner, flow, splop. Stones remember the settings and cutters built on them (`styles` in the gem record): Match Attributes and Save / Load Style (`.om9style` files) rebuild them. |
+| Gems | `gems`, `gem_on_curve`, `gem_tools` | Loader, cuts, halo, reporter; layouts on curves and surfaces, pavé (auto, builder, sphere, prongs, azure), clusters, tapered baguettes, springs, follow, control, positioner, flow, splop. Stones remember the settings and cutters built on them (`styles` in the gem record): Match Attributes and Save / Load Style (`.lamynusstyle` files) rebuild them. |
 | Settings | `settings`, `setting_tools` | Prongs, bezel, head, beads, channel border; SubD bezel, pull to rail, prong editor, prongs and beads on surfaces, metal from gems. |
 | Cutters | `gem_cutter`, `cutters`, `setting_tools` | Gem cutter and its library, bezel / channel / bright-cut / micro-prong cutters, plane and cube cutters, cut to finger rail, quad flip, Boolean Builder. |
 
@@ -180,10 +180,10 @@ real gap of 0.203 mm. Stones of Ø2.0 mm give 24.
 
 Tests:
 
-- `crates/om9-addons/tests`
+- `crates/lamynus-addons/tests`
 - `addons/gem_on_curve/tests/native_load.rs` (real library load)
-- `crates/om9-app/tests/addon_command.rs` (controller, CMD/menu paths, single Undo)
-- `crates/om9-app/tests/addon_session.rs`: interactive curves, transforms and Gem Cutter through
-  the controller. It also checks that every add-on command has an OM9 icon that calls it.
+- `crates/lamynus-app/tests/addon_command.rs` (controller, CMD/menu paths, single Undo)
+- `crates/lamynus-app/tests/addon_session.rs`: interactive curves, transforms and Gem Cutter through
+  the controller. It also checks that every add-on command has an Lamynus icon that calls it.
 - `addons/{curves,transform}/tests/native_load.rs` (real library, session symbol)
-- `crates/om9-core/tests/insert_with_extension.rs`
+- `crates/lamynus-core/tests/insert_with_extension.rs`

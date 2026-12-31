@@ -28,18 +28,18 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
     if targets is None:targets={}
     if not isinstance(targets,dict) or any(not isinstance(k,str) or not isinstance(v,str) or not k or not v for k,v in targets.items()):raise RuntimeError('Migration targets must map affine host Names to definition Names')
     if document.HasPendingTransaction:raise RuntimeError('Finish the current transaction before archive migration')
-    if getattr(owner,'OM9ArchiveSchema',1)!=1 or getattr(owner,'OM9ArchiveMode',1)!=1:raise RuntimeError('Unsupported legacy archive schema or mode')
-    try:old=json.loads(owner.OM9ArchiveManifest)
+    if getattr(owner,'LamynusArchiveSchema',1)!=1 or getattr(owner,'LamynusArchiveMode',1)!=1:raise RuntimeError('Unsupported legacy archive schema or mode')
+    try:old=json.loads(owner.LamynusArchiveManifest)
     except (ValueError,AttributeError):raise RuntimeError('Legacy archive has no valid manifest')
     state.validate_manifest(old)
     from ThreeDmStorage import path
-    snapshot=path(owner,'OM9SourceArchive',state.MAX_ARCHIVE);digest=state._hash(snapshot)
-    if digest!=old['archive_sha256'] or getattr(owner,'OM9ArchiveHash',digest)!=digest:raise RuntimeError('Legacy source snapshot integrity check failed')
+    snapshot=path(owner,'LamynusSourceArchive',state.MAX_ARCHIVE);digest=state._hash(snapshot)
+    if digest!=old['archive_sha256'] or getattr(owner,'LamynusArchiveHash',digest)!=digest:raise RuntimeError('Legacy source snapshot integrity check failed')
     scale=old.get('scale_mm')
     if not isinstance(scale,(int,float)) or isinstance(scale,bool) or not math.isfinite(scale) or scale<=0:raise RuntimeError('Legacy archive has no verified unit scale')
-    namespace=getattr(owner,'OM9ImportNamespace','')
+    namespace=getattr(owner,'LamynusImportNamespace','')
     if not namespace:
-        candidates={getattr(o,'OM9ImportNamespace','') for o in document.Objects if getattr(o,'OM9ArchiveOwner',None)==owner and not getattr(o,'OM9DefinitionMemberProxy',False)}-{''}
+        candidates={getattr(o,'LamynusImportNamespace','') for o in document.Objects if getattr(o,'LamynusArchiveOwner',None)==owner and not getattr(o,'LamynusDefinitionMemberProxy',False)}-{''}
         if len(candidates)!=1:raise RuntimeError('Legacy archive namespace is ambiguous')
         namespace=next(iter(candidates))
     try:parsed=uuid.UUID(namespace)
@@ -47,23 +47,23 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
     if not parsed.int or str(parsed)!=namespace:raise RuntimeError('Invalid legacy import namespace')
     source_namespace=namespace;forked_namespace=False;namespace_origin=None
     if fork_namespace:
-        for field in ('OM9NamespaceOrigin','OM9NamespaceHostID'):
+        for field in ('LamynusNamespaceOrigin','LamynusNamespaceHostID'):
             if field in owner.PropertiesList and owner.getTypeIdOfProperty(field)!='App::PropertyString':raise RuntimeError('Namespace fork provenance has an incompatible type')
-        if getattr(owner,'OM9NamespaceHostID','')==owner.Name:
-            namespace_origin=getattr(owner,'OM9NamespaceOrigin','')
+        if getattr(owner,'LamynusNamespaceHostID','')==owner.Name:
+            namespace_origin=getattr(owner,'LamynusNamespaceOrigin','')
             try:origin=uuid.UUID(namespace_origin)
             except (ValueError,TypeError,AttributeError):raise RuntimeError('Namespace fork has no verified origin')
             if not origin.int or str(origin)!=namespace_origin or namespace_origin==namespace:raise RuntimeError('Invalid namespace fork origin')
         else:
             namespace_origin=namespace;namespace=str(uuid.uuid4());forked_namespace=True
-        sources=[o for o in document.Objects if 'OM9SourceUUID' in o.PropertiesList and not getattr(o,'OM9DefinitionMemberProxy',False) and state.archive_identity(o) and getattr(o,'OM9ArchiveOwner',None)==owner]
-        if any(o.OM9ImportNamespace!=source_namespace for o in sources):raise RuntimeError('Forked owner contains conflicting source namespaces')
+        sources=[o for o in document.Objects if 'LamynusSourceUUID' in o.PropertiesList and not getattr(o,'LamynusDefinitionMemberProxy',False) and state.archive_identity(o) and getattr(o,'LamynusArchiveOwner',None)==owner]
+        if any(o.LamynusImportNamespace!=source_namespace for o in sources):raise RuntimeError('Forked owner contains conflicting source namespaces')
     else:
-        sources=[o for o in document.Objects if 'OM9SourceUUID' in o.PropertiesList and not getattr(o,'OM9DefinitionMemberProxy',False) and state.archive_identity(o) and o.OM9ImportNamespace==namespace]
+        sources=[o for o in document.Objects if 'LamynusSourceUUID' in o.PropertiesList and not getattr(o,'LamynusDefinitionMemberProxy',False) and state.archive_identity(o) and o.LamynusImportNamespace==namespace]
     if not sources:raise RuntimeError('Legacy archive has no unambiguous source bindings')
     if set(upgrades)-{o.Name for o in sources}:raise RuntimeError('Migration upgrade host is not an owned source binding')
     for obj in sources:
-        if getattr(obj,'OM9ArchiveOwner',None) not in (None,owner):raise RuntimeError('Legacy source ownership conflicts with its namespace')
+        if getattr(obj,'LamynusArchiveOwner',None) not in (None,owner):raise RuntimeError('Legacy source ownership conflicts with its namespace')
 
     reference=None
     plans=[];preview_resets=[];replacements=[]
@@ -77,24 +77,24 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
         payload=dict(type=obj.TypeId)
         if not root:
             metadata=state.source_metadata(obj);metadata.pop('name')
-            placement=getattr(obj,'Placement',getattr(obj,'OM9BlockMemberPlacement',App.Placement()))
+            placement=getattr(obj,'Placement',getattr(obj,'LamynusBlockMemberPlacement',App.Placement()))
             payload.update(placement=list(placement.toMatrix().A),metadata=metadata)
         if obj.isDerivedFrom('App::Part'):payload['children']=[payload_fingerprint(child,False) for child in obj.Group]
         else:payload['signature']=state.preview_signature(obj)
         return payload
     try:
-        reference=App.newDocument('OM9MigrationReference',hidden=True,temp=True)
-        with tempfile.TemporaryDirectory(prefix='om9-migration-') as staging:
+        reference=App.newDocument('LamynusMigrationReference',hidden=True,temp=True)
+        with tempfile.TemporaryDirectory(prefix='lamynus-migration-') as staging:
             prepared=ThreeDm._prepare_import(snapshot,staging,scale,'preserve')
             state.bind_archive(reference,prepared)
-        ref_owner=next(o for o in reference.Objects if 'OM9ArchiveManifest' in o.PropertiesList)
-        fresh=json.loads(ref_owner.OM9ArchiveManifest)
+        ref_owner=next(o for o in reference.Objects if 'LamynusArchiveManifest' in o.PropertiesList)
+        fresh=json.loads(ref_owner.LamynusArchiveManifest)
         if fresh['archive_sha256']!=digest or fresh['scale_mm']!=scale:raise RuntimeError('Migration reference differs from verified snapshot or scale')
         records={r['source_uuid']:r for r in fresh['records']}
         native_definitions={r['source_uuid']:r for r in fresh['components'] if r['class_name']=='ON_InstanceDefinition'}
-        ref_sources={o.OM9SourceUUID:o for o in reference.Objects if state.archive_identity(o) and not getattr(o,'OM9DefinitionMemberProxy',False)}
-        ref_definitions={o.OM9DefinitionUUID:o for o in reference.Objects if 'OM9DefinitionUUID' in o.PropertiesList}
-        native_previews={identity:payload_fingerprint(obj) for identity,obj in ref_sources.items() if hasattr(obj,'OM9PreviewSignature')}
+        ref_sources={o.LamynusSourceUUID:o for o in reference.Objects if state.archive_identity(o) and not getattr(o,'LamynusDefinitionMemberProxy',False)}
+        ref_definitions={o.LamynusDefinitionUUID:o for o in reference.Objects if 'LamynusDefinitionUUID' in o.PropertiesList}
+        native_previews={identity:payload_fingerprint(obj) for identity,obj in ref_sources.items() if hasattr(obj,'LamynusPreviewSignature')}
         # Both initial native conversion and canonical refresh are legitimate
         # display layouts (e.g. one vertex versus a one-vertex compound).
         # Generate the alternative only from the verified native reference.
@@ -112,38 +112,38 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
             raise RuntimeError(message+': '+identity)
         canonical={}
         for obj in sources:
-            canonical.setdefault(obj.OM9SourceUUID,[]).append(obj)
+            canonical.setdefault(obj.LamynusSourceUUID,[]).append(obj)
         for identity,group in canonical.items():
-            canonical[identity]=original(identity,group,'OM9SourceHostID','Legacy copied source identity is ambiguous')
+            canonical[identity]=original(identity,group,'LamynusSourceHostID','Legacy copied source identity is ambiguous')
         definition_groups={}
         for obj in document.Objects:
-            identity=getattr(obj,'OM9DefinitionUUID','')
-            if not obj.isDerivedFrom('App::Part') or identity not in native_definitions or 'OM9NewDefinitionUUID' in obj.PropertiesList:continue
-            bound=getattr(obj,'OM9ArchiveOwner',None)
+            identity=getattr(obj,'LamynusDefinitionUUID','')
+            if not obj.isDerivedFrom('App::Part') or identity not in native_definitions or 'LamynusNewDefinitionUUID' in obj.PropertiesList:continue
+            bound=getattr(obj,'LamynusArchiveOwner',None)
             if bound is not None and bound!=owner:continue
             if fork_namespace and bound is None:
-                payloads=[m.LinkedObject if getattr(m,'OM9DefinitionMemberProxy',False) else m for m in obj.Group]
+                payloads=[m.LinkedObject if getattr(m,'LamynusDefinitionMemberProxy',False) else m for m in obj.Group]
                 if not payloads or any(p not in sources for p in payloads):continue
-            member_namespaces={getattr(m.LinkedObject if getattr(m,'OM9DefinitionMemberProxy',False) else m,'OM9ImportNamespace','') for m in obj.Group}-{''}
+            member_namespaces={getattr(m.LinkedObject if getattr(m,'LamynusDefinitionMemberProxy',False) else m,'LamynusImportNamespace','') for m in obj.Group}-{''}
             if bound is None and member_namespaces and source_namespace not in member_namespaces:continue
             if bound is None and len(member_namespaces)>1:raise RuntimeError('Legacy definition combines archive namespaces')
             definition_groups.setdefault(identity,[]).append(obj)
         definitions={};copied_definitions=[]
         for identity,group in definition_groups.items():
-            selected=original(identity,group,'OM9DefinitionHostID','Legacy copied definition provenance is ambiguous')
+            selected=original(identity,group,'LamynusDefinitionHostID','Legacy copied definition provenance is ambiguous')
             definitions[identity]=selected
             copied_definitions.extend((identity,o) for o in group if o!=selected)
         if set(origins)!=used_origins:raise RuntimeError('Migration origin UUID is absent from this archive binding')
         for obj in sources:
-            identity=obj.OM9SourceUUID;record=records.get(identity);ref=ref_sources.get(identity)
+            identity=obj.LamynusSourceUUID;record=records.get(identity);ref=ref_sources.get(identity)
             if record is None or ref is None:raise RuntimeError('Legacy source UUID is absent from verified snapshot')
-            if hasattr(obj,'OM9SourceRecord'):
-                try:stored=json.loads(obj.OM9SourceRecord)
+            if hasattr(obj,'LamynusSourceRecord'):
+                try:stored=json.loads(obj.LamynusSourceRecord)
                 except ValueError:raise RuntimeError('Invalid legacy native record')
                 for key,value in stored.items():
                     if key=='capability':continue
                     if key not in record or value!=record[key]:raise RuntimeError('Legacy native record differs from verified snapshot')
-            if getattr(obj,'OM9SourceClass',record['class_name'])!=record['class_name']:raise RuntimeError('Legacy native class differs from verified snapshot')
+            if getattr(obj,'LamynusSourceClass',record['class_name'])!=record['class_name']:raise RuntimeError('Legacy native class differs from verified snapshot')
             replacement=upgrade.prepare(document,obj,ref,record,upgrades[obj.Name],definitions,rebuild_previews,owner) if obj.Name in upgrades else None
             if replacement is not None:replacements.append(replacement)
             if record['capability']=='editable':
@@ -157,56 +157,56 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
                 if fork_namespace and obj.isDerivedFrom('App::Link'):
                     target=obj.LinkedObject
                     if target is None or not target.isDerivedFrom('App::Part'):raise RuntimeError('Forked reference has no supported definition target')
-                    target_owner=getattr(target,'OM9ArchiveOwner',None)
-                    if target_owner not in (None,owner) or (target_owner is None and target not in definitions.values() and 'OM9NewDefinitionUUID' not in target.PropertiesList):raise RuntimeError('Forked reference shares a foreign archive definition')
-                if hasattr(obj,'OM9InstanceMatrix') and list(obj.OM9InstanceMatrix)!=list(ref.OM9InstanceMatrix):raise RuntimeError('Legacy native instance matrix differs from snapshot')
-                plan(obj,'FloatList','OM9InstanceMatrix',list(ref.OM9InstanceMatrix))
+                    target_owner=getattr(target,'LamynusArchiveOwner',None)
+                    if target_owner not in (None,owner) or (target_owner is None and target not in definitions.values() and 'LamynusNewDefinitionUUID' not in target.PropertiesList):raise RuntimeError('Forked reference shares a foreign archive definition')
+                if hasattr(obj,'LamynusInstanceMatrix') and list(obj.LamynusInstanceMatrix)!=list(ref.LamynusInstanceMatrix):raise RuntimeError('Legacy native instance matrix differs from snapshot')
+                plan(obj,'FloatList','LamynusInstanceMatrix',list(ref.LamynusInstanceMatrix))
                 if not ref.isDerivedFrom('App::Link'):
-                    if not hasattr(obj,'OM9DefinitionTargetUUID'):plan(obj,'String','OM9DefinitionTargetUUID',record['instance_definition_uuid'])
-                    if hasattr(ref,'OM9PreviewSignature'):
-                        if 'OM9PreviewStatus' in obj.PropertiesList and obj.getTypeIdOfProperty('OM9PreviewStatus')!='App::PropertyString':raise RuntimeError('Legacy preview status has an incompatible type')
-                        if 'OM9PreviewSignature' in obj.PropertiesList and obj.getTypeIdOfProperty('OM9PreviewSignature')!='App::PropertyString':raise RuntimeError('Legacy preview baseline has an incompatible type')
+                    if not hasattr(obj,'LamynusDefinitionTargetUUID'):plan(obj,'String','LamynusDefinitionTargetUUID',record['instance_definition_uuid'])
+                    if hasattr(ref,'LamynusPreviewSignature'):
+                        if 'LamynusPreviewStatus' in obj.PropertiesList and obj.getTypeIdOfProperty('LamynusPreviewStatus')!='App::PropertyString':raise RuntimeError('Legacy preview status has an incompatible type')
+                        if 'LamynusPreviewSignature' in obj.PropertiesList and obj.getTypeIdOfProperty('LamynusPreviewSignature')!='App::PropertyString':raise RuntimeError('Legacy preview baseline has an incompatible type')
                         current_preview=payload_fingerprint(obj)
                         if current_preview!=native_previews[identity] and current_preview!=payload_fingerprint(ref) and not rebuild_previews:raise RuntimeError('Legacy preview is unverified; explicitly rebuild derived previews')
                         preview_resets.append((obj,ref,rebuild_previews))
             metadata=state.source_metadata(ref)
             if ref.Label==ref.Name:metadata['name']=canonical[identity].Name
             for kind,name,value in [
-                ('LinkHidden','OM9ArchiveOwner',owner),('String','OM9SourceHostID',canonical[identity].Name),
-                ('String','OM9SourceClass',record['class_name']),('String','OM9Capability',ref.OM9Capability),
-                ('String','OM9SourceRecord',json.dumps(record,sort_keys=True)),
-                ('String','OM9SourceMetadata',json.dumps(metadata,sort_keys=True)),
-                ('String','OM9SourcePlacement',json.dumps(state.source_placement(ref))),
-                ('String','OM9SourceSignature',state.source_signature(ref,metadata_override=metadata))]:plan(obj,kind,name,value)
-            if fork_namespace:plan(obj,'String','OM9ImportNamespace',namespace)
+                ('LinkHidden','LamynusArchiveOwner',owner),('String','LamynusSourceHostID',canonical[identity].Name),
+                ('String','LamynusSourceClass',record['class_name']),('String','LamynusCapability',ref.LamynusCapability),
+                ('String','LamynusSourceRecord',json.dumps(record,sort_keys=True)),
+                ('String','LamynusSourceMetadata',json.dumps(metadata,sort_keys=True)),
+                ('String','LamynusSourcePlacement',json.dumps(state.source_placement(ref))),
+                ('String','LamynusSourceSignature',state.source_signature(ref,metadata_override=metadata))]:plan(obj,kind,name,value)
+            if fork_namespace:plan(obj,'String','LamynusImportNamespace',namespace)
         for identity,obj in definitions.items():
             ref=ref_definitions[identity]
-            plan(obj,'LinkHidden','OM9ArchiveOwner',owner)
-            plan(obj,'String','OM9DefinitionHostID',obj.Name)
-            plan(obj,'String','OM9DefinitionSignature',state.definition_signature(ref))
+            plan(obj,'LinkHidden','LamynusArchiveOwner',owner)
+            plan(obj,'String','LamynusDefinitionHostID',obj.Name)
+            plan(obj,'String','LamynusDefinitionSignature',state.definition_signature(ref))
             if fork_namespace:
                 for member in obj.Group:
-                    payload=member.LinkedObject if getattr(member,'OM9DefinitionMemberProxy',False) else member
+                    payload=member.LinkedObject if getattr(member,'LamynusDefinitionMemberProxy',False) else member
                     if state.archive_identity(payload) and payload not in sources:raise RuntimeError('Forked definition shares a foreign source member')
-                    if state._is_new_instance(member) and getattr(member.LinkedObject,'OM9ArchiveOwner',None) not in (None,owner):raise RuntimeError('Forked definition shares a foreign new reference')
+                    if state._is_new_instance(member) and getattr(member.LinkedObject,'LamynusArchiveOwner',None) not in (None,owner):raise RuntimeError('Forked definition shares a foreign new reference')
             for proxy in obj.Group:
-                if not getattr(proxy,'OM9DefinitionMemberProxy',False):continue
+                if not getattr(proxy,'LamynusDefinitionMemberProxy',False):continue
                 target=proxy.LinkedObject
                 if target is None or target not in sources:raise RuntimeError('Legacy proxy has an ambiguous canonical source')
-                original=next((p for p in ref.Group if getattr(p,'OM9DefinitionMemberProxy',False) and p.LinkedObject.OM9SourceUUID==target.OM9SourceUUID),None)
+                original=next((p for p in ref.Group if getattr(p,'LamynusDefinitionMemberProxy',False) and p.LinkedObject.LamynusSourceUUID==target.LamynusSourceUUID),None)
                 if original is None:raise RuntimeError('Legacy proxy baseline requires explicit membership provenance')
                 metadata=state.source_metadata(original)
                 if original.Label==original.Name:metadata['name']=proxy.Name
-                plan(proxy,'String','OM9ProxyMetadata',json.dumps(metadata,sort_keys=True))
+                plan(proxy,'String','LamynusProxyMetadata',json.dumps(metadata,sort_keys=True))
         member_bindings=set();definition_targets={obj:identity for identity,obj in definitions.items()}
-        occupied_names={o.Label.casefold() for o in document.Objects if o.isDerivedFrom('App::Part') and o not in [d for _,d in copied_definitions] and any(n in o.PropertiesList for n in ('OM9DefinitionUUID','OM9NewDefinitionUUID'))}
+        occupied_names={o.Label.casefold() for o in document.Objects if o.isDerivedFrom('App::Part') and o not in [d for _,d in copied_definitions] and any(n in o.PropertiesList for n in ('LamynusDefinitionUUID','LamynusNewDefinitionUUID'))}
         for identity,obj in copied_definitions:
-            plan(obj,'LinkHidden','OM9ArchiveOwner',owner)
-            plan(obj,'String','OM9DefinitionHostID',definitions[identity].Name)
+            plan(obj,'LinkHidden','LamynusArchiveOwner',owner)
+            plan(obj,'String','LamynusDefinitionHostID',definitions[identity].Name)
             identity_new=str(uuid.uuid4());definition_targets[obj]=identity_new
-            plan(obj,'String','OM9NewDefinitionUUID',identity_new)
-            plan(obj,'String','OM9NewDefinitionHostID',obj.Name)
-            plan(obj,'String','OM9CopiedDefinitionSourceUUID',identity)
+            plan(obj,'String','LamynusNewDefinitionUUID',identity_new)
+            plan(obj,'String','LamynusNewDefinitionHostID',obj.Name)
+            plan(obj,'String','LamynusCopiedDefinitionSourceUUID',identity)
             name=obj.Label;index=1
             while name.casefold() in occupied_names:
                 name=obj.Label+' copy '+str(index);index+=1
@@ -214,54 +214,54 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
             occupied_names.add(name.casefold())
             if name!=obj.Label:plan(obj,'String','Label',name)
             for member in obj.Group:
-                proxy=getattr(member,'OM9DefinitionMemberProxy',False)
+                proxy=getattr(member,'LamynusDefinitionMemberProxy',False)
                 source=member.LinkedObject if proxy else member
                 if source not in sources:raise RuntimeError('Legacy copied definition has an unverified member')
-                record=records[source.OM9SourceUUID];ref=ref_sources[source.OM9SourceUUID]
+                record=records[source.LamynusSourceUUID];ref=ref_sources[source.LamynusSourceUUID]
                 if proxy:
                     if not member.isDerivedFrom('App::Link'):raise RuntimeError('Legacy copied member proxy is invalid')
-                    original_proxy=next((p for p in ref_definitions[identity].Group if getattr(p,'OM9DefinitionMemberProxy',False) and p.LinkedObject.OM9SourceUUID==source.OM9SourceUUID),None)
+                    original_proxy=next((p for p in ref_definitions[identity].Group if getattr(p,'LamynusDefinitionMemberProxy',False) and p.LinkedObject.LamynusSourceUUID==source.LamynusSourceUUID),None)
                     if original_proxy is None:raise RuntimeError('Legacy copied proxy requires explicit membership provenance')
                     metadata=state.source_metadata(original_proxy)
                     if original_proxy.Label==original_proxy.Name:metadata['name']=member.Name
-                    plan(member,'String','OM9ProxyMetadata',json.dumps(metadata,sort_keys=True))
-                if member in member_bindings or 'OM9NewMemberUUID' in member.PropertiesList:continue
+                    plan(member,'String','LamynusProxyMetadata',json.dumps(metadata,sort_keys=True))
+                if member in member_bindings or 'LamynusNewMemberUUID' in member.PropertiesList:continue
                 member_bindings.add(member)
-                plan(member,'String','OM9NewMemberUUID',str(uuid.uuid4()))
-                plan(member,'String','OM9NewMemberHostID',member.Name)
+                plan(member,'String','LamynusNewMemberUUID',str(uuid.uuid4()))
+                plan(member,'String','LamynusNewMemberHostID',member.Name)
                 if not proxy:
                     baseline=state._source_member_geometry_signature(ref,record)
                     replacement=next((r for r in replacements if r['name']==member.Name),None)
                     current=upgrade.geometry_signature(replacement,state,record) if replacement else state._source_member_geometry_signature(member,record)
-                    plan(member,'Bool','OM9BlockMemberNativeGeometry',current==baseline)
-                    plan(member,'String','OM9BlockMemberGeometrySignature',baseline)
-                    plan(member,'String','OM9BlockMemberSourcePlacement',json.dumps(list(ref.Placement.toMatrix().A) if hasattr(ref,'Placement') else state.IDENTITY_MATRIX))
+                    plan(member,'Bool','LamynusBlockMemberNativeGeometry',current==baseline)
+                    plan(member,'String','LamynusBlockMemberGeometrySignature',baseline)
+                    plan(member,'String','LamynusBlockMemberSourcePlacement',json.dumps(list(ref.Placement.toMatrix().A) if hasattr(ref,'Placement') else state.IDENTITY_MATRIX))
                     if not hasattr(member,'Placement'):
-                        plan(member,'Placement','OM9BlockMemberPlacement',App.Placement())
+                        plan(member,'Placement','LamynusBlockMemberPlacement',App.Placement())
         occupied_ids={r['source_uuid'] for r in fresh['components']+fresh['records']}
         existing_new={}
         for obj in document.Objects if targets else ():
-            if not obj.isDerivedFrom('App::Part') or 'OM9NewDefinitionUUID' not in obj.PropertiesList:continue
-            if getattr(obj,'OM9ArchiveOwner',None) not in (None,owner):continue
+            if not obj.isDerivedFrom('App::Part') or 'LamynusNewDefinitionUUID' not in obj.PropertiesList:continue
+            if getattr(obj,'LamynusArchiveOwner',None) not in (None,owner):continue
             try:identity=state._new_identity(obj,'Definition')
             except RuntimeError:continue
             existing_new.setdefault(identity,[]).append(obj)
         mapped=[]
         for host_name,target_name in targets.items():
             obj=document.getObject(host_name);target=document.getObject(target_name)
-            if obj not in sources or records[obj.OM9SourceUUID]['class_name']!='ON_InstanceRef' or obj.isDerivedFrom('App::Link') or not hasattr(ref_sources[obj.OM9SourceUUID],'OM9PreviewSignature'):
+            if obj not in sources or records[obj.LamynusSourceUUID]['class_name']!='ON_InstanceRef' or obj.isDerivedFrom('App::Link') or not hasattr(ref_sources[obj.LamynusSourceUUID],'LamynusPreviewSignature'):
                 raise RuntimeError('Migration target source must be a supported affine reference in this archive')
-            if target is None or not target.isDerivedFrom('App::Part') or getattr(target,'OM9ArchiveOwner',None) not in (None,owner):raise RuntimeError('Migration target definition is missing or belongs to another archive')
+            if target is None or not target.isDerivedFrom('App::Part') or getattr(target,'LamynusArchiveOwner',None) not in (None,owner):raise RuntimeError('Migration target definition is missing or belongs to another archive')
             identity=definition_targets.get(target)
-            if identity is None and 'OM9NewDefinitionUUID' in target.PropertiesList:
+            if identity is None and 'LamynusNewDefinitionUUID' in target.PropertiesList:
                 identity=state._new_identity(target,'Definition')
                 if identity in occupied_ids or existing_new.get(identity)!=[target]:raise RuntimeError('Migration new target identity is colliding or ambiguous')
             if identity is None:raise RuntimeError('Migration target has no verified definition identity')
-            plan(obj,'String','OM9DefinitionTargetUUID',identity);mapped.append(obj)
-        for kind,name,value in [('Integer','OM9ArchiveSchema',1),('Integer','OM9ArchiveMode',1),('String','OM9ArchiveHash',digest),('String','OM9ImportNamespace',namespace),('String','OM9ArchiveManifest',state.validate_manifest(fresh))]:plan(owner,kind,name,value)
+            plan(obj,'String','LamynusDefinitionTargetUUID',identity);mapped.append(obj)
+        for kind,name,value in [('Integer','LamynusArchiveSchema',1),('Integer','LamynusArchiveMode',1),('String','LamynusArchiveHash',digest),('String','LamynusImportNamespace',namespace),('String','LamynusArchiveManifest',state.validate_manifest(fresh))]:plan(owner,kind,name,value)
         if fork_namespace:
-            plan(owner,'String','OM9NamespaceOrigin',namespace_origin)
-            plan(owner,'String','OM9NamespaceHostID',owner.Name)
+            plan(owner,'String','LamynusNamespaceOrigin',namespace_origin)
+            plan(owner,'String','LamynusNamespaceHostID',owner.Name)
         incoming=upgrade.dependencies(document,replacements)
         # Store host Names before removal invalidates the original Python wrappers.
         named_plans=[(obj.Name,kind,name,value) for obj,kind,name,value in plans]
@@ -280,18 +280,18 @@ def migrate_archive(owner, rebuild_previews=False, origins=None, targets=None, f
                 if name in obj.PropertiesList:
                     setattr(obj,name,value);obj.setEditorMode(name,1)
                 else:state._property(obj,kind,name,value)
-                if name in ('OM9DefinitionTargetUUID','Label'):obj.setEditorMode(name,0)
+                if name in ('LamynusDefinitionTargetUUID','Label'):obj.setEditorMode(name,0)
             for obj,ref,reset in preview_resets:
                 if reset:_reset_preview(document,obj,ref,state)
-                if 'OM9PreviewSignature' in obj.PropertiesList:obj.OM9PreviewSignature=state.preview_signature(obj)
-                else:state._property(obj,'String','OM9PreviewSignature',state.preview_signature(obj))
+                if 'LamynusPreviewSignature' in obj.PropertiesList:obj.LamynusPreviewSignature=state.preview_signature(obj)
+                else:state._property(obj,'String','LamynusPreviewSignature',state.preview_signature(obj))
             if preview_resets or replacements:
                 state.refresh_affine_previews(document,owner)
             if rebuild_previews or fork_namespace:
                 for obj,ref,reset in preview_resets:
-                    if obj.OM9PreviewStatus!='Current canonical members':raise RuntimeError('Current legacy graph cannot rebuild a verified native preview: '+obj.Name+': '+obj.OM9PreviewStatus)
+                    if obj.LamynusPreviewStatus!='Current canonical members':raise RuntimeError('Current legacy graph cannot rebuild a verified native preview: '+obj.Name+': '+obj.LamynusPreviewStatus)
             for obj in mapped:
-                if obj.OM9PreviewStatus!='Current canonical members':raise RuntimeError('Mapped legacy target cannot rebuild a verified native preview: '+obj.OM9PreviewStatus)
+                if obj.LamynusPreviewStatus!='Current canonical members':raise RuntimeError('Mapped legacy target cannot rebuild a verified native preview: '+obj.LamynusPreviewStatus)
             document.recompute();document.commitTransaction()
         except Exception:
             document.abortTransaction();raise
@@ -314,12 +314,12 @@ def _reset_preview(document,obj,reference,state):
             elif source.isDerivedFrom('Mesh::Feature'):child.Mesh=source.Mesh.copy()
             else:raise RuntimeError('Unsupported native migration preview child')
             child.Label=source.Label;child.Placement=source.Placement
-            state._property(child,'String','OM9Capability','display-retained')
+            state._property(child,'String','LamynusCapability','display-retained')
             child.ViewObject.Visibility=source.ViewObject.Visibility
             if hasattr(source.ViewObject,'ShapeColor'):child.ViewObject.ShapeColor=source.ViewObject.ShapeColor
             children.append(child)
         obj.Group=children
         for child in previous:
-            if getattr(child,'OM9Capability','')=='display-retained' and not state.archive_identity(child) and not child.InList:document.removeObject(child.Name)
+            if getattr(child,'LamynusCapability','')=='display-retained' and not state.archive_identity(child) and not child.InList:document.removeObject(child.Name)
     else:raise RuntimeError('Unsupported legacy migration preview')
     obj.Placement=placement

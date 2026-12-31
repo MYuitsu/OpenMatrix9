@@ -2,31 +2,31 @@
   "schema_version": 1,
   "method": "Fresh FreeCAD/OCCT native edge values; corrected shared OCCT helper; independent 70-digit offset D3 validation; no Rust oracle generation",
   "baseline": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle_occt_8_0_1_unpatched.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle_occt_8_0_1_unpatched.json",
     "bytes": 103574,
     "sha256": "57e63cf345f5f799a2ab76d8e690f363b51957dba3e981e86ac0941128d4eb46"
   },
   "current": {
-    "path": "H:/FreeCAD-src/Mod/OpenMatrix9/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle.json",
+    "path": "H:/FreeCAD-src/Mod/Lamynus/rust/tests/fixtures/owned_curve_evaluation/native_jets_oracle.json",
     "bytes": 103592,
     "sha256": "c0717fa799f55b84c8bf26613a7e4e30d7425911e7242ef03995dba70e5be57f"
   },
   "native_report": {
-    "path": "C:/Users/nguye/.codex/om9-native-tests/jets-green253-offscreen-20261012/results.json",
+    "path": "C:/Users/nguye/.codex/lamynus-native-tests/jets-green253-offscreen-20261012/results.json",
     "bytes": 120383,
     "sha256": "8719f432cc8f8f370150c26b2f1ee7bc9e88f01bcd40a04525e3ecd73278183f"
   },
   "loaded_kernel": {
-    "path": "C:/Users/nguye/.codex/om9-native-tests/atomic-host-app-boundary247-20261012/TKG3d.dll",
+    "path": "C:/Users/nguye/.codex/lamynus-native-tests/atomic-host-app-boundary247-20261012/TKG3d.dll",
     "bytes": 1236992,
     "sha256": "a41ffbc8542b38b5d3a4bb1f05e84badf835033d2e0442fcbbc9e2db1f557876"
   },
   "loaded_app": {
-    "path": "C:\\Users\\nguye\\.codex\\om9-native-tests\\atomic-host-app-boundary247-20261012\\FreeCADApp.dll",
+    "path": "C:\\Users\\nguye\\.codex\\lamynus-native-tests\\atomic-host-app-boundary247-20261012\\FreeCADApp.dll",
     "sha256": "ece7b61f189c4a00f61308f8515dfa86b90cf0434f07c3aa798e1b1df4c24f9c",
     "home": "H:\\FreeCAD-src\\build\\relWithDebInfo\\"
   },
-  "selected_plugin": "C:\\Users\\nguye\\.codex\\om9-native-tests\\circle-savepoint-runtime250\\bin\\OpenMatrix9Gui.pyd",
+  "selected_plugin": "C:\\Users\\nguye\\.codex\\lamynus-native-tests\\circle-savepoint-runtime250\\bin\\LamynusGui.pyd",
   "cases": 19,
   "queries": 183,
   "changed_third_queries": 36,

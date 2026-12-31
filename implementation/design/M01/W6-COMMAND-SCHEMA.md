@@ -29,7 +29,7 @@ Ba quyết định thiết kế:
 
 ## Test (7)
 
-`crates/om9-core/tests/command_schema.rs`:
+`crates/lamynus-core/tests/command_schema.rs`:
 
 - schema hợp lệ; từ chối option trùng tên (không phân biệt hoa thường), default nằm ngoài domain,
   required kèm default, alias trùng, tên lệnh rỗng;
@@ -45,7 +45,7 @@ Ba quyết định thiết kế:
 - **Nối vào descriptor**: `Operation.options: Vec<String>` → mang `CommandSchema` (hoặc tham chiếu schema
   theo `feature` id). Cần quyết định: schema đi kèm descriptor hay là catalog riêng? (legacy dùng catalog
   theo family số; target nên theo `feature` string.)
-- **Nhập option trong commandline**: `om9-app/src/option_parser.rs` hiện parse `name=value` với bảng đơn vị
+- **Nhập option trong commandline**: `lamynus-app/src/option_parser.rs` hiện parse `name=value` với bảng đơn vị
   chung; khi có schema thì parser nên lấy domain từ `CommandSchema` thay vì suy từ descriptor để lỗi
   khớp (`Invalid("unknown option")` / `Missing("required option")`).
 - **`cage_commands.rs`** (16 KB, trong W6 nhưng nội dung là cage/SubD): không thuộc command framework —

@@ -1,4 +1,4 @@
-use openmatrix9_rust::geometry_contract::*;
+use lamynus_rust::geometry_contract::*;
 fn capability(kind:u32,input:RepresentationKind,flags:u32,mode:u32)->Result<OperationCapability,CapabilityError>{
  operation_capability(if kind>=4{OperationId::Boolean}else{OperationId::NativeEdit},input,OperationOptions::NativeEdit{kind,flags,mode})
 }
@@ -37,7 +37,7 @@ fn native_edit_options_match_real_switches_fixed_deletion_and_boolean_modes(){
 }
 #[test]
 fn scalar_abi_and_declaration_never_authorize_unknown_concrete_input(){
- use openmatrix9_rust::native_edit_capability::{om9_native_edit_capability as gate,om9_native_edit_declared as declared};
+ use lamynus_rust::native_edit_capability::{lamynus_native_edit_capability as gate,lamynus_native_edit_declared as declared};
  assert_eq!(gate(1,2,4,0),4);assert_eq!(gate(2,8,4,0),6);assert_eq!(gate(4,8,0,0),5);
  assert_eq!(gate(1,8,4,0),101);assert_eq!(gate(3,2,0,0),102);
  for kind in 1..=7{assert!(declared(kind,if kind<=3{4}else{0},0));assert_eq!(gate(kind,0,if kind<=3{4}else{0},0),101);}

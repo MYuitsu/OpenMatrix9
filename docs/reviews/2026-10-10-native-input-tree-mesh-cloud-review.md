@@ -28,7 +28,7 @@ The reviewer observed that earlier validation records lagged the 92-check native
 fixture and current plugin hash. After the review, the focused native fixture
 passed 92/92, all six archive/block CTests passed, and a fresh shared-host run
 passed 21/21 with exit code 0. That run loaded
-`H:/FreeCAD-src/build/reusable-history-runtime/bin/OpenMatrix9Gui.pyd`, SHA-256
+`H:/FreeCAD-src/build/reusable-history-runtime/bin/LamynusGui.pyd`, SHA-256
 `85f1ed567d3a68097cb264972b4bee109719560365182fbc0a680b25279fbff2`; the host
 SHA-256 is
 `98eef899354a8aa84cfa2934e6e1a3c8558c7e6fff3b89c347c06731f06018a8`. The

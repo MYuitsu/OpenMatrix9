@@ -2,13 +2,13 @@ import FreeCAD as App,FreeCADGui as Gui
 from PySide6 import QtCore
 from pathlib import Path
 import json,os,time,traceback,cProfile,pstats,io,hashlib
-out=Path(os.environ['OM9_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
+out=Path(os.environ['LAMYNUS_SMOKE_OUTPUT']);report={'checks':[],'cases':[]}
 source=Path('C:/Users/nguye/Downloads/nhan oval 11.91x8.37x4.97.3dm')
 def run():
     try:
-        import ThreeDm,OpenMatrix9Gui as native
+        import ThreeDm,LamynusGui as native
         report['module']=native.__file__;report['source_sha256']=hashlib.sha256(source.read_bytes()).hexdigest()
-        for workbench in ['PartWorkbench','OpenMatrix9Workbench']:
+        for workbench in ['PartWorkbench','LamynusWorkbench']:
             Gui.activateWorkbench(workbench);doc=App.newDocument('ProfileRing');Gui.updateGui()
             calls=[];saved={}
             for name in ['prepare3dmArchive','commit3dm']:
@@ -23,7 +23,7 @@ def run():
                         return value
                     finally:calls.append(dict(stage=_name,seconds=time.perf_counter()-start))
                 setattr(native,name,wrapped)
-            os.environ['OM9_3DM_PROFILE']='1'
+            os.environ['LAMYNUS_3DM_PROFILE']='1'
             profiler=cProfile.Profile();start=time.perf_counter();profiler.enable()
             try:objects=ThreeDm.import_file(str(source),doc,mode='preserve')
             finally:
@@ -35,7 +35,7 @@ def run():
             (out/(workbench+'-profile.txt')).write_text(text.getvalue())
             shape_objects=[o for o in doc.Objects if o.isDerivedFrom('Part::Feature')]
             import ThreeDmArchiveState as state
-            decoded={o.OM9SourceUUID:dict(record=json.loads(o.OM9SourceRecord),signature=o.OM9SourceSignature,geometry=state._cad_fingerprint(o.Shape) if o.isDerivedFrom('Part::Feature') else None) for o in doc.Objects if hasattr(o,'OM9SourceUUID')}
+            decoded={o.LamynusSourceUUID:dict(record=json.loads(o.LamynusSourceRecord),signature=o.LamynusSourceSignature,geometry=state._cad_fingerprint(o.Shape) if o.isDerivedFrom('Part::Feature') else None) for o in doc.Objects if hasattr(o,'LamynusSourceUUID')}
             report['cases'].append(dict(workbench=workbench,import_seconds=imported,first_display_seconds=rendered,stages=calls,top_level=len(objects),shape_objects=len(shape_objects),valid=all(o.Shape.isValid() for o in shape_objects),decoded=decoded))
             (out/'partial-profile.json').write_text(json.dumps(report,indent=2))
             App.closeDocument(doc.Name);Gui.updateGui()
