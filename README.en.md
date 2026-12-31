@@ -1,6 +1,5 @@
 <h1 align="center">
-  <img src="Resources/branding/workbench.png" width="96" alt=""><br>
-  OpenMatrix9
+  Lamynus
 </h1>
 
 <p align="center">
@@ -9,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MYuitsu/OpenMatrix9/releases"><strong>Download</strong></a> ·
+  <a href="https://github.com/MYuitsu/Lamynus/releases"><strong>Download</strong></a> ·
   <a href="README.vi.md">Tiếng Việt</a> ·
   <a href="#progress">Progress</a> ·
   <a href="#contributors">Contributors</a> ·
@@ -21,7 +20,9 @@
 
 ## Get started
 
-Choose the **All-in-One** archive for your platform from [Releases](https://github.com/MYuitsu/OpenMatrix9/releases). Extract it, then open the file below.
+**OpenMatrix9 is now Lamynus.** Existing downloads still use the former name. Keep your `.om9` project files as they are. If you use the legacy FreeCAD launcher, check the releases page for updates.
+
+Choose the **All-in-One** archive for your platform from [Releases](https://github.com/MYuitsu/Lamynus/releases). Extract it, then open the file below.
 
 | Windows x64 | macOS 15+ · Apple Silicon | Ubuntu 24.04 x64 |
 | :--- | :--- | :--- |
@@ -46,7 +47,7 @@ The executable goes in `target/release/`, logs in `build/logs/` and local prefer
 
 ## Technical progress
 
-OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
+Lamynus runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
 | Area | Development snapshot · 9 Dec 2026 |
 | :--- | :--- |
@@ -85,4 +86,4 @@ Voluntary donations support development of the CAD, 3DM and jewelry tools. Thank
 
 [LGPL-2.1-or-later](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Source context](docs/public-source-review.md)
 
-OpenMatrix9 is an independent project that uses Matrix9 as a functional reference. It claims no vendor affiliation, clean-room development or legal clearance.
+Lamynus is an independent project that uses Matrix9 as a functional reference. It claims no vendor affiliation, clean-room development or legal clearance.

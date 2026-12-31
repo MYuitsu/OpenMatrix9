@@ -1,6 +1,5 @@
 <h1 align="center">
-  <img src="Resources/branding/workbench.png" width="96" alt=""><br>
-  OpenMatrix9
+  Lamynus
 </h1>
 
 <p align="center">
@@ -9,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MYuitsu/OpenMatrix9/releases"><strong>Download</strong></a> ·
+  <a href="https://github.com/MYuitsu/Lamynus/releases"><strong>Download</strong></a> ·
   <a href="README.vi.md">Tiếng Việt</a> ·
   <a href="#progress">Progress</a> ·
   <a href="#contributors">Contributors</a> ·
@@ -21,7 +20,9 @@
 
 ## Get started
 
-Choose the **All-in-One** archive for your platform from [Releases](https://github.com/MYuitsu/OpenMatrix9/releases). Extract it, then open the file below.
+**OpenMatrix9 is now Lamynus.** Existing downloads still use the former name. Keep your `.om9` project files as they are. If you use the legacy FreeCAD launcher, check the releases page for updates.
+
+Choose the **All-in-One** archive for your platform from [Releases](https://github.com/MYuitsu/Lamynus/releases). Extract it, then open the file below.
 
 | Windows x64 | macOS 15+ · Apple Silicon | Ubuntu 24.04 x64 |
 | :--- | :--- | :--- |
@@ -50,23 +51,23 @@ The Tools menu shows 29 of its 31 registered commands. **3D Printing** remains o
 
 [Surface mouse and keyboard controls](addons/matrix/addon/surface-input.md) cover Enter, right-click, numeric input and grip dragging. The [per-command checklist](docs/validation/surface-matrix8-9-input-audit.md) lists the Matrix 8/9 references and remaining manual checks.
 
-OpenMatrix9 runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
+Lamynus runs as a standalone application. Rust manages the document, undo history and interface. OCCT handles solid modeling and openNURBS handles 3DM exchange.
 
 **[Rhino 5–9 files](docs/validation/2026-12-25-rhino-compatibility.md)** can be opened as a new unsaved project or imported into the current project in one undo step. If model or page units are missing, choose the source units in the dialog. Check the import report for mesh substitutions, clipping planes and unavailable objects. Rhino 9 coverage uses SDK-generated files. 3DM export remains Rhino 5.
 
-Choose missing units for each block or apply a single choice to the listed definitions. OM9 keeps unplaced definitions and converts TextDot to editable text. Clipping planes apply to the imported geometry across model views. See the [93-file recovery checks](docs/validation/2026-12-27-rhino-import-recovery.md).
+Choose missing units for each block or apply a single choice to the listed definitions. Lamynus keeps unplaced definitions and converts TextDot to editable text. Clipping planes apply to the imported geometry across model views. See the [93-file recovery checks](docs/validation/2026-12-27-rhino-import-recovery.md).
 
 Geometry import can [recover Rhino 5 models](docs/validation/2026-12-25-rhino5-import-recovery.md) with dangling history links or roundoff in block placements. An invalid BRep can be replaced by its cached meshes only if every face has a valid mesh. Such replacements lose BRep editing.
 
-OM9 can prepare display wires for independent BReps in parallel when CPU and memory allow. See [Import timings and geometry checks](docs/validation/2026-12-25-rhino5-wire-performance.md).
+Lamynus can prepare display wires for independent BReps in parallel when CPU and memory allow. See [Import timings and geometry checks](docs/validation/2026-12-25-rhino5-wire-performance.md).
 
 Windows Open and Import reuse face data when clipping repeated BRep display curves. See [Release performance and wire checks](docs/validation/2026-12-26-rhino-brep-display-wires.md). Larger 3DM bodies are scheduled first and published in source order. See the [Release timings and geometry checks](docs/validation/2026-12-25-rhino-priority-release.md) and [parallel mesh decoder](docs/validation/2026-12-25-rhino-release-parallel-import.md).
 
 Open and Import clip default BRep wires in surface coordinates and retry uncertain cuts in 3D. See [six-file timings and geometry checks](docs/validation/2026-12-25-rhino5-display-wire-speed.md).
 
-OM9 can separate mistakenly welded vertices on short open boundaries while retaining the original curves and surfaces. See [eight recovered shells and six-file results](docs/validation/2026-12-25-rhino5-open-brep-recovery.md).
+Lamynus can separate mistakenly welded vertices on short open boundaries while retaining the original curves and surfaces. See [eight recovered shells and six-file results](docs/validation/2026-12-25-rhino5-open-brep-recovery.md).
 
-OM9 retries selected seam endpoint and planar trim failures using fresh copies of the original geometry. See [recovery of 56 editable solids and large mesh timings](docs/validation/2026-12-25-rhino5-editable-recovery.md).
+Lamynus retries selected seam endpoint and planar trim failures using fresh copies of the original geometry. See [recovery of 56 editable solids and large mesh timings](docs/validation/2026-12-25-rhino5-editable-recovery.md).
 
 | Area | Development snapshot · 14 Dec 2026 |
 | :--- | :--- |
@@ -120,4 +121,4 @@ Voluntary donations support development of the CAD, 3DM and jewelry tools. Thank
 
 [LGPL-2.1-or-later](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Source context](docs/public-source-review.md)
 
-OpenMatrix9 is an independent project that uses Matrix9 as a functional reference. It claims no vendor affiliation, clean-room development or legal clearance.
+Lamynus is an independent project that uses Matrix9 as a functional reference. It claims no vendor affiliation, clean-room development or legal clearance.
