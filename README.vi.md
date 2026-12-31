@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MYuitsu/Lamynus/releases"><strong>Tải về</strong></a> ·
+  <a href="https://github.com/MYuitsu/Lamynus/releases"><strong>Bản phát hành</strong></a> ·
   <a href="README.md">English</a> ·
   <a href="#progress">Tiến độ</a> ·
   <a href="#contributors">Người xây dựng</a> ·
@@ -20,34 +20,19 @@
 
 ## Bắt đầu
 
-**OpenMatrix9 đã đổi tên thành Lamynus.** Các gói đã phát hành vẫn mang tên cũ. Bạn có thể tiếp tục dùng tệp `.om9` hiện có mà không cần đổi tên. Nếu bạn dùng launcher FreeCAD cũ, hãy kiểm tra bản cập nhật trên trang phát hành.
+**Lamynus dùng định dạng dự án `.lamx`.** Ứng dụng kiểm tra cả đuôi tệp và chữ ký LAMX. Đổi đuôi tệp của một dự án cũ không chuyển đổi được dữ liệu.
 
-Chọn gói **All-in-One** phù hợp trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Giải nén rồi mở tệp tương ứng.
+**Bản phát triển trên Windows x64** đã được thử với thao tác lưu, mở lại và trao đổi dữ liệu 3DM. Giải nén toàn bộ gói Lamynus, sau đó chạy `Start-Lamynus.cmd` hoặc `lamynus.exe` trong thư mục `Lamynus`.
 
-| Windows x64 | macOS 15+ · Apple Silicon | Ubuntu 24.04 x64 |
-| :--- | :--- | :--- |
-| `Start-OM9.cmd` | `OpenMatrix9.app` | `OpenMatrix9/om9` |
+Bản phát triển này chưa có trên [trang phát hành](https://github.com/MYuitsu/Lamynus/releases). Nếu dùng gói đã công bố, hãy làm theo hướng dẫn đi kèm đúng phiên bản.
 
-Trên Ubuntu, hãy chạy ứng dụng trong môi trường đồ họa có GPU tương thích và cài `zenity` để dùng hộp thoại chọn tệp.
-
-<details>
-<summary>Biên dịch từ mã nguồn</summary>
-
-Sau khi cài Rust và [các thư viện cần thiết](tools/ci/README.md#windows-standalone-build), chạy lệnh sau tại thư mục gốc của dự án.
-
-```sh
-python tools/cargo_logged.py build --release -p om9-app --bin om9 -j 2
-```
-
-Tệp thực thi nằm trong `target/release/`, nhật ký trong `build/logs/` và tùy chọn cá nhân trong `.om9/settings/`.
-
-</details>
+Xem [hướng dẫn biên dịch trên Windows](tools/ci/README.md#windows-standalone-build) nếu bạn dùng mã nguồn của nhánh này.
 
 <a id="progress"></a>
 
 ## Tiến độ kỹ thuật
 
-Xem [hướng dẫn chuột và phím tắt Surface](addons/matrix/addon/surface-input.md) để nhập số, xác nhận bằng Enter hoặc chuột phải và kéo tay nắm. [Bảng đối chiếu từng lệnh](docs/validation/surface-matrix8-9-input-audit.md) ghi các trang manual Matrix 8/9 và phần cần thử tay.
+Xem [hướng dẫn chuột và phím tắt Surface](addons/matrix/addon/surface-input.md) để nhập số, xác nhận bằng Enter hoặc chuột phải và kéo tay nắm. [Bảng đối chiếu từng lệnh](docs/validation/surface-matrix8-9-input-audit.md) ghi tài liệu tham khảo và các bước cần kiểm tra thủ công.
 
 Lamynus chạy độc lập. Rust quản lý tài liệu, lịch sử hoàn tác và giao diện. OCCT xử lý hình khối, còn openNURBS đảm nhiệm việc đọc và ghi tệp 3DM.
 
@@ -73,16 +58,16 @@ Khi gặp lỗi ghép cạnh tại đường nối hoặc lỗi nội suy đư�
 | [Thiết kế nhẫn](addons/tools/src/tests.rs) | Chọn từ 14 kiểu tiết diện, chỉnh đường dẫn và đổi ni nhẫn mà vẫn giữ phần đầu nhẫn và chấu. |
 | [Bố trí đá](docs/validation/2026-11-29-gems-current-run.md) | Đặt từng viên đá, xếp đá dọc đường cong hoặc trên bề mặt. |
 | [Điêu khắc](docs/validation/2026-12-03-sculpt-panel-latency.md) | Phản chiếu nét cọ theo trục của vật thể và hoàn tác cả nét trong một bước. Khi kéo cọ liên tục, độ trễ hiển thị vẫn vượt mục tiêu 33 ms. |
-| [Chuẩn bị sản xuất](addons/tools/src/tests.rs) | [Metal Weights](crates/om9-app/tests/metal_weights.rs) ước tính khối lượng theo vật liệu. Mesh Repair hợp nhất các phần giao nhau và 3D Printer tạo trụ đỡ. |
-| [Trao đổi dữ liệu](docs/validation/2026-11-13-large-trim-support.md) | Mẫu mặt NURBS đã cắt vẫn giữ được lỗ khi lưu và mở lại `.om9`, xuất STL và xuất rồi nhập lại 3DM. |
+| [Chuẩn bị sản xuất](addons/tools/src/tests.rs) | [Metal Weights](docs/validation/2026-11-17-metal-weights-source-routing.md) ước tính khối lượng theo vật liệu. Mesh Repair hợp nhất các phần giao nhau và 3D Printer tạo trụ đỡ. |
+| [Trao đổi dữ liệu](docs/validation/2026-11-13-large-trim-support.md) | Mẫu mặt NURBS đã cắt vẫn giữ được lỗ khi lưu và mở lại dự án, xuất STL và xuất rồi nhập lại 3DM. |
 
-**Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho [bảng Builder](crates/om9-app/tests/builder_panel.rs). [Kiểm thử tích hợp Builder và TSClay](docs/validation/2026-12-17-pr11-integration.md) bao gồm 18 lệnh Builder, trong đó có cả hai lệnh MillWork, MillArea, Bail Creator và Gallery. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận bố cục trên màn hình và vận hành máy Revo.
+**Kiểm thử trên máy phát triển** · Đạt 32/32 ca [kiểm thử Tools](docs/validation/2026-12-14-tools-manual.md) và 10/10 ca cho bảng Builder. [Kiểm thử tích hợp Builder và TSClay](docs/validation/2026-12-17-pr11-integration.md) bao gồm 18 lệnh Builder, trong đó có cả hai lệnh MillWork, MillArea, Bail Creator và Gallery. Năm lệnh TSClay cần chọn thêm đầu vào. Chưa xác nhận bố cục trên màn hình và vận hành máy Revo.
 
 <a id="development-checkpoints"></a>
 
 [Đối chiếu chuột và phím menu Tools](docs/validation/tools-matrix8-9-input-audit.md) · 31 mục; đã kiểm đăng ký/hủy và một số luồng desktop, còn các mode nâng cao. [Phục hồi Projects sau lỗi RAM lúc khởi động](docs/validation/2026-12-27-project-catalog-memory-recovery.md).
 
-[Báo cáo kiểm thử](docs/validation/) · [Join History khi mở lại tệp](docs/validation/2026-12-16-join-history-restore.md) · [Nhật ký phát triển](docs/openmatrix9-progress.json)
+[Báo cáo kiểm thử](docs/validation/) · [Join History khi mở lại tệp](docs/validation/2026-12-16-join-history-restore.md) · [Lịch sử thay đổi của Lamynus](https://github.com/MYuitsu/Lamynus/commits/main/)
 
 <a id="contributors"></a>
 
@@ -107,4 +92,4 @@ Mọi đóng góp đều tự nguyện. Cảm ơn bạn đã hỗ trợ phát tr
 
 [LGPL-2.1-or-later](LICENSE) · [Thông báo của bên thứ ba](THIRD_PARTY_NOTICES.md) · [Nguồn tham khảo](docs/public-source-review.md)
 
-Lamynus là dự án độc lập, tham khảo chức năng của Matrix9. Dự án không liên kết với nhà cung cấp và không tuyên bố đã phát triển theo quy trình phòng sạch hay được thẩm định pháp lý.
+Lamynus là dự án độc lập. Tài liệu rà soát nguồn ghi rõ các sản phẩm được dùng để tham khảo chức năng. Dự án không liên kết với các nhà cung cấp đó và không tuyên bố đã phát triển theo quy trình phòng sạch hay được thẩm định pháp lý.

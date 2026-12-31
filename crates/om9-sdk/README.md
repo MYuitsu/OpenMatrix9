@@ -1,8 +1,8 @@
-# OM9 SDK v1 (experimental)
+# Lamynus SDK v1 (experimental)
 
-This public Rust crate contains the standalone OM9 plugin contract, geometry
+This public Rust crate contains the standalone Lamynus plugin contract, geometry
 DTOs, safe invocation-scoped host wrappers and a small versioned C ABI. It has
-no dependency on OM9 core internals, egui, a geometry kernel or Rhino.
+no dependency on Lamynus core internals, egui, a geometry kernel or Rhino.
 
 Plugin authors use a Rust `cdylib` crate, implement `om9_sdk::Plugin`, and invoke
 `om9_sdk::export_plugin!(MyPlugin)`. The exported symbol is

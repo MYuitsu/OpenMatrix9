@@ -1,11 +1,11 @@
-# OpenMatrix9 plugin SDK
+# Lamynus plugin SDK
 
 SDK delivery requirements live inside the existing milestone/L2 owners. See the
 [plan integrating SDK work into milestones](../OM9_Milestones/SDK-INTEGRATION-PLAN.md)
 for owner-specific checklists, existing-code retrofit work and public plugin acceptance.
 New SDK-eligible features ship their shared service and SDK adapter together in the same owner delivery.
 
-OM9 plugins use a public Rust crate, `om9-sdk`, and a versioned C ABI. The host owns the document, permissions, geometry validation, transactions and Undo. A plugin requests changes through SDK services rather than linking against the application, egui, wgpu, OCCT or openNURBS internals.
+Lamynus plugins use a public Rust crate, `om9-sdk`, and a versioned C ABI. The host owns the document, permissions, geometry validation, transactions and Undo. A plugin requests changes through SDK services rather than linking against the application, egui, wgpu, OCCT or openNURBS internals.
 
 This is the initial developer SDK, not a Rhino binary compatibility layer. It can support ports of Rhino plugins after their code and dependencies have been adapted. Renaming a `.rhp` to `.om9p` does not convert it.
 
@@ -18,7 +18,7 @@ This is the initial developer SDK, not a Rhino binary compatibility layer. It ca
 | Host integration and package tooling | [`crates/om9-plugin-host`](../crates/om9-plugin-host/) |
 | Complete example plugin | [`examples/hello-plugin`](examples/hello-plugin/) |
 | Exposed APIs and future candidates | [`API-INVENTORY.md`](API-INVENTORY.md) |
-| AI migration workflow | [`openmatrix9-plugin-port`](../skills/openmatrix9-plugin-port/SKILL.md) |
+| AI migration workflow | [Plugin porting resources](../skills/) |
 
 The `SnapDemo` example opens a fresh snap context, queries a point and passes
 the returned hit to `Host::snap_constrain_hit`. Use the `snap_constrain_hit`
@@ -62,17 +62,17 @@ the evaluated tangent and the corresponding perpendicular guide. Raw
 
 ## Separate SDK distribution
 
-Create a source SDK ZIP for developers who do not have the full OM9 checkout:
+Create a source SDK ZIP for developers who do not have the full Lamynus checkout:
 
 ```powershell
-rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- sdk-bundle . target/openmatrix9-sdk-0.1.0.zip
+rtk cargo run -p om9-plugin-host --bin om9-plugin -j 2 -- sdk-bundle . target/lamynus-sdk-0.1.0.zip
 ```
 
 Extract into a new directory and start with `BUNDLE-README.md`. The SDK crate's
-manifest is made independent of the OM9 workspace, and the included example
-depends only on that SDK and public serde packages. It can build without OM9
+manifest is made independent of the Lamynus workspace, and the included example
+depends only on that SDK and public serde packages. It can build without Lamynus
 core/application/kernel sources. The ZIP contains sources and the C ABI header;
-the OM9 host and package tool are separate. Existing ZIP outputs are not overwritten.
+the Lamynus host and package tool are separate. Existing ZIP outputs are not overwritten.
 
 ## Write a plugin
 
@@ -112,7 +112,7 @@ om9_sdk::export_plugin!(ExamplePlugin);
 
 `export_plugin!` exports `om9_plugin_entry_v1`. The host constructs a fresh plugin instance per request. `Host` is scoped to that synchronous invocation and cannot be retained, sent to a worker or used after the call returns. Store durable data only through an explicit host-supported API; this initial SDK has no persistent plugin-storage service.
 
-The initial services are document information, the document's display unit and stated tolerance, typed length/angle/coordinate parsing, typed builder/command parameter validation, curve information, evaluation and construction, distance/angle measurement, project state and save requests, recorded change batches, object extensions, placement matrices, object and layer inspection with filtered paged queries, object attribute read/write and rename, layer create/update/current/assignment, progress/warning reports, selection read/write, simple geometry inspection, adding points/lines/polylines/circles, deleting objects and transforming objects. Query `host.capabilities()` before relying on a service. Additional OM9 internal geometry algorithms are candidates for future SDK versions; their presence in the repository does not make them callable from a plugin.
+The initial services are document information, the document's display unit and stated tolerance, typed length/angle/coordinate parsing, typed builder/command parameter validation, curve information, evaluation and construction, distance/angle measurement, project state and save requests, recorded change batches, object extensions, placement matrices, object and layer inspection with filtered paged queries, object attribute read/write and rename, layer create/update/current/assignment, progress/warning reports, selection read/write, simple geometry inspection, adding points/lines/polylines/circles, deleting objects and transforming objects. Query `host.capabilities()` before relying on a service. Additional Lamynus internal geometry algorithms are candidates for future SDK versions; their presence in the repository does not make them callable from a plugin.
 
 All SDK geometry coordinates and translations use millimetres. Object geometry is local to the object; compose it with the `ObjectInfo.placement` matrix for world coordinates. Matrices are row-major and multiply column vectors, with translation in column 3. Circle `x` and `y` are perpendicular unit basis vectors. Object IDs are opaque strings, not indices or memory addresses.
 
@@ -151,7 +151,7 @@ One source project can produce one `.om9p` package for several platforms. Each n
 | `aarch64-apple-darwin` | `.dylib` |
 | `x86_64-apple-darwin` | `.dylib` |
 
-Use the example's manifest and the package tool to collect these outputs. A single pipeline may coordinate Windows and macOS builders. Having a common Rust source, egui or wgpu does not prove that a plugin's native dependencies or the OM9 host support both platforms.
+Use the example's manifest and the package tool to collect these outputs. A single pipeline may coordinate Windows and macOS builders. Having a common Rust source, egui or wgpu does not prove that a plugin's native dependencies or the Lamynus host support both platforms.
 
 From the repository root on this Windows machine:
 
@@ -196,18 +196,20 @@ Native plugins execute trusted machine code in the host process. Rust unwinding 
 
 ## Run the example
 
-With the matching OM9 host built, execute `CreateProfile` and save the result:
+With the matching Lamynus host built, execute `CreateProfile` and save the result:
 
 ```powershell
 rtk cargo run -p om9-app --bin om9 -j 2 -- --plugin-run target/hello-0.1.0.om9p CreateProfile sdk/examples/hello-plugin/arguments.json target/hello-result.om9
 ```
 
-`--plugin-run-on package.om9p command args.json input.om9 output.om9` runs against a loaded document. In the OM9 Command area, load and invoke the example using:
+`--plugin-run-on package.om9p command args.json input.om9 output.om9` runs against a loaded document. In the Lamynus Command area, load and invoke the example using:
 
 ```text
 PluginLoad "target/hello-0.1.0.om9p"
-PluginRun org.openmatrix9.hello CreateProfile {"radius_mm":5}
+PluginRun <plugin-id> CreateProfile {"radius_mm":5}
 ```
+
+Replace `<plugin-id>` with the ID declared in the installed example’s manifest.
 
 `PluginLoad` takes a JSON string path, and `PluginRun` takes a plugin ID, command ID and JSON object. Both CLI and Command-area execution use the same host services. The example creates a line, circle and closed polyline; `{"cancel":true}` exercises a failure after staging those edits so they must all roll back. See the current validation evidence for actual results on this host.
 
@@ -221,4 +223,4 @@ The workspace defaults to `target/` and two parallel jobs. See the root [AGENTS.
 
 The SDK contract and simple plugin source are designed to be portable. Windows runtime results belong in the current implementation evidence and root progress ledger. macOS host/plugin execution remains unverified until the native adapters, process owner, dialogs and target builds pass on macOS. The existing product build and release pipeline are Windows-specific; see the concrete blockers in the [inventory](API-INVENTORY.md#platform-boundaries).
 
-This SDK provides OM9 services with explicit capabilities, not RhinoCommon or Rhino C++ ABI compatibility. Source ports replace Rhino APIs with OM9 SDK operations. Binary-only managed or native plugins may require recovery or a behavior-based rewrite and cannot be promised automatic conversion. Preserve applicable notices and keep private inputs outside public source and packages.
+This SDK provides Lamynus services with explicit capabilities, not RhinoCommon or Rhino C++ ABI compatibility. Source ports replace Rhino APIs with Lamynus SDK operations. Binary-only managed or native plugins may require recovery or a behavior-based rewrite and cannot be promised automatic conversion. Preserve applicable notices and keep private inputs outside public source and packages.

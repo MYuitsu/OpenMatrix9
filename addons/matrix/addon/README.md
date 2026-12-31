@@ -1,8 +1,8 @@
-# OM9 Matrix
+# Lamynus Jewelry
 
-Gói add-on gồm các lệnh kiểu Matrix 9 cho OM9. Sau khi cài và bật gói, lệnh
+Gói add-on gồm các lệnh kiểu Matrix 9 cho Lamynus. Sau khi cài và bật gói, lệnh
 gọi được từ icon trên menu, từ dòng lệnh (tên lệnh hoặc tên gõ tắt) và từ F6. Khi gói
-đang bật, lệnh của add-on được dùng thay cho lệnh cùng tên có sẵn trong OM9; tắt gói
+đang bật, lệnh của add-on được dùng thay cho lệnh cùng tên có sẵn trong Lamynus. Tắt gói
 để quay lại lệnh có sẵn.
 
 Mỗi lệnh có một trang trong `commands/<Menu>/`.

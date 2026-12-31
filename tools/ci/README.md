@@ -1,4 +1,4 @@
-# OpenMatrix9 cross-platform release
+# Lamynus cross-platform release
 
 [release.yml](../../.github/workflows/release.yml) builds Windows x64,
 macOS 15 Apple Silicon and Ubuntu 24.04 x86_64 from one commit. Each
@@ -11,13 +11,14 @@ Push the exact version tag from reviewed history on main. With prerelease
 metadata, a tag of the form `preview-v<version>-<suffix>` can publish a preview
 from a candidate commit. Main, PR and manual runs retain Actions artifacts.
 
-On Windows, extract the ZIP and run `Start-OM9.cmd`. On Apple Silicon, extract
-the ZIP and open `OpenMatrix9.app`. On Ubuntu 24.04 x86_64, extract the tar.gz
-and run `OpenMatrix9/om9` from a graphical session with a supported hardware
-GPU. Linux uses system display
+Use the launcher shipped in the archive for your exact [release](https://github.com/MYuitsu/Lamynus/releases).
+The Windows x64 Lamynus development package starts with `Start-Lamynus.cmd`
+or `lamynus.exe`. Published previews may use different filenames.
+For Ubuntu 24.04 x86_64, use a graphical session with a supported GPU.
+Linux uses system display
 and Vulkan drivers, and Zenity for file dialogs. The Linux archive carries
 the pinned OCCT libraries, the openNURBS-backed exchange executable, both
-BRep workers and the Matrix and Ring Sizes add-ons.
+BRep workers and the jewelry and Ring Sizes add-ons.
 
 ## Windows standalone build
 
@@ -31,11 +32,11 @@ for every native build. The openNURBS CMake generator is explicitly Visual Studi
 OCCT 8.0.1 archives are SHA256-verified against `native/occt/pin.json`; only the
 approved TKG3d accuracy patch is rebuilt, with two workers and the original SDK
 kept intact. The native 3DM executable and Rust BRep adapter use pinned openNURBS.
-No FreeCAD, Qt/Python host, Pixi environment or previous OM9 binary is a product
+No FreeCAD, Qt/Python host, Pixi environment or previous application binary is a product
 build input. The old plugin scripts below remain available for explicit legacy work.
 
 `package_standalone.py` builds one portable `*-Standalone-Windows-x64.zip` and
-`SHA256SUMS.txt`. The ZIP contains `om9.exe`, `Start-OM9.cmd`, the native 3DM
+`SHA256SUMS.txt`. The ZIP contains the application, the startup script, the native 3DM
 executable/digest/manifest, the recursive PE dependency closure, app-local MSVC
 CRT, licenses and patched TKG3d source/build recipe. Missing DLLs, stale Cargo.lock,
 wrong native fingerprints or a mismatched patch receipt fail packaging. OS DLLs
@@ -58,7 +59,7 @@ For a local product build (preserve existing build output; choose a fresh root):
 
 The following describes the previous release path and its retained maintenance tools.
 
-The previous workflow built native OM9 from the checked-out
+The previous workflow built the native plugin from the checked-out
 public source on a GitHub-hosted Windows 2022 runner. FreeCAD itself is never
 compiled: the official 1.1.4 Windows archive is verified with its pinned SHA256,
 then matching source headers/bindings and import libraries are generated from
@@ -67,9 +68,9 @@ the official DLL export tables. SDK preparation does not compile FreeCAD.
 Qt 6.8.3, Python 3.11.14, OCCT 7.8.1 and other headers/import libraries are fixed
 by the committed `pixi.lock` (package URLs and hashes). openNURBS uses the commit
 in `cmake/OpenNURBS.cmake`; Rust dependencies use Cargo.lock and toolchain 1.98.1.
-CMake builds only OpenMatrix9Gui and its module dependencies, using 60% of logical
+CMake builds only the historical GUI target and its module dependencies, using 60% of logical
 CPUs, rounded down with a minimum of one. The native BRep oracle is a separate
-test target. No OM9 binary from a previous release is a build input.
+test target. No application binary from a previous release is a build input.
 
 A separate `native-exchange` job builds the pinned openNURBS library and the native 3DM
 reader/writer (`native/native_exchange.cpp`) for the standalone Rust host adapter. It uses
@@ -102,12 +103,12 @@ Only a passing tag build can publish two ZIPs plus SHA256SUMS. Provenance is sig
 using GitHub OIDC/Sigstore and associated with the ZIP digests; no signing secret
 is stored in source. Actions are pinned to full commit SHAs. PRs never attest or
 publish releases. Publisher verifies the same-run downloaded checksums and refuses
-to overwrite an existing release. FreeCAD binaries are not bundled into OM9 ZIPs.
+to overwrite an existing release. FreeCAD binaries are not bundled into the plugin ZIPs.
 
-To verify a downloaded ZIP's public-source provenance with GitHub CLI:
+Set `$ArchivePath` to the ZIP you downloaded and verify its provenance with GitHub CLI.
 
 ```powershell
-gh attestation verify OpenMatrix9-0.0.3-SetupLauncher-Windows-x64.zip --repo MYuitsu/OpenMatrix9
+gh attestation verify $ArchivePath --repo MYuitsu/Lamynus
 ```
 
 Provenance establishes build origin and integrity; it is not a malware scan,
